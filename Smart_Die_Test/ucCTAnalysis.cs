@@ -211,14 +211,15 @@ namespace Smart_Die_Test
         }
         public void InitialDgv()
         {
-            for (int i = 0; i < Enum.GetNames(typeof(CTAnalysisStep)).Length; i++)
+            string[] stepNames = Enum.GetNames(typeof(CTAnalysisStep));
+            for (int i = 0; i < stepNames.Length; i++)
             {
-                string ColName = Enum.GetNames(typeof(CTAnalysisStep))[i];
+                string ColName = stepNames[i];
                 DicCTAnalysis.Add(ColName, new List<CTCTAnalysis>());
             }
-            for (int i=0;i<Enum.GetNames(typeof(CTAnalysisStep)).Length;i++)
+            for (int i=0;i<stepNames.Length;i++)
             {
-                string ColName = Enum.GetNames(typeof(CTAnalysisStep))[i];
+                string ColName = stepNames[i];
                 DataGridViewTextBoxColumn column1 = new DataGridViewTextBoxColumn();
                 column1.Name = "ColName";
                 column1.HeaderText = "ColName";
