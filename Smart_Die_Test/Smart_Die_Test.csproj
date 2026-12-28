@@ -1,0 +1,1818 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="12.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{3FC2F028-681C-4DA9-A074-08D3A2417284}</ProjectGuid>
+    <OutputType>WinExe</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>Smart_Die_Test</RootNamespace>
+    <AssemblyName>Smart_Die_Test</AssemblyName>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <TargetFrameworkProfile />
+    <NuGetPackageImportStamp>
+    </NuGetPackageImportStamp>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup>
+    <ApplicationIcon>未标题-1.ico</ApplicationIcon>
+  </PropertyGroup>
+  <PropertyGroup>
+    <RunPostBuildEvent>Always</RunPostBuildEvent>
+  </PropertyGroup>
+  <PropertyGroup>
+    <TargetZone>LocalIntranet</TargetZone>
+  </PropertyGroup>
+  <PropertyGroup>
+    <GenerateManifests>false</GenerateManifests>
+  </PropertyGroup>
+  <PropertyGroup>
+    <ApplicationManifest>Properties\app.manifest</ApplicationManifest>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="Aspose.Cells, Version=8.4.2.0, Culture=neutral, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>bin\Debug\Aspose.Cells.dll</HintPath>
+    </Reference>
+    <Reference Include="BouncyCastle.Crypto, Version=1.9.0.0, Culture=neutral, PublicKeyToken=0e99375e54769942, processorArchitecture=MSIL">
+      <HintPath>..\packages\Portable.BouncyCastle.1.9.0\lib\net40\BouncyCastle.Crypto.dll</HintPath>
+    </Reference>
+    <Reference Include="BrainDll, Version=3.0.1.3, Culture=neutral, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>bin\Debug\BrainDll.dll</HintPath>
+    </Reference>
+    <Reference Include="CommGPIBDll">
+      <HintPath>..\..\..\IAutomationDevice\Devicelib\bin\x86\Debug\CommGPIBDll.dll</HintPath>
+    </Reference>
+    <Reference Include="Devicelib, Version=1.0.0.1, Culture=neutral, processorArchitecture=x86">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\..\..\..\雷赛\动态库-2024-09-25\Devicelib\bin\Debug\Devicelib.dll</HintPath>
+    </Reference>
+    <Reference Include="EasyModbus, Version=5.6.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\EasyModbusTCP.5.6.0\lib\net40\EasyModbus.dll</HintPath>
+    </Reference>
+    <Reference Include="Emgu.CV">
+      <HintPath>C:\emgucv-windows-universal-cuda 3.0.0.2158(1)\emgucv-windows-universal-cuda 3.0.0.2158\bin\Emgu.CV.dll</HintPath>
+    </Reference>
+    <Reference Include="Emgu.CV.UI">
+      <HintPath>C:\emgucv-windows-universal-cuda 3.0.0.2158\bin\Emgu.CV.UI.dll</HintPath>
+    </Reference>
+    <Reference Include="Emgu.Util">
+      <HintPath>C:\emgucv-windows-universal-cuda 3.0.0.2158(1)\emgucv-windows-universal-cuda 3.0.0.2158\bin\Emgu.Util.dll</HintPath>
+    </Reference>
+    <Reference Include="FrmRunStatusBar, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\..\..\..\【三温】\云岭\Stelight_Die_Test -低温-EML&amp;DFB-20220210\Stelight_Die_Test\bin\Debug\FrmRunStatusBar.dll</HintPath>
+    </Reference>
+    <Reference Include="Google.Protobuf, Version=3.21.9.0, Culture=neutral, PublicKeyToken=a7d26565bac4d604, processorArchitecture=MSIL">
+      <HintPath>..\packages\Google.Protobuf.3.21.9\lib\net45\Google.Protobuf.dll</HintPath>
+    </Reference>
+    <Reference Include="GussianFit">
+      <HintPath>..\..\..\客户算法\GussianFit with Interface by Jun\GussianFit\GussianFit.dll</HintPath>
+    </Reference>
+    <Reference Include="HZH_Controls">
+      <HintPath>E:\HZH_Controls\HZH_Controls\bin\Debug\HZH_Controls.dll</HintPath>
+    </Reference>
+    <Reference Include="IAutomationDevice, Version=2020.8.29.1, Culture=neutral, processorArchitecture=x86">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\..\..\..\雷赛\动态库-2024-09-25\Devicelib\bin\Debug\IAutomationDevice.dll</HintPath>
+    </Reference>
+    <Reference Include="IBatisNet.Common, Version=1.4.1.0, Culture=neutral, PublicKeyToken=ed781d9fc396c6ca, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\..\..\New_LIV_Plantform - V4\New_LIV_Plantform - V4\CommonForm\bin\Debug\IBatisNet.Common.dll</HintPath>
+    </Reference>
+    <Reference Include="IBatisNet.DataMapper, Version=1.5.1.0, Culture=neutral, PublicKeyToken=ed781d9fc396c6ca, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\..\..\New_LIV_Plantform - V4\New_LIV_Plantform - V4\CommonForm\bin\Debug\IBatisNet.DataMapper.dll</HintPath>
+    </Reference>
+    <Reference Include="ICSharpCode.SharpZipLib, Version=1.3.3.11, Culture=neutral, PublicKeyToken=1b03e6acf1164f73, processorArchitecture=MSIL">
+      <HintPath>..\packages\SharpZipLib.1.3.3\lib\net45\ICSharpCode.SharpZipLib.dll</HintPath>
+    </Reference>
+    <Reference Include="Interop.NetFwTypeLib, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <EmbedInteropTypes>True</EmbedInteropTypes>
+      <HintPath>bin\Debug\Interop.NetFwTypeLib.dll</HintPath>
+    </Reference>
+    <Reference Include="InteropAssembly">
+      <HintPath>..\..\..\客户算法\GetLaKink_03_11_12025\GetLaKink\My Interop Assembly\InteropAssembly.dll</HintPath>
+    </Reference>
+    <Reference Include="IrisSkin4, Version=2006.3.22.45, Culture=neutral, PublicKeyToken=127be25a6db25e07, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>bin\Debug\IrisSkin4.dll</HintPath>
+    </Reference>
+    <Reference Include="K4os.Compression.LZ4, Version=1.2.6.0, Culture=neutral, PublicKeyToken=2186fa9121ef231d, processorArchitecture=MSIL">
+      <HintPath>..\packages\K4os.Compression.LZ4.1.2.6\lib\net46\K4os.Compression.LZ4.dll</HintPath>
+    </Reference>
+    <Reference Include="K4os.Compression.LZ4.Streams, Version=1.2.6.0, Culture=neutral, PublicKeyToken=2186fa9121ef231d, processorArchitecture=MSIL">
+      <HintPath>..\packages\K4os.Compression.LZ4.Streams.1.2.6\lib\net46\K4os.Compression.LZ4.Streams.dll</HintPath>
+    </Reference>
+    <Reference Include="K4os.Hash.xxHash, Version=1.0.6.0, Culture=neutral, PublicKeyToken=32cd54395057cec3, processorArchitecture=MSIL">
+      <HintPath>..\packages\K4os.Hash.xxHash.1.0.6\lib\net46\K4os.Hash.xxHash.dll</HintPath>
+    </Reference>
+    <Reference Include="MathNet.Numerics, Version=3.20.2.0, Culture=neutral, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\..\..\New_LIV_Plantform - V4\New_LIV_Plantform - V4\TestCore\bin\Debug\MathNet.Numerics.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Bcl.AsyncInterfaces, Version=10.0.0.3, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Bcl.AsyncInterfaces.10.0.3\lib\net462\Microsoft.Bcl.AsyncInterfaces.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.VisualBasic" />
+    <Reference Include="Microsoft.WindowsAPICodePack">
+      <HintPath>..\..\Stelight_Die_Test -20221011-通用版本-Ver2.0-Release\Microsoft.WindowsAPICodePack.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.WindowsAPICodePack.Shell">
+      <HintPath>..\..\Stelight_Die_Test -20221011-通用版本-Ver2.0-Release\Microsoft.WindowsAPICodePack.Shell.dll</HintPath>
+    </Reference>
+    <Reference Include="MySql.Data, Version=8.0.32.0, Culture=neutral, PublicKeyToken=c5687fc88969c44d, processorArchitecture=MSIL">
+      <HintPath>..\packages\MySql.Data.8.0.32.1\lib\net452\MySql.Data.dll</HintPath>
+    </Reference>
+    <Reference Include="MyUSBDLL, Version=1.0.1.2, Culture=neutral, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>bin\Debug\MyUSBDLL.dll</HintPath>
+    </Reference>
+    <Reference Include="NationalInstruments.Common, Version=19.0.40.49152, Culture=neutral, PublicKeyToken=dc6ad606294fc298, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>bin\Debug\NationalInstruments.Common.dll</HintPath>
+    </Reference>
+    <Reference Include="NationalInstruments.VisaNS, Version=13.0.40.167, Culture=neutral, PublicKeyToken=dc6ad606294fc298, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>bin\Debug\NationalInstruments.VisaNS.dll</HintPath>
+    </Reference>
+    <Reference Include="Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
+      <HintPath>..\packages\Newtonsoft.Json.13.0.3\lib\net45\Newtonsoft.Json.dll</HintPath>
+    </Reference>
+    <Reference Include="Oracle.ManagedDataAccess, Version=4.122.1.0, Culture=neutral, PublicKeyToken=89b483f429c47342, processorArchitecture=MSIL">
+      <HintPath>..\packages\Oracle.ManagedDataAccess.12.2.20230118\lib\net40\Oracle.ManagedDataAccess.dll</HintPath>
+    </Reference>
+    <Reference Include="PUNP">
+      <HintPath>C:\Users\Administrator\Desktop\Stelight_Die_Test -20210204(1)\Stelight_Die_Test -20210204\FrmPunp\FrmPunp\bin\Debug\PUNP.dll</HintPath>
+    </Reference>
+    <Reference Include="SemiProductionDatabase, Version=1.0.0.8, Culture=neutral, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>bin\Debug\SemiProductionDatabase.dll</HintPath>
+    </Reference>
+    <Reference Include="SMSR_SJ, Version=1.0.0.2, Culture=neutral, processorArchitecture=x86">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>bin\Debug\SMSR_SJ.dll</HintPath>
+    </Reference>
+    <Reference Include="StdSMUApi">
+      <HintPath>..\..\Stelight_Die_Test -20221011-通用版本-Ver2.0-Release\StdSMUApi.dll</HintPath>
+    </Reference>
+    <Reference Include="STD_IFrameWork, Version=2022.10.27.2, Culture=neutral, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>bin\Debug\STD_IFrameWork.dll</HintPath>
+    </Reference>
+    <Reference Include="STE.Common">
+      <HintPath>..\..\..\New_LIV_Plantform - V4\New_LIV_Plantform - V4\LIV_Data\bin\Debug\STE.Common.dll</HintPath>
+    </Reference>
+    <Reference Include="STE.DBUtility">
+      <HintPath>..\..\..\New_LIV_Plantform - V4\New_LIV_Plantform - V4\LIV_Data\bin\Debug\STE.DBUtility.dll</HintPath>
+    </Reference>
+    <Reference Include="stelightStdSMUApi, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\..\SMUController20210206\SMUController\bin\Debug\stelightStdSMUApi.dll</HintPath>
+    </Reference>
+    <Reference Include="System">
+      <HintPath>C:\Program Files (x86)\Reference Assemblies\Microsoft\Framework\.NETFramework\v4.8\System.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Buffers, Version=4.0.5.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Buffers.4.6.1\lib\net462\System.Buffers.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Configuration" />
+    <Reference Include="System.Configuration.Install" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.DirectoryServices" />
+    <Reference Include="System.IO.Pipelines, Version=10.0.0.3, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.IO.Pipelines.10.0.3\lib\net462\System.IO.Pipelines.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Management" />
+    <Reference Include="System.Memory, Version=4.0.5.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Memory.4.6.3\lib\net462\System.Memory.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Net.Http" />
+    <Reference Include="System.Numerics" />
+    <Reference Include="System.Numerics.Vectors, Version=4.1.6.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Numerics.Vectors.4.6.1\lib\net462\System.Numerics.Vectors.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Runtime.CompilerServices.Unsafe, Version=6.0.3.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Runtime.CompilerServices.Unsafe.6.1.2\lib\net462\System.Runtime.CompilerServices.Unsafe.dll</HintPath>
+    </Reference>
+    <Reference Include="System.ServiceProcess" />
+    <Reference Include="System.Text.Encodings.Web, Version=10.0.0.3, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Text.Encodings.Web.10.0.3\lib\net462\System.Text.Encodings.Web.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Text.Json, Version=10.0.0.3, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Text.Json.10.0.3\lib\net462\System.Text.Json.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Threading.Tasks.Extensions, Version=4.2.4.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Threading.Tasks.Extensions.4.6.3\lib\net462\System.Threading.Tasks.Extensions.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Transactions" />
+    <Reference Include="System.Windows.Forms.DataVisualization" />
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Deployment" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Xml" />
+    <Reference Include="TabControlEx">
+      <HintPath>..\..\..\..\【KGD】\版本\源代码\FB2#\通用大版本_不带矫正视觉版本-20240429-V9（EAP校验，炸Die,EndLot,Bin校验,PCM）\branches\SemightVisionForKGD\bin\Debug\TabControlEx.dll</HintPath>
+    </Reference>
+    <Reference Include="TestPlanConfiguration, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>bin\Debug\TestPlanConfiguration.dll</HintPath>
+    </Reference>
+    <Reference Include="TmctlAPINet">
+      <HintPath>..\..\HUWEI_COC_Test20200606\HUWEI_COC_Test\bin\Debug\TmctlAPINet.dll</HintPath>
+    </Reference>
+    <Reference Include="WeifenLuo.WinFormsUI.Docking, Version=2.9.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>C:\Users\Administrator\Desktop\AlderTestPlatform\AlderTestPlatform\AlderTestPlatform\bin\Debug\WeifenLuo.WinFormsUI.Docking.dll</HintPath>
+    </Reference>
+    <Reference Include="WeifenLuo.WinFormsUI.Docking.ThemeVS2015">
+      <HintPath>C:\Users\Administrator\Desktop\AlderTestPlatform\AlderTestPlatform\AlderTestPlatform\bin\Debug\WeifenLuo.WinFormsUI.Docking.ThemeVS2015.dll</HintPath>
+    </Reference>
+    <Reference Include="ZedGraph, Version=5.1.5.28844, Culture=neutral, PublicKeyToken=02a83cbd123fcd60, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>bin\Debug\ZedGraph.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="AlgorithmOfflineTool\FrmOfflineCal.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="AlgorithmOfflineTool\FrmOfflineCal.Designer.cs">
+      <DependentUpon>FrmOfflineCal.cs</DependentUpon>
+    </Compile>
+    <Compile Include="AlgorithmOfflineTool\RecalculateTool.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="AlgorithmOfflineTool\RecalculateTool.Designer.cs">
+      <DependentUpon>RecalculateTool.cs</DependentUpon>
+    </Compile>
+    <Compile Include="LMT\AutoLoadRecipe.cs" />
+    <Compile Include="LMT\cLMTWebApi.cs" />
+    <Compile Include="FrmWafflePackParameters.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="FrmWafflePackParameters.Designer.cs">
+      <DependentUpon>FrmWafflePackParameters.cs</DependentUpon>
+    </Compile>
+    <Compile Include="FrmFishboneParameters.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="FrmFishboneParameters.Designer.cs">
+      <DependentUpon>FrmFishboneParameters.cs</DependentUpon>
+    </Compile>
+    <Compile Include="FrmRepeatLoad.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="FrmRepeatLoad.Designer.cs">
+      <DependentUpon>FrmRepeatLoad.cs</DependentUpon>
+    </Compile>
+    <Compile Include="LMT\UserAccessManagement.cs" />
+    <Compile Include="ManualForm\FrmClearStage.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="ManualForm\FrmClearStage.Designer.cs">
+      <DependentUpon>FrmClearStage.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Parameter\InputWaffleName.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Parameter\InputWaffleName.Designer.cs">
+      <DependentUpon>InputWaffleName.cs</DependentUpon>
+    </Compile>
+    <Compile Include="UCContorls\CustomToolTip.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="LMT\cLMTDSXml.cs" />
+    <Compile Include="DataBase\MySqlHelper.cs" />
+    <Compile Include="DataBase\TestData.cs" />
+    <Compile Include="DataBase\UnloadFishBoneInfo.cs" />
+    <Compile Include="FixtureLoadData.cs" />
+    <Compile Include="MultiLanguage\MultiLanguageHelper.cs" />
+    <Compile Include="MultiLanguage\MultiLanguangeButtonText.cs" />
+    <Compile Include="MultiLanguage\MyMessageBox.cs" />
+    <Compile Include="Parameter\InputTextForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Parameter\InputTextForm.Designer.cs">
+      <DependentUpon>InputTextForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Parameter\TemperatureDisplay.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Parameter\TemperatureDisplay.Designer.cs">
+      <DependentUpon>TemperatureDisplay.cs</DependentUpon>
+    </Compile>
+    <Compile Include="FrmSheetOver.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="FrmSheetOver.Designer.cs">
+      <DependentUpon>FrmSheetOver.cs</DependentUpon>
+    </Compile>
+    <Compile Include="UCContorls\ucScrewStatusMointor.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UCContorls\ucScrewStatusMointor.Designer.cs">
+      <DependentUpon>ucScrewStatusMointor.cs</DependentUpon>
+    </Compile>
+    <Compile Include="ucCTAnalysis.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="ucCTAnalysis.Designer.cs">
+      <DependentUpon>ucCTAnalysis.cs</DependentUpon>
+    </Compile>
+    <Compile Include="UCContorls\UcFinshBone.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UCContorls\UcFinshBone.Designer.cs">
+      <DependentUpon>UcFinshBone.cs</DependentUpon>
+    </Compile>
+    <Compile Include="其他仪表通讯\CanIO.cs" />
+    <Compile Include="其他仪表通讯\HLG2.cs" />
+    <Compile Include="其他仪表通讯\Honywell.cs" />
+    <Compile Include="ManualForm\MatrixSwitchConfig.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="ManualForm\MatrixSwitchConfig.designer.cs">
+      <DependentUpon>MatrixSwitchConfig.cs</DependentUpon>
+    </Compile>
+    <Compile Include="ManualForm\倒计时界面.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="ManualForm\倒计时界面.designer.cs">
+      <DependentUpon>倒计时界面.cs</DependentUpon>
+    </Compile>
+    <Compile Include="MultiLanguage.cs" />
+    <Compile Include="Properties\Resources1.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Resources.resx</DependentUpon>
+    </Compile>
+    <Compile Include="SubForm\FrmCapacityInfor.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="SubForm\FrmCapacityInfor.Designer.cs">
+      <DependentUpon>FrmCapacityInfor.cs</DependentUpon>
+    </Compile>
+    <Compile Include="SubForm\FrmFixtureInfo.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="SubForm\FrmFixtureInfo.Designer.cs">
+      <DependentUpon>FrmFixtureInfo.cs</DependentUpon>
+    </Compile>
+    <Compile Include="SubForm\FrmMain.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="SubForm\FrmMain.Designer.cs">
+      <DependentUpon>FrmMain.cs</DependentUpon>
+    </Compile>
+    <Compile Include="SubForm\FrmMonitor.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="SubForm\FrmMonitor.Designer.cs">
+      <DependentUpon>FrmMonitor.cs</DependentUpon>
+    </Compile>
+    <Compile Include="SubForm\FrmMsg.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="SubForm\FrmMsg.Designer.cs">
+      <DependentUpon>FrmMsg.cs</DependentUpon>
+    </Compile>
+    <Compile Include="SubForm\FrmProduct.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="SubForm\FrmProduct.Designer.cs">
+      <DependentUpon>FrmProduct.cs</DependentUpon>
+    </Compile>
+    <Compile Include="SubForm\FrmStorage.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="SubForm\FrmStorage.Designer.cs">
+      <DependentUpon>FrmStorage.cs</DependentUpon>
+    </Compile>
+    <Compile Include="UCContorls\ucFixInfor.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UCContorls\ucFixInfor.Designer.cs">
+      <DependentUpon>ucFixInfor.cs</DependentUpon>
+    </Compile>
+    <Compile Include="UCContorls\ucGelPake.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UCContorls\ucGelPake.Designer.cs">
+      <DependentUpon>ucGelPake.cs</DependentUpon>
+    </Compile>
+    <Compile Include="UCContorls\MatrixSwitch.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UCContorls\MatrixSwitch.Designer.cs">
+      <DependentUpon>MatrixSwitch.cs</DependentUpon>
+    </Compile>
+    <Compile Include="全局补偿参数设定.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="全局补偿参数设定.Designer.cs">
+      <DependentUpon>全局补偿参数设定.cs</DependentUpon>
+    </Compile>
+    <Compile Include="其他仪表通讯\JIALILightControl.cs" />
+    <Compile Include="其他仪表通讯\MatrixSwitch.cs" />
+    <Compile Include="其他仪表通讯\ModbusClient_Tcp.cs" />
+    <Compile Include="其他仪表通讯\ScrewDriver_CH100.cs" />
+    <Compile Include="收纳配置\ucAllSheet.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="收纳配置\ucAllSheet.Designer.cs">
+      <DependentUpon>ucAllSheet.cs</DependentUpon>
+    </Compile>
+    <Compile Include="收纳配置\ucNGSheetSetting.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="收纳配置\ucNGSheetSetting.Designer.cs">
+      <DependentUpon>ucNGSheetSetting.cs</DependentUpon>
+    </Compile>
+    <Compile Include="收纳配置\ucSheetNew.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="收纳配置\ucSheetNew.Designer.cs">
+      <DependentUpon>ucSheetNew.cs</DependentUpon>
+    </Compile>
+    <Compile Include="数据展示\AlarmInfo.cs" />
+    <Compile Include="数据展示\FrmAllDataDgv.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="数据展示\FrmAllDataDgv.Designer.cs">
+      <DependentUpon>FrmAllDataDgv.cs</DependentUpon>
+    </Compile>
+    <Compile Include="数据展示\FrmEA _Right3.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="数据展示\FrmEA _Right3.Designer.cs">
+      <DependentUpon>FrmEA _Right3.cs</DependentUpon>
+    </Compile>
+    <Compile Include="数据展示\FrmEA _Right2.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="数据展示\FrmEA _Right2.Designer.cs">
+      <DependentUpon>FrmEA _Right2.cs</DependentUpon>
+    </Compile>
+    <Compile Include="数据展示\FrmEA _Right.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="数据展示\FrmEA _Right.Designer.cs">
+      <DependentUpon>FrmEA _Right.cs</DependentUpon>
+    </Compile>
+    <Compile Include="数据展示\FrmEA_Left3.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="数据展示\FrmEA_Left3.Designer.cs">
+      <DependentUpon>FrmEA_Left3.cs</DependentUpon>
+    </Compile>
+    <Compile Include="数据展示\FrmEA_Left2.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="数据展示\FrmEA_Left2.Designer.cs">
+      <DependentUpon>FrmEA_Left2.cs</DependentUpon>
+    </Compile>
+    <Compile Include="数据展示\FrmFFH_Left.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="数据展示\FrmFFH_Left.Designer.cs">
+      <DependentUpon>FrmFFH_Left.cs</DependentUpon>
+    </Compile>
+    <Compile Include="数据展示\FrmFFV.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="数据展示\FrmFFV.Designer.cs">
+      <DependentUpon>FrmFFV.cs</DependentUpon>
+    </Compile>
+    <Compile Include="数据展示\FrmFFV_Left.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="数据展示\FrmFFV_Left.Designer.cs">
+      <DependentUpon>FrmFFV_Left.cs</DependentUpon>
+    </Compile>
+    <Compile Include="数据展示\FrmLIVBIL_Left4.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="数据展示\FrmLIVBIL_Left4.Designer.cs">
+      <DependentUpon>FrmLIVBIL_Left4.cs</DependentUpon>
+    </Compile>
+    <Compile Include="数据展示\FrmLIVBIL_Left3.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="数据展示\FrmLIVBIL_Left3.Designer.cs">
+      <DependentUpon>FrmLIVBIL_Left3.cs</DependentUpon>
+    </Compile>
+    <Compile Include="数据展示\FrmLIVBIL_Left2.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="数据展示\FrmLIVBIL_Left2.Designer.cs">
+      <DependentUpon>FrmLIVBIL_Left2.cs</DependentUpon>
+    </Compile>
+    <Compile Include="数据展示\FrmLIVBIL_Left.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="数据展示\FrmLIVBIL_Left.Designer.cs">
+      <DependentUpon>FrmLIVBIL_Left.cs</DependentUpon>
+    </Compile>
+    <Compile Include="数据展示\FrmLIVBIL_Right4.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="数据展示\FrmLIVBIL_Right4.Designer.cs">
+      <DependentUpon>FrmLIVBIL_Right4.cs</DependentUpon>
+    </Compile>
+    <Compile Include="数据展示\FrmLIVBIL_Right3.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="数据展示\FrmLIVBIL_Right3.Designer.cs">
+      <DependentUpon>FrmLIVBIL_Right3.cs</DependentUpon>
+    </Compile>
+    <Compile Include="数据展示\FrmLIVBIL_Right2.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="数据展示\FrmLIVBIL_Right2.Designer.cs">
+      <DependentUpon>FrmLIVBIL_Right2.cs</DependentUpon>
+    </Compile>
+    <Compile Include="数据展示\FrmLIVBIL_Right.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="数据展示\FrmLIVBIL_Right.Designer.cs">
+      <DependentUpon>FrmLIVBIL_Right.cs</DependentUpon>
+    </Compile>
+    <Compile Include="数据展示\FrmFFH.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="数据展示\FrmFFH.Designer.cs">
+      <DependentUpon>FrmFFH.cs</DependentUpon>
+    </Compile>
+    <Compile Include="数据展示\FrmLIV_Left4.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="数据展示\FrmLIV_Left4.Designer.cs">
+      <DependentUpon>FrmLIV_Left4.cs</DependentUpon>
+    </Compile>
+    <Compile Include="数据展示\FrmLIV_Left3.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="数据展示\FrmLIV_Left3.Designer.cs">
+      <DependentUpon>FrmLIV_Left3.cs</DependentUpon>
+    </Compile>
+    <Compile Include="数据展示\FrmLIV_Left2.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="数据展示\FrmLIV_Left2.Designer.cs">
+      <DependentUpon>FrmLIV_Left2.cs</DependentUpon>
+    </Compile>
+    <Compile Include="数据展示\FrmLIV_Right4.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="数据展示\FrmLIV_Right4.Designer.cs">
+      <DependentUpon>FrmLIV_Right4.cs</DependentUpon>
+    </Compile>
+    <Compile Include="数据展示\FrmLIV_Right3.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="数据展示\FrmLIV_Right3.Designer.cs">
+      <DependentUpon>FrmLIV_Right3.cs</DependentUpon>
+    </Compile>
+    <Compile Include="数据展示\FrmLIV_Right2.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="数据展示\FrmLIV_Right2.Designer.cs">
+      <DependentUpon>FrmLIV_Right2.cs</DependentUpon>
+    </Compile>
+    <Compile Include="数据展示\FrmLIV_Right.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="数据展示\FrmLIV_Right.Designer.cs">
+      <DependentUpon>FrmLIV_Right.cs</DependentUpon>
+    </Compile>
+    <Compile Include="数据展示\FrmOSA_Left1.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="数据展示\FrmOSA_Left1.Designer.cs">
+      <DependentUpon>FrmOSA_Left1.cs</DependentUpon>
+    </Compile>
+    <Compile Include="数据展示\FrmOSA_Left2.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="数据展示\FrmOSA_Left2.Designer.cs">
+      <DependentUpon>FrmOSA_Left2.cs</DependentUpon>
+    </Compile>
+    <Compile Include="数据展示\FrmOSA_Left3.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="数据展示\FrmOSA_Left3.Designer.cs">
+      <DependentUpon>FrmOSA_Left3.cs</DependentUpon>
+    </Compile>
+    <Compile Include="数据展示\FrmOSA_Left4.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="数据展示\FrmOSA_Left4.Designer.cs">
+      <DependentUpon>FrmOSA_Left4.cs</DependentUpon>
+    </Compile>
+    <Compile Include="数据展示\FrmOSA_Left5.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="数据展示\FrmOSA_Left5.Designer.cs">
+      <DependentUpon>FrmOSA_Left5.cs</DependentUpon>
+    </Compile>
+    <Compile Include="数据展示\FrmOSA_Right2.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="数据展示\FrmOSA_Right2.Designer.cs">
+      <DependentUpon>FrmOSA_Right2.cs</DependentUpon>
+    </Compile>
+    <Compile Include="数据展示\FrmOSA_Right1.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="数据展示\FrmOSA_Right1.Designer.cs">
+      <DependentUpon>FrmOSA_Right1.cs</DependentUpon>
+    </Compile>
+    <Compile Include="数据展示\FrmOSA_Right3.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="数据展示\FrmOSA_Right3.Designer.cs">
+      <DependentUpon>FrmOSA_Right3.cs</DependentUpon>
+    </Compile>
+    <Compile Include="数据展示\FrmOSA_Right4.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="数据展示\FrmOSA_Right4.Designer.cs">
+      <DependentUpon>FrmOSA_Right4.cs</DependentUpon>
+    </Compile>
+    <Compile Include="数据展示\FrmOSA_Right5.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="数据展示\FrmOSA_Right5.Designer.cs">
+      <DependentUpon>FrmOSA_Right5.cs</DependentUpon>
+    </Compile>
+    <Compile Include="数据展示\FrmLeftTestDgv.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="数据展示\FrmLeftTestDgv.Designer.cs">
+      <DependentUpon>FrmLeftTestDgv.cs</DependentUpon>
+    </Compile>
+    <Compile Include="数据展示\FrmRightTestDgv.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="数据展示\FrmRightTestDgv.Designer.cs">
+      <DependentUpon>FrmRightTestDgv.cs</DependentUpon>
+    </Compile>
+    <Compile Include="数据展示\FrmDataShowTotoalDgv.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="数据展示\FrmDataShowTotoalDgv.Designer.cs">
+      <DependentUpon>FrmDataShowTotoalDgv.cs</DependentUpon>
+    </Compile>
+    <Compile Include="其他仪表通讯\ModbusClient.cs" />
+    <Compile Include="数据展示\FrmAlarm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="数据展示\FrmAlarm.Designer.cs">
+      <DependentUpon>FrmAlarm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="UCContorls\ucAutoDeltectHeight.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UCContorls\ucAutoDeltectHeight.Designer.cs">
+      <DependentUpon>ucAutoDeltectHeight.cs</DependentUpon>
+    </Compile>
+    <Compile Include="数据展示\FrmEA_Left.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="数据展示\FrmEA_Left.Designer.cs">
+      <DependentUpon>FrmEA_Left.cs</DependentUpon>
+    </Compile>
+    <Compile Include="FrmSelizeConfig.cs" />
+    <Compile Include="数据展示\FrmSOA_Left3.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="数据展示\FrmSOA_Left3.Designer.cs">
+      <DependentUpon>FrmSOA_Left3.cs</DependentUpon>
+    </Compile>
+    <Compile Include="数据展示\FrmSOA_Left2.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="数据展示\FrmSOA_Left2.Designer.cs">
+      <DependentUpon>FrmSOA_Left2.cs</DependentUpon>
+    </Compile>
+    <Compile Include="数据展示\FrmSOA_Right3.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="数据展示\FrmSOA_Right3.Designer.cs">
+      <DependentUpon>FrmSOA_Right3.cs</DependentUpon>
+    </Compile>
+    <Compile Include="数据展示\FrmSOA_Right2.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="数据展示\FrmSOA_Right2.Designer.cs">
+      <DependentUpon>FrmSOA_Right2.cs</DependentUpon>
+    </Compile>
+    <Compile Include="数据展示\FrmSOA_Right.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="数据展示\FrmSOA_Right.Designer.cs">
+      <DependentUpon>FrmSOA_Right.cs</DependentUpon>
+    </Compile>
+    <Compile Include="数据展示\FrmSOA_Left.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="数据展示\FrmSOA_Left.Designer.cs">
+      <DependentUpon>FrmSOA_Left.cs</DependentUpon>
+    </Compile>
+    <Compile Include="LoadMultipleBar.cs" />
+    <Compile Include="其他仪表通讯\Pr3008.cs" />
+    <Compile Include="数据展示\RDFrmDataShow.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="数据展示\RDFrmDataShow.Designer.cs">
+      <DependentUpon>RDFrmDataShow.cs</DependentUpon>
+    </Compile>
+    <Compile Include="数据展示\RunLogQury.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="数据展示\RunLogQury.Designer.cs">
+      <DependentUpon>RunLogQury.cs</DependentUpon>
+    </Compile>
+    <Compile Include="其他仪表通讯\CoolLensLight.cs" />
+    <Compile Include="Parameter\HardWareCountInfor.cs" />
+    <Compile Include="DbHelperOracle.cs" />
+    <Compile Include="Zip\UnZipClass.cs" />
+    <Compile Include="Zip\ZipClass .cs" />
+    <Compile Include="主界面\Processbar.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="主界面\Processbar.Designer.cs">
+      <DependentUpon>Processbar.cs</DependentUpon>
+    </Compile>
+    <Compile Include="主界面\ucProductionCount.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="主界面\ucProductionCount.Designer.cs">
+      <DependentUpon>ucProductionCount.cs</DependentUpon>
+    </Compile>
+    <Compile Include="其他仪表通讯\CY_803.cs" />
+    <Compile Include="其他仪表通讯\ILightController.cs" />
+    <Compile Include="其他仪表通讯\IShaftCard.cs" />
+    <Compile Include="其他仪表通讯\SMC_304.cs" />
+    <Compile Include="收纳配置\cRank_SheetSetting.cs" />
+    <Compile Include="收纳配置\SheetRank.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="收纳配置\SheetRank.Designer.cs">
+      <DependentUpon>SheetRank.cs</DependentUpon>
+    </Compile>
+    <Compile Include="收纳配置\ucSheetSetting.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="收纳配置\ucSheetSetting.Designer.cs">
+      <DependentUpon>ucSheetSetting.cs</DependentUpon>
+    </Compile>
+    <Compile Include="数据展示\FrmLIV_Left.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="数据展示\FrmLIV_Left.Designer.cs">
+      <DependentUpon>FrmLIV_Left.cs</DependentUpon>
+    </Compile>
+    <Compile Include="数据展示\收纳区报警提示.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="数据展示\收纳区报警提示.Designer.cs">
+      <DependentUpon>收纳区报警提示.cs</DependentUpon>
+    </Compile>
+    <Compile Include="数据展示\蓝膜报警提示.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="数据展示\蓝膜报警提示.Designer.cs">
+      <DependentUpon>蓝膜报警提示.cs</DependentUpon>
+    </Compile>
+    <Compile Include="测试条件设定\IfSweep2.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="测试条件设定\IfSweep2.Designer.cs">
+      <DependentUpon>IfSweep2.cs</DependentUpon>
+    </Compile>
+    <Compile Include="测试条件设定\IfSweepDFB.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="测试条件设定\IfSweepDFB.Designer.cs">
+      <DependentUpon>IfSweepDFB.cs</DependentUpon>
+    </Compile>
+    <Compile Include="测试条件设定\LIVForRaman.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="测试条件设定\LIVForRaman.Designer.cs">
+      <DependentUpon>LIVForRaman.cs</DependentUpon>
+    </Compile>
+    <Compile Include="测试条件设定\LMTVrLD.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="测试条件设定\LMTVrLD.Designer.cs">
+      <DependentUpon>LMTVrLD.cs</DependentUpon>
+    </Compile>
+    <Compile Include="测试条件设定\MeasurentChoseDFB.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="测试条件设定\MeasurentChoseDFB.Designer.cs">
+      <DependentUpon>MeasurentChoseDFB.cs</DependentUpon>
+    </Compile>
+    <Compile Include="测试条件设定\MPDIV.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="测试条件设定\MPDIV.Designer.cs">
+      <DependentUpon>MPDIV.cs</DependentUpon>
+    </Compile>
+    <Compile Include="测试条件设定\OSAForRaman.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="测试条件设定\OSAForRaman.Designer.cs">
+      <DependentUpon>OSAForRaman.cs</DependentUpon>
+    </Compile>
+    <Compile Include="测试条件设定\ProbeBindingModel.cs" />
+    <Compile Include="测试条件设定\SpectrumDFB.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="测试条件设定\SpectrumDFB.Designer.cs">
+      <DependentUpon>SpectrumDFB.cs</DependentUpon>
+    </Compile>
+    <Compile Include="测试条件设定\VfSweepParameter.cs" />
+    <Compile Include="测试条件设定\Volt Sweep.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="测试条件设定\Volt Sweep.Designer.cs">
+      <DependentUpon>Volt Sweep.cs</DependentUpon>
+    </Compile>
+    <Compile Include="测试条件设定\WstProbeBinding.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="测试条件设定\WstProbeBinding.designer.cs">
+      <DependentUpon>WstProbeBinding.cs</DependentUpon>
+    </Compile>
+    <Compile Include="测试条件设定\EAIR.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="测试条件设定\EAIR.designer.cs">
+      <DependentUpon>EAIR.cs</DependentUpon>
+    </Compile>
+    <Compile Include="测试条件设定\EARoFix.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="测试条件设定\EARoFix.designer.cs">
+      <DependentUpon>EARoFix.cs</DependentUpon>
+    </Compile>
+    <Compile Include="测试条件设定\EARS.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="测试条件设定\EARS.designer.cs">
+      <DependentUpon>EARS.cs</DependentUpon>
+    </Compile>
+    <Compile Include="测试条件设定\EARSParas.cs" />
+    <Compile Include="测试条件设定\EASweepGraphParameter.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="测试条件设定\EASweepGraphParameter.Designer.cs">
+      <DependentUpon>EASweepGraphParameter.cs</DependentUpon>
+    </Compile>
+    <Compile Include="测试条件设定\IfSweepGraphParameter.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="测试条件设定\IfSweepGraphParameter.Designer.cs">
+      <DependentUpon>IfSweepGraphParameter.cs</DependentUpon>
+    </Compile>
+    <Compile Include="测试条件设定\EASweep.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="测试条件设定\EASweep.Designer.cs">
+      <DependentUpon>EASweep.cs</DependentUpon>
+    </Compile>
+    <Compile Include="测试条件设定\EASweepParameter.cs" />
+    <Compile Include="测试条件设定\SweepGraphModel.cs" />
+    <Compile Include="测试条件设定\IfSweepAverage.cs" />
+    <Compile Include="测试条件设定\EASweepSoomth.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="测试条件设定\EASweepSoomth.Designer.cs">
+      <DependentUpon>EASweepSoomth.cs</DependentUpon>
+    </Compile>
+    <Compile Include="测试条件设定\IfSweepSoomth.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="测试条件设定\IfSweepSoomth.Designer.cs">
+      <DependentUpon>IfSweepSoomth.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Parameter\FrmPowerDetectCaliration.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Parameter\FrmPowerDetectCaliration.Designer.cs">
+      <DependentUpon>FrmPowerDetectCaliration.cs</DependentUpon>
+    </Compile>
+    <Compile Include="收纳配置\收纳配置.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="收纳配置\收纳配置.Designer.cs">
+      <DependentUpon>收纳配置.cs</DependentUpon>
+    </Compile>
+    <Compile Include="测试条件设定\SOASweep.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="测试条件设定\SOASweep.Designer.cs">
+      <DependentUpon>SOASweep.cs</DependentUpon>
+    </Compile>
+    <Compile Include="测试条件设定\SOASweepParameter.cs" />
+    <Compile Include="测试条件设定\FFTSweep.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="测试条件设定\FFTSweep.Designer.cs">
+      <DependentUpon>FFTSweep.cs</DependentUpon>
+    </Compile>
+    <Compile Include="测试条件设定\FFPSweepParameter.cs" />
+    <Compile Include="测试条件设定\TestPlanParmeter.cs" />
+    <Compile Include="测试条件设定\IrLDParamter.cs" />
+    <Compile Include="测试条件设定\IrLD.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="测试条件设定\IrLD.Designer.cs">
+      <DependentUpon>IrLD.cs</DependentUpon>
+    </Compile>
+    <Compile Include="测试条件设定\MeasSequenceParameter.cs" />
+    <Compile Include="测试条件设定\MeasurentChose.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="测试条件设定\MeasurentChose.Designer.cs">
+      <DependentUpon>MeasurentChose.cs</DependentUpon>
+    </Compile>
+    <Compile Include="测试条件设定\SpectrumParameterWide.cs" />
+    <Compile Include="测试条件设定\SpectrumWideSpan.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="测试条件设定\SpectrumWideSpan.Designer.cs">
+      <DependentUpon>SpectrumWideSpan.cs</DependentUpon>
+    </Compile>
+    <Compile Include="测试条件设定\VfLD.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="测试条件设定\VfLD.Designer.cs">
+      <DependentUpon>VfLD.cs</DependentUpon>
+    </Compile>
+    <Compile Include="测试条件设定\IfSweepParmater.cs" />
+    <Compile Include="测试条件设定\IfSweep.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="测试条件设定\IfSweep.Designer.cs">
+      <DependentUpon>IfSweep.cs</DependentUpon>
+    </Compile>
+    <Compile Include="ManualForm\单元操作.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="ManualForm\单元操作.Designer.cs">
+      <DependentUpon>单元操作.cs</DependentUpon>
+    </Compile>
+    <Compile Include="测试条件设定\测试条件设定界面DFB.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="测试条件设定\测试条件设定界面DFB.Designer.cs">
+      <DependentUpon>测试条件设定界面DFB.cs</DependentUpon>
+    </Compile>
+    <Compile Include="测试条件设定\测试条件设定界面.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="测试条件设定\测试条件设定界面.Designer.cs">
+      <DependentUpon>测试条件设定界面.cs</DependentUpon>
+    </Compile>
+    <Compile Include="离线软件\DataShow.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="离线软件\DataShow.designer.cs">
+      <DependentUpon>DataShow.cs</DependentUpon>
+    </Compile>
+    <Compile Include="离线软件\OutputCSV.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="离线软件\OutputCSV.designer.cs">
+      <DependentUpon>OutputCSV.cs</DependentUpon>
+    </Compile>
+    <Compile Include="离线软件\实测曲线CSV格式文件输出.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="离线软件\实测曲线CSV格式文件输出.designer.cs">
+      <DependentUpon>实测曲线CSV格式文件输出.cs</DependentUpon>
+    </Compile>
+    <Compile Include="离线软件\实测曲线显示选择.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="离线软件\实测曲线显示选择.designer.cs">
+      <DependentUpon>实测曲线显示选择.cs</DependentUpon>
+    </Compile>
+    <Compile Include="算法\Algorithm_New.cs" />
+    <Compile Include="主界面\BaseFrom.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="主界面\BaseFrom.Designer.cs">
+      <DependentUpon>BaseFrom.cs</DependentUpon>
+    </Compile>
+    <Compile Include="光谱仪\AQ6370.cs" />
+    <Compile Include="光谱仪\AQ6370_Socket.cs" />
+    <Compile Include="光谱仪\MS9740A.cs" />
+    <Compile Include="光谱仪\IOSA.cs" />
+    <Compile Include="数据展示\FrmDataShow.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="数据展示\FrmDataShow.Designer.cs">
+      <DependentUpon>FrmDataShow.cs</DependentUpon>
+    </Compile>
+    <Compile Include="IniFiles.cs" />
+    <Compile Include="LMT\FrmSelectLoadType.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="LMT\FrmSelectLoadType.Designer.cs">
+      <DependentUpon>FrmSelectLoadType.cs</DependentUpon>
+    </Compile>
+    <Compile Include="算法\RoboAssemblyCaculate.cs" />
+    <Compile Include="测试条件设定\Spectrum.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="测试条件设定\Spectrum.Designer.cs">
+      <DependentUpon>Spectrum.cs</DependentUpon>
+    </Compile>
+    <Compile Include="测试条件设定\SpectrumParameter.cs" />
+    <Compile Include="网络通讯\SocketSevre.cs" />
+    <Compile Include="Parameter\FixPosition.cs" />
+    <Compile Include="数据展示\cPartInformation.cs" />
+    <Compile Include="网络通讯\SocketClient.cs" />
+    <Compile Include="其他仪表通讯\cMovetemControl.cs" />
+    <Compile Include="ManualForm\FrmLensAdjust.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="ManualForm\FrmLensAdjust.Designer.cs">
+      <DependentUpon>FrmLensAdjust.cs</DependentUpon>
+    </Compile>
+    <Compile Include="ManualForm\FrmAdjustToolAAngle.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="ManualForm\FrmAdjustToolAAngle.Designer.cs">
+      <DependentUpon>FrmAdjustToolAAngle.cs</DependentUpon>
+    </Compile>
+    <Compile Include="ManualForm\FrmIO.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="ManualForm\FrmIO.Designer.cs">
+      <DependentUpon>FrmIO.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Parameter\frmSetting.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Parameter\frmSetting.Designer.cs">
+      <DependentUpon>frmSetting.cs</DependentUpon>
+    </Compile>
+    <Compile Include="其他仪表通讯\cLightController.cs" />
+    <Compile Include="其他仪表通讯\TCM1031.cs" />
+    <Compile Include="UCContorls\ucChart.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UCContorls\ucChart.Designer.cs">
+      <DependentUpon>ucChart.cs</DependentUpon>
+    </Compile>
+    <Compile Include="UCContorls\ucLight.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="UCContorls\ucLight.Designer.cs">
+      <DependentUpon>ucLight.cs</DependentUpon>
+    </Compile>
+    <Compile Include="WorkFlow.cs" />
+    <Compile Include="ManualForm\光源控制器.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="ManualForm\光源控制器.Designer.cs">
+      <DependentUpon>光源控制器.cs</DependentUpon>
+    </Compile>
+    <Compile Include="ManualForm\温度控制器.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="ManualForm\温度控制器.Designer.cs">
+      <DependentUpon>温度控制器.cs</DependentUpon>
+    </Compile>
+    <Compile Include="ManualForm\手动操作.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="ManualForm\手动操作.Designer.cs">
+      <DependentUpon>手动操作.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Parameter\产品配置.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Parameter\产品配置.Designer.cs">
+      <DependentUpon>产品配置.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Parameter\ProducConfiguration.cs" />
+    <Compile Include="Parameter\FrmSystemConfiguration.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Parameter\FrmSystemConfiguration.Designer.cs">
+      <DependentUpon>FrmSystemConfiguration.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Parameter\EquipmentSetting.cs" />
+    <Compile Include="主界面\Form1.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="主界面\Form1.Designer.cs">
+      <DependentUpon>Form1.cs</DependentUpon>
+    </Compile>
+    <Compile Include="GlobalTool.cs" />
+    <Compile Include="Parameter\LIV_Profile_Paramter.cs" />
+    <Compile Include="Program.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Log\ucLog.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Log\ucLog.Designer.cs">
+      <DependentUpon>ucLog.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Parameter\SystemConfiguration.cs" />
+    <Compile Include="Parameter\机台轴等待位置配置.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Parameter\机台轴等待位置配置.Designer.cs">
+      <DependentUpon>机台轴等待位置配置.cs</DependentUpon>
+    </Compile>
+    <EmbeddedResource Include="AlgorithmOfflineTool\FrmOfflineCal.resx">
+      <DependentUpon>FrmOfflineCal.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="AlgorithmOfflineTool\RecalculateTool.resx">
+      <DependentUpon>RecalculateTool.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="FrmFishboneParameters.en.resx">
+      <DependentUpon>FrmFishboneParameters.cs</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="FrmFishboneParameters.resx">
+      <DependentUpon>FrmFishboneParameters.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="FrmRepeatLoad.resx">
+      <DependentUpon>FrmRepeatLoad.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="FrmWafflePackParameters.en.resx">
+      <DependentUpon>FrmWafflePackParameters.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="FrmWafflePackParameters.resx">
+      <DependentUpon>FrmWafflePackParameters.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="ManualForm\FrmClearStage.resx">
+      <DependentUpon>FrmClearStage.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="ManualForm\单元操作.en.resx">
+      <DependentUpon>单元操作.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="ManualForm\手动操作.byn.resx">
+      <DependentUpon>手动操作.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="ManualForm\手动操作.en.resx">
+      <DependentUpon>手动操作.cs</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="ManualForm\手动操作.id-ID.resx">
+      <DependentUpon>手动操作.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Parameter\FrmSystemConfiguration.en.resx">
+      <DependentUpon>FrmSystemConfiguration.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Parameter\InputTextForm.resx">
+      <DependentUpon>InputTextForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Parameter\InputWaffleName.resx">
+      <DependentUpon>InputWaffleName.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Parameter\TemperatureDisplay.resx">
+      <DependentUpon>TemperatureDisplay.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Parameter\机台轴等待位置配置.en.resx">
+      <DependentUpon>机台轴等待位置配置.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="SubForm\FrmMain.byn.resx">
+      <DependentUpon>FrmMain.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="FrmSheetOver.resx">
+      <DependentUpon>FrmSheetOver.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="ManualForm\FrmIO.en.resx">
+      <DependentUpon>FrmIO.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="ManualForm\MatrixSwitchConfig.en.resx">
+      <DependentUpon>MatrixSwitchConfig.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="ManualForm\MatrixSwitchConfig.resx">
+      <DependentUpon>MatrixSwitchConfig.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="ManualForm\倒计时界面.resx">
+      <DependentUpon>倒计时界面.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Parameter\产品配置.en.resx">
+      <DependentUpon>产品配置.cs</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="SubForm\FrmCapacityInfor.resx">
+      <DependentUpon>FrmCapacityInfor.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="SubForm\FrmFixtureInfo.resx">
+      <DependentUpon>FrmFixtureInfo.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="SubForm\FrmMain.en.resx">
+      <DependentUpon>FrmMain.cs</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="SubForm\FrmMain.resx">
+      <DependentUpon>FrmMain.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="SubForm\FrmMonitor.en.resx">
+      <DependentUpon>FrmMonitor.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="SubForm\FrmMonitor.resx">
+      <DependentUpon>FrmMonitor.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="SubForm\FrmMsg.en.resx">
+      <DependentUpon>FrmMsg.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="SubForm\FrmMsg.resx">
+      <DependentUpon>FrmMsg.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="SubForm\FrmProduct.en.resx">
+      <DependentUpon>FrmProduct.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="SubForm\FrmProduct.resx">
+      <DependentUpon>FrmProduct.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="SubForm\FrmStorage.en.resx">
+      <DependentUpon>FrmStorage.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="SubForm\FrmStorage.resx">
+      <DependentUpon>FrmStorage.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="UCContorls\ucFixInfor.resx">
+      <DependentUpon>ucFixInfor.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="UCContorls\ucGelPake.resx">
+      <DependentUpon>ucGelPake.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="UCContorls\MatrixSwitch.en.resx">
+      <DependentUpon>MatrixSwitch.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="UCContorls\MatrixSwitch.resx">
+      <DependentUpon>MatrixSwitch.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="UCContorls\ucScrewStatusMointor.resx">
+      <DependentUpon>ucScrewStatusMointor.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="ucCTAnalysis.resx">
+      <DependentUpon>ucCTAnalysis.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="UCContorls\UcFinshBone.resx">
+      <DependentUpon>UcFinshBone.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="主界面\Form1.en.resx">
+      <DependentUpon>Form1.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="主界面\ucProductionCount.en.resx">
+      <DependentUpon>ucProductionCount.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="全局补偿参数设定.en.resx">
+      <DependentUpon>全局补偿参数设定.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="全局补偿参数设定.resx">
+      <DependentUpon>全局补偿参数设定.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="收纳配置\ucAllSheet.resx">
+      <DependentUpon>ucAllSheet.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="收纳配置\ucNGSheetSetting.en.resx">
+      <DependentUpon>ucNGSheetSetting.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="收纳配置\ucNGSheetSetting.resx">
+      <DependentUpon>ucNGSheetSetting.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="收纳配置\ucSheetNew.en.resx">
+      <DependentUpon>ucSheetNew.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="收纳配置\ucSheetNew.resx">
+      <DependentUpon>ucSheetNew.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="收纳配置\ucSheetSetting.en.resx">
+      <DependentUpon>ucSheetSetting.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="收纳配置\收纳配置.en.resx">
+      <DependentUpon>收纳配置.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="数据展示\FrmAlarm.en.resx">
+      <DependentUpon>FrmAlarm.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="数据展示\FrmAllDataDgv.en.resx">
+      <DependentUpon>FrmAllDataDgv.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="数据展示\FrmAllDataDgv.resx">
+      <DependentUpon>FrmAllDataDgv.cs</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="数据展示\FrmDataShow.en.resx">
+      <DependentUpon>FrmDataShow.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="数据展示\FrmEA _Right3.resx">
+      <DependentUpon>FrmEA _Right3.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="数据展示\FrmEA _Right2.resx">
+      <DependentUpon>FrmEA _Right2.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="数据展示\FrmEA _Right.resx">
+      <DependentUpon>FrmEA _Right.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="数据展示\FrmEA_Left3.resx">
+      <DependentUpon>FrmEA_Left3.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="数据展示\FrmEA_Left2.resx">
+      <DependentUpon>FrmEA_Left2.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="数据展示\FrmFFH_Left.resx">
+      <DependentUpon>FrmFFH_Left.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="数据展示\FrmFFV.resx">
+      <DependentUpon>FrmFFV.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="数据展示\FrmFFV_Left.resx">
+      <DependentUpon>FrmFFV_Left.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="数据展示\FrmLIVBIL_Left4.resx">
+      <DependentUpon>FrmLIVBIL_Left4.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="数据展示\FrmLIVBIL_Left3.resx">
+      <DependentUpon>FrmLIVBIL_Left3.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="数据展示\FrmLIVBIL_Left2.resx">
+      <DependentUpon>FrmLIVBIL_Left2.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="数据展示\FrmLIVBIL_Left.resx">
+      <DependentUpon>FrmLIVBIL_Left.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="数据展示\FrmLIVBIL_Right4.resx">
+      <DependentUpon>FrmLIVBIL_Right4.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="数据展示\FrmLIVBIL_Right3.resx">
+      <DependentUpon>FrmLIVBIL_Right3.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="数据展示\FrmLIVBIL_Right2.resx">
+      <DependentUpon>FrmLIVBIL_Right2.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="数据展示\FrmLIVBIL_Right.resx">
+      <DependentUpon>FrmLIVBIL_Right.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="数据展示\FrmFFH.resx">
+      <DependentUpon>FrmFFH.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="数据展示\FrmLIV_Left4.resx">
+      <DependentUpon>FrmLIV_Left4.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="数据展示\FrmLIV_Left3.resx">
+      <DependentUpon>FrmLIV_Left3.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="数据展示\FrmLIV_Left2.resx">
+      <DependentUpon>FrmLIV_Left2.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="数据展示\FrmLIV_Right4.resx">
+      <DependentUpon>FrmLIV_Right4.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="数据展示\FrmLIV_Right3.resx">
+      <DependentUpon>FrmLIV_Right3.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="数据展示\FrmLIV_Right2.resx">
+      <DependentUpon>FrmLIV_Right2.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="数据展示\FrmLIV_Right.resx">
+      <DependentUpon>FrmLIV_Right.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="数据展示\FrmOSA_Left1.resx">
+      <DependentUpon>FrmOSA_Left1.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="数据展示\FrmOSA_Left2.resx">
+      <DependentUpon>FrmOSA_Left2.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="数据展示\FrmOSA_Left3.resx">
+      <DependentUpon>FrmOSA_Left3.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="数据展示\FrmOSA_Left4.resx">
+      <DependentUpon>FrmOSA_Left4.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="数据展示\FrmOSA_Left5.resx">
+      <DependentUpon>FrmOSA_Left5.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="数据展示\FrmOSA_Right2.resx">
+      <DependentUpon>FrmOSA_Right2.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="数据展示\FrmOSA_Right1.resx">
+      <DependentUpon>FrmOSA_Right1.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="数据展示\FrmOSA_Right3.resx">
+      <DependentUpon>FrmOSA_Right3.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="数据展示\FrmOSA_Right4.resx">
+      <DependentUpon>FrmOSA_Right4.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="数据展示\FrmOSA_Right5.resx">
+      <DependentUpon>FrmOSA_Right5.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="数据展示\FrmLeftTestDgv.resx">
+      <DependentUpon>FrmLeftTestDgv.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="数据展示\FrmRightTestDgv.resx">
+      <DependentUpon>FrmRightTestDgv.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="数据展示\FrmDataShowTotoalDgv.resx">
+      <DependentUpon>FrmDataShowTotoalDgv.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="数据展示\FrmAlarm.resx">
+      <DependentUpon>FrmAlarm.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="UCContorls\ucAutoDeltectHeight.resx">
+      <DependentUpon>ucAutoDeltectHeight.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="数据展示\FrmEA_Left.resx">
+      <DependentUpon>FrmEA_Left.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="数据展示\FrmSOA_Left3.resx">
+      <DependentUpon>FrmSOA_Left3.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="数据展示\FrmSOA_Left2.resx">
+      <DependentUpon>FrmSOA_Left2.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="数据展示\FrmSOA_Right3.resx">
+      <DependentUpon>FrmSOA_Right3.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="数据展示\FrmSOA_Right2.resx">
+      <DependentUpon>FrmSOA_Right2.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="数据展示\FrmSOA_Right.resx">
+      <DependentUpon>FrmSOA_Right.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="数据展示\FrmSOA_Left.resx">
+      <DependentUpon>FrmSOA_Left.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="数据展示\RDFrmDataShow.resx">
+      <DependentUpon>RDFrmDataShow.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="数据展示\RunLogQury.resx">
+      <DependentUpon>RunLogQury.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="主界面\Processbar.resx">
+      <DependentUpon>Processbar.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="主界面\ucProductionCount.resx">
+      <DependentUpon>ucProductionCount.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="收纳配置\SheetRank.resx">
+      <DependentUpon>SheetRank.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="收纳配置\ucSheetSetting.resx">
+      <DependentUpon>ucSheetSetting.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="数据展示\FrmLIV_Left.resx">
+      <DependentUpon>FrmLIV_Left.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="数据展示\收纳区报警提示.en.resx">
+      <DependentUpon>收纳区报警提示.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="数据展示\收纳区报警提示.resx">
+      <DependentUpon>收纳区报警提示.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="数据展示\蓝膜报警提示.en.resx">
+      <DependentUpon>蓝膜报警提示.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="数据展示\蓝膜报警提示.resx">
+      <DependentUpon>蓝膜报警提示.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="测试条件设定\EASweep.en.resx">
+      <DependentUpon>EASweep.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="测试条件设定\IfSweep.en.resx">
+      <DependentUpon>IfSweep.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="测试条件设定\IfSweep2.resx">
+      <DependentUpon>IfSweep2.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="测试条件设定\IfSweepDFB.en.resx">
+      <DependentUpon>IfSweepDFB.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="测试条件设定\IfSweepDFB.resx">
+      <DependentUpon>IfSweepDFB.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="测试条件设定\LIVForRaman.resx">
+      <DependentUpon>LIVForRaman.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="测试条件设定\LMTVrLD.resx">
+      <DependentUpon>LMTVrLD.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="测试条件设定\MeasurentChoseDFB.resx">
+      <DependentUpon>MeasurentChoseDFB.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="测试条件设定\MPDIV.resx">
+      <DependentUpon>MPDIV.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="测试条件设定\OSAForRaman.resx">
+      <DependentUpon>OSAForRaman.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="测试条件设定\SpectrumDFB.resx">
+      <DependentUpon>SpectrumDFB.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="测试条件设定\Volt Sweep.resx">
+      <DependentUpon>Volt Sweep.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="测试条件设定\WstProbeBinding.resx">
+      <DependentUpon>WstProbeBinding.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="测试条件设定\EAIR.resx">
+      <DependentUpon>EAIR.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="测试条件设定\EARoFix.resx">
+      <DependentUpon>EARoFix.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="测试条件设定\EARS.resx">
+      <DependentUpon>EARS.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="测试条件设定\EASweepGraphParameter.resx">
+      <DependentUpon>EASweepGraphParameter.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="测试条件设定\IfSweepGraphParameter.resx">
+      <DependentUpon>IfSweepGraphParameter.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="测试条件设定\EASweep.resx">
+      <DependentUpon>EASweep.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="测试条件设定\EASweepSoomth.resx">
+      <DependentUpon>EASweepSoomth.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="测试条件设定\IfSweepSoomth.resx">
+      <DependentUpon>IfSweepSoomth.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Parameter\FrmPowerDetectCaliration.resx">
+      <DependentUpon>FrmPowerDetectCaliration.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="收纳配置\收纳配置.resx">
+      <DependentUpon>收纳配置.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="测试条件设定\IrLD.resx">
+      <DependentUpon>IrLD.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="测试条件设定\MeasurentChose.resx">
+      <DependentUpon>MeasurentChose.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="测试条件设定\SOASweep.resx">
+      <DependentUpon>SOASweep.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="测试条件设定\FFTSweep.resx">
+      <DependentUpon>FFTSweep.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="测试条件设定\SpectrumWideSpan.resx">
+      <DependentUpon>SpectrumWideSpan.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="测试条件设定\VfLD.resx">
+      <DependentUpon>VfLD.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="测试条件设定\IfSweep.resx">
+      <DependentUpon>IfSweep.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="主界面\BaseFrom.resx">
+      <DependentUpon>BaseFrom.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="主界面\Form1.resx">
+      <DependentUpon>Form1.cs</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="ManualForm\单元操作.resx">
+      <DependentUpon>单元操作.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="数据展示\FrmDataShow.resx">
+      <DependentUpon>FrmDataShow.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="ManualForm\FrmLensAdjust.resx">
+      <DependentUpon>FrmLensAdjust.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="ManualForm\FrmAdjustToolAAngle.resx">
+      <DependentUpon>FrmAdjustToolAAngle.cs</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="ManualForm\FrmIO.resx">
+      <DependentUpon>FrmIO.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Parameter\frmSetting.resx">
+      <DependentUpon>frmSetting.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="UCContorls\ucChart.resx">
+      <DependentUpon>ucChart.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="UCContorls\ucLight.resx">
+      <DependentUpon>ucLight.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="ManualForm\光源控制器.resx">
+      <DependentUpon>光源控制器.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="ManualForm\温度控制器.resx">
+      <DependentUpon>温度控制器.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="ManualForm\手动操作.resx">
+      <DependentUpon>手动操作.cs</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Parameter\产品配置.resx">
+      <DependentUpon>产品配置.cs</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Parameter\FrmSystemConfiguration.resx">
+      <DependentUpon>FrmSystemConfiguration.cs</DependentUpon>
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Properties\Resources.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <SubType>Designer</SubType>
+      <LastGenOutput>Resources1.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Log\ucLog.resx">
+      <DependentUpon>ucLog.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Parameter\机台轴等待位置配置.resx">
+      <DependentUpon>机台轴等待位置配置.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="测试条件设定\Spectrum.resx">
+      <DependentUpon>Spectrum.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="测试条件设定\测试条件设定界面.en.resx">
+      <DependentUpon>测试条件设定界面.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="测试条件设定\测试条件设定界面DFB.resx">
+      <DependentUpon>测试条件设定界面DFB.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="测试条件设定\测试条件设定界面.resx">
+      <DependentUpon>测试条件设定界面.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="离线软件\DataShow.resx">
+      <DependentUpon>DataShow.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="离线软件\OutputCSV.resx">
+      <DependentUpon>OutputCSV.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="离线软件\实测曲线CSV格式文件输出.resx">
+      <DependentUpon>实测曲线CSV格式文件输出.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="离线软件\实测曲线显示选择.en.resx">
+      <DependentUpon>实测曲线显示选择.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="离线软件\实测曲线显示选择.resx">
+      <DependentUpon>实测曲线显示选择.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="LMT\FrmSelectLoadType.resx">
+      <DependentUpon>FrmSelectLoadType.cs</DependentUpon>
+    </EmbeddedResource>
+    <None Include="packages.config" />
+    <None Include="Properties\app.manifest" />
+    <None Include="Properties\Settings.settings">
+      <Generator>SettingsSingleFileGenerator</Generator>
+      <LastGenOutput>Settings.Designer.cs</LastGenOutput>
+    </None>
+    <Compile Include="Properties\Settings.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Settings.settings</DependentUpon>
+      <DesignTimeSharedInput>True</DesignTimeSharedInput>
+    </Compile>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="App.config">
+      <SubType>Designer</SubType>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="LOG.ico" />
+    <None Include="Resources\logLog.png" />
+    <None Include="Resources\logo-2.ico" />
+    <None Include="Resources\Tool1.png" />
+    <None Include="Resources\ToolCalb.png" />
+    <None Include="Resources\DAOTABLE1.ICO" />
+    <None Include="Resources\DAOTABLE11.ICO" />
+    <None Include="Resources\TEXT.ICO" />
+    <None Include="Resources\吸嘴防呆示意.PNG" />
+    <None Include="Resources\sss.PNG" />
+    <None Include="Resources\2024-11-06_162824.png" />
+    <None Include="Resources\2024-11-06_1628241.png" />
+    <None Include="Resources\5810d32ce6094_610.jpg" />
+    <None Include="Resources\1774128.png" />
+    <None Include="Resources\5810d32ce6094_6101.jpg" />
+    <None Include="Resources\fff.jpg" />
+    <Content Include="Resources\2024_11_20.jpg.png" />
+    <Content Include="Resources\2024_11_27.png" />
+    <None Include="Resources\red1.png" />
+    <None Include="Resources\green1.png" />
+    <None Include="Resources\gray1.png" />
+    <Content Include="Resources\吸嘴防呆示意_En.PNG" />
+    <Content Include="未标题-1.ico" />
+    <None Include="Resources\6fb823c7bd27cd12645e14d6cce24401.jpg" />
+    <None Include="Resources\6fb823c7bd27cd12645e14d6cce24401.jpeg" />
+    <None Include="Resources\蓝膜示意图2.png" />
+    <None Include="Resources\蓝膜示意图1.png" />
+    <None Include="Resources\蓝膜示意图.png" />
+    <None Include="Resources\77c4041fe8c71a1230a0b929862b109f7aced0893663-MYPqYb_fw658.jpg" />
+    <None Include="Resources\t01d203a7911c3c3e001.jpg" />
+    <None Include="Resources\t01d203a7911c3c3e00.jpg" />
+    <None Include="Resources\6b91da31fc21c60fe1f1343c5e617bde.jpg" />
+    <None Include="Resources\newlogo.bmp" />
+    <None Include="Resources\KeyBoard.png" />
+    <None Include="Resources\下载 %281%29-48.jpg" />
+    <None Include="Resources\下载-481.jpg" />
+    <None Include="Resources\ss11.bmp" />
+    <None Include="Resources\ss1.bmp" />
+    <None Include="Resources\下载-48.jpg" />
+    <None Include="Resources\arrow_up_green.png" />
+    <None Include="Resources\arrow_down_green.png" />
+    <None Include="Resources\arrow_right_green.png" />
+    <None Include="Resources\arrow_left_green.png" />
+    <None Include="Resources\安全位置.png" />
+    <None Include="Resources\输入输出.jpg" />
+    <None Include="Resources\删除.png" />
+    <None Include="Resources\仪器仪表.png" />
+    <None Include="Resources\另存为.png" />
+    <None Include="Resources\产品配置.png" />
+    <None Include="Resources\测试计划.png" />
+    <None Include="Resources\运动控制.png" />
+    <None Include="Resources\修改.png" />
+    <None Include="Resources\保存.png" />
+    <None Include="Resources\打开文件.png" />
+    <None Include="Resources\关闭.png" />
+    <None Include="Resources\更新.png" />
+    <None Include="Resources\系统参数.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="bin\" />
+  </ItemGroup>
+  <ItemGroup>
+    <COMReference Include="ADODB">
+      <Guid>{2A75196C-D9EB-4129-B803-931327F72D5C}</Guid>
+      <VersionMajor>2</VersionMajor>
+      <VersionMinor>8</VersionMinor>
+      <Lcid>0</Lcid>
+      <WrapperTool>tlbimp</WrapperTool>
+      <Isolated>False</Isolated>
+      <EmbedInteropTypes>False</EmbedInteropTypes>
+    </COMReference>
+    <COMReference Include="ADOX">
+      <Guid>{00000600-0000-0010-8000-00AA006D2EA4}</Guid>
+      <VersionMajor>2</VersionMajor>
+      <VersionMinor>8</VersionMinor>
+      <Lcid>0</Lcid>
+      <WrapperTool>tlbimp</WrapperTool>
+      <Isolated>False</Isolated>
+      <EmbedInteropTypes>False</EmbedInteropTypes>
+    </COMReference>
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\SMUDLL\IStelightSMU\IStelightSMU.csproj">
+      <Project>{de966ab3-846e-4438-ae42-43189b00bfec}</Project>
+      <Name>IStelightSMU</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\SMUDLL\SMUController\SMUController.csproj">
+      <Project>{72f9c358-b598-4516-a140-67beb467e953}</Project>
+      <Name>SMUController</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
+       Other similar extension points exist, see Microsoft.Common.targets.
+  <Target Name="BeforeBuild">
+  </Target>
+  <Target Name="AfterBuild">
+  </Target>
+  -->
+  <Import Project="..\packages\System.ValueTuple.4.6.1\build\net471\System.ValueTuple.targets" Condition="Exists('..\packages\System.ValueTuple.4.6.1\build\net471\System.ValueTuple.targets')" />
+  <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
+    <PropertyGroup>
+      <ErrorText>这台计算机上缺少此项目引用的 NuGet 程序包。使用“NuGet 程序包还原”可下载这些程序包。有关更多信息，请参见 http://go.microsoft.com/fwlink/?LinkID=322105。缺少的文件是 {0}。</ErrorText>
+    </PropertyGroup>
+    <Error Condition="!Exists('..\packages\System.ValueTuple.4.6.1\build\net471\System.ValueTuple.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\System.ValueTuple.4.6.1\build\net471\System.ValueTuple.targets'))" />
+  </Target>
+</Project>

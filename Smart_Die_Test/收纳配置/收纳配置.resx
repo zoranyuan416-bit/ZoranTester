@@ -1,0 +1,4686 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <assembly alias="System.Windows.Forms" name="System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" />
+  <data name="button1.ImeMode" type="System.Windows.Forms.ImeMode, System.Windows.Forms">
+    <value>NoControl</value>
+  </data>
+  <assembly alias="System.Drawing" name="System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a" />
+  <data name="button1.Location" type="System.Drawing.Point, System.Drawing">
+    <value>4, 3</value>
+  </data>
+  <data name="button1.Size" type="System.Drawing.Size, System.Drawing">
+    <value>104, 34</value>
+  </data>
+  <assembly alias="mscorlib" name="mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" />
+  <data name="button1.TabIndex" type="System.Int32, mscorlib">
+    <value>1</value>
+  </data>
+  <data name="button1.Text" xml:space="preserve">
+    <value>载入收纳配置</value>
+  </data>
+  <data name="button1.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;button1.Name" xml:space="preserve">
+    <value>button1</value>
+  </data>
+  <data name="&gt;&gt;button1.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;button1.Parent" xml:space="preserve">
+    <value>panel1</value>
+  </data>
+  <data name="&gt;&gt;button1.ZOrder" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="ucSheetSetting25.Enabled" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="ucSheetSetting25.Location" type="System.Drawing.Point, System.Drawing">
+    <value>6, 13</value>
+  </data>
+  <data name="ucSheetSetting25.Size" type="System.Drawing.Size, System.Drawing">
+    <value>236, 209</value>
+  </data>
+  <data name="ucSheetSetting25.TabIndex" type="System.Int32, mscorlib">
+    <value>15</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting25.Name" xml:space="preserve">
+    <value>ucSheetSetting25</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting25.Type" xml:space="preserve">
+    <value>Smart_Die_Test.ucSheetSetting, Smart_Die_Test, Version=5.0.0.21, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting25.Parent" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting25.ZOrder" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="ucSheetSetting26.Enabled" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="ucSheetSetting26.Location" type="System.Drawing.Point, System.Drawing">
+    <value>237, 13</value>
+  </data>
+  <data name="ucSheetSetting26.Size" type="System.Drawing.Size, System.Drawing">
+    <value>236, 209</value>
+  </data>
+  <data name="ucSheetSetting26.TabIndex" type="System.Int32, mscorlib">
+    <value>14</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting26.Name" xml:space="preserve">
+    <value>ucSheetSetting26</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting26.Type" xml:space="preserve">
+    <value>Smart_Die_Test.ucSheetSetting, Smart_Die_Test, Version=5.0.0.21, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting26.Parent" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting26.ZOrder" xml:space="preserve">
+    <value>1</value>
+  </data>
+  <data name="ucSheetSetting27.Enabled" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="ucSheetSetting27.Location" type="System.Drawing.Point, System.Drawing">
+    <value>490, 13</value>
+  </data>
+  <data name="ucSheetSetting27.Size" type="System.Drawing.Size, System.Drawing">
+    <value>236, 209</value>
+  </data>
+  <data name="ucSheetSetting27.TabIndex" type="System.Int32, mscorlib">
+    <value>13</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting27.Name" xml:space="preserve">
+    <value>ucSheetSetting27</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting27.Type" xml:space="preserve">
+    <value>Smart_Die_Test.ucSheetSetting, Smart_Die_Test, Version=5.0.0.21, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting27.Parent" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting27.ZOrder" xml:space="preserve">
+    <value>2</value>
+  </data>
+  <data name="ucSheetSetting28.Enabled" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="ucSheetSetting28.Location" type="System.Drawing.Point, System.Drawing">
+    <value>715, 13</value>
+  </data>
+  <data name="ucSheetSetting28.Size" type="System.Drawing.Size, System.Drawing">
+    <value>236, 209</value>
+  </data>
+  <data name="ucSheetSetting28.TabIndex" type="System.Int32, mscorlib">
+    <value>12</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting28.Name" xml:space="preserve">
+    <value>ucSheetSetting28</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting28.Type" xml:space="preserve">
+    <value>Smart_Die_Test.ucSheetSetting, Smart_Die_Test, Version=5.0.0.21, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting28.Parent" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting28.ZOrder" xml:space="preserve">
+    <value>3</value>
+  </data>
+  <data name="ucSheetSetting29.Enabled" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="ucSheetSetting29.Location" type="System.Drawing.Point, System.Drawing">
+    <value>6, 219</value>
+  </data>
+  <data name="ucSheetSetting29.Size" type="System.Drawing.Size, System.Drawing">
+    <value>236, 209</value>
+  </data>
+  <data name="ucSheetSetting29.TabIndex" type="System.Int32, mscorlib">
+    <value>11</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting29.Name" xml:space="preserve">
+    <value>ucSheetSetting29</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting29.Type" xml:space="preserve">
+    <value>Smart_Die_Test.ucSheetSetting, Smart_Die_Test, Version=5.0.0.21, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting29.Parent" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting29.ZOrder" xml:space="preserve">
+    <value>4</value>
+  </data>
+  <data name="ucSheetSetting30.Enabled" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="ucSheetSetting30.Location" type="System.Drawing.Point, System.Drawing">
+    <value>237, 219</value>
+  </data>
+  <data name="ucSheetSetting30.Size" type="System.Drawing.Size, System.Drawing">
+    <value>236, 209</value>
+  </data>
+  <data name="ucSheetSetting30.TabIndex" type="System.Int32, mscorlib">
+    <value>10</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting30.Name" xml:space="preserve">
+    <value>ucSheetSetting30</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting30.Type" xml:space="preserve">
+    <value>Smart_Die_Test.ucSheetSetting, Smart_Die_Test, Version=5.0.0.21, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting30.Parent" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting30.ZOrder" xml:space="preserve">
+    <value>5</value>
+  </data>
+  <data name="ucSheetSetting31.Enabled" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="ucSheetSetting31.Location" type="System.Drawing.Point, System.Drawing">
+    <value>490, 219</value>
+  </data>
+  <data name="ucSheetSetting31.Size" type="System.Drawing.Size, System.Drawing">
+    <value>236, 209</value>
+  </data>
+  <data name="ucSheetSetting31.TabIndex" type="System.Int32, mscorlib">
+    <value>9</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting31.Name" xml:space="preserve">
+    <value>ucSheetSetting31</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting31.Type" xml:space="preserve">
+    <value>Smart_Die_Test.ucSheetSetting, Smart_Die_Test, Version=5.0.0.21, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting31.Parent" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting31.ZOrder" xml:space="preserve">
+    <value>6</value>
+  </data>
+  <data name="ucSheetSetting32.Enabled" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="ucSheetSetting32.Location" type="System.Drawing.Point, System.Drawing">
+    <value>715, 219</value>
+  </data>
+  <data name="ucSheetSetting32.Size" type="System.Drawing.Size, System.Drawing">
+    <value>236, 209</value>
+  </data>
+  <data name="ucSheetSetting32.TabIndex" type="System.Int32, mscorlib">
+    <value>8</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting32.Name" xml:space="preserve">
+    <value>ucSheetSetting32</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting32.Type" xml:space="preserve">
+    <value>Smart_Die_Test.ucSheetSetting, Smart_Die_Test, Version=5.0.0.21, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting32.Parent" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting32.ZOrder" xml:space="preserve">
+    <value>7</value>
+  </data>
+  <data name="tabPage4.Location" type="System.Drawing.Point, System.Drawing">
+    <value>4, 22</value>
+  </data>
+  <data name="tabPage4.Padding" type="System.Windows.Forms.Padding, System.Windows.Forms">
+    <value>3, 3, 3, 3</value>
+  </data>
+  <data name="tabPage4.Size" type="System.Drawing.Size, System.Drawing">
+    <value>958, 551</value>
+  </data>
+  <data name="tabPage4.TabIndex" type="System.Int32, mscorlib">
+    <value>3</value>
+  </data>
+  <data name="tabPage4.Text" xml:space="preserve">
+    <value>收纳环4</value>
+  </data>
+  <data name="&gt;&gt;tabPage4.Name" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <data name="&gt;&gt;tabPage4.Type" xml:space="preserve">
+    <value>System.Windows.Forms.TabPage, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;tabPage4.Parent" xml:space="preserve">
+    <value>tabControl1</value>
+  </data>
+  <data name="&gt;&gt;tabPage4.ZOrder" xml:space="preserve">
+    <value>5</value>
+  </data>
+  <data name="ucSheetSetting17.Enabled" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="ucSheetSetting17.Location" type="System.Drawing.Point, System.Drawing">
+    <value>6, 6</value>
+  </data>
+  <data name="ucSheetSetting17.Size" type="System.Drawing.Size, System.Drawing">
+    <value>236, 209</value>
+  </data>
+  <data name="ucSheetSetting17.TabIndex" type="System.Int32, mscorlib">
+    <value>15</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting17.Name" xml:space="preserve">
+    <value>ucSheetSetting17</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting17.Type" xml:space="preserve">
+    <value>Smart_Die_Test.ucSheetSetting, Smart_Die_Test, Version=5.0.0.21, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting17.Parent" xml:space="preserve">
+    <value>tabPage3</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting17.ZOrder" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="ucSheetSetting18.Enabled" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="ucSheetSetting18.Location" type="System.Drawing.Point, System.Drawing">
+    <value>248, 6</value>
+  </data>
+  <data name="ucSheetSetting18.Size" type="System.Drawing.Size, System.Drawing">
+    <value>236, 209</value>
+  </data>
+  <data name="ucSheetSetting18.TabIndex" type="System.Int32, mscorlib">
+    <value>14</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting18.Name" xml:space="preserve">
+    <value>ucSheetSetting18</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting18.Type" xml:space="preserve">
+    <value>Smart_Die_Test.ucSheetSetting, Smart_Die_Test, Version=5.0.0.21, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting18.Parent" xml:space="preserve">
+    <value>tabPage3</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting18.ZOrder" xml:space="preserve">
+    <value>1</value>
+  </data>
+  <data name="ucSheetSetting19.Enabled" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="ucSheetSetting19.Location" type="System.Drawing.Point, System.Drawing">
+    <value>490, 6</value>
+  </data>
+  <data name="ucSheetSetting19.Size" type="System.Drawing.Size, System.Drawing">
+    <value>236, 209</value>
+  </data>
+  <data name="ucSheetSetting19.TabIndex" type="System.Int32, mscorlib">
+    <value>13</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting19.Name" xml:space="preserve">
+    <value>ucSheetSetting19</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting19.Type" xml:space="preserve">
+    <value>Smart_Die_Test.ucSheetSetting, Smart_Die_Test, Version=5.0.0.21, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting19.Parent" xml:space="preserve">
+    <value>tabPage3</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting19.ZOrder" xml:space="preserve">
+    <value>2</value>
+  </data>
+  <data name="ucSheetSetting20.Enabled" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="ucSheetSetting20.Location" type="System.Drawing.Point, System.Drawing">
+    <value>725, 6</value>
+  </data>
+  <data name="ucSheetSetting20.Size" type="System.Drawing.Size, System.Drawing">
+    <value>236, 209</value>
+  </data>
+  <data name="ucSheetSetting20.TabIndex" type="System.Int32, mscorlib">
+    <value>12</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting20.Name" xml:space="preserve">
+    <value>ucSheetSetting20</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting20.Type" xml:space="preserve">
+    <value>Smart_Die_Test.ucSheetSetting, Smart_Die_Test, Version=5.0.0.21, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting20.Parent" xml:space="preserve">
+    <value>tabPage3</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting20.ZOrder" xml:space="preserve">
+    <value>3</value>
+  </data>
+  <data name="ucSheetSetting21.Enabled" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="ucSheetSetting21.Location" type="System.Drawing.Point, System.Drawing">
+    <value>6, 238</value>
+  </data>
+  <data name="ucSheetSetting21.Size" type="System.Drawing.Size, System.Drawing">
+    <value>236, 209</value>
+  </data>
+  <data name="ucSheetSetting21.TabIndex" type="System.Int32, mscorlib">
+    <value>11</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting21.Name" xml:space="preserve">
+    <value>ucSheetSetting21</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting21.Type" xml:space="preserve">
+    <value>Smart_Die_Test.ucSheetSetting, Smart_Die_Test, Version=5.0.0.21, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting21.Parent" xml:space="preserve">
+    <value>tabPage3</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting21.ZOrder" xml:space="preserve">
+    <value>4</value>
+  </data>
+  <data name="ucSheetSetting22.Enabled" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="ucSheetSetting22.Location" type="System.Drawing.Point, System.Drawing">
+    <value>248, 238</value>
+  </data>
+  <data name="ucSheetSetting22.Size" type="System.Drawing.Size, System.Drawing">
+    <value>236, 209</value>
+  </data>
+  <data name="ucSheetSetting22.TabIndex" type="System.Int32, mscorlib">
+    <value>10</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting22.Name" xml:space="preserve">
+    <value>ucSheetSetting22</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting22.Type" xml:space="preserve">
+    <value>Smart_Die_Test.ucSheetSetting, Smart_Die_Test, Version=5.0.0.21, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting22.Parent" xml:space="preserve">
+    <value>tabPage3</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting22.ZOrder" xml:space="preserve">
+    <value>5</value>
+  </data>
+  <data name="ucSheetSetting23.Enabled" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="ucSheetSetting23.Location" type="System.Drawing.Point, System.Drawing">
+    <value>490, 238</value>
+  </data>
+  <data name="ucSheetSetting23.Size" type="System.Drawing.Size, System.Drawing">
+    <value>236, 209</value>
+  </data>
+  <data name="ucSheetSetting23.TabIndex" type="System.Int32, mscorlib">
+    <value>9</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting23.Name" xml:space="preserve">
+    <value>ucSheetSetting23</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting23.Type" xml:space="preserve">
+    <value>Smart_Die_Test.ucSheetSetting, Smart_Die_Test, Version=5.0.0.21, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting23.Parent" xml:space="preserve">
+    <value>tabPage3</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting23.ZOrder" xml:space="preserve">
+    <value>6</value>
+  </data>
+  <data name="ucSheetSetting24.Enabled" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="ucSheetSetting24.Location" type="System.Drawing.Point, System.Drawing">
+    <value>725, 238</value>
+  </data>
+  <data name="ucSheetSetting24.Size" type="System.Drawing.Size, System.Drawing">
+    <value>236, 209</value>
+  </data>
+  <data name="ucSheetSetting24.TabIndex" type="System.Int32, mscorlib">
+    <value>8</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting24.Name" xml:space="preserve">
+    <value>ucSheetSetting24</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting24.Type" xml:space="preserve">
+    <value>Smart_Die_Test.ucSheetSetting, Smart_Die_Test, Version=5.0.0.21, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting24.Parent" xml:space="preserve">
+    <value>tabPage3</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting24.ZOrder" xml:space="preserve">
+    <value>7</value>
+  </data>
+  <data name="tabPage3.Location" type="System.Drawing.Point, System.Drawing">
+    <value>4, 22</value>
+  </data>
+  <data name="tabPage3.Padding" type="System.Windows.Forms.Padding, System.Windows.Forms">
+    <value>3, 3, 3, 3</value>
+  </data>
+  <data name="tabPage3.Size" type="System.Drawing.Size, System.Drawing">
+    <value>958, 551</value>
+  </data>
+  <data name="tabPage3.TabIndex" type="System.Int32, mscorlib">
+    <value>2</value>
+  </data>
+  <data name="tabPage3.Text" xml:space="preserve">
+    <value>收纳环3</value>
+  </data>
+  <data name="&gt;&gt;tabPage3.Name" xml:space="preserve">
+    <value>tabPage3</value>
+  </data>
+  <data name="&gt;&gt;tabPage3.Type" xml:space="preserve">
+    <value>System.Windows.Forms.TabPage, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;tabPage3.Parent" xml:space="preserve">
+    <value>tabControl1</value>
+  </data>
+  <data name="&gt;&gt;tabPage3.ZOrder" xml:space="preserve">
+    <value>4</value>
+  </data>
+  <data name="ucSheetSetting9.Enabled" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="ucSheetSetting9.Location" type="System.Drawing.Point, System.Drawing">
+    <value>6, 13</value>
+  </data>
+  <data name="ucSheetSetting9.Size" type="System.Drawing.Size, System.Drawing">
+    <value>236, 209</value>
+  </data>
+  <data name="ucSheetSetting9.TabIndex" type="System.Int32, mscorlib">
+    <value>15</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting9.Name" xml:space="preserve">
+    <value>ucSheetSetting9</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting9.Type" xml:space="preserve">
+    <value>Smart_Die_Test.ucSheetSetting, Smart_Die_Test, Version=5.0.0.21, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting9.Parent" xml:space="preserve">
+    <value>tabPage2</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting9.ZOrder" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="ucSheetSetting10.Enabled" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="ucSheetSetting10.Location" type="System.Drawing.Point, System.Drawing">
+    <value>246, 13</value>
+  </data>
+  <data name="ucSheetSetting10.Size" type="System.Drawing.Size, System.Drawing">
+    <value>236, 209</value>
+  </data>
+  <data name="ucSheetSetting10.TabIndex" type="System.Int32, mscorlib">
+    <value>14</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting10.Name" xml:space="preserve">
+    <value>ucSheetSetting10</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting10.Type" xml:space="preserve">
+    <value>Smart_Die_Test.ucSheetSetting, Smart_Die_Test, Version=5.0.0.21, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting10.Parent" xml:space="preserve">
+    <value>tabPage2</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting10.ZOrder" xml:space="preserve">
+    <value>1</value>
+  </data>
+  <data name="ucSheetSetting11.Enabled" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="ucSheetSetting11.Location" type="System.Drawing.Point, System.Drawing">
+    <value>484, 13</value>
+  </data>
+  <data name="ucSheetSetting11.Size" type="System.Drawing.Size, System.Drawing">
+    <value>236, 209</value>
+  </data>
+  <data name="ucSheetSetting11.TabIndex" type="System.Int32, mscorlib">
+    <value>13</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting11.Name" xml:space="preserve">
+    <value>ucSheetSetting11</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting11.Type" xml:space="preserve">
+    <value>Smart_Die_Test.ucSheetSetting, Smart_Die_Test, Version=5.0.0.21, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting11.Parent" xml:space="preserve">
+    <value>tabPage2</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting11.ZOrder" xml:space="preserve">
+    <value>2</value>
+  </data>
+  <data name="ucSheetSetting12.Enabled" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="ucSheetSetting12.Location" type="System.Drawing.Point, System.Drawing">
+    <value>725, 13</value>
+  </data>
+  <data name="ucSheetSetting12.Size" type="System.Drawing.Size, System.Drawing">
+    <value>236, 209</value>
+  </data>
+  <data name="ucSheetSetting12.TabIndex" type="System.Int32, mscorlib">
+    <value>12</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting12.Name" xml:space="preserve">
+    <value>ucSheetSetting12</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting12.Type" xml:space="preserve">
+    <value>Smart_Die_Test.ucSheetSetting, Smart_Die_Test, Version=5.0.0.21, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting12.Parent" xml:space="preserve">
+    <value>tabPage2</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting12.ZOrder" xml:space="preserve">
+    <value>3</value>
+  </data>
+  <data name="ucSheetSetting13.Enabled" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="ucSheetSetting13.Location" type="System.Drawing.Point, System.Drawing">
+    <value>6, 228</value>
+  </data>
+  <data name="ucSheetSetting13.Size" type="System.Drawing.Size, System.Drawing">
+    <value>236, 209</value>
+  </data>
+  <data name="ucSheetSetting13.TabIndex" type="System.Int32, mscorlib">
+    <value>11</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting13.Name" xml:space="preserve">
+    <value>ucSheetSetting13</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting13.Type" xml:space="preserve">
+    <value>Smart_Die_Test.ucSheetSetting, Smart_Die_Test, Version=5.0.0.21, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting13.Parent" xml:space="preserve">
+    <value>tabPage2</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting13.ZOrder" xml:space="preserve">
+    <value>4</value>
+  </data>
+  <data name="ucSheetSetting14.Enabled" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="ucSheetSetting14.Location" type="System.Drawing.Point, System.Drawing">
+    <value>246, 228</value>
+  </data>
+  <data name="ucSheetSetting14.Size" type="System.Drawing.Size, System.Drawing">
+    <value>236, 209</value>
+  </data>
+  <data name="ucSheetSetting14.TabIndex" type="System.Int32, mscorlib">
+    <value>10</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting14.Name" xml:space="preserve">
+    <value>ucSheetSetting14</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting14.Type" xml:space="preserve">
+    <value>Smart_Die_Test.ucSheetSetting, Smart_Die_Test, Version=5.0.0.21, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting14.Parent" xml:space="preserve">
+    <value>tabPage2</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting14.ZOrder" xml:space="preserve">
+    <value>5</value>
+  </data>
+  <data name="ucSheetSetting15.Enabled" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="ucSheetSetting15.Location" type="System.Drawing.Point, System.Drawing">
+    <value>484, 228</value>
+  </data>
+  <data name="ucSheetSetting15.Size" type="System.Drawing.Size, System.Drawing">
+    <value>236, 209</value>
+  </data>
+  <data name="ucSheetSetting15.TabIndex" type="System.Int32, mscorlib">
+    <value>9</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting15.Name" xml:space="preserve">
+    <value>ucSheetSetting15</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting15.Type" xml:space="preserve">
+    <value>Smart_Die_Test.ucSheetSetting, Smart_Die_Test, Version=5.0.0.21, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting15.Parent" xml:space="preserve">
+    <value>tabPage2</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting15.ZOrder" xml:space="preserve">
+    <value>6</value>
+  </data>
+  <data name="ucSheetSetting16.Enabled" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="ucSheetSetting16.Location" type="System.Drawing.Point, System.Drawing">
+    <value>731, 228</value>
+  </data>
+  <data name="ucSheetSetting16.Size" type="System.Drawing.Size, System.Drawing">
+    <value>236, 209</value>
+  </data>
+  <data name="ucSheetSetting16.TabIndex" type="System.Int32, mscorlib">
+    <value>8</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting16.Name" xml:space="preserve">
+    <value>ucSheetSetting16</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting16.Type" xml:space="preserve">
+    <value>Smart_Die_Test.ucSheetSetting, Smart_Die_Test, Version=5.0.0.21, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting16.Parent" xml:space="preserve">
+    <value>tabPage2</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting16.ZOrder" xml:space="preserve">
+    <value>7</value>
+  </data>
+  <data name="tabPage2.Location" type="System.Drawing.Point, System.Drawing">
+    <value>4, 22</value>
+  </data>
+  <data name="tabPage2.Padding" type="System.Windows.Forms.Padding, System.Windows.Forms">
+    <value>3, 3, 3, 3</value>
+  </data>
+  <data name="tabPage2.Size" type="System.Drawing.Size, System.Drawing">
+    <value>953, 569</value>
+  </data>
+  <data name="tabPage2.TabIndex" type="System.Int32, mscorlib">
+    <value>1</value>
+  </data>
+  <data name="tabPage2.Text" xml:space="preserve">
+    <value>收纳环2</value>
+  </data>
+  <data name="&gt;&gt;tabPage2.Name" xml:space="preserve">
+    <value>tabPage2</value>
+  </data>
+  <data name="&gt;&gt;tabPage2.Type" xml:space="preserve">
+    <value>System.Windows.Forms.TabPage, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;tabPage2.Parent" xml:space="preserve">
+    <value>tabControl1</value>
+  </data>
+  <data name="&gt;&gt;tabPage2.ZOrder" xml:space="preserve">
+    <value>3</value>
+  </data>
+  <data name="ucSheetSetting5.Enabled" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="ucSheetSetting5.Location" type="System.Drawing.Point, System.Drawing">
+    <value>6, 221</value>
+  </data>
+  <data name="ucSheetSetting5.Size" type="System.Drawing.Size, System.Drawing">
+    <value>236, 209</value>
+  </data>
+  <data name="ucSheetSetting5.TabIndex" type="System.Int32, mscorlib">
+    <value>7</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting5.Name" xml:space="preserve">
+    <value>ucSheetSetting5</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting5.Type" xml:space="preserve">
+    <value>Smart_Die_Test.ucSheetSetting, Smart_Die_Test, Version=5.0.0.21, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting5.Parent" xml:space="preserve">
+    <value>tabPage1</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting5.ZOrder" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="ucSheetSetting6.Enabled" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="ucSheetSetting6.Location" type="System.Drawing.Point, System.Drawing">
+    <value>246, 221</value>
+  </data>
+  <data name="ucSheetSetting6.Size" type="System.Drawing.Size, System.Drawing">
+    <value>236, 209</value>
+  </data>
+  <data name="ucSheetSetting6.TabIndex" type="System.Int32, mscorlib">
+    <value>6</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting6.Name" xml:space="preserve">
+    <value>ucSheetSetting6</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting6.Type" xml:space="preserve">
+    <value>Smart_Die_Test.ucSheetSetting, Smart_Die_Test, Version=5.0.0.21, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting6.Parent" xml:space="preserve">
+    <value>tabPage1</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting6.ZOrder" xml:space="preserve">
+    <value>1</value>
+  </data>
+  <data name="ucSheetSetting7.Enabled" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="ucSheetSetting7.Location" type="System.Drawing.Point, System.Drawing">
+    <value>486, 221</value>
+  </data>
+  <data name="ucSheetSetting7.Size" type="System.Drawing.Size, System.Drawing">
+    <value>236, 209</value>
+  </data>
+  <data name="ucSheetSetting7.TabIndex" type="System.Int32, mscorlib">
+    <value>5</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting7.Name" xml:space="preserve">
+    <value>ucSheetSetting7</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting7.Type" xml:space="preserve">
+    <value>Smart_Die_Test.ucSheetSetting, Smart_Die_Test, Version=5.0.0.21, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting7.Parent" xml:space="preserve">
+    <value>tabPage1</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting7.ZOrder" xml:space="preserve">
+    <value>2</value>
+  </data>
+  <data name="ucSheetSetting8.Enabled" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="ucSheetSetting8.Location" type="System.Drawing.Point, System.Drawing">
+    <value>726, 221</value>
+  </data>
+  <data name="ucSheetSetting8.Size" type="System.Drawing.Size, System.Drawing">
+    <value>236, 209</value>
+  </data>
+  <data name="ucSheetSetting8.TabIndex" type="System.Int32, mscorlib">
+    <value>4</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting8.Name" xml:space="preserve">
+    <value>ucSheetSetting8</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting8.Type" xml:space="preserve">
+    <value>Smart_Die_Test.ucSheetSetting, Smart_Die_Test, Version=5.0.0.21, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting8.Parent" xml:space="preserve">
+    <value>tabPage1</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting8.ZOrder" xml:space="preserve">
+    <value>3</value>
+  </data>
+  <data name="ucSheetSetting4.Enabled" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="ucSheetSetting4.Location" type="System.Drawing.Point, System.Drawing">
+    <value>726, 6</value>
+  </data>
+  <data name="ucSheetSetting4.Size" type="System.Drawing.Size, System.Drawing">
+    <value>236, 209</value>
+  </data>
+  <data name="ucSheetSetting4.TabIndex" type="System.Int32, mscorlib">
+    <value>3</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting4.Name" xml:space="preserve">
+    <value>ucSheetSetting4</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting4.Type" xml:space="preserve">
+    <value>Smart_Die_Test.ucSheetSetting, Smart_Die_Test, Version=5.0.0.21, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting4.Parent" xml:space="preserve">
+    <value>tabPage1</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting4.ZOrder" xml:space="preserve">
+    <value>4</value>
+  </data>
+  <data name="ucSheetSetting3.Enabled" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="ucSheetSetting3.Location" type="System.Drawing.Point, System.Drawing">
+    <value>486, 6</value>
+  </data>
+  <data name="ucSheetSetting3.Size" type="System.Drawing.Size, System.Drawing">
+    <value>236, 209</value>
+  </data>
+  <data name="ucSheetSetting3.TabIndex" type="System.Int32, mscorlib">
+    <value>2</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting3.Name" xml:space="preserve">
+    <value>ucSheetSetting3</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting3.Type" xml:space="preserve">
+    <value>Smart_Die_Test.ucSheetSetting, Smart_Die_Test, Version=5.0.0.21, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting3.Parent" xml:space="preserve">
+    <value>tabPage1</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting3.ZOrder" xml:space="preserve">
+    <value>5</value>
+  </data>
+  <data name="ucSheetSetting2.Enabled" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="ucSheetSetting2.Location" type="System.Drawing.Point, System.Drawing">
+    <value>246, 6</value>
+  </data>
+  <data name="ucSheetSetting2.Size" type="System.Drawing.Size, System.Drawing">
+    <value>236, 209</value>
+  </data>
+  <data name="ucSheetSetting2.TabIndex" type="System.Int32, mscorlib">
+    <value>1</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting2.Name" xml:space="preserve">
+    <value>ucSheetSetting2</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting2.Type" xml:space="preserve">
+    <value>Smart_Die_Test.ucSheetSetting, Smart_Die_Test, Version=5.0.0.21, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting2.Parent" xml:space="preserve">
+    <value>tabPage1</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting2.ZOrder" xml:space="preserve">
+    <value>6</value>
+  </data>
+  <data name="ucSheetSetting1.Enabled" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="ucSheetSetting1.Location" type="System.Drawing.Point, System.Drawing">
+    <value>6, 6</value>
+  </data>
+  <data name="ucSheetSetting1.Size" type="System.Drawing.Size, System.Drawing">
+    <value>236, 209</value>
+  </data>
+  <data name="ucSheetSetting1.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting1.Name" xml:space="preserve">
+    <value>ucSheetSetting1</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting1.Type" xml:space="preserve">
+    <value>Smart_Die_Test.ucSheetSetting, Smart_Die_Test, Version=5.0.0.21, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting1.Parent" xml:space="preserve">
+    <value>tabPage1</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting1.ZOrder" xml:space="preserve">
+    <value>7</value>
+  </data>
+  <data name="tabPage1.Location" type="System.Drawing.Point, System.Drawing">
+    <value>4, 22</value>
+  </data>
+  <data name="tabPage1.Padding" type="System.Windows.Forms.Padding, System.Windows.Forms">
+    <value>3, 3, 3, 3</value>
+  </data>
+  <data name="tabPage1.Size" type="System.Drawing.Size, System.Drawing">
+    <value>953, 569</value>
+  </data>
+  <data name="tabPage1.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="tabPage1.Text" xml:space="preserve">
+    <value>收纳环1</value>
+  </data>
+  <data name="&gt;&gt;tabPage1.Name" xml:space="preserve">
+    <value>tabPage1</value>
+  </data>
+  <data name="&gt;&gt;tabPage1.Type" xml:space="preserve">
+    <value>System.Windows.Forms.TabPage, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;tabPage1.Parent" xml:space="preserve">
+    <value>tabControl1</value>
+  </data>
+  <data name="&gt;&gt;tabPage1.ZOrder" xml:space="preserve">
+    <value>2</value>
+  </data>
+  <data name="comboBox1.Location" type="System.Drawing.Point, System.Drawing">
+    <value>621, 311</value>
+  </data>
+  <data name="comboBox1.Size" type="System.Drawing.Size, System.Drawing">
+    <value>67, 20</value>
+  </data>
+  <data name="comboBox1.TabIndex" type="System.Int32, mscorlib">
+    <value>387</value>
+  </data>
+  <data name="comboBox1.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;comboBox1.Name" xml:space="preserve">
+    <value>comboBox1</value>
+  </data>
+  <data name="&gt;&gt;comboBox1.Type" xml:space="preserve">
+    <value>System.Windows.Forms.ComboBox, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;comboBox1.Parent" xml:space="preserve">
+    <value>tabPage5</value>
+  </data>
+  <data name="&gt;&gt;comboBox1.ZOrder" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="txtProject16.Location" type="System.Drawing.Point, System.Drawing">
+    <value>774, 482</value>
+  </data>
+  <data name="txtProject16.Size" type="System.Drawing.Size, System.Drawing">
+    <value>58, 21</value>
+  </data>
+  <data name="txtProject16.TabIndex" type="System.Int32, mscorlib">
+    <value>386</value>
+  </data>
+  <data name="txtProject16.Text" xml:space="preserve">
+    <value>24</value>
+  </data>
+  <data name="txtProject16.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;txtProject16.Name" xml:space="preserve">
+    <value>txtProject16</value>
+  </data>
+  <data name="&gt;&gt;txtProject16.Type" xml:space="preserve">
+    <value>System.Windows.Forms.TextBox, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;txtProject16.Parent" xml:space="preserve">
+    <value>tabPage5</value>
+  </data>
+  <data name="&gt;&gt;txtProject16.ZOrder" xml:space="preserve">
+    <value>1</value>
+  </data>
+  <data name="txtProject15.Location" type="System.Drawing.Point, System.Drawing">
+    <value>774, 453</value>
+  </data>
+  <data name="txtProject15.Size" type="System.Drawing.Size, System.Drawing">
+    <value>58, 21</value>
+  </data>
+  <data name="txtProject15.TabIndex" type="System.Int32, mscorlib">
+    <value>385</value>
+  </data>
+  <data name="txtProject15.Text" xml:space="preserve">
+    <value>24</value>
+  </data>
+  <data name="txtProject15.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;txtProject15.Name" xml:space="preserve">
+    <value>txtProject15</value>
+  </data>
+  <data name="&gt;&gt;txtProject15.Type" xml:space="preserve">
+    <value>System.Windows.Forms.TextBox, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;txtProject15.Parent" xml:space="preserve">
+    <value>tabPage5</value>
+  </data>
+  <data name="&gt;&gt;txtProject15.ZOrder" xml:space="preserve">
+    <value>2</value>
+  </data>
+  <data name="txtProject14.Location" type="System.Drawing.Point, System.Drawing">
+    <value>774, 424</value>
+  </data>
+  <data name="txtProject14.Size" type="System.Drawing.Size, System.Drawing">
+    <value>58, 21</value>
+  </data>
+  <data name="txtProject14.TabIndex" type="System.Int32, mscorlib">
+    <value>384</value>
+  </data>
+  <data name="txtProject14.Text" xml:space="preserve">
+    <value>24</value>
+  </data>
+  <data name="txtProject14.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;txtProject14.Name" xml:space="preserve">
+    <value>txtProject14</value>
+  </data>
+  <data name="&gt;&gt;txtProject14.Type" xml:space="preserve">
+    <value>System.Windows.Forms.TextBox, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;txtProject14.Parent" xml:space="preserve">
+    <value>tabPage5</value>
+  </data>
+  <data name="&gt;&gt;txtProject14.ZOrder" xml:space="preserve">
+    <value>3</value>
+  </data>
+  <data name="txtProject13.Location" type="System.Drawing.Point, System.Drawing">
+    <value>774, 395</value>
+  </data>
+  <data name="txtProject13.Size" type="System.Drawing.Size, System.Drawing">
+    <value>58, 21</value>
+  </data>
+  <data name="txtProject13.TabIndex" type="System.Int32, mscorlib">
+    <value>383</value>
+  </data>
+  <data name="txtProject13.Text" xml:space="preserve">
+    <value>24</value>
+  </data>
+  <data name="txtProject13.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;txtProject13.Name" xml:space="preserve">
+    <value>txtProject13</value>
+  </data>
+  <data name="&gt;&gt;txtProject13.Type" xml:space="preserve">
+    <value>System.Windows.Forms.TextBox, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;txtProject13.Parent" xml:space="preserve">
+    <value>tabPage5</value>
+  </data>
+  <data name="&gt;&gt;txtProject13.ZOrder" xml:space="preserve">
+    <value>4</value>
+  </data>
+  <data name="txtProject12.Location" type="System.Drawing.Point, System.Drawing">
+    <value>774, 366</value>
+  </data>
+  <data name="txtProject12.Size" type="System.Drawing.Size, System.Drawing">
+    <value>58, 21</value>
+  </data>
+  <data name="txtProject12.TabIndex" type="System.Int32, mscorlib">
+    <value>382</value>
+  </data>
+  <data name="txtProject12.Text" xml:space="preserve">
+    <value>24</value>
+  </data>
+  <data name="txtProject12.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;txtProject12.Name" xml:space="preserve">
+    <value>txtProject12</value>
+  </data>
+  <data name="&gt;&gt;txtProject12.Type" xml:space="preserve">
+    <value>System.Windows.Forms.TextBox, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;txtProject12.Parent" xml:space="preserve">
+    <value>tabPage5</value>
+  </data>
+  <data name="&gt;&gt;txtProject12.ZOrder" xml:space="preserve">
+    <value>5</value>
+  </data>
+  <data name="txtProject11.Location" type="System.Drawing.Point, System.Drawing">
+    <value>774, 337</value>
+  </data>
+  <data name="txtProject11.Size" type="System.Drawing.Size, System.Drawing">
+    <value>58, 21</value>
+  </data>
+  <data name="txtProject11.TabIndex" type="System.Int32, mscorlib">
+    <value>381</value>
+  </data>
+  <data name="txtProject11.Text" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="txtProject11.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;txtProject11.Name" xml:space="preserve">
+    <value>txtProject11</value>
+  </data>
+  <data name="&gt;&gt;txtProject11.Type" xml:space="preserve">
+    <value>System.Windows.Forms.TextBox, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;txtProject11.Parent" xml:space="preserve">
+    <value>tabPage5</value>
+  </data>
+  <data name="&gt;&gt;txtProject11.ZOrder" xml:space="preserve">
+    <value>6</value>
+  </data>
+  <data name="txtProject10.Location" type="System.Drawing.Point, System.Drawing">
+    <value>774, 308</value>
+  </data>
+  <data name="txtProject10.Size" type="System.Drawing.Size, System.Drawing">
+    <value>58, 21</value>
+  </data>
+  <data name="txtProject10.TabIndex" type="System.Int32, mscorlib">
+    <value>380</value>
+  </data>
+  <data name="txtProject10.Text" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="txtProject10.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;txtProject10.Name" xml:space="preserve">
+    <value>txtProject10</value>
+  </data>
+  <data name="&gt;&gt;txtProject10.Type" xml:space="preserve">
+    <value>System.Windows.Forms.TextBox, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;txtProject10.Parent" xml:space="preserve">
+    <value>tabPage5</value>
+  </data>
+  <data name="&gt;&gt;txtProject10.ZOrder" xml:space="preserve">
+    <value>7</value>
+  </data>
+  <data name="txtProject9.Location" type="System.Drawing.Point, System.Drawing">
+    <value>774, 279</value>
+  </data>
+  <data name="txtProject9.Size" type="System.Drawing.Size, System.Drawing">
+    <value>58, 21</value>
+  </data>
+  <data name="txtProject9.TabIndex" type="System.Int32, mscorlib">
+    <value>379</value>
+  </data>
+  <data name="txtProject9.Text" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="txtProject9.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;txtProject9.Name" xml:space="preserve">
+    <value>txtProject9</value>
+  </data>
+  <data name="&gt;&gt;txtProject9.Type" xml:space="preserve">
+    <value>System.Windows.Forms.TextBox, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;txtProject9.Parent" xml:space="preserve">
+    <value>tabPage5</value>
+  </data>
+  <data name="&gt;&gt;txtProject9.ZOrder" xml:space="preserve">
+    <value>8</value>
+  </data>
+  <data name="txtProject8.Location" type="System.Drawing.Point, System.Drawing">
+    <value>774, 250</value>
+  </data>
+  <data name="txtProject8.Size" type="System.Drawing.Size, System.Drawing">
+    <value>58, 21</value>
+  </data>
+  <data name="txtProject8.TabIndex" type="System.Int32, mscorlib">
+    <value>378</value>
+  </data>
+  <data name="txtProject8.Text" xml:space="preserve">
+    <value>4</value>
+  </data>
+  <data name="txtProject8.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;txtProject8.Name" xml:space="preserve">
+    <value>txtProject8</value>
+  </data>
+  <data name="&gt;&gt;txtProject8.Type" xml:space="preserve">
+    <value>System.Windows.Forms.TextBox, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;txtProject8.Parent" xml:space="preserve">
+    <value>tabPage5</value>
+  </data>
+  <data name="&gt;&gt;txtProject8.ZOrder" xml:space="preserve">
+    <value>9</value>
+  </data>
+  <data name="txtProject7.Location" type="System.Drawing.Point, System.Drawing">
+    <value>774, 221</value>
+  </data>
+  <data name="txtProject7.Size" type="System.Drawing.Size, System.Drawing">
+    <value>58, 21</value>
+  </data>
+  <data name="txtProject7.TabIndex" type="System.Int32, mscorlib">
+    <value>377</value>
+  </data>
+  <data name="txtProject7.Text" xml:space="preserve">
+    <value>4</value>
+  </data>
+  <data name="txtProject7.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;txtProject7.Name" xml:space="preserve">
+    <value>txtProject7</value>
+  </data>
+  <data name="&gt;&gt;txtProject7.Type" xml:space="preserve">
+    <value>System.Windows.Forms.TextBox, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;txtProject7.Parent" xml:space="preserve">
+    <value>tabPage5</value>
+  </data>
+  <data name="&gt;&gt;txtProject7.ZOrder" xml:space="preserve">
+    <value>10</value>
+  </data>
+  <data name="txtProject6.Location" type="System.Drawing.Point, System.Drawing">
+    <value>774, 192</value>
+  </data>
+  <data name="txtProject6.Size" type="System.Drawing.Size, System.Drawing">
+    <value>58, 21</value>
+  </data>
+  <data name="txtProject6.TabIndex" type="System.Int32, mscorlib">
+    <value>376</value>
+  </data>
+  <data name="txtProject6.Text" xml:space="preserve">
+    <value>4</value>
+  </data>
+  <data name="txtProject6.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;txtProject6.Name" xml:space="preserve">
+    <value>txtProject6</value>
+  </data>
+  <data name="&gt;&gt;txtProject6.Type" xml:space="preserve">
+    <value>System.Windows.Forms.TextBox, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;txtProject6.Parent" xml:space="preserve">
+    <value>tabPage5</value>
+  </data>
+  <data name="&gt;&gt;txtProject6.ZOrder" xml:space="preserve">
+    <value>11</value>
+  </data>
+  <data name="txtProject5.Location" type="System.Drawing.Point, System.Drawing">
+    <value>774, 163</value>
+  </data>
+  <data name="txtProject5.Size" type="System.Drawing.Size, System.Drawing">
+    <value>58, 21</value>
+  </data>
+  <data name="txtProject5.TabIndex" type="System.Int32, mscorlib">
+    <value>375</value>
+  </data>
+  <data name="txtProject5.Text" xml:space="preserve">
+    <value>1</value>
+  </data>
+  <data name="txtProject5.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;txtProject5.Name" xml:space="preserve">
+    <value>txtProject5</value>
+  </data>
+  <data name="&gt;&gt;txtProject5.Type" xml:space="preserve">
+    <value>System.Windows.Forms.TextBox, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;txtProject5.Parent" xml:space="preserve">
+    <value>tabPage5</value>
+  </data>
+  <data name="&gt;&gt;txtProject5.ZOrder" xml:space="preserve">
+    <value>12</value>
+  </data>
+  <data name="txtProject4.Location" type="System.Drawing.Point, System.Drawing">
+    <value>774, 134</value>
+  </data>
+  <data name="txtProject4.Size" type="System.Drawing.Size, System.Drawing">
+    <value>58, 21</value>
+  </data>
+  <data name="txtProject4.TabIndex" type="System.Int32, mscorlib">
+    <value>374</value>
+  </data>
+  <data name="txtProject4.Text" xml:space="preserve">
+    <value>1</value>
+  </data>
+  <data name="txtProject4.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;txtProject4.Name" xml:space="preserve">
+    <value>txtProject4</value>
+  </data>
+  <data name="&gt;&gt;txtProject4.Type" xml:space="preserve">
+    <value>System.Windows.Forms.TextBox, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;txtProject4.Parent" xml:space="preserve">
+    <value>tabPage5</value>
+  </data>
+  <data name="&gt;&gt;txtProject4.ZOrder" xml:space="preserve">
+    <value>13</value>
+  </data>
+  <data name="txtProject3.Location" type="System.Drawing.Point, System.Drawing">
+    <value>774, 105</value>
+  </data>
+  <data name="txtProject3.Size" type="System.Drawing.Size, System.Drawing">
+    <value>58, 21</value>
+  </data>
+  <data name="txtProject3.TabIndex" type="System.Int32, mscorlib">
+    <value>373</value>
+  </data>
+  <data name="txtProject3.Text" xml:space="preserve">
+    <value>1</value>
+  </data>
+  <data name="txtProject3.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;txtProject3.Name" xml:space="preserve">
+    <value>txtProject3</value>
+  </data>
+  <data name="&gt;&gt;txtProject3.Type" xml:space="preserve">
+    <value>System.Windows.Forms.TextBox, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;txtProject3.Parent" xml:space="preserve">
+    <value>tabPage5</value>
+  </data>
+  <data name="&gt;&gt;txtProject3.ZOrder" xml:space="preserve">
+    <value>14</value>
+  </data>
+  <data name="txtProject2.Location" type="System.Drawing.Point, System.Drawing">
+    <value>774, 76</value>
+  </data>
+  <data name="txtProject2.Size" type="System.Drawing.Size, System.Drawing">
+    <value>58, 21</value>
+  </data>
+  <data name="txtProject2.TabIndex" type="System.Int32, mscorlib">
+    <value>372</value>
+  </data>
+  <data name="txtProject2.Text" xml:space="preserve">
+    <value>1</value>
+  </data>
+  <data name="txtProject2.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;txtProject2.Name" xml:space="preserve">
+    <value>txtProject2</value>
+  </data>
+  <data name="&gt;&gt;txtProject2.Type" xml:space="preserve">
+    <value>System.Windows.Forms.TextBox, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;txtProject2.Parent" xml:space="preserve">
+    <value>tabPage5</value>
+  </data>
+  <data name="&gt;&gt;txtProject2.ZOrder" xml:space="preserve">
+    <value>15</value>
+  </data>
+  <data name="txtProject1.Location" type="System.Drawing.Point, System.Drawing">
+    <value>774, 47</value>
+  </data>
+  <data name="txtProject1.Size" type="System.Drawing.Size, System.Drawing">
+    <value>58, 21</value>
+  </data>
+  <data name="txtProject1.TabIndex" type="System.Int32, mscorlib">
+    <value>371</value>
+  </data>
+  <data name="txtProject1.Text" xml:space="preserve">
+    <value>1</value>
+  </data>
+  <data name="txtProject1.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;txtProject1.Name" xml:space="preserve">
+    <value>txtProject1</value>
+  </data>
+  <data name="&gt;&gt;txtProject1.Type" xml:space="preserve">
+    <value>System.Windows.Forms.TextBox, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;txtProject1.Parent" xml:space="preserve">
+    <value>tabPage5</value>
+  </data>
+  <data name="&gt;&gt;txtProject1.ZOrder" xml:space="preserve">
+    <value>16</value>
+  </data>
+  <data name="label6.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="label6.Location" type="System.Drawing.Point, System.Drawing">
+    <value>778, 26</value>
+  </data>
+  <data name="label6.Size" type="System.Drawing.Size, System.Drawing">
+    <value>59, 12</value>
+  </data>
+  <data name="label6.TabIndex" type="System.Int32, mscorlib">
+    <value>370</value>
+  </data>
+  <data name="label6.Text" xml:space="preserve">
+    <value>Rank 序号</value>
+  </data>
+  <data name="label6.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;label6.Name" xml:space="preserve">
+    <value>label6</value>
+  </data>
+  <data name="&gt;&gt;label6.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;label6.Parent" xml:space="preserve">
+    <value>tabPage5</value>
+  </data>
+  <data name="&gt;&gt;label6.ZOrder" xml:space="preserve">
+    <value>17</value>
+  </data>
+  <data name="ucSplitLine_V2.Location" type="System.Drawing.Point, System.Drawing">
+    <value>695, 25</value>
+  </data>
+  <data name="ucSplitLine_V2.Size" type="System.Drawing.Size, System.Drawing">
+    <value>1, 485</value>
+  </data>
+  <data name="ucSplitLine_V2.TabIndex" type="System.Int32, mscorlib">
+    <value>369</value>
+  </data>
+  <data name="ucSplitLine_V2.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V2.Name" xml:space="preserve">
+    <value>ucSplitLine_V2</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V2.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_V, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V2.Parent" xml:space="preserve">
+    <value>tabPage5</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V2.ZOrder" xml:space="preserve">
+    <value>18</value>
+  </data>
+  <data name="ucSplitLine_V1.Location" type="System.Drawing.Point, System.Drawing">
+    <value>767, 21</value>
+  </data>
+  <data name="ucSplitLine_V1.Size" type="System.Drawing.Size, System.Drawing">
+    <value>1, 485</value>
+  </data>
+  <data name="ucSplitLine_V1.TabIndex" type="System.Int32, mscorlib">
+    <value>368</value>
+  </data>
+  <data name="ucSplitLine_V1.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V1.Name" xml:space="preserve">
+    <value>ucSplitLine_V1</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V1.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_V, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V1.Parent" xml:space="preserve">
+    <value>tabPage5</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V1.ZOrder" xml:space="preserve">
+    <value>19</value>
+  </data>
+  <data name="ucSplitLine_H12.Location" type="System.Drawing.Point, System.Drawing">
+    <value>694, 505</value>
+  </data>
+  <data name="ucSplitLine_H12.Size" type="System.Drawing.Size, System.Drawing">
+    <value>152, 1</value>
+  </data>
+  <data name="ucSplitLine_H12.TabIndex" type="System.Int32, mscorlib">
+    <value>367</value>
+  </data>
+  <data name="ucSplitLine_H12.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H12.Name" xml:space="preserve">
+    <value>ucSplitLine_H12</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H12.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_H, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H12.Parent" xml:space="preserve">
+    <value>tabPage5</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H12.ZOrder" xml:space="preserve">
+    <value>20</value>
+  </data>
+  <data name="ucSplitLine_H13.Location" type="System.Drawing.Point, System.Drawing">
+    <value>694, 476</value>
+  </data>
+  <data name="ucSplitLine_H13.Size" type="System.Drawing.Size, System.Drawing">
+    <value>152, 1</value>
+  </data>
+  <data name="ucSplitLine_H13.TabIndex" type="System.Int32, mscorlib">
+    <value>366</value>
+  </data>
+  <data name="ucSplitLine_H13.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H13.Name" xml:space="preserve">
+    <value>ucSplitLine_H13</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H13.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_H, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H13.Parent" xml:space="preserve">
+    <value>tabPage5</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H13.ZOrder" xml:space="preserve">
+    <value>21</value>
+  </data>
+  <data name="ucSplitLine_H14.Location" type="System.Drawing.Point, System.Drawing">
+    <value>694, 446</value>
+  </data>
+  <data name="ucSplitLine_H14.Size" type="System.Drawing.Size, System.Drawing">
+    <value>152, 1</value>
+  </data>
+  <data name="ucSplitLine_H14.TabIndex" type="System.Int32, mscorlib">
+    <value>365</value>
+  </data>
+  <data name="ucSplitLine_H14.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H14.Name" xml:space="preserve">
+    <value>ucSplitLine_H14</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H14.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_H, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H14.Parent" xml:space="preserve">
+    <value>tabPage5</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H14.ZOrder" xml:space="preserve">
+    <value>22</value>
+  </data>
+  <data name="ucSplitLine_H15.Location" type="System.Drawing.Point, System.Drawing">
+    <value>694, 417</value>
+  </data>
+  <data name="ucSplitLine_H15.Size" type="System.Drawing.Size, System.Drawing">
+    <value>152, 1</value>
+  </data>
+  <data name="ucSplitLine_H15.TabIndex" type="System.Int32, mscorlib">
+    <value>364</value>
+  </data>
+  <data name="ucSplitLine_H15.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H15.Name" xml:space="preserve">
+    <value>ucSplitLine_H15</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H15.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_H, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H15.Parent" xml:space="preserve">
+    <value>tabPage5</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H15.ZOrder" xml:space="preserve">
+    <value>23</value>
+  </data>
+  <data name="ucSplitLine_H16.Location" type="System.Drawing.Point, System.Drawing">
+    <value>694, 388</value>
+  </data>
+  <data name="ucSplitLine_H16.Size" type="System.Drawing.Size, System.Drawing">
+    <value>152, 1</value>
+  </data>
+  <data name="ucSplitLine_H16.TabIndex" type="System.Int32, mscorlib">
+    <value>363</value>
+  </data>
+  <data name="ucSplitLine_H16.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H16.Name" xml:space="preserve">
+    <value>ucSplitLine_H16</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H16.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_H, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H16.Parent" xml:space="preserve">
+    <value>tabPage5</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H16.ZOrder" xml:space="preserve">
+    <value>24</value>
+  </data>
+  <data name="ucSplitLine_H17.Location" type="System.Drawing.Point, System.Drawing">
+    <value>694, 360</value>
+  </data>
+  <data name="ucSplitLine_H17.Size" type="System.Drawing.Size, System.Drawing">
+    <value>152, 1</value>
+  </data>
+  <data name="ucSplitLine_H17.TabIndex" type="System.Int32, mscorlib">
+    <value>362</value>
+  </data>
+  <data name="ucSplitLine_H17.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H17.Name" xml:space="preserve">
+    <value>ucSplitLine_H17</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H17.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_H, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H17.Parent" xml:space="preserve">
+    <value>tabPage5</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H17.ZOrder" xml:space="preserve">
+    <value>25</value>
+  </data>
+  <data name="ucSplitLine_H18.Location" type="System.Drawing.Point, System.Drawing">
+    <value>694, 331</value>
+  </data>
+  <data name="ucSplitLine_H18.Size" type="System.Drawing.Size, System.Drawing">
+    <value>152, 1</value>
+  </data>
+  <data name="ucSplitLine_H18.TabIndex" type="System.Int32, mscorlib">
+    <value>361</value>
+  </data>
+  <data name="ucSplitLine_H18.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H18.Name" xml:space="preserve">
+    <value>ucSplitLine_H18</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H18.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_H, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H18.Parent" xml:space="preserve">
+    <value>tabPage5</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H18.ZOrder" xml:space="preserve">
+    <value>26</value>
+  </data>
+  <data name="ucSplitLine_H19.Location" type="System.Drawing.Point, System.Drawing">
+    <value>694, 301</value>
+  </data>
+  <data name="ucSplitLine_H19.Size" type="System.Drawing.Size, System.Drawing">
+    <value>152, 1</value>
+  </data>
+  <data name="ucSplitLine_H19.TabIndex" type="System.Int32, mscorlib">
+    <value>360</value>
+  </data>
+  <data name="ucSplitLine_H19.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H19.Name" xml:space="preserve">
+    <value>ucSplitLine_H19</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H19.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_H, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H19.Parent" xml:space="preserve">
+    <value>tabPage5</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H19.ZOrder" xml:space="preserve">
+    <value>27</value>
+  </data>
+  <data name="ucSplitLine_H8.Location" type="System.Drawing.Point, System.Drawing">
+    <value>694, 273</value>
+  </data>
+  <data name="ucSplitLine_H8.Size" type="System.Drawing.Size, System.Drawing">
+    <value>152, 1</value>
+  </data>
+  <data name="ucSplitLine_H8.TabIndex" type="System.Int32, mscorlib">
+    <value>359</value>
+  </data>
+  <data name="ucSplitLine_H8.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H8.Name" xml:space="preserve">
+    <value>ucSplitLine_H8</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H8.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_H, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H8.Parent" xml:space="preserve">
+    <value>tabPage5</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H8.ZOrder" xml:space="preserve">
+    <value>28</value>
+  </data>
+  <data name="ucSplitLine_H9.Location" type="System.Drawing.Point, System.Drawing">
+    <value>694, 244</value>
+  </data>
+  <data name="ucSplitLine_H9.Size" type="System.Drawing.Size, System.Drawing">
+    <value>152, 1</value>
+  </data>
+  <data name="ucSplitLine_H9.TabIndex" type="System.Int32, mscorlib">
+    <value>358</value>
+  </data>
+  <data name="ucSplitLine_H9.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H9.Name" xml:space="preserve">
+    <value>ucSplitLine_H9</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H9.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_H, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H9.Parent" xml:space="preserve">
+    <value>tabPage5</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H9.ZOrder" xml:space="preserve">
+    <value>29</value>
+  </data>
+  <data name="ucSplitLine_H6.Location" type="System.Drawing.Point, System.Drawing">
+    <value>694, 215</value>
+  </data>
+  <data name="ucSplitLine_H6.Size" type="System.Drawing.Size, System.Drawing">
+    <value>152, 1</value>
+  </data>
+  <data name="ucSplitLine_H6.TabIndex" type="System.Int32, mscorlib">
+    <value>357</value>
+  </data>
+  <data name="ucSplitLine_H6.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H6.Name" xml:space="preserve">
+    <value>ucSplitLine_H6</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H6.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_H, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H6.Parent" xml:space="preserve">
+    <value>tabPage5</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H6.ZOrder" xml:space="preserve">
+    <value>30</value>
+  </data>
+  <data name="ucSplitLine_H7.Location" type="System.Drawing.Point, System.Drawing">
+    <value>694, 186</value>
+  </data>
+  <data name="ucSplitLine_H7.Size" type="System.Drawing.Size, System.Drawing">
+    <value>152, 1</value>
+  </data>
+  <data name="ucSplitLine_H7.TabIndex" type="System.Int32, mscorlib">
+    <value>356</value>
+  </data>
+  <data name="ucSplitLine_H7.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H7.Name" xml:space="preserve">
+    <value>ucSplitLine_H7</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H7.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_H, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H7.Parent" xml:space="preserve">
+    <value>tabPage5</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H7.ZOrder" xml:space="preserve">
+    <value>31</value>
+  </data>
+  <data name="ucSplitLine_H4.Location" type="System.Drawing.Point, System.Drawing">
+    <value>694, 156</value>
+  </data>
+  <data name="ucSplitLine_H4.Size" type="System.Drawing.Size, System.Drawing">
+    <value>152, 1</value>
+  </data>
+  <data name="ucSplitLine_H4.TabIndex" type="System.Int32, mscorlib">
+    <value>355</value>
+  </data>
+  <data name="ucSplitLine_H4.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H4.Name" xml:space="preserve">
+    <value>ucSplitLine_H4</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H4.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_H, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H4.Parent" xml:space="preserve">
+    <value>tabPage5</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H4.ZOrder" xml:space="preserve">
+    <value>32</value>
+  </data>
+  <data name="ucSplitLine_H5.Location" type="System.Drawing.Point, System.Drawing">
+    <value>694, 127</value>
+  </data>
+  <data name="ucSplitLine_H5.Size" type="System.Drawing.Size, System.Drawing">
+    <value>152, 1</value>
+  </data>
+  <data name="ucSplitLine_H5.TabIndex" type="System.Int32, mscorlib">
+    <value>354</value>
+  </data>
+  <data name="ucSplitLine_H5.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H5.Name" xml:space="preserve">
+    <value>ucSplitLine_H5</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H5.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_H, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H5.Parent" xml:space="preserve">
+    <value>tabPage5</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H5.ZOrder" xml:space="preserve">
+    <value>33</value>
+  </data>
+  <data name="ucSplitLine_H2.Location" type="System.Drawing.Point, System.Drawing">
+    <value>694, 98</value>
+  </data>
+  <data name="ucSplitLine_H2.Size" type="System.Drawing.Size, System.Drawing">
+    <value>152, 1</value>
+  </data>
+  <data name="ucSplitLine_H2.TabIndex" type="System.Int32, mscorlib">
+    <value>353</value>
+  </data>
+  <data name="ucSplitLine_H2.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H2.Name" xml:space="preserve">
+    <value>ucSplitLine_H2</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H2.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_H, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H2.Parent" xml:space="preserve">
+    <value>tabPage5</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H2.ZOrder" xml:space="preserve">
+    <value>34</value>
+  </data>
+  <data name="ucSplitLine_H3.Location" type="System.Drawing.Point, System.Drawing">
+    <value>694, 70</value>
+  </data>
+  <data name="ucSplitLine_H3.Size" type="System.Drawing.Size, System.Drawing">
+    <value>152, 1</value>
+  </data>
+  <data name="ucSplitLine_H3.TabIndex" type="System.Int32, mscorlib">
+    <value>352</value>
+  </data>
+  <data name="ucSplitLine_H3.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H3.Name" xml:space="preserve">
+    <value>ucSplitLine_H3</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H3.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_H, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H3.Parent" xml:space="preserve">
+    <value>tabPage5</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H3.ZOrder" xml:space="preserve">
+    <value>35</value>
+  </data>
+  <data name="ucSplitLine_H1.Location" type="System.Drawing.Point, System.Drawing">
+    <value>694, 41</value>
+  </data>
+  <data name="ucSplitLine_H1.Size" type="System.Drawing.Size, System.Drawing">
+    <value>152, 1</value>
+  </data>
+  <data name="ucSplitLine_H1.TabIndex" type="System.Int32, mscorlib">
+    <value>351</value>
+  </data>
+  <data name="ucSplitLine_H1.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H1.Name" xml:space="preserve">
+    <value>ucSplitLine_H1</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H1.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_H, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H1.Parent" xml:space="preserve">
+    <value>tabPage5</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H1.ZOrder" xml:space="preserve">
+    <value>36</value>
+  </data>
+  <data name="ucSplitLine_V20.Location" type="System.Drawing.Point, System.Drawing">
+    <value>844, 21</value>
+  </data>
+  <data name="ucSplitLine_V20.Size" type="System.Drawing.Size, System.Drawing">
+    <value>1, 485</value>
+  </data>
+  <data name="ucSplitLine_V20.TabIndex" type="System.Int32, mscorlib">
+    <value>350</value>
+  </data>
+  <data name="ucSplitLine_V20.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V20.Name" xml:space="preserve">
+    <value>ucSplitLine_V20</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V20.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_V, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V20.Parent" xml:space="preserve">
+    <value>tabPage5</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V20.ZOrder" xml:space="preserve">
+    <value>37</value>
+  </data>
+  <data name="ucSplitLine_H23.Location" type="System.Drawing.Point, System.Drawing">
+    <value>694, 21</value>
+  </data>
+  <data name="ucSplitLine_H23.Size" type="System.Drawing.Size, System.Drawing">
+    <value>152, 1</value>
+  </data>
+  <data name="ucSplitLine_H23.TabIndex" type="System.Int32, mscorlib">
+    <value>349</value>
+  </data>
+  <data name="ucSplitLine_H23.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H23.Name" xml:space="preserve">
+    <value>ucSplitLine_H23</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H23.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_H, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H23.Parent" xml:space="preserve">
+    <value>tabPage5</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H23.ZOrder" xml:space="preserve">
+    <value>38</value>
+  </data>
+  <data name="label24.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="label24.Location" type="System.Drawing.Point, System.Drawing">
+    <value>702, 485</value>
+  </data>
+  <data name="label24.Size" type="System.Drawing.Size, System.Drawing">
+    <value>41, 12</value>
+  </data>
+  <data name="label24.TabIndex" type="System.Int32, mscorlib">
+    <value>347</value>
+  </data>
+  <data name="label24.Text" xml:space="preserve">
+    <value>项目16</value>
+  </data>
+  <data name="label24.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;label24.Name" xml:space="preserve">
+    <value>label24</value>
+  </data>
+  <data name="&gt;&gt;label24.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;label24.Parent" xml:space="preserve">
+    <value>tabPage5</value>
+  </data>
+  <data name="&gt;&gt;label24.ZOrder" xml:space="preserve">
+    <value>39</value>
+  </data>
+  <data name="label7.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="label7.Location" type="System.Drawing.Point, System.Drawing">
+    <value>702, 456</value>
+  </data>
+  <data name="label7.Size" type="System.Drawing.Size, System.Drawing">
+    <value>41, 12</value>
+  </data>
+  <data name="label7.TabIndex" type="System.Int32, mscorlib">
+    <value>345</value>
+  </data>
+  <data name="label7.Text" xml:space="preserve">
+    <value>项目15</value>
+  </data>
+  <data name="label7.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;label7.Name" xml:space="preserve">
+    <value>label7</value>
+  </data>
+  <data name="&gt;&gt;label7.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;label7.Parent" xml:space="preserve">
+    <value>tabPage5</value>
+  </data>
+  <data name="&gt;&gt;label7.ZOrder" xml:space="preserve">
+    <value>40</value>
+  </data>
+  <data name="label8.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="label8.Location" type="System.Drawing.Point, System.Drawing">
+    <value>702, 427</value>
+  </data>
+  <data name="label8.Size" type="System.Drawing.Size, System.Drawing">
+    <value>41, 12</value>
+  </data>
+  <data name="label8.TabIndex" type="System.Int32, mscorlib">
+    <value>343</value>
+  </data>
+  <data name="label8.Text" xml:space="preserve">
+    <value>项目14</value>
+  </data>
+  <data name="label8.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;label8.Name" xml:space="preserve">
+    <value>label8</value>
+  </data>
+  <data name="&gt;&gt;label8.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;label8.Parent" xml:space="preserve">
+    <value>tabPage5</value>
+  </data>
+  <data name="&gt;&gt;label8.ZOrder" xml:space="preserve">
+    <value>41</value>
+  </data>
+  <data name="label9.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="label9.Location" type="System.Drawing.Point, System.Drawing">
+    <value>702, 398</value>
+  </data>
+  <data name="label9.Size" type="System.Drawing.Size, System.Drawing">
+    <value>41, 12</value>
+  </data>
+  <data name="label9.TabIndex" type="System.Int32, mscorlib">
+    <value>341</value>
+  </data>
+  <data name="label9.Text" xml:space="preserve">
+    <value>项目13</value>
+  </data>
+  <data name="label9.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;label9.Name" xml:space="preserve">
+    <value>label9</value>
+  </data>
+  <data name="&gt;&gt;label9.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;label9.Parent" xml:space="preserve">
+    <value>tabPage5</value>
+  </data>
+  <data name="&gt;&gt;label9.ZOrder" xml:space="preserve">
+    <value>42</value>
+  </data>
+  <data name="label10.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="label10.Location" type="System.Drawing.Point, System.Drawing">
+    <value>702, 369</value>
+  </data>
+  <data name="label10.Size" type="System.Drawing.Size, System.Drawing">
+    <value>41, 12</value>
+  </data>
+  <data name="label10.TabIndex" type="System.Int32, mscorlib">
+    <value>339</value>
+  </data>
+  <data name="label10.Text" xml:space="preserve">
+    <value>项目12</value>
+  </data>
+  <data name="label10.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;label10.Name" xml:space="preserve">
+    <value>label10</value>
+  </data>
+  <data name="&gt;&gt;label10.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;label10.Parent" xml:space="preserve">
+    <value>tabPage5</value>
+  </data>
+  <data name="&gt;&gt;label10.ZOrder" xml:space="preserve">
+    <value>43</value>
+  </data>
+  <data name="label11.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="label11.Location" type="System.Drawing.Point, System.Drawing">
+    <value>702, 340</value>
+  </data>
+  <data name="label11.Size" type="System.Drawing.Size, System.Drawing">
+    <value>41, 12</value>
+  </data>
+  <data name="label11.TabIndex" type="System.Int32, mscorlib">
+    <value>337</value>
+  </data>
+  <data name="label11.Text" xml:space="preserve">
+    <value>项目11</value>
+  </data>
+  <data name="label11.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;label11.Name" xml:space="preserve">
+    <value>label11</value>
+  </data>
+  <data name="&gt;&gt;label11.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;label11.Parent" xml:space="preserve">
+    <value>tabPage5</value>
+  </data>
+  <data name="&gt;&gt;label11.ZOrder" xml:space="preserve">
+    <value>44</value>
+  </data>
+  <data name="label12.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="label12.Location" type="System.Drawing.Point, System.Drawing">
+    <value>702, 311</value>
+  </data>
+  <data name="label12.Size" type="System.Drawing.Size, System.Drawing">
+    <value>41, 12</value>
+  </data>
+  <data name="label12.TabIndex" type="System.Int32, mscorlib">
+    <value>335</value>
+  </data>
+  <data name="label12.Text" xml:space="preserve">
+    <value>项目10</value>
+  </data>
+  <data name="label12.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;label12.Name" xml:space="preserve">
+    <value>label12</value>
+  </data>
+  <data name="&gt;&gt;label12.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;label12.Parent" xml:space="preserve">
+    <value>tabPage5</value>
+  </data>
+  <data name="&gt;&gt;label12.ZOrder" xml:space="preserve">
+    <value>45</value>
+  </data>
+  <data name="label23.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="label23.Location" type="System.Drawing.Point, System.Drawing">
+    <value>702, 282</value>
+  </data>
+  <data name="label23.Size" type="System.Drawing.Size, System.Drawing">
+    <value>35, 12</value>
+  </data>
+  <data name="label23.TabIndex" type="System.Int32, mscorlib">
+    <value>333</value>
+  </data>
+  <data name="label23.Text" xml:space="preserve">
+    <value>项目9</value>
+  </data>
+  <data name="label23.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;label23.Name" xml:space="preserve">
+    <value>label23</value>
+  </data>
+  <data name="&gt;&gt;label23.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;label23.Parent" xml:space="preserve">
+    <value>tabPage5</value>
+  </data>
+  <data name="&gt;&gt;label23.ZOrder" xml:space="preserve">
+    <value>46</value>
+  </data>
+  <data name="label22.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="label22.Location" type="System.Drawing.Point, System.Drawing">
+    <value>702, 253</value>
+  </data>
+  <data name="label22.Size" type="System.Drawing.Size, System.Drawing">
+    <value>35, 12</value>
+  </data>
+  <data name="label22.TabIndex" type="System.Int32, mscorlib">
+    <value>331</value>
+  </data>
+  <data name="label22.Text" xml:space="preserve">
+    <value>项目8</value>
+  </data>
+  <data name="label22.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;label22.Name" xml:space="preserve">
+    <value>label22</value>
+  </data>
+  <data name="&gt;&gt;label22.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;label22.Parent" xml:space="preserve">
+    <value>tabPage5</value>
+  </data>
+  <data name="&gt;&gt;label22.ZOrder" xml:space="preserve">
+    <value>47</value>
+  </data>
+  <data name="label21.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="label21.Location" type="System.Drawing.Point, System.Drawing">
+    <value>702, 224</value>
+  </data>
+  <data name="label21.Size" type="System.Drawing.Size, System.Drawing">
+    <value>35, 12</value>
+  </data>
+  <data name="label21.TabIndex" type="System.Int32, mscorlib">
+    <value>329</value>
+  </data>
+  <data name="label21.Text" xml:space="preserve">
+    <value>项目7</value>
+  </data>
+  <data name="label21.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;label21.Name" xml:space="preserve">
+    <value>label21</value>
+  </data>
+  <data name="&gt;&gt;label21.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;label21.Parent" xml:space="preserve">
+    <value>tabPage5</value>
+  </data>
+  <data name="&gt;&gt;label21.ZOrder" xml:space="preserve">
+    <value>48</value>
+  </data>
+  <data name="label20.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="label20.Location" type="System.Drawing.Point, System.Drawing">
+    <value>702, 195</value>
+  </data>
+  <data name="label20.Size" type="System.Drawing.Size, System.Drawing">
+    <value>35, 12</value>
+  </data>
+  <data name="label20.TabIndex" type="System.Int32, mscorlib">
+    <value>327</value>
+  </data>
+  <data name="label20.Text" xml:space="preserve">
+    <value>项目6</value>
+  </data>
+  <data name="label20.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;label20.Name" xml:space="preserve">
+    <value>label20</value>
+  </data>
+  <data name="&gt;&gt;label20.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;label20.Parent" xml:space="preserve">
+    <value>tabPage5</value>
+  </data>
+  <data name="&gt;&gt;label20.ZOrder" xml:space="preserve">
+    <value>49</value>
+  </data>
+  <data name="label19.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="label19.Location" type="System.Drawing.Point, System.Drawing">
+    <value>702, 166</value>
+  </data>
+  <data name="label19.Size" type="System.Drawing.Size, System.Drawing">
+    <value>35, 12</value>
+  </data>
+  <data name="label19.TabIndex" type="System.Int32, mscorlib">
+    <value>325</value>
+  </data>
+  <data name="label19.Text" xml:space="preserve">
+    <value>项目5</value>
+  </data>
+  <data name="label19.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;label19.Name" xml:space="preserve">
+    <value>label19</value>
+  </data>
+  <data name="&gt;&gt;label19.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;label19.Parent" xml:space="preserve">
+    <value>tabPage5</value>
+  </data>
+  <data name="&gt;&gt;label19.ZOrder" xml:space="preserve">
+    <value>50</value>
+  </data>
+  <data name="label18.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="label18.Location" type="System.Drawing.Point, System.Drawing">
+    <value>702, 137</value>
+  </data>
+  <data name="label18.Size" type="System.Drawing.Size, System.Drawing">
+    <value>35, 12</value>
+  </data>
+  <data name="label18.TabIndex" type="System.Int32, mscorlib">
+    <value>323</value>
+  </data>
+  <data name="label18.Text" xml:space="preserve">
+    <value>项目4</value>
+  </data>
+  <data name="label18.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;label18.Name" xml:space="preserve">
+    <value>label18</value>
+  </data>
+  <data name="&gt;&gt;label18.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;label18.Parent" xml:space="preserve">
+    <value>tabPage5</value>
+  </data>
+  <data name="&gt;&gt;label18.ZOrder" xml:space="preserve">
+    <value>51</value>
+  </data>
+  <data name="label17.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="label17.Location" type="System.Drawing.Point, System.Drawing">
+    <value>702, 108</value>
+  </data>
+  <data name="label17.Size" type="System.Drawing.Size, System.Drawing">
+    <value>35, 12</value>
+  </data>
+  <data name="label17.TabIndex" type="System.Int32, mscorlib">
+    <value>321</value>
+  </data>
+  <data name="label17.Text" xml:space="preserve">
+    <value>项目3</value>
+  </data>
+  <data name="label17.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;label17.Name" xml:space="preserve">
+    <value>label17</value>
+  </data>
+  <data name="&gt;&gt;label17.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;label17.Parent" xml:space="preserve">
+    <value>tabPage5</value>
+  </data>
+  <data name="&gt;&gt;label17.ZOrder" xml:space="preserve">
+    <value>52</value>
+  </data>
+  <data name="label16.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="label16.Location" type="System.Drawing.Point, System.Drawing">
+    <value>702, 79</value>
+  </data>
+  <data name="label16.Size" type="System.Drawing.Size, System.Drawing">
+    <value>35, 12</value>
+  </data>
+  <data name="label16.TabIndex" type="System.Int32, mscorlib">
+    <value>319</value>
+  </data>
+  <data name="label16.Text" xml:space="preserve">
+    <value>项目2</value>
+  </data>
+  <data name="label16.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;label16.Name" xml:space="preserve">
+    <value>label16</value>
+  </data>
+  <data name="&gt;&gt;label16.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;label16.Parent" xml:space="preserve">
+    <value>tabPage5</value>
+  </data>
+  <data name="&gt;&gt;label16.ZOrder" xml:space="preserve">
+    <value>53</value>
+  </data>
+  <data name="label15.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="label15.Location" type="System.Drawing.Point, System.Drawing">
+    <value>702, 50</value>
+  </data>
+  <data name="label15.Size" type="System.Drawing.Size, System.Drawing">
+    <value>35, 12</value>
+  </data>
+  <data name="label15.TabIndex" type="System.Int32, mscorlib">
+    <value>317</value>
+  </data>
+  <data name="label15.Text" xml:space="preserve">
+    <value>项目1</value>
+  </data>
+  <data name="label15.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;label15.Name" xml:space="preserve">
+    <value>label15</value>
+  </data>
+  <data name="&gt;&gt;label15.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;label15.Parent" xml:space="preserve">
+    <value>tabPage5</value>
+  </data>
+  <data name="&gt;&gt;label15.ZOrder" xml:space="preserve">
+    <value>54</value>
+  </data>
+  <data name="label13.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="label13.Location" type="System.Drawing.Point, System.Drawing">
+    <value>702, 25</value>
+  </data>
+  <data name="label13.Size" type="System.Drawing.Size, System.Drawing">
+    <value>41, 12</value>
+  </data>
+  <data name="label13.TabIndex" type="System.Int32, mscorlib">
+    <value>315</value>
+  </data>
+  <data name="label13.Text" xml:space="preserve">
+    <value>项目号</value>
+  </data>
+  <data name="label13.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;label13.Name" xml:space="preserve">
+    <value>label13</value>
+  </data>
+  <data name="&gt;&gt;label13.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;label13.Parent" xml:space="preserve">
+    <value>tabPage5</value>
+  </data>
+  <data name="&gt;&gt;label13.ZOrder" xml:space="preserve">
+    <value>55</value>
+  </data>
+  <data name="cbSheet5Aear8.Location" type="System.Drawing.Point, System.Drawing">
+    <value>383, 247</value>
+  </data>
+  <data name="cbSheet5Aear8.Size" type="System.Drawing.Size, System.Drawing">
+    <value>60, 21</value>
+  </data>
+  <data name="cbSheet5Aear8.TabIndex" type="System.Int32, mscorlib">
+    <value>229</value>
+  </data>
+  <data name="cbSheet5Aear8.Text" xml:space="preserve">
+    <value>*NoUsed</value>
+  </data>
+  <data name="cbSheet5Aear8.TextAlign" type="System.Windows.Forms.HorizontalAlignment, System.Windows.Forms">
+    <value>Center</value>
+  </data>
+  <data name="&gt;&gt;cbSheet5Aear8.Name" xml:space="preserve">
+    <value>cbSheet5Aear8</value>
+  </data>
+  <data name="&gt;&gt;cbSheet5Aear8.Type" xml:space="preserve">
+    <value>System.Windows.Forms.TextBox, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;cbSheet5Aear8.Parent" xml:space="preserve">
+    <value>groupBox1</value>
+  </data>
+  <data name="&gt;&gt;cbSheet5Aear8.ZOrder" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="cbSheet5Aear7.Location" type="System.Drawing.Point, System.Drawing">
+    <value>383, 219</value>
+  </data>
+  <data name="cbSheet5Aear7.Size" type="System.Drawing.Size, System.Drawing">
+    <value>60, 21</value>
+  </data>
+  <data name="cbSheet5Aear7.TabIndex" type="System.Int32, mscorlib">
+    <value>228</value>
+  </data>
+  <data name="cbSheet5Aear7.Text" xml:space="preserve">
+    <value>*NoUsed</value>
+  </data>
+  <data name="cbSheet5Aear7.TextAlign" type="System.Windows.Forms.HorizontalAlignment, System.Windows.Forms">
+    <value>Center</value>
+  </data>
+  <data name="&gt;&gt;cbSheet5Aear7.Name" xml:space="preserve">
+    <value>cbSheet5Aear7</value>
+  </data>
+  <data name="&gt;&gt;cbSheet5Aear7.Type" xml:space="preserve">
+    <value>System.Windows.Forms.TextBox, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;cbSheet5Aear7.Parent" xml:space="preserve">
+    <value>groupBox1</value>
+  </data>
+  <data name="&gt;&gt;cbSheet5Aear7.ZOrder" xml:space="preserve">
+    <value>1</value>
+  </data>
+  <data name="cbSheet5Aear6.Location" type="System.Drawing.Point, System.Drawing">
+    <value>383, 191</value>
+  </data>
+  <data name="cbSheet5Aear6.Size" type="System.Drawing.Size, System.Drawing">
+    <value>60, 21</value>
+  </data>
+  <data name="cbSheet5Aear6.TabIndex" type="System.Int32, mscorlib">
+    <value>227</value>
+  </data>
+  <data name="cbSheet5Aear6.Text" xml:space="preserve">
+    <value>*NoUsed</value>
+  </data>
+  <data name="cbSheet5Aear6.TextAlign" type="System.Windows.Forms.HorizontalAlignment, System.Windows.Forms">
+    <value>Center</value>
+  </data>
+  <data name="&gt;&gt;cbSheet5Aear6.Name" xml:space="preserve">
+    <value>cbSheet5Aear6</value>
+  </data>
+  <data name="&gt;&gt;cbSheet5Aear6.Type" xml:space="preserve">
+    <value>System.Windows.Forms.TextBox, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;cbSheet5Aear6.Parent" xml:space="preserve">
+    <value>groupBox1</value>
+  </data>
+  <data name="&gt;&gt;cbSheet5Aear6.ZOrder" xml:space="preserve">
+    <value>2</value>
+  </data>
+  <data name="cbSheet5Aear5.Location" type="System.Drawing.Point, System.Drawing">
+    <value>383, 163</value>
+  </data>
+  <data name="cbSheet5Aear5.Size" type="System.Drawing.Size, System.Drawing">
+    <value>60, 21</value>
+  </data>
+  <data name="cbSheet5Aear5.TabIndex" type="System.Int32, mscorlib">
+    <value>226</value>
+  </data>
+  <data name="cbSheet5Aear5.Text" xml:space="preserve">
+    <value>*NoUsed</value>
+  </data>
+  <data name="cbSheet5Aear5.TextAlign" type="System.Windows.Forms.HorizontalAlignment, System.Windows.Forms">
+    <value>Center</value>
+  </data>
+  <data name="&gt;&gt;cbSheet5Aear5.Name" xml:space="preserve">
+    <value>cbSheet5Aear5</value>
+  </data>
+  <data name="&gt;&gt;cbSheet5Aear5.Type" xml:space="preserve">
+    <value>System.Windows.Forms.TextBox, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;cbSheet5Aear5.Parent" xml:space="preserve">
+    <value>groupBox1</value>
+  </data>
+  <data name="&gt;&gt;cbSheet5Aear5.ZOrder" xml:space="preserve">
+    <value>3</value>
+  </data>
+  <data name="cbSheet5Aear4.Location" type="System.Drawing.Point, System.Drawing">
+    <value>383, 135</value>
+  </data>
+  <data name="cbSheet5Aear4.Size" type="System.Drawing.Size, System.Drawing">
+    <value>60, 21</value>
+  </data>
+  <data name="cbSheet5Aear4.TabIndex" type="System.Int32, mscorlib">
+    <value>225</value>
+  </data>
+  <data name="cbSheet5Aear4.Text" xml:space="preserve">
+    <value>*NoUsed</value>
+  </data>
+  <data name="cbSheet5Aear4.TextAlign" type="System.Windows.Forms.HorizontalAlignment, System.Windows.Forms">
+    <value>Center</value>
+  </data>
+  <data name="&gt;&gt;cbSheet5Aear4.Name" xml:space="preserve">
+    <value>cbSheet5Aear4</value>
+  </data>
+  <data name="&gt;&gt;cbSheet5Aear4.Type" xml:space="preserve">
+    <value>System.Windows.Forms.TextBox, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;cbSheet5Aear4.Parent" xml:space="preserve">
+    <value>groupBox1</value>
+  </data>
+  <data name="&gt;&gt;cbSheet5Aear4.ZOrder" xml:space="preserve">
+    <value>4</value>
+  </data>
+  <data name="cbSheet5Aear3.Location" type="System.Drawing.Point, System.Drawing">
+    <value>383, 107</value>
+  </data>
+  <data name="cbSheet5Aear3.Size" type="System.Drawing.Size, System.Drawing">
+    <value>60, 21</value>
+  </data>
+  <data name="cbSheet5Aear3.TabIndex" type="System.Int32, mscorlib">
+    <value>224</value>
+  </data>
+  <data name="cbSheet5Aear3.Text" xml:space="preserve">
+    <value>*NoUsed</value>
+  </data>
+  <data name="cbSheet5Aear3.TextAlign" type="System.Windows.Forms.HorizontalAlignment, System.Windows.Forms">
+    <value>Center</value>
+  </data>
+  <data name="&gt;&gt;cbSheet5Aear3.Name" xml:space="preserve">
+    <value>cbSheet5Aear3</value>
+  </data>
+  <data name="&gt;&gt;cbSheet5Aear3.Type" xml:space="preserve">
+    <value>System.Windows.Forms.TextBox, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;cbSheet5Aear3.Parent" xml:space="preserve">
+    <value>groupBox1</value>
+  </data>
+  <data name="&gt;&gt;cbSheet5Aear3.ZOrder" xml:space="preserve">
+    <value>5</value>
+  </data>
+  <data name="cbSheet5Aear2.Location" type="System.Drawing.Point, System.Drawing">
+    <value>383, 79</value>
+  </data>
+  <data name="cbSheet5Aear2.Size" type="System.Drawing.Size, System.Drawing">
+    <value>60, 21</value>
+  </data>
+  <data name="cbSheet5Aear2.TabIndex" type="System.Int32, mscorlib">
+    <value>223</value>
+  </data>
+  <data name="cbSheet5Aear2.Text" xml:space="preserve">
+    <value>*NoUsed</value>
+  </data>
+  <data name="cbSheet5Aear2.TextAlign" type="System.Windows.Forms.HorizontalAlignment, System.Windows.Forms">
+    <value>Center</value>
+  </data>
+  <data name="&gt;&gt;cbSheet5Aear2.Name" xml:space="preserve">
+    <value>cbSheet5Aear2</value>
+  </data>
+  <data name="&gt;&gt;cbSheet5Aear2.Type" xml:space="preserve">
+    <value>System.Windows.Forms.TextBox, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;cbSheet5Aear2.Parent" xml:space="preserve">
+    <value>groupBox1</value>
+  </data>
+  <data name="&gt;&gt;cbSheet5Aear2.ZOrder" xml:space="preserve">
+    <value>6</value>
+  </data>
+  <data name="cbSheet5Aear1.Location" type="System.Drawing.Point, System.Drawing">
+    <value>383, 51</value>
+  </data>
+  <data name="cbSheet5Aear1.Size" type="System.Drawing.Size, System.Drawing">
+    <value>60, 21</value>
+  </data>
+  <data name="cbSheet5Aear1.TabIndex" type="System.Int32, mscorlib">
+    <value>222</value>
+  </data>
+  <data name="cbSheet5Aear1.Text" xml:space="preserve">
+    <value>*NoUsed</value>
+  </data>
+  <data name="cbSheet5Aear1.TextAlign" type="System.Windows.Forms.HorizontalAlignment, System.Windows.Forms">
+    <value>Center</value>
+  </data>
+  <data name="&gt;&gt;cbSheet5Aear1.Name" xml:space="preserve">
+    <value>cbSheet5Aear1</value>
+  </data>
+  <data name="&gt;&gt;cbSheet5Aear1.Type" xml:space="preserve">
+    <value>System.Windows.Forms.TextBox, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;cbSheet5Aear1.Parent" xml:space="preserve">
+    <value>groupBox1</value>
+  </data>
+  <data name="&gt;&gt;cbSheet5Aear1.ZOrder" xml:space="preserve">
+    <value>7</value>
+  </data>
+  <data name="cbSheet4Aear8.Location" type="System.Drawing.Point, System.Drawing">
+    <value>305, 247</value>
+  </data>
+  <data name="cbSheet4Aear8.Size" type="System.Drawing.Size, System.Drawing">
+    <value>60, 21</value>
+  </data>
+  <data name="cbSheet4Aear8.TabIndex" type="System.Int32, mscorlib">
+    <value>221</value>
+  </data>
+  <data name="cbSheet4Aear8.Text" xml:space="preserve">
+    <value>*NoUsed</value>
+  </data>
+  <data name="cbSheet4Aear8.TextAlign" type="System.Windows.Forms.HorizontalAlignment, System.Windows.Forms">
+    <value>Center</value>
+  </data>
+  <data name="&gt;&gt;cbSheet4Aear8.Name" xml:space="preserve">
+    <value>cbSheet4Aear8</value>
+  </data>
+  <data name="&gt;&gt;cbSheet4Aear8.Type" xml:space="preserve">
+    <value>System.Windows.Forms.TextBox, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;cbSheet4Aear8.Parent" xml:space="preserve">
+    <value>groupBox1</value>
+  </data>
+  <data name="&gt;&gt;cbSheet4Aear8.ZOrder" xml:space="preserve">
+    <value>8</value>
+  </data>
+  <data name="cbSheet4Aear7.Location" type="System.Drawing.Point, System.Drawing">
+    <value>305, 219</value>
+  </data>
+  <data name="cbSheet4Aear7.Size" type="System.Drawing.Size, System.Drawing">
+    <value>60, 21</value>
+  </data>
+  <data name="cbSheet4Aear7.TabIndex" type="System.Int32, mscorlib">
+    <value>220</value>
+  </data>
+  <data name="cbSheet4Aear7.Text" xml:space="preserve">
+    <value>*NoUsed</value>
+  </data>
+  <data name="cbSheet4Aear7.TextAlign" type="System.Windows.Forms.HorizontalAlignment, System.Windows.Forms">
+    <value>Center</value>
+  </data>
+  <data name="&gt;&gt;cbSheet4Aear7.Name" xml:space="preserve">
+    <value>cbSheet4Aear7</value>
+  </data>
+  <data name="&gt;&gt;cbSheet4Aear7.Type" xml:space="preserve">
+    <value>System.Windows.Forms.TextBox, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;cbSheet4Aear7.Parent" xml:space="preserve">
+    <value>groupBox1</value>
+  </data>
+  <data name="&gt;&gt;cbSheet4Aear7.ZOrder" xml:space="preserve">
+    <value>9</value>
+  </data>
+  <data name="cbSheet4Aear6.Location" type="System.Drawing.Point, System.Drawing">
+    <value>305, 191</value>
+  </data>
+  <data name="cbSheet4Aear6.Size" type="System.Drawing.Size, System.Drawing">
+    <value>60, 21</value>
+  </data>
+  <data name="cbSheet4Aear6.TabIndex" type="System.Int32, mscorlib">
+    <value>219</value>
+  </data>
+  <data name="cbSheet4Aear6.Text" xml:space="preserve">
+    <value>*NoUsed</value>
+  </data>
+  <data name="cbSheet4Aear6.TextAlign" type="System.Windows.Forms.HorizontalAlignment, System.Windows.Forms">
+    <value>Center</value>
+  </data>
+  <data name="&gt;&gt;cbSheet4Aear6.Name" xml:space="preserve">
+    <value>cbSheet4Aear6</value>
+  </data>
+  <data name="&gt;&gt;cbSheet4Aear6.Type" xml:space="preserve">
+    <value>System.Windows.Forms.TextBox, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;cbSheet4Aear6.Parent" xml:space="preserve">
+    <value>groupBox1</value>
+  </data>
+  <data name="&gt;&gt;cbSheet4Aear6.ZOrder" xml:space="preserve">
+    <value>10</value>
+  </data>
+  <data name="cbSheet4Aear5.Location" type="System.Drawing.Point, System.Drawing">
+    <value>305, 163</value>
+  </data>
+  <data name="cbSheet4Aear5.Size" type="System.Drawing.Size, System.Drawing">
+    <value>60, 21</value>
+  </data>
+  <data name="cbSheet4Aear5.TabIndex" type="System.Int32, mscorlib">
+    <value>218</value>
+  </data>
+  <data name="cbSheet4Aear5.Text" xml:space="preserve">
+    <value>*NoUsed</value>
+  </data>
+  <data name="cbSheet4Aear5.TextAlign" type="System.Windows.Forms.HorizontalAlignment, System.Windows.Forms">
+    <value>Center</value>
+  </data>
+  <data name="&gt;&gt;cbSheet4Aear5.Name" xml:space="preserve">
+    <value>cbSheet4Aear5</value>
+  </data>
+  <data name="&gt;&gt;cbSheet4Aear5.Type" xml:space="preserve">
+    <value>System.Windows.Forms.TextBox, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;cbSheet4Aear5.Parent" xml:space="preserve">
+    <value>groupBox1</value>
+  </data>
+  <data name="&gt;&gt;cbSheet4Aear5.ZOrder" xml:space="preserve">
+    <value>11</value>
+  </data>
+  <data name="cbSheet4Aear4.Location" type="System.Drawing.Point, System.Drawing">
+    <value>305, 135</value>
+  </data>
+  <data name="cbSheet4Aear4.Size" type="System.Drawing.Size, System.Drawing">
+    <value>60, 21</value>
+  </data>
+  <data name="cbSheet4Aear4.TabIndex" type="System.Int32, mscorlib">
+    <value>217</value>
+  </data>
+  <data name="cbSheet4Aear4.Text" xml:space="preserve">
+    <value>*NoUsed</value>
+  </data>
+  <data name="cbSheet4Aear4.TextAlign" type="System.Windows.Forms.HorizontalAlignment, System.Windows.Forms">
+    <value>Center</value>
+  </data>
+  <data name="&gt;&gt;cbSheet4Aear4.Name" xml:space="preserve">
+    <value>cbSheet4Aear4</value>
+  </data>
+  <data name="&gt;&gt;cbSheet4Aear4.Type" xml:space="preserve">
+    <value>System.Windows.Forms.TextBox, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;cbSheet4Aear4.Parent" xml:space="preserve">
+    <value>groupBox1</value>
+  </data>
+  <data name="&gt;&gt;cbSheet4Aear4.ZOrder" xml:space="preserve">
+    <value>12</value>
+  </data>
+  <data name="cbSheet4Aear3.Location" type="System.Drawing.Point, System.Drawing">
+    <value>305, 107</value>
+  </data>
+  <data name="cbSheet4Aear3.Size" type="System.Drawing.Size, System.Drawing">
+    <value>60, 21</value>
+  </data>
+  <data name="cbSheet4Aear3.TabIndex" type="System.Int32, mscorlib">
+    <value>216</value>
+  </data>
+  <data name="cbSheet4Aear3.Text" xml:space="preserve">
+    <value>*NoUsed</value>
+  </data>
+  <data name="cbSheet4Aear3.TextAlign" type="System.Windows.Forms.HorizontalAlignment, System.Windows.Forms">
+    <value>Center</value>
+  </data>
+  <data name="&gt;&gt;cbSheet4Aear3.Name" xml:space="preserve">
+    <value>cbSheet4Aear3</value>
+  </data>
+  <data name="&gt;&gt;cbSheet4Aear3.Type" xml:space="preserve">
+    <value>System.Windows.Forms.TextBox, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;cbSheet4Aear3.Parent" xml:space="preserve">
+    <value>groupBox1</value>
+  </data>
+  <data name="&gt;&gt;cbSheet4Aear3.ZOrder" xml:space="preserve">
+    <value>13</value>
+  </data>
+  <data name="cbSheet4Aear2.Location" type="System.Drawing.Point, System.Drawing">
+    <value>305, 79</value>
+  </data>
+  <data name="cbSheet4Aear2.Size" type="System.Drawing.Size, System.Drawing">
+    <value>60, 21</value>
+  </data>
+  <data name="cbSheet4Aear2.TabIndex" type="System.Int32, mscorlib">
+    <value>215</value>
+  </data>
+  <data name="cbSheet4Aear2.Text" xml:space="preserve">
+    <value>*NoUsed</value>
+  </data>
+  <data name="cbSheet4Aear2.TextAlign" type="System.Windows.Forms.HorizontalAlignment, System.Windows.Forms">
+    <value>Center</value>
+  </data>
+  <data name="&gt;&gt;cbSheet4Aear2.Name" xml:space="preserve">
+    <value>cbSheet4Aear2</value>
+  </data>
+  <data name="&gt;&gt;cbSheet4Aear2.Type" xml:space="preserve">
+    <value>System.Windows.Forms.TextBox, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;cbSheet4Aear2.Parent" xml:space="preserve">
+    <value>groupBox1</value>
+  </data>
+  <data name="&gt;&gt;cbSheet4Aear2.ZOrder" xml:space="preserve">
+    <value>14</value>
+  </data>
+  <data name="cbSheet4Aear1.Location" type="System.Drawing.Point, System.Drawing">
+    <value>305, 51</value>
+  </data>
+  <data name="cbSheet4Aear1.Size" type="System.Drawing.Size, System.Drawing">
+    <value>60, 21</value>
+  </data>
+  <data name="cbSheet4Aear1.TabIndex" type="System.Int32, mscorlib">
+    <value>214</value>
+  </data>
+  <data name="cbSheet4Aear1.Text" xml:space="preserve">
+    <value>*NoUsed</value>
+  </data>
+  <data name="cbSheet4Aear1.TextAlign" type="System.Windows.Forms.HorizontalAlignment, System.Windows.Forms">
+    <value>Center</value>
+  </data>
+  <data name="&gt;&gt;cbSheet4Aear1.Name" xml:space="preserve">
+    <value>cbSheet4Aear1</value>
+  </data>
+  <data name="&gt;&gt;cbSheet4Aear1.Type" xml:space="preserve">
+    <value>System.Windows.Forms.TextBox, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;cbSheet4Aear1.Parent" xml:space="preserve">
+    <value>groupBox1</value>
+  </data>
+  <data name="&gt;&gt;cbSheet4Aear1.ZOrder" xml:space="preserve">
+    <value>15</value>
+  </data>
+  <data name="cbSheet3Aear8.Location" type="System.Drawing.Point, System.Drawing">
+    <value>225, 247</value>
+  </data>
+  <data name="cbSheet3Aear8.Size" type="System.Drawing.Size, System.Drawing">
+    <value>60, 21</value>
+  </data>
+  <data name="cbSheet3Aear8.TabIndex" type="System.Int32, mscorlib">
+    <value>213</value>
+  </data>
+  <data name="cbSheet3Aear8.Text" xml:space="preserve">
+    <value>*NoUsed</value>
+  </data>
+  <data name="cbSheet3Aear8.TextAlign" type="System.Windows.Forms.HorizontalAlignment, System.Windows.Forms">
+    <value>Center</value>
+  </data>
+  <data name="&gt;&gt;cbSheet3Aear8.Name" xml:space="preserve">
+    <value>cbSheet3Aear8</value>
+  </data>
+  <data name="&gt;&gt;cbSheet3Aear8.Type" xml:space="preserve">
+    <value>System.Windows.Forms.TextBox, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;cbSheet3Aear8.Parent" xml:space="preserve">
+    <value>groupBox1</value>
+  </data>
+  <data name="&gt;&gt;cbSheet3Aear8.ZOrder" xml:space="preserve">
+    <value>16</value>
+  </data>
+  <data name="cbSheet3Aear7.Location" type="System.Drawing.Point, System.Drawing">
+    <value>225, 219</value>
+  </data>
+  <data name="cbSheet3Aear7.Size" type="System.Drawing.Size, System.Drawing">
+    <value>60, 21</value>
+  </data>
+  <data name="cbSheet3Aear7.TabIndex" type="System.Int32, mscorlib">
+    <value>212</value>
+  </data>
+  <data name="cbSheet3Aear7.Text" xml:space="preserve">
+    <value>*NoUsed</value>
+  </data>
+  <data name="cbSheet3Aear7.TextAlign" type="System.Windows.Forms.HorizontalAlignment, System.Windows.Forms">
+    <value>Center</value>
+  </data>
+  <data name="&gt;&gt;cbSheet3Aear7.Name" xml:space="preserve">
+    <value>cbSheet3Aear7</value>
+  </data>
+  <data name="&gt;&gt;cbSheet3Aear7.Type" xml:space="preserve">
+    <value>System.Windows.Forms.TextBox, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;cbSheet3Aear7.Parent" xml:space="preserve">
+    <value>groupBox1</value>
+  </data>
+  <data name="&gt;&gt;cbSheet3Aear7.ZOrder" xml:space="preserve">
+    <value>17</value>
+  </data>
+  <data name="cbSheet3Aear6.Location" type="System.Drawing.Point, System.Drawing">
+    <value>225, 191</value>
+  </data>
+  <data name="cbSheet3Aear6.Size" type="System.Drawing.Size, System.Drawing">
+    <value>60, 21</value>
+  </data>
+  <data name="cbSheet3Aear6.TabIndex" type="System.Int32, mscorlib">
+    <value>211</value>
+  </data>
+  <data name="cbSheet3Aear6.Text" xml:space="preserve">
+    <value>*NoUsed</value>
+  </data>
+  <data name="cbSheet3Aear6.TextAlign" type="System.Windows.Forms.HorizontalAlignment, System.Windows.Forms">
+    <value>Center</value>
+  </data>
+  <data name="&gt;&gt;cbSheet3Aear6.Name" xml:space="preserve">
+    <value>cbSheet3Aear6</value>
+  </data>
+  <data name="&gt;&gt;cbSheet3Aear6.Type" xml:space="preserve">
+    <value>System.Windows.Forms.TextBox, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;cbSheet3Aear6.Parent" xml:space="preserve">
+    <value>groupBox1</value>
+  </data>
+  <data name="&gt;&gt;cbSheet3Aear6.ZOrder" xml:space="preserve">
+    <value>18</value>
+  </data>
+  <data name="cbSheet3Aear5.Location" type="System.Drawing.Point, System.Drawing">
+    <value>225, 163</value>
+  </data>
+  <data name="cbSheet3Aear5.Size" type="System.Drawing.Size, System.Drawing">
+    <value>60, 21</value>
+  </data>
+  <data name="cbSheet3Aear5.TabIndex" type="System.Int32, mscorlib">
+    <value>210</value>
+  </data>
+  <data name="cbSheet3Aear5.Text" xml:space="preserve">
+    <value>*NoUsed</value>
+  </data>
+  <data name="cbSheet3Aear5.TextAlign" type="System.Windows.Forms.HorizontalAlignment, System.Windows.Forms">
+    <value>Center</value>
+  </data>
+  <data name="&gt;&gt;cbSheet3Aear5.Name" xml:space="preserve">
+    <value>cbSheet3Aear5</value>
+  </data>
+  <data name="&gt;&gt;cbSheet3Aear5.Type" xml:space="preserve">
+    <value>System.Windows.Forms.TextBox, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;cbSheet3Aear5.Parent" xml:space="preserve">
+    <value>groupBox1</value>
+  </data>
+  <data name="&gt;&gt;cbSheet3Aear5.ZOrder" xml:space="preserve">
+    <value>19</value>
+  </data>
+  <data name="cbSheet3Aear4.Location" type="System.Drawing.Point, System.Drawing">
+    <value>225, 135</value>
+  </data>
+  <data name="cbSheet3Aear4.Size" type="System.Drawing.Size, System.Drawing">
+    <value>60, 21</value>
+  </data>
+  <data name="cbSheet3Aear4.TabIndex" type="System.Int32, mscorlib">
+    <value>209</value>
+  </data>
+  <data name="cbSheet3Aear4.Text" xml:space="preserve">
+    <value>*NoUsed</value>
+  </data>
+  <data name="cbSheet3Aear4.TextAlign" type="System.Windows.Forms.HorizontalAlignment, System.Windows.Forms">
+    <value>Center</value>
+  </data>
+  <data name="&gt;&gt;cbSheet3Aear4.Name" xml:space="preserve">
+    <value>cbSheet3Aear4</value>
+  </data>
+  <data name="&gt;&gt;cbSheet3Aear4.Type" xml:space="preserve">
+    <value>System.Windows.Forms.TextBox, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;cbSheet3Aear4.Parent" xml:space="preserve">
+    <value>groupBox1</value>
+  </data>
+  <data name="&gt;&gt;cbSheet3Aear4.ZOrder" xml:space="preserve">
+    <value>20</value>
+  </data>
+  <data name="cbSheet3Aear3.Location" type="System.Drawing.Point, System.Drawing">
+    <value>225, 107</value>
+  </data>
+  <data name="cbSheet3Aear3.Size" type="System.Drawing.Size, System.Drawing">
+    <value>60, 21</value>
+  </data>
+  <data name="cbSheet3Aear3.TabIndex" type="System.Int32, mscorlib">
+    <value>208</value>
+  </data>
+  <data name="cbSheet3Aear3.Text" xml:space="preserve">
+    <value>*NoUsed</value>
+  </data>
+  <data name="cbSheet3Aear3.TextAlign" type="System.Windows.Forms.HorizontalAlignment, System.Windows.Forms">
+    <value>Center</value>
+  </data>
+  <data name="&gt;&gt;cbSheet3Aear3.Name" xml:space="preserve">
+    <value>cbSheet3Aear3</value>
+  </data>
+  <data name="&gt;&gt;cbSheet3Aear3.Type" xml:space="preserve">
+    <value>System.Windows.Forms.TextBox, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;cbSheet3Aear3.Parent" xml:space="preserve">
+    <value>groupBox1</value>
+  </data>
+  <data name="&gt;&gt;cbSheet3Aear3.ZOrder" xml:space="preserve">
+    <value>21</value>
+  </data>
+  <data name="cbSheet3Aear2.Location" type="System.Drawing.Point, System.Drawing">
+    <value>225, 79</value>
+  </data>
+  <data name="cbSheet3Aear2.Size" type="System.Drawing.Size, System.Drawing">
+    <value>60, 21</value>
+  </data>
+  <data name="cbSheet3Aear2.TabIndex" type="System.Int32, mscorlib">
+    <value>207</value>
+  </data>
+  <data name="cbSheet3Aear2.Text" xml:space="preserve">
+    <value>*NoUsed</value>
+  </data>
+  <data name="cbSheet3Aear2.TextAlign" type="System.Windows.Forms.HorizontalAlignment, System.Windows.Forms">
+    <value>Center</value>
+  </data>
+  <data name="&gt;&gt;cbSheet3Aear2.Name" xml:space="preserve">
+    <value>cbSheet3Aear2</value>
+  </data>
+  <data name="&gt;&gt;cbSheet3Aear2.Type" xml:space="preserve">
+    <value>System.Windows.Forms.TextBox, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;cbSheet3Aear2.Parent" xml:space="preserve">
+    <value>groupBox1</value>
+  </data>
+  <data name="&gt;&gt;cbSheet3Aear2.ZOrder" xml:space="preserve">
+    <value>22</value>
+  </data>
+  <data name="cbSheet3Aear1.Location" type="System.Drawing.Point, System.Drawing">
+    <value>225, 51</value>
+  </data>
+  <data name="cbSheet3Aear1.Size" type="System.Drawing.Size, System.Drawing">
+    <value>60, 21</value>
+  </data>
+  <data name="cbSheet3Aear1.TabIndex" type="System.Int32, mscorlib">
+    <value>206</value>
+  </data>
+  <data name="cbSheet3Aear1.Text" xml:space="preserve">
+    <value>*NoUsed</value>
+  </data>
+  <data name="cbSheet3Aear1.TextAlign" type="System.Windows.Forms.HorizontalAlignment, System.Windows.Forms">
+    <value>Center</value>
+  </data>
+  <data name="&gt;&gt;cbSheet3Aear1.Name" xml:space="preserve">
+    <value>cbSheet3Aear1</value>
+  </data>
+  <data name="&gt;&gt;cbSheet3Aear1.Type" xml:space="preserve">
+    <value>System.Windows.Forms.TextBox, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;cbSheet3Aear1.Parent" xml:space="preserve">
+    <value>groupBox1</value>
+  </data>
+  <data name="&gt;&gt;cbSheet3Aear1.ZOrder" xml:space="preserve">
+    <value>23</value>
+  </data>
+  <data name="cbSheet2Aear8.Location" type="System.Drawing.Point, System.Drawing">
+    <value>143, 247</value>
+  </data>
+  <data name="cbSheet2Aear8.Size" type="System.Drawing.Size, System.Drawing">
+    <value>60, 21</value>
+  </data>
+  <data name="cbSheet2Aear8.TabIndex" type="System.Int32, mscorlib">
+    <value>205</value>
+  </data>
+  <data name="cbSheet2Aear8.Text" xml:space="preserve">
+    <value>*NoUsed</value>
+  </data>
+  <data name="cbSheet2Aear8.TextAlign" type="System.Windows.Forms.HorizontalAlignment, System.Windows.Forms">
+    <value>Center</value>
+  </data>
+  <data name="&gt;&gt;cbSheet2Aear8.Name" xml:space="preserve">
+    <value>cbSheet2Aear8</value>
+  </data>
+  <data name="&gt;&gt;cbSheet2Aear8.Type" xml:space="preserve">
+    <value>System.Windows.Forms.TextBox, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;cbSheet2Aear8.Parent" xml:space="preserve">
+    <value>groupBox1</value>
+  </data>
+  <data name="&gt;&gt;cbSheet2Aear8.ZOrder" xml:space="preserve">
+    <value>24</value>
+  </data>
+  <data name="cbSheet2Aear7.Location" type="System.Drawing.Point, System.Drawing">
+    <value>143, 219</value>
+  </data>
+  <data name="cbSheet2Aear7.Size" type="System.Drawing.Size, System.Drawing">
+    <value>60, 21</value>
+  </data>
+  <data name="cbSheet2Aear7.TabIndex" type="System.Int32, mscorlib">
+    <value>204</value>
+  </data>
+  <data name="cbSheet2Aear7.Text" xml:space="preserve">
+    <value>*NoUsed</value>
+  </data>
+  <data name="cbSheet2Aear7.TextAlign" type="System.Windows.Forms.HorizontalAlignment, System.Windows.Forms">
+    <value>Center</value>
+  </data>
+  <data name="&gt;&gt;cbSheet2Aear7.Name" xml:space="preserve">
+    <value>cbSheet2Aear7</value>
+  </data>
+  <data name="&gt;&gt;cbSheet2Aear7.Type" xml:space="preserve">
+    <value>System.Windows.Forms.TextBox, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;cbSheet2Aear7.Parent" xml:space="preserve">
+    <value>groupBox1</value>
+  </data>
+  <data name="&gt;&gt;cbSheet2Aear7.ZOrder" xml:space="preserve">
+    <value>25</value>
+  </data>
+  <data name="cbSheet2Aear6.Location" type="System.Drawing.Point, System.Drawing">
+    <value>143, 191</value>
+  </data>
+  <data name="cbSheet2Aear6.Size" type="System.Drawing.Size, System.Drawing">
+    <value>60, 21</value>
+  </data>
+  <data name="cbSheet2Aear6.TabIndex" type="System.Int32, mscorlib">
+    <value>203</value>
+  </data>
+  <data name="cbSheet2Aear6.Text" xml:space="preserve">
+    <value>*NoUsed</value>
+  </data>
+  <data name="cbSheet2Aear6.TextAlign" type="System.Windows.Forms.HorizontalAlignment, System.Windows.Forms">
+    <value>Center</value>
+  </data>
+  <data name="&gt;&gt;cbSheet2Aear6.Name" xml:space="preserve">
+    <value>cbSheet2Aear6</value>
+  </data>
+  <data name="&gt;&gt;cbSheet2Aear6.Type" xml:space="preserve">
+    <value>System.Windows.Forms.TextBox, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;cbSheet2Aear6.Parent" xml:space="preserve">
+    <value>groupBox1</value>
+  </data>
+  <data name="&gt;&gt;cbSheet2Aear6.ZOrder" xml:space="preserve">
+    <value>26</value>
+  </data>
+  <data name="cbSheet2Aear5.Location" type="System.Drawing.Point, System.Drawing">
+    <value>143, 163</value>
+  </data>
+  <data name="cbSheet2Aear5.Size" type="System.Drawing.Size, System.Drawing">
+    <value>60, 21</value>
+  </data>
+  <data name="cbSheet2Aear5.TabIndex" type="System.Int32, mscorlib">
+    <value>202</value>
+  </data>
+  <data name="cbSheet2Aear5.Text" xml:space="preserve">
+    <value>*NoUsed</value>
+  </data>
+  <data name="cbSheet2Aear5.TextAlign" type="System.Windows.Forms.HorizontalAlignment, System.Windows.Forms">
+    <value>Center</value>
+  </data>
+  <data name="&gt;&gt;cbSheet2Aear5.Name" xml:space="preserve">
+    <value>cbSheet2Aear5</value>
+  </data>
+  <data name="&gt;&gt;cbSheet2Aear5.Type" xml:space="preserve">
+    <value>System.Windows.Forms.TextBox, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;cbSheet2Aear5.Parent" xml:space="preserve">
+    <value>groupBox1</value>
+  </data>
+  <data name="&gt;&gt;cbSheet2Aear5.ZOrder" xml:space="preserve">
+    <value>27</value>
+  </data>
+  <data name="cbSheet2Aear4.Location" type="System.Drawing.Point, System.Drawing">
+    <value>143, 135</value>
+  </data>
+  <data name="cbSheet2Aear4.Size" type="System.Drawing.Size, System.Drawing">
+    <value>60, 21</value>
+  </data>
+  <data name="cbSheet2Aear4.TabIndex" type="System.Int32, mscorlib">
+    <value>201</value>
+  </data>
+  <data name="cbSheet2Aear4.Text" xml:space="preserve">
+    <value>*NoUsed</value>
+  </data>
+  <data name="cbSheet2Aear4.TextAlign" type="System.Windows.Forms.HorizontalAlignment, System.Windows.Forms">
+    <value>Center</value>
+  </data>
+  <data name="&gt;&gt;cbSheet2Aear4.Name" xml:space="preserve">
+    <value>cbSheet2Aear4</value>
+  </data>
+  <data name="&gt;&gt;cbSheet2Aear4.Type" xml:space="preserve">
+    <value>System.Windows.Forms.TextBox, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;cbSheet2Aear4.Parent" xml:space="preserve">
+    <value>groupBox1</value>
+  </data>
+  <data name="&gt;&gt;cbSheet2Aear4.ZOrder" xml:space="preserve">
+    <value>28</value>
+  </data>
+  <data name="cbSheet2Aear3.Location" type="System.Drawing.Point, System.Drawing">
+    <value>143, 107</value>
+  </data>
+  <data name="cbSheet2Aear3.Size" type="System.Drawing.Size, System.Drawing">
+    <value>60, 21</value>
+  </data>
+  <data name="cbSheet2Aear3.TabIndex" type="System.Int32, mscorlib">
+    <value>200</value>
+  </data>
+  <data name="cbSheet2Aear3.Text" xml:space="preserve">
+    <value>*NoUsed</value>
+  </data>
+  <data name="cbSheet2Aear3.TextAlign" type="System.Windows.Forms.HorizontalAlignment, System.Windows.Forms">
+    <value>Center</value>
+  </data>
+  <data name="&gt;&gt;cbSheet2Aear3.Name" xml:space="preserve">
+    <value>cbSheet2Aear3</value>
+  </data>
+  <data name="&gt;&gt;cbSheet2Aear3.Type" xml:space="preserve">
+    <value>System.Windows.Forms.TextBox, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;cbSheet2Aear3.Parent" xml:space="preserve">
+    <value>groupBox1</value>
+  </data>
+  <data name="&gt;&gt;cbSheet2Aear3.ZOrder" xml:space="preserve">
+    <value>29</value>
+  </data>
+  <data name="cbSheet2Aear2.Location" type="System.Drawing.Point, System.Drawing">
+    <value>143, 79</value>
+  </data>
+  <data name="cbSheet2Aear2.Size" type="System.Drawing.Size, System.Drawing">
+    <value>60, 21</value>
+  </data>
+  <data name="cbSheet2Aear2.TabIndex" type="System.Int32, mscorlib">
+    <value>199</value>
+  </data>
+  <data name="cbSheet2Aear2.Text" xml:space="preserve">
+    <value>*NoUsed</value>
+  </data>
+  <data name="cbSheet2Aear2.TextAlign" type="System.Windows.Forms.HorizontalAlignment, System.Windows.Forms">
+    <value>Center</value>
+  </data>
+  <data name="&gt;&gt;cbSheet2Aear2.Name" xml:space="preserve">
+    <value>cbSheet2Aear2</value>
+  </data>
+  <data name="&gt;&gt;cbSheet2Aear2.Type" xml:space="preserve">
+    <value>System.Windows.Forms.TextBox, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;cbSheet2Aear2.Parent" xml:space="preserve">
+    <value>groupBox1</value>
+  </data>
+  <data name="&gt;&gt;cbSheet2Aear2.ZOrder" xml:space="preserve">
+    <value>30</value>
+  </data>
+  <data name="cbSheet2Aear1.Location" type="System.Drawing.Point, System.Drawing">
+    <value>143, 51</value>
+  </data>
+  <data name="cbSheet2Aear1.Size" type="System.Drawing.Size, System.Drawing">
+    <value>60, 21</value>
+  </data>
+  <data name="cbSheet2Aear1.TabIndex" type="System.Int32, mscorlib">
+    <value>198</value>
+  </data>
+  <data name="cbSheet2Aear1.Text" xml:space="preserve">
+    <value>*NoUsed</value>
+  </data>
+  <data name="cbSheet2Aear1.TextAlign" type="System.Windows.Forms.HorizontalAlignment, System.Windows.Forms">
+    <value>Center</value>
+  </data>
+  <data name="&gt;&gt;cbSheet2Aear1.Name" xml:space="preserve">
+    <value>cbSheet2Aear1</value>
+  </data>
+  <data name="&gt;&gt;cbSheet2Aear1.Type" xml:space="preserve">
+    <value>System.Windows.Forms.TextBox, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;cbSheet2Aear1.Parent" xml:space="preserve">
+    <value>groupBox1</value>
+  </data>
+  <data name="&gt;&gt;cbSheet2Aear1.ZOrder" xml:space="preserve">
+    <value>31</value>
+  </data>
+  <data name="cbSheet1Aear8.Location" type="System.Drawing.Point, System.Drawing">
+    <value>63, 247</value>
+  </data>
+  <data name="cbSheet1Aear8.Size" type="System.Drawing.Size, System.Drawing">
+    <value>60, 21</value>
+  </data>
+  <data name="cbSheet1Aear8.TabIndex" type="System.Int32, mscorlib">
+    <value>197</value>
+  </data>
+  <data name="cbSheet1Aear8.Text" xml:space="preserve">
+    <value>*NoUsed</value>
+  </data>
+  <data name="cbSheet1Aear8.TextAlign" type="System.Windows.Forms.HorizontalAlignment, System.Windows.Forms">
+    <value>Center</value>
+  </data>
+  <data name="&gt;&gt;cbSheet1Aear8.Name" xml:space="preserve">
+    <value>cbSheet1Aear8</value>
+  </data>
+  <data name="&gt;&gt;cbSheet1Aear8.Type" xml:space="preserve">
+    <value>System.Windows.Forms.TextBox, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;cbSheet1Aear8.Parent" xml:space="preserve">
+    <value>groupBox1</value>
+  </data>
+  <data name="&gt;&gt;cbSheet1Aear8.ZOrder" xml:space="preserve">
+    <value>32</value>
+  </data>
+  <data name="cbSheet1Aear7.Location" type="System.Drawing.Point, System.Drawing">
+    <value>63, 219</value>
+  </data>
+  <data name="cbSheet1Aear7.Size" type="System.Drawing.Size, System.Drawing">
+    <value>60, 21</value>
+  </data>
+  <data name="cbSheet1Aear7.TabIndex" type="System.Int32, mscorlib">
+    <value>196</value>
+  </data>
+  <data name="cbSheet1Aear7.Text" xml:space="preserve">
+    <value>*NoUsed</value>
+  </data>
+  <data name="cbSheet1Aear7.TextAlign" type="System.Windows.Forms.HorizontalAlignment, System.Windows.Forms">
+    <value>Center</value>
+  </data>
+  <data name="&gt;&gt;cbSheet1Aear7.Name" xml:space="preserve">
+    <value>cbSheet1Aear7</value>
+  </data>
+  <data name="&gt;&gt;cbSheet1Aear7.Type" xml:space="preserve">
+    <value>System.Windows.Forms.TextBox, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;cbSheet1Aear7.Parent" xml:space="preserve">
+    <value>groupBox1</value>
+  </data>
+  <data name="&gt;&gt;cbSheet1Aear7.ZOrder" xml:space="preserve">
+    <value>33</value>
+  </data>
+  <data name="cbSheet1Aear6.Location" type="System.Drawing.Point, System.Drawing">
+    <value>63, 191</value>
+  </data>
+  <data name="cbSheet1Aear6.Size" type="System.Drawing.Size, System.Drawing">
+    <value>60, 21</value>
+  </data>
+  <data name="cbSheet1Aear6.TabIndex" type="System.Int32, mscorlib">
+    <value>195</value>
+  </data>
+  <data name="cbSheet1Aear6.Text" xml:space="preserve">
+    <value>*NoUsed</value>
+  </data>
+  <data name="cbSheet1Aear6.TextAlign" type="System.Windows.Forms.HorizontalAlignment, System.Windows.Forms">
+    <value>Center</value>
+  </data>
+  <data name="&gt;&gt;cbSheet1Aear6.Name" xml:space="preserve">
+    <value>cbSheet1Aear6</value>
+  </data>
+  <data name="&gt;&gt;cbSheet1Aear6.Type" xml:space="preserve">
+    <value>System.Windows.Forms.TextBox, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;cbSheet1Aear6.Parent" xml:space="preserve">
+    <value>groupBox1</value>
+  </data>
+  <data name="&gt;&gt;cbSheet1Aear6.ZOrder" xml:space="preserve">
+    <value>34</value>
+  </data>
+  <data name="cbSheet1Aear5.Location" type="System.Drawing.Point, System.Drawing">
+    <value>63, 163</value>
+  </data>
+  <data name="cbSheet1Aear5.Size" type="System.Drawing.Size, System.Drawing">
+    <value>60, 21</value>
+  </data>
+  <data name="cbSheet1Aear5.TabIndex" type="System.Int32, mscorlib">
+    <value>194</value>
+  </data>
+  <data name="cbSheet1Aear5.Text" xml:space="preserve">
+    <value>*NoUsed</value>
+  </data>
+  <data name="cbSheet1Aear5.TextAlign" type="System.Windows.Forms.HorizontalAlignment, System.Windows.Forms">
+    <value>Center</value>
+  </data>
+  <data name="&gt;&gt;cbSheet1Aear5.Name" xml:space="preserve">
+    <value>cbSheet1Aear5</value>
+  </data>
+  <data name="&gt;&gt;cbSheet1Aear5.Type" xml:space="preserve">
+    <value>System.Windows.Forms.TextBox, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;cbSheet1Aear5.Parent" xml:space="preserve">
+    <value>groupBox1</value>
+  </data>
+  <data name="&gt;&gt;cbSheet1Aear5.ZOrder" xml:space="preserve">
+    <value>35</value>
+  </data>
+  <data name="cbSheet1Aear4.Location" type="System.Drawing.Point, System.Drawing">
+    <value>63, 135</value>
+  </data>
+  <data name="cbSheet1Aear4.Size" type="System.Drawing.Size, System.Drawing">
+    <value>60, 21</value>
+  </data>
+  <data name="cbSheet1Aear4.TabIndex" type="System.Int32, mscorlib">
+    <value>193</value>
+  </data>
+  <data name="cbSheet1Aear4.Text" xml:space="preserve">
+    <value>*NoUsed</value>
+  </data>
+  <data name="cbSheet1Aear4.TextAlign" type="System.Windows.Forms.HorizontalAlignment, System.Windows.Forms">
+    <value>Center</value>
+  </data>
+  <data name="&gt;&gt;cbSheet1Aear4.Name" xml:space="preserve">
+    <value>cbSheet1Aear4</value>
+  </data>
+  <data name="&gt;&gt;cbSheet1Aear4.Type" xml:space="preserve">
+    <value>System.Windows.Forms.TextBox, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;cbSheet1Aear4.Parent" xml:space="preserve">
+    <value>groupBox1</value>
+  </data>
+  <data name="&gt;&gt;cbSheet1Aear4.ZOrder" xml:space="preserve">
+    <value>36</value>
+  </data>
+  <data name="cbSheet1Aear3.Location" type="System.Drawing.Point, System.Drawing">
+    <value>63, 107</value>
+  </data>
+  <data name="cbSheet1Aear3.Size" type="System.Drawing.Size, System.Drawing">
+    <value>60, 21</value>
+  </data>
+  <data name="cbSheet1Aear3.TabIndex" type="System.Int32, mscorlib">
+    <value>192</value>
+  </data>
+  <data name="cbSheet1Aear3.Text" xml:space="preserve">
+    <value>*NoUsed</value>
+  </data>
+  <data name="cbSheet1Aear3.TextAlign" type="System.Windows.Forms.HorizontalAlignment, System.Windows.Forms">
+    <value>Center</value>
+  </data>
+  <data name="&gt;&gt;cbSheet1Aear3.Name" xml:space="preserve">
+    <value>cbSheet1Aear3</value>
+  </data>
+  <data name="&gt;&gt;cbSheet1Aear3.Type" xml:space="preserve">
+    <value>System.Windows.Forms.TextBox, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;cbSheet1Aear3.Parent" xml:space="preserve">
+    <value>groupBox1</value>
+  </data>
+  <data name="&gt;&gt;cbSheet1Aear3.ZOrder" xml:space="preserve">
+    <value>37</value>
+  </data>
+  <data name="cbSheet1Aear2.Location" type="System.Drawing.Point, System.Drawing">
+    <value>63, 79</value>
+  </data>
+  <data name="cbSheet1Aear2.Size" type="System.Drawing.Size, System.Drawing">
+    <value>60, 21</value>
+  </data>
+  <data name="cbSheet1Aear2.TabIndex" type="System.Int32, mscorlib">
+    <value>191</value>
+  </data>
+  <data name="cbSheet1Aear2.Text" xml:space="preserve">
+    <value>*NoUsed</value>
+  </data>
+  <data name="cbSheet1Aear2.TextAlign" type="System.Windows.Forms.HorizontalAlignment, System.Windows.Forms">
+    <value>Center</value>
+  </data>
+  <data name="&gt;&gt;cbSheet1Aear2.Name" xml:space="preserve">
+    <value>cbSheet1Aear2</value>
+  </data>
+  <data name="&gt;&gt;cbSheet1Aear2.Type" xml:space="preserve">
+    <value>System.Windows.Forms.TextBox, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;cbSheet1Aear2.Parent" xml:space="preserve">
+    <value>groupBox1</value>
+  </data>
+  <data name="&gt;&gt;cbSheet1Aear2.ZOrder" xml:space="preserve">
+    <value>38</value>
+  </data>
+  <data name="cbSheet1Aear1.Location" type="System.Drawing.Point, System.Drawing">
+    <value>63, 51</value>
+  </data>
+  <data name="cbSheet1Aear1.Size" type="System.Drawing.Size, System.Drawing">
+    <value>60, 21</value>
+  </data>
+  <data name="cbSheet1Aear1.TabIndex" type="System.Int32, mscorlib">
+    <value>190</value>
+  </data>
+  <data name="cbSheet1Aear1.Text" xml:space="preserve">
+    <value>*NoUsed</value>
+  </data>
+  <data name="cbSheet1Aear1.TextAlign" type="System.Windows.Forms.HorizontalAlignment, System.Windows.Forms">
+    <value>Center</value>
+  </data>
+  <data name="&gt;&gt;cbSheet1Aear1.Name" xml:space="preserve">
+    <value>cbSheet1Aear1</value>
+  </data>
+  <data name="&gt;&gt;cbSheet1Aear1.Type" xml:space="preserve">
+    <value>System.Windows.Forms.TextBox, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;cbSheet1Aear1.Parent" xml:space="preserve">
+    <value>groupBox1</value>
+  </data>
+  <data name="&gt;&gt;cbSheet1Aear1.ZOrder" xml:space="preserve">
+    <value>39</value>
+  </data>
+  <data name="label5.Font" type="System.Drawing.Font, System.Drawing">
+    <value>宋体, 7.5pt</value>
+  </data>
+  <data name="label5.Location" type="System.Drawing.Point, System.Drawing">
+    <value>383, 18</value>
+  </data>
+  <data name="label5.Size" type="System.Drawing.Size, System.Drawing">
+    <value>60, 26</value>
+  </data>
+  <data name="label5.TabIndex" type="System.Int32, mscorlib">
+    <value>189</value>
+  </data>
+  <data name="label5.Text" xml:space="preserve">
+    <value>GLPAK</value>
+  </data>
+  <data name="label5.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleCenter</value>
+  </data>
+  <data name="&gt;&gt;label5.Name" xml:space="preserve">
+    <value>label5</value>
+  </data>
+  <data name="&gt;&gt;label5.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;label5.Parent" xml:space="preserve">
+    <value>groupBox1</value>
+  </data>
+  <data name="&gt;&gt;label5.ZOrder" xml:space="preserve">
+    <value>40</value>
+  </data>
+  <data name="label4.Font" type="System.Drawing.Font, System.Drawing">
+    <value>宋体, 7.5pt</value>
+  </data>
+  <data name="label4.Location" type="System.Drawing.Point, System.Drawing">
+    <value>305, 18</value>
+  </data>
+  <data name="label4.Size" type="System.Drawing.Size, System.Drawing">
+    <value>60, 26</value>
+  </data>
+  <data name="label4.TabIndex" type="System.Int32, mscorlib">
+    <value>180</value>
+  </data>
+  <data name="label4.Text" xml:space="preserve">
+    <value>收纳4</value>
+  </data>
+  <data name="label4.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleCenter</value>
+  </data>
+  <data name="&gt;&gt;label4.Name" xml:space="preserve">
+    <value>label4</value>
+  </data>
+  <data name="&gt;&gt;label4.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;label4.Parent" xml:space="preserve">
+    <value>groupBox1</value>
+  </data>
+  <data name="&gt;&gt;label4.ZOrder" xml:space="preserve">
+    <value>41</value>
+  </data>
+  <data name="label3.Font" type="System.Drawing.Font, System.Drawing">
+    <value>宋体, 7.5pt</value>
+  </data>
+  <data name="label3.Location" type="System.Drawing.Point, System.Drawing">
+    <value>225, 18</value>
+  </data>
+  <data name="label3.Size" type="System.Drawing.Size, System.Drawing">
+    <value>60, 26</value>
+  </data>
+  <data name="label3.TabIndex" type="System.Int32, mscorlib">
+    <value>171</value>
+  </data>
+  <data name="label3.Text" xml:space="preserve">
+    <value>收纳3</value>
+  </data>
+  <data name="label3.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleCenter</value>
+  </data>
+  <data name="&gt;&gt;label3.Name" xml:space="preserve">
+    <value>label3</value>
+  </data>
+  <data name="&gt;&gt;label3.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;label3.Parent" xml:space="preserve">
+    <value>groupBox1</value>
+  </data>
+  <data name="&gt;&gt;label3.ZOrder" xml:space="preserve">
+    <value>42</value>
+  </data>
+  <data name="label2.Font" type="System.Drawing.Font, System.Drawing">
+    <value>宋体, 7.5pt</value>
+  </data>
+  <data name="label2.Location" type="System.Drawing.Point, System.Drawing">
+    <value>143, 18</value>
+  </data>
+  <data name="label2.Size" type="System.Drawing.Size, System.Drawing">
+    <value>60, 26</value>
+  </data>
+  <data name="label2.TabIndex" type="System.Int32, mscorlib">
+    <value>162</value>
+  </data>
+  <data name="label2.Text" xml:space="preserve">
+    <value>收纳2</value>
+  </data>
+  <data name="label2.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleCenter</value>
+  </data>
+  <data name="&gt;&gt;label2.Name" xml:space="preserve">
+    <value>label2</value>
+  </data>
+  <data name="&gt;&gt;label2.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;label2.Parent" xml:space="preserve">
+    <value>groupBox1</value>
+  </data>
+  <data name="&gt;&gt;label2.ZOrder" xml:space="preserve">
+    <value>43</value>
+  </data>
+  <data name="label1.Font" type="System.Drawing.Font, System.Drawing">
+    <value>宋体, 7.5pt</value>
+  </data>
+  <data name="label1.Location" type="System.Drawing.Point, System.Drawing">
+    <value>63, 18</value>
+  </data>
+  <data name="label1.Size" type="System.Drawing.Size, System.Drawing">
+    <value>60, 26</value>
+  </data>
+  <data name="label1.TabIndex" type="System.Int32, mscorlib">
+    <value>153</value>
+  </data>
+  <data name="label1.Text" xml:space="preserve">
+    <value>收纳1</value>
+  </data>
+  <data name="label1.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleCenter</value>
+  </data>
+  <data name="&gt;&gt;label1.Name" xml:space="preserve">
+    <value>label1</value>
+  </data>
+  <data name="&gt;&gt;label1.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;label1.Parent" xml:space="preserve">
+    <value>groupBox1</value>
+  </data>
+  <data name="&gt;&gt;label1.ZOrder" xml:space="preserve">
+    <value>44</value>
+  </data>
+  <data name="label25.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="label25.Font" type="System.Drawing.Font, System.Drawing">
+    <value>宋体, 7.5pt</value>
+  </data>
+  <data name="label25.Location" type="System.Drawing.Point, System.Drawing">
+    <value>15, 252</value>
+  </data>
+  <data name="label25.Size" type="System.Drawing.Size, System.Drawing">
+    <value>30, 10</value>
+  </data>
+  <data name="label25.TabIndex" type="System.Int32, mscorlib">
+    <value>152</value>
+  </data>
+  <data name="label25.Text" xml:space="preserve">
+    <value>区域8</value>
+  </data>
+  <data name="&gt;&gt;label25.Name" xml:space="preserve">
+    <value>label25</value>
+  </data>
+  <data name="&gt;&gt;label25.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;label25.Parent" xml:space="preserve">
+    <value>groupBox1</value>
+  </data>
+  <data name="&gt;&gt;label25.ZOrder" xml:space="preserve">
+    <value>45</value>
+  </data>
+  <data name="label26.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="label26.Font" type="System.Drawing.Font, System.Drawing">
+    <value>宋体, 7.5pt</value>
+  </data>
+  <data name="label26.Location" type="System.Drawing.Point, System.Drawing">
+    <value>15, 224</value>
+  </data>
+  <data name="label26.Size" type="System.Drawing.Size, System.Drawing">
+    <value>30, 10</value>
+  </data>
+  <data name="label26.TabIndex" type="System.Int32, mscorlib">
+    <value>151</value>
+  </data>
+  <data name="label26.Text" xml:space="preserve">
+    <value>区域7</value>
+  </data>
+  <data name="&gt;&gt;label26.Name" xml:space="preserve">
+    <value>label26</value>
+  </data>
+  <data name="&gt;&gt;label26.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;label26.Parent" xml:space="preserve">
+    <value>groupBox1</value>
+  </data>
+  <data name="&gt;&gt;label26.ZOrder" xml:space="preserve">
+    <value>46</value>
+  </data>
+  <data name="label27.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="label27.Font" type="System.Drawing.Font, System.Drawing">
+    <value>宋体, 7.5pt</value>
+  </data>
+  <data name="label27.Location" type="System.Drawing.Point, System.Drawing">
+    <value>15, 196</value>
+  </data>
+  <data name="label27.Size" type="System.Drawing.Size, System.Drawing">
+    <value>30, 10</value>
+  </data>
+  <data name="label27.TabIndex" type="System.Int32, mscorlib">
+    <value>150</value>
+  </data>
+  <data name="label27.Text" xml:space="preserve">
+    <value>区域6</value>
+  </data>
+  <data name="&gt;&gt;label27.Name" xml:space="preserve">
+    <value>label27</value>
+  </data>
+  <data name="&gt;&gt;label27.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;label27.Parent" xml:space="preserve">
+    <value>groupBox1</value>
+  </data>
+  <data name="&gt;&gt;label27.ZOrder" xml:space="preserve">
+    <value>47</value>
+  </data>
+  <data name="label28.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="label28.Font" type="System.Drawing.Font, System.Drawing">
+    <value>宋体, 7.5pt</value>
+  </data>
+  <data name="label28.Location" type="System.Drawing.Point, System.Drawing">
+    <value>15, 168</value>
+  </data>
+  <data name="label28.Size" type="System.Drawing.Size, System.Drawing">
+    <value>30, 10</value>
+  </data>
+  <data name="label28.TabIndex" type="System.Int32, mscorlib">
+    <value>149</value>
+  </data>
+  <data name="label28.Text" xml:space="preserve">
+    <value>区域5</value>
+  </data>
+  <data name="&gt;&gt;label28.Name" xml:space="preserve">
+    <value>label28</value>
+  </data>
+  <data name="&gt;&gt;label28.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;label28.Parent" xml:space="preserve">
+    <value>groupBox1</value>
+  </data>
+  <data name="&gt;&gt;label28.ZOrder" xml:space="preserve">
+    <value>48</value>
+  </data>
+  <data name="label29.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="label29.Font" type="System.Drawing.Font, System.Drawing">
+    <value>宋体, 7.5pt</value>
+  </data>
+  <data name="label29.Location" type="System.Drawing.Point, System.Drawing">
+    <value>15, 140</value>
+  </data>
+  <data name="label29.Size" type="System.Drawing.Size, System.Drawing">
+    <value>30, 10</value>
+  </data>
+  <data name="label29.TabIndex" type="System.Int32, mscorlib">
+    <value>148</value>
+  </data>
+  <data name="label29.Text" xml:space="preserve">
+    <value>区域4</value>
+  </data>
+  <data name="&gt;&gt;label29.Name" xml:space="preserve">
+    <value>label29</value>
+  </data>
+  <data name="&gt;&gt;label29.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;label29.Parent" xml:space="preserve">
+    <value>groupBox1</value>
+  </data>
+  <data name="&gt;&gt;label29.ZOrder" xml:space="preserve">
+    <value>49</value>
+  </data>
+  <data name="label30.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="label30.Font" type="System.Drawing.Font, System.Drawing">
+    <value>宋体, 7.5pt</value>
+  </data>
+  <data name="label30.Location" type="System.Drawing.Point, System.Drawing">
+    <value>15, 112</value>
+  </data>
+  <data name="label30.Size" type="System.Drawing.Size, System.Drawing">
+    <value>30, 10</value>
+  </data>
+  <data name="label30.TabIndex" type="System.Int32, mscorlib">
+    <value>147</value>
+  </data>
+  <data name="label30.Text" xml:space="preserve">
+    <value>区域3</value>
+  </data>
+  <data name="&gt;&gt;label30.Name" xml:space="preserve">
+    <value>label30</value>
+  </data>
+  <data name="&gt;&gt;label30.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;label30.Parent" xml:space="preserve">
+    <value>groupBox1</value>
+  </data>
+  <data name="&gt;&gt;label30.ZOrder" xml:space="preserve">
+    <value>50</value>
+  </data>
+  <data name="label31.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="label31.Font" type="System.Drawing.Font, System.Drawing">
+    <value>宋体, 7.5pt</value>
+  </data>
+  <data name="label31.Location" type="System.Drawing.Point, System.Drawing">
+    <value>15, 84</value>
+  </data>
+  <data name="label31.Size" type="System.Drawing.Size, System.Drawing">
+    <value>30, 10</value>
+  </data>
+  <data name="label31.TabIndex" type="System.Int32, mscorlib">
+    <value>146</value>
+  </data>
+  <data name="label31.Text" xml:space="preserve">
+    <value>区域2</value>
+  </data>
+  <data name="&gt;&gt;label31.Name" xml:space="preserve">
+    <value>label31</value>
+  </data>
+  <data name="&gt;&gt;label31.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;label31.Parent" xml:space="preserve">
+    <value>groupBox1</value>
+  </data>
+  <data name="&gt;&gt;label31.ZOrder" xml:space="preserve">
+    <value>51</value>
+  </data>
+  <data name="label32.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="label32.Font" type="System.Drawing.Font, System.Drawing">
+    <value>宋体, 7.5pt</value>
+  </data>
+  <data name="label32.Location" type="System.Drawing.Point, System.Drawing">
+    <value>15, 56</value>
+  </data>
+  <data name="label32.Size" type="System.Drawing.Size, System.Drawing">
+    <value>30, 10</value>
+  </data>
+  <data name="label32.TabIndex" type="System.Int32, mscorlib">
+    <value>145</value>
+  </data>
+  <data name="label32.Text" xml:space="preserve">
+    <value>区域1</value>
+  </data>
+  <data name="&gt;&gt;label32.Name" xml:space="preserve">
+    <value>label32</value>
+  </data>
+  <data name="&gt;&gt;label32.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;label32.Parent" xml:space="preserve">
+    <value>groupBox1</value>
+  </data>
+  <data name="&gt;&gt;label32.ZOrder" xml:space="preserve">
+    <value>52</value>
+  </data>
+  <data name="groupBox1.Location" type="System.Drawing.Point, System.Drawing">
+    <value>16, 28</value>
+  </data>
+  <data name="groupBox1.Size" type="System.Drawing.Size, System.Drawing">
+    <value>469, 281</value>
+  </data>
+  <data name="groupBox1.TabIndex" type="System.Int32, mscorlib">
+    <value>1</value>
+  </data>
+  <data name="groupBox1.Text" xml:space="preserve">
+    <value>Storage Setting</value>
+  </data>
+  <data name="&gt;&gt;groupBox1.Name" xml:space="preserve">
+    <value>groupBox1</value>
+  </data>
+  <data name="&gt;&gt;groupBox1.Type" xml:space="preserve">
+    <value>System.Windows.Forms.GroupBox, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;groupBox1.Parent" xml:space="preserve">
+    <value>tabPage5</value>
+  </data>
+  <data name="&gt;&gt;groupBox1.ZOrder" xml:space="preserve">
+    <value>56</value>
+  </data>
+  <data name="tabPage5.Location" type="System.Drawing.Point, System.Drawing">
+    <value>4, 22</value>
+  </data>
+  <data name="tabPage5.Padding" type="System.Windows.Forms.Padding, System.Windows.Forms">
+    <value>3, 3, 3, 3</value>
+  </data>
+  <data name="tabPage5.Size" type="System.Drawing.Size, System.Drawing">
+    <value>953, 569</value>
+  </data>
+  <data name="tabPage5.TabIndex" type="System.Int32, mscorlib">
+    <value>4</value>
+  </data>
+  <data name="tabPage5.Text" xml:space="preserve">
+    <value>Storage Setting</value>
+  </data>
+  <data name="&gt;&gt;tabPage5.Name" xml:space="preserve">
+    <value>tabPage5</value>
+  </data>
+  <data name="&gt;&gt;tabPage5.Type" xml:space="preserve">
+    <value>System.Windows.Forms.TabPage, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;tabPage5.Parent" xml:space="preserve">
+    <value>tabControl1</value>
+  </data>
+  <data name="&gt;&gt;tabPage5.ZOrder" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="ucAllSheet1.Dock" type="System.Windows.Forms.DockStyle, System.Windows.Forms">
+    <value>Fill</value>
+  </data>
+  <data name="ucAllSheet1.Location" type="System.Drawing.Point, System.Drawing">
+    <value>3, 3</value>
+  </data>
+  <data name="ucAllSheet1.Size" type="System.Drawing.Size, System.Drawing">
+    <value>947, 563</value>
+  </data>
+  <data name="ucAllSheet1.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="&gt;&gt;ucAllSheet1.Name" xml:space="preserve">
+    <value>ucAllSheet1</value>
+  </data>
+  <data name="&gt;&gt;ucAllSheet1.Type" xml:space="preserve">
+    <value>Smart_Die_Test.ucAllSheet, Smart_Die_Test, Version=5.0.0.21, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;ucAllSheet1.Parent" xml:space="preserve">
+    <value>tabPage7</value>
+  </data>
+  <data name="&gt;&gt;ucAllSheet1.ZOrder" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="tabPage7.Location" type="System.Drawing.Point, System.Drawing">
+    <value>4, 22</value>
+  </data>
+  <data name="tabPage7.Padding" type="System.Windows.Forms.Padding, System.Windows.Forms">
+    <value>3, 3, 3, 3</value>
+  </data>
+  <data name="tabPage7.Size" type="System.Drawing.Size, System.Drawing">
+    <value>953, 569</value>
+  </data>
+  <data name="tabPage7.TabIndex" type="System.Int32, mscorlib">
+    <value>6</value>
+  </data>
+  <data name="tabPage7.Text" xml:space="preserve">
+    <value>收纳配置</value>
+  </data>
+  <data name="&gt;&gt;tabPage7.Name" xml:space="preserve">
+    <value>tabPage7</value>
+  </data>
+  <data name="&gt;&gt;tabPage7.Type" xml:space="preserve">
+    <value>System.Windows.Forms.TabPage, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;tabPage7.Parent" xml:space="preserve">
+    <value>tabControl1</value>
+  </data>
+  <data name="&gt;&gt;tabPage7.ZOrder" xml:space="preserve">
+    <value>1</value>
+  </data>
+  <data name="ucSheetSetting44.Location" type="System.Drawing.Point, System.Drawing">
+    <value>728, 13</value>
+  </data>
+  <data name="ucSheetSetting44.Size" type="System.Drawing.Size, System.Drawing">
+    <value>222, 216</value>
+  </data>
+  <data name="ucSheetSetting44.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting44.Name" xml:space="preserve">
+    <value>ucSheetSetting44</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting44.Type" xml:space="preserve">
+    <value>Smart_Die_Test.ucSheetSetting, Smart_Die_Test, Version=5.0.0.21, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting44.Parent" xml:space="preserve">
+    <value>tabPage8</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting44.ZOrder" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="ucSheetSetting43.Location" type="System.Drawing.Point, System.Drawing">
+    <value>488, 13</value>
+  </data>
+  <data name="ucSheetSetting43.Size" type="System.Drawing.Size, System.Drawing">
+    <value>222, 216</value>
+  </data>
+  <data name="ucSheetSetting43.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting43.Name" xml:space="preserve">
+    <value>ucSheetSetting43</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting43.Type" xml:space="preserve">
+    <value>Smart_Die_Test.ucSheetSetting, Smart_Die_Test, Version=5.0.0.21, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting43.Parent" xml:space="preserve">
+    <value>tabPage8</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting43.ZOrder" xml:space="preserve">
+    <value>1</value>
+  </data>
+  <data name="ucSheetSetting46.Location" type="System.Drawing.Point, System.Drawing">
+    <value>248, 254</value>
+  </data>
+  <data name="ucSheetSetting46.Size" type="System.Drawing.Size, System.Drawing">
+    <value>222, 216</value>
+  </data>
+  <data name="ucSheetSetting46.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting46.Name" xml:space="preserve">
+    <value>ucSheetSetting46</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting46.Type" xml:space="preserve">
+    <value>Smart_Die_Test.ucSheetSetting, Smart_Die_Test, Version=5.0.0.21, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting46.Parent" xml:space="preserve">
+    <value>tabPage8</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting46.ZOrder" xml:space="preserve">
+    <value>2</value>
+  </data>
+  <data name="ucSheetSetting45.Location" type="System.Drawing.Point, System.Drawing">
+    <value>8, 254</value>
+  </data>
+  <data name="ucSheetSetting45.Size" type="System.Drawing.Size, System.Drawing">
+    <value>222, 216</value>
+  </data>
+  <data name="ucSheetSetting45.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting45.Name" xml:space="preserve">
+    <value>ucSheetSetting45</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting45.Type" xml:space="preserve">
+    <value>Smart_Die_Test.ucSheetSetting, Smart_Die_Test, Version=5.0.0.21, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting45.Parent" xml:space="preserve">
+    <value>tabPage8</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting45.ZOrder" xml:space="preserve">
+    <value>3</value>
+  </data>
+  <data name="ucSheetSetting42.Location" type="System.Drawing.Point, System.Drawing">
+    <value>248, 13</value>
+  </data>
+  <data name="ucSheetSetting42.Size" type="System.Drawing.Size, System.Drawing">
+    <value>222, 216</value>
+  </data>
+  <data name="ucSheetSetting42.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting42.Name" xml:space="preserve">
+    <value>ucSheetSetting42</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting42.Type" xml:space="preserve">
+    <value>Smart_Die_Test.ucSheetSetting, Smart_Die_Test, Version=5.0.0.21, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting42.Parent" xml:space="preserve">
+    <value>tabPage8</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting42.ZOrder" xml:space="preserve">
+    <value>4</value>
+  </data>
+  <data name="ucSheetSetting41.Location" type="System.Drawing.Point, System.Drawing">
+    <value>8, 13</value>
+  </data>
+  <data name="ucSheetSetting41.Size" type="System.Drawing.Size, System.Drawing">
+    <value>222, 216</value>
+  </data>
+  <data name="ucSheetSetting41.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting41.Name" xml:space="preserve">
+    <value>ucSheetSetting41</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting41.Type" xml:space="preserve">
+    <value>Smart_Die_Test.ucSheetSetting, Smart_Die_Test, Version=5.0.0.21, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting41.Parent" xml:space="preserve">
+    <value>tabPage8</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting41.ZOrder" xml:space="preserve">
+    <value>5</value>
+  </data>
+  <data name="tabPage8.Location" type="System.Drawing.Point, System.Drawing">
+    <value>4, 22</value>
+  </data>
+  <data name="tabPage8.Size" type="System.Drawing.Size, System.Drawing">
+    <value>953, 569</value>
+  </data>
+  <data name="tabPage8.TabIndex" type="System.Int32, mscorlib">
+    <value>7</value>
+  </data>
+  <data name="tabPage8.Text" xml:space="preserve">
+    <value>LoadHafflePack</value>
+  </data>
+  <data name="&gt;&gt;tabPage8.Name" xml:space="preserve">
+    <value>tabPage8</value>
+  </data>
+  <data name="&gt;&gt;tabPage8.Type" xml:space="preserve">
+    <value>System.Windows.Forms.TabPage, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;tabPage8.Parent" xml:space="preserve">
+    <value>tabControl1</value>
+  </data>
+  <data name="&gt;&gt;tabPage8.ZOrder" xml:space="preserve">
+    <value>6</value>
+  </data>
+  <data name="tabPage6.AutoScroll" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="ucNGSheetSetting2.Location" type="System.Drawing.Point, System.Drawing">
+    <value>337, 16</value>
+  </data>
+  <data name="ucNGSheetSetting2.Size" type="System.Drawing.Size, System.Drawing">
+    <value>324, 276</value>
+  </data>
+  <data name="ucNGSheetSetting2.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="&gt;&gt;ucNGSheetSetting2.Name" xml:space="preserve">
+    <value>ucNGSheetSetting2</value>
+  </data>
+  <data name="&gt;&gt;ucNGSheetSetting2.Type" xml:space="preserve">
+    <value>Smart_Die_Test.ucNGSheetSetting, Smart_Die_Test, Version=5.0.0.21, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;ucNGSheetSetting2.Parent" xml:space="preserve">
+    <value>groupBox3</value>
+  </data>
+  <data name="&gt;&gt;ucNGSheetSetting2.ZOrder" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="ucNGSheetSetting1.Location" type="System.Drawing.Point, System.Drawing">
+    <value>5, 16</value>
+  </data>
+  <data name="ucNGSheetSetting1.Size" type="System.Drawing.Size, System.Drawing">
+    <value>324, 276</value>
+  </data>
+  <data name="ucNGSheetSetting1.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="&gt;&gt;ucNGSheetSetting1.Name" xml:space="preserve">
+    <value>ucNGSheetSetting1</value>
+  </data>
+  <data name="&gt;&gt;ucNGSheetSetting1.Type" xml:space="preserve">
+    <value>Smart_Die_Test.ucNGSheetSetting, Smart_Die_Test, Version=5.0.0.21, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;ucNGSheetSetting1.Parent" xml:space="preserve">
+    <value>groupBox3</value>
+  </data>
+  <data name="&gt;&gt;ucNGSheetSetting1.ZOrder" xml:space="preserve">
+    <value>1</value>
+  </data>
+  <data name="groupBox3.Location" type="System.Drawing.Point, System.Drawing">
+    <value>4, 250</value>
+  </data>
+  <data name="groupBox3.Size" type="System.Drawing.Size, System.Drawing">
+    <value>950, 295</value>
+  </data>
+  <data name="groupBox3.TabIndex" type="System.Int32, mscorlib">
+    <value>26</value>
+  </data>
+  <data name="groupBox3.Text" xml:space="preserve">
+    <value>NG下料区</value>
+  </data>
+  <data name="&gt;&gt;groupBox3.Name" xml:space="preserve">
+    <value>groupBox3</value>
+  </data>
+  <data name="&gt;&gt;groupBox3.Type" xml:space="preserve">
+    <value>System.Windows.Forms.GroupBox, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;groupBox3.Parent" xml:space="preserve">
+    <value>tabPage6</value>
+  </data>
+  <data name="&gt;&gt;groupBox3.ZOrder" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="ucSheetSetting34.Location" type="System.Drawing.Point, System.Drawing">
+    <value>242, 21</value>
+  </data>
+  <data name="ucSheetSetting34.Size" type="System.Drawing.Size, System.Drawing">
+    <value>224, 209</value>
+  </data>
+  <data name="ucSheetSetting34.TabIndex" type="System.Int32, mscorlib">
+    <value>17</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting34.Name" xml:space="preserve">
+    <value>ucSheetSetting34</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting34.Type" xml:space="preserve">
+    <value>Smart_Die_Test.ucSheetSetting, Smart_Die_Test, Version=5.0.0.21, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting34.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting34.ZOrder" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="ucSheetSetting36.Location" type="System.Drawing.Point, System.Drawing">
+    <value>718, 21</value>
+  </data>
+  <data name="ucSheetSetting36.Size" type="System.Drawing.Size, System.Drawing">
+    <value>224, 209</value>
+  </data>
+  <data name="ucSheetSetting36.TabIndex" type="System.Int32, mscorlib">
+    <value>24</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting36.Name" xml:space="preserve">
+    <value>ucSheetSetting36</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting36.Type" xml:space="preserve">
+    <value>Smart_Die_Test.ucSheetSetting, Smart_Die_Test, Version=5.0.0.21, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting36.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting36.ZOrder" xml:space="preserve">
+    <value>1</value>
+  </data>
+  <data name="ucSheetSetting33.Location" type="System.Drawing.Point, System.Drawing">
+    <value>4, 21</value>
+  </data>
+  <data name="ucSheetSetting33.Size" type="System.Drawing.Size, System.Drawing">
+    <value>224, 209</value>
+  </data>
+  <data name="ucSheetSetting33.TabIndex" type="System.Int32, mscorlib">
+    <value>16</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting33.Name" xml:space="preserve">
+    <value>ucSheetSetting33</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting33.Type" xml:space="preserve">
+    <value>Smart_Die_Test.ucSheetSetting, Smart_Die_Test, Version=5.0.0.21, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting33.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting33.ZOrder" xml:space="preserve">
+    <value>2</value>
+  </data>
+  <data name="ucSheetSetting35.Location" type="System.Drawing.Point, System.Drawing">
+    <value>480, 21</value>
+  </data>
+  <data name="ucSheetSetting35.Size" type="System.Drawing.Size, System.Drawing">
+    <value>224, 209</value>
+  </data>
+  <data name="ucSheetSetting35.TabIndex" type="System.Int32, mscorlib">
+    <value>18</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting35.Name" xml:space="preserve">
+    <value>ucSheetSetting35</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting35.Type" xml:space="preserve">
+    <value>Smart_Die_Test.ucSheetSetting, Smart_Die_Test, Version=5.0.0.21, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting35.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting35.ZOrder" xml:space="preserve">
+    <value>3</value>
+  </data>
+  <data name="groupBox2.Location" type="System.Drawing.Point, System.Drawing">
+    <value>4, 2</value>
+  </data>
+  <data name="groupBox2.Size" type="System.Drawing.Size, System.Drawing">
+    <value>950, 242</value>
+  </data>
+  <data name="groupBox2.TabIndex" type="System.Int32, mscorlib">
+    <value>25</value>
+  </data>
+  <data name="groupBox2.Text" xml:space="preserve">
+    <value>下料区</value>
+  </data>
+  <data name="&gt;&gt;groupBox2.Name" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="&gt;&gt;groupBox2.Type" xml:space="preserve">
+    <value>System.Windows.Forms.GroupBox, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;groupBox2.Parent" xml:space="preserve">
+    <value>tabPage6</value>
+  </data>
+  <data name="&gt;&gt;groupBox2.ZOrder" xml:space="preserve">
+    <value>1</value>
+  </data>
+  <data name="ucSheetSetting38.Location" type="System.Drawing.Point, System.Drawing">
+    <value>731, 329</value>
+  </data>
+  <data name="ucSheetSetting38.Size" type="System.Drawing.Size, System.Drawing">
+    <value>113, 73</value>
+  </data>
+  <data name="ucSheetSetting38.TabIndex" type="System.Int32, mscorlib">
+    <value>23</value>
+  </data>
+  <data name="ucSheetSetting38.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting38.Name" xml:space="preserve">
+    <value>ucSheetSetting38</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting38.Type" xml:space="preserve">
+    <value>Smart_Die_Test.ucSheetSetting, Smart_Die_Test, Version=5.0.0.21, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting38.Parent" xml:space="preserve">
+    <value>tabPage6</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting38.ZOrder" xml:space="preserve">
+    <value>2</value>
+  </data>
+  <data name="ucSheetSetting39.Location" type="System.Drawing.Point, System.Drawing">
+    <value>731, 285</value>
+  </data>
+  <data name="ucSheetSetting39.Size" type="System.Drawing.Size, System.Drawing">
+    <value>113, 73</value>
+  </data>
+  <data name="ucSheetSetting39.TabIndex" type="System.Int32, mscorlib">
+    <value>22</value>
+  </data>
+  <data name="ucSheetSetting39.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting39.Name" xml:space="preserve">
+    <value>ucSheetSetting39</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting39.Type" xml:space="preserve">
+    <value>Smart_Die_Test.ucSheetSetting, Smart_Die_Test, Version=5.0.0.21, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting39.Parent" xml:space="preserve">
+    <value>tabPage6</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting39.ZOrder" xml:space="preserve">
+    <value>3</value>
+  </data>
+  <data name="ucSheetSetting40.Location" type="System.Drawing.Point, System.Drawing">
+    <value>725, 250</value>
+  </data>
+  <data name="ucSheetSetting40.Size" type="System.Drawing.Size, System.Drawing">
+    <value>113, 73</value>
+  </data>
+  <data name="ucSheetSetting40.TabIndex" type="System.Int32, mscorlib">
+    <value>21</value>
+  </data>
+  <data name="ucSheetSetting40.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting40.Name" xml:space="preserve">
+    <value>ucSheetSetting40</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting40.Type" xml:space="preserve">
+    <value>Smart_Die_Test.ucSheetSetting, Smart_Die_Test, Version=5.0.0.21, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting40.Parent" xml:space="preserve">
+    <value>tabPage6</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting40.ZOrder" xml:space="preserve">
+    <value>4</value>
+  </data>
+  <data name="ucSheetSetting37.Location" type="System.Drawing.Point, System.Drawing">
+    <value>731, 364</value>
+  </data>
+  <data name="ucSheetSetting37.Size" type="System.Drawing.Size, System.Drawing">
+    <value>113, 73</value>
+  </data>
+  <data name="ucSheetSetting37.TabIndex" type="System.Int32, mscorlib">
+    <value>20</value>
+  </data>
+  <data name="ucSheetSetting37.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting37.Name" xml:space="preserve">
+    <value>ucSheetSetting37</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting37.Type" xml:space="preserve">
+    <value>Smart_Die_Test.ucSheetSetting, Smart_Die_Test, Version=5.0.0.21, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting37.Parent" xml:space="preserve">
+    <value>tabPage6</value>
+  </data>
+  <data name="&gt;&gt;ucSheetSetting37.ZOrder" xml:space="preserve">
+    <value>5</value>
+  </data>
+  <data name="tabPage6.Location" type="System.Drawing.Point, System.Drawing">
+    <value>4, 22</value>
+  </data>
+  <data name="tabPage6.Padding" type="System.Windows.Forms.Padding, System.Windows.Forms">
+    <value>3, 3, 3, 3</value>
+  </data>
+  <data name="tabPage6.Size" type="System.Drawing.Size, System.Drawing">
+    <value>953, 569</value>
+  </data>
+  <data name="tabPage6.TabIndex" type="System.Int32, mscorlib">
+    <value>5</value>
+  </data>
+  <data name="tabPage6.Text" xml:space="preserve">
+    <value>UnloadHafflePack</value>
+  </data>
+  <data name="&gt;&gt;tabPage6.Name" xml:space="preserve">
+    <value>tabPage6</value>
+  </data>
+  <data name="&gt;&gt;tabPage6.Type" xml:space="preserve">
+    <value>System.Windows.Forms.TabPage, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;tabPage6.Parent" xml:space="preserve">
+    <value>tabControl1</value>
+  </data>
+  <data name="&gt;&gt;tabPage6.ZOrder" xml:space="preserve">
+    <value>7</value>
+  </data>
+  <data name="tabControl1.Dock" type="System.Windows.Forms.DockStyle, System.Windows.Forms">
+    <value>Fill</value>
+  </data>
+  <data name="tabControl1.Location" type="System.Drawing.Point, System.Drawing">
+    <value>3, 49</value>
+  </data>
+  <data name="tabControl1.Size" type="System.Drawing.Size, System.Drawing">
+    <value>961, 595</value>
+  </data>
+  <data name="tabControl1.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="&gt;&gt;tabControl1.Name" xml:space="preserve">
+    <value>tabControl1</value>
+  </data>
+  <data name="&gt;&gt;tabControl1.Type" xml:space="preserve">
+    <value>System.Windows.Forms.TabControl, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;tabControl1.Parent" xml:space="preserve">
+    <value>tableLayoutPanel1</value>
+  </data>
+  <data name="&gt;&gt;tabControl1.ZOrder" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="button2.ImeMode" type="System.Windows.Forms.ImeMode, System.Windows.Forms">
+    <value>NoControl</value>
+  </data>
+  <data name="button2.Location" type="System.Drawing.Point, System.Drawing">
+    <value>132, 3</value>
+  </data>
+  <data name="button2.Size" type="System.Drawing.Size, System.Drawing">
+    <value>104, 34</value>
+  </data>
+  <data name="button2.TabIndex" type="System.Int32, mscorlib">
+    <value>2</value>
+  </data>
+  <data name="button2.Text" xml:space="preserve">
+    <value>导出收纳配置</value>
+  </data>
+  <data name="button2.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;button2.Name" xml:space="preserve">
+    <value>button2</value>
+  </data>
+  <data name="&gt;&gt;button2.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;button2.Parent" xml:space="preserve">
+    <value>panel1</value>
+  </data>
+  <data name="&gt;&gt;button2.ZOrder" xml:space="preserve">
+    <value>1</value>
+  </data>
+  <data name="tableLayoutPanel1.ColumnCount" type="System.Int32, mscorlib">
+    <value>1</value>
+  </data>
+  <data name="panel1.Dock" type="System.Windows.Forms.DockStyle, System.Windows.Forms">
+    <value>Fill</value>
+  </data>
+  <data name="panel1.Location" type="System.Drawing.Point, System.Drawing">
+    <value>3, 3</value>
+  </data>
+  <data name="panel1.Size" type="System.Drawing.Size, System.Drawing">
+    <value>961, 40</value>
+  </data>
+  <data name="panel1.TabIndex" type="System.Int32, mscorlib">
+    <value>1</value>
+  </data>
+  <data name="&gt;&gt;panel1.Name" xml:space="preserve">
+    <value>panel1</value>
+  </data>
+  <data name="&gt;&gt;panel1.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Panel, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;panel1.Parent" xml:space="preserve">
+    <value>tableLayoutPanel1</value>
+  </data>
+  <data name="&gt;&gt;panel1.ZOrder" xml:space="preserve">
+    <value>1</value>
+  </data>
+  <data name="tableLayoutPanel1.Dock" type="System.Windows.Forms.DockStyle, System.Windows.Forms">
+    <value>Fill</value>
+  </data>
+  <data name="tableLayoutPanel1.Location" type="System.Drawing.Point, System.Drawing">
+    <value>0, 0</value>
+  </data>
+  <data name="tableLayoutPanel1.RowCount" type="System.Int32, mscorlib">
+    <value>2</value>
+  </data>
+  <data name="tableLayoutPanel1.Size" type="System.Drawing.Size, System.Drawing">
+    <value>967, 647</value>
+  </data>
+  <data name="tableLayoutPanel1.TabIndex" type="System.Int32, mscorlib">
+    <value>3</value>
+  </data>
+  <data name="&gt;&gt;tableLayoutPanel1.Name" xml:space="preserve">
+    <value>tableLayoutPanel1</value>
+  </data>
+  <data name="&gt;&gt;tableLayoutPanel1.Type" xml:space="preserve">
+    <value>System.Windows.Forms.TableLayoutPanel, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;tableLayoutPanel1.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="&gt;&gt;tableLayoutPanel1.ZOrder" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="tableLayoutPanel1.LayoutSettings" type="System.Windows.Forms.TableLayoutSettings, System.Windows.Forms">
+    <value>&lt;?xml version="1.0" encoding="utf-16"?&gt;&lt;TableLayoutSettings&gt;&lt;Controls&gt;&lt;Control Name="tabControl1" Row="1" RowSpan="1" Column="0" ColumnSpan="1" /&gt;&lt;Control Name="panel1" Row="0" RowSpan="1" Column="0" ColumnSpan="1" /&gt;&lt;/Controls&gt;&lt;Columns Styles="Percent,50" /&gt;&lt;Rows Styles="Absolute,46,Percent,100" /&gt;&lt;/TableLayoutSettings&gt;</value>
+  </data>
+  <metadata name="$this.Language" type="System.Globalization.CultureInfo, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089">
+    <value>en</value>
+  </metadata>
+  <metadata name="$this.Localizable" type="System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089">
+    <value>True</value>
+  </metadata>
+  <data name="$this.AutoScaleDimensions" type="System.Drawing.SizeF, System.Drawing">
+    <value>6, 12</value>
+  </data>
+  <data name="$this.AutoScroll" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="$this.ClientSize" type="System.Drawing.Size, System.Drawing">
+    <value>967, 647</value>
+  </data>
+  <data name="$this.Text" xml:space="preserve">
+    <value>收纳配置</value>
+  </data>
+  <data name="&gt;&gt;$this.Name" xml:space="preserve">
+    <value>收纳配置</value>
+  </data>
+  <data name="&gt;&gt;$this.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Form, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+</root>

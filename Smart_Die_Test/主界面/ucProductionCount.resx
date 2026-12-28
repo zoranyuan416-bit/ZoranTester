@@ -1,0 +1,3728 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="&gt;&gt;ucSplitLine_H13.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="&gt;&gt;lbTime19.ZOrder" xml:space="preserve">
+    <value>5</value>
+  </data>
+  <data name="&gt;&gt;lbCy21.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V4.Name" xml:space="preserve">
+    <value>ucSplitLine_V4</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H6.Name" xml:space="preserve">
+    <value>ucSplitLine_H6</value>
+  </data>
+  <assembly alias="System.Drawing" name="System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a" />
+  <data name="lbCy9.Location" type="System.Drawing.Point, System.Drawing">
+    <value>193, 203</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod1.Name" xml:space="preserve">
+    <value>lbTimePriod1</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V8.Name" xml:space="preserve">
+    <value>ucSplitLine_V8</value>
+  </data>
+  <data name="&gt;&gt;lbTime24.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <assembly alias="mscorlib" name="mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" />
+  <data name="lbTimePriod3.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lbTime12.Text" xml:space="preserve">
+    <value>12-12</value>
+  </data>
+  <data name="&gt;&gt;label48.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod4.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="&gt;&gt;label9.ZOrder" xml:space="preserve">
+    <value>57</value>
+  </data>
+  <data name="lbCount2.Text" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="&gt;&gt;lbCount2.Name" xml:space="preserve">
+    <value>lbCount2</value>
+  </data>
+  <data name="&gt;&gt;lbCy22.Name" xml:space="preserve">
+    <value>lbCy22</value>
+  </data>
+  <data name="&gt;&gt;label50.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="lbCy2.TabIndex" type="System.Int32, mscorlib">
+    <value>50</value>
+  </data>
+  <data name="ucSplitLine_H5.TabIndex" type="System.Int32, mscorlib">
+    <value>109</value>
+  </data>
+  <data name="lbTimePriod18.Size" type="System.Drawing.Size, System.Drawing">
+    <value>71, 12</value>
+  </data>
+  <data name="&gt;&gt;lbTime8.ZOrder" xml:space="preserve">
+    <value>111</value>
+  </data>
+  <data name="lbCy18.TabIndex" type="System.Int32, mscorlib">
+    <value>169</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H4.Name" xml:space="preserve">
+    <value>ucSplitLine_H4</value>
+  </data>
+  <data name="&gt;&gt;lbCy7.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="ucSplitLine_V8.Size" type="System.Drawing.Size, System.Drawing">
+    <value>1, 280</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod24.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="&gt;&gt;lbCy15.ZOrder" xml:space="preserve">
+    <value>35</value>
+  </data>
+  <data name="lbCy8.TabIndex" type="System.Int32, mscorlib">
+    <value>68</value>
+  </data>
+  <data name="lbCount14.TabIndex" type="System.Int32, mscorlib">
+    <value>160</value>
+  </data>
+  <data name="lbCy17.Size" type="System.Drawing.Size, System.Drawing">
+    <value>11, 12</value>
+  </data>
+  <data name="lbCy9.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleLeft</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod20.ZOrder" xml:space="preserve">
+    <value>43</value>
+  </data>
+  <data name="&gt;&gt;lbCy24.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="lbTimePriod6.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="label49.TabIndex" type="System.Int32, mscorlib">
+    <value>143</value>
+  </data>
+  <data name="lbTime5.Text" xml:space="preserve">
+    <value>12-12</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V1.ZOrder" xml:space="preserve">
+    <value>65</value>
+  </data>
+  <data name="lbTime7.Size" type="System.Drawing.Size, System.Drawing">
+    <value>35, 12</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod23.ZOrder" xml:space="preserve">
+    <value>40</value>
+  </data>
+  <data name="&gt;&gt;lbCount2.ZOrder" xml:space="preserve">
+    <value>101</value>
+  </data>
+  <data name="lbTimePriod2.Location" type="System.Drawing.Point, System.Drawing">
+    <value>57, 54</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod19.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;lbCy11.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod21.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="ucSplitLine_H3.Size" type="System.Drawing.Size, System.Drawing">
+    <value>470, 1</value>
+  </data>
+  <data name="&gt;&gt;lbCount2.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="lbCy3.TabIndex" type="System.Int32, mscorlib">
+    <value>53</value>
+  </data>
+  <data name="ucSplitLine_H11.Size" type="System.Drawing.Size, System.Drawing">
+    <value>470, 1</value>
+  </data>
+  <data name="label48.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lbCy14.Location" type="System.Drawing.Point, System.Drawing">
+    <value>429, 54</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V7.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_V, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="lbCy12.Text" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="lbCy7.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleLeft</value>
+  </data>
+  <data name="lbCount15.Location" type="System.Drawing.Point, System.Drawing">
+    <value>378, 75</value>
+  </data>
+  <data name="ucSplitLine_V9.TabIndex" type="System.Int32, mscorlib">
+    <value>187</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V2.ZOrder" xml:space="preserve">
+    <value>15</value>
+  </data>
+  <data name="label5.Text" xml:space="preserve">
+    <value>平均时间</value>
+  </data>
+  <data name="lbTimePriod19.Size" type="System.Drawing.Size, System.Drawing">
+    <value>71, 12</value>
+  </data>
+  <data name="lbTimePriod2.Size" type="System.Drawing.Size, System.Drawing">
+    <value>71, 12</value>
+  </data>
+  <data name="&gt;&gt;lbTime21.Name" xml:space="preserve">
+    <value>lbTime21</value>
+  </data>
+  <data name="lbCy10.TabIndex" type="System.Int32, mscorlib">
+    <value>74</value>
+  </data>
+  <data name="&gt;&gt;lbTime23.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="&gt;&gt;label7.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="label48.TabIndex" type="System.Int32, mscorlib">
+    <value>144</value>
+  </data>
+  <data name="lbCount17.Size" type="System.Drawing.Size, System.Drawing">
+    <value>11, 12</value>
+  </data>
+  <data name="label50.Text" xml:space="preserve">
+    <value>时间段</value>
+  </data>
+  <data name="&gt;&gt;lbCy18.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="ucSplitLine_H8.Size" type="System.Drawing.Size, System.Drawing">
+    <value>470, 1</value>
+  </data>
+  <data name="&gt;&gt;lbCy2.Name" xml:space="preserve">
+    <value>lbCy2</value>
+  </data>
+  <data name="label50.TabIndex" type="System.Int32, mscorlib">
+    <value>142</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod3.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;lbTime9.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;lbTime20.ZOrder" xml:space="preserve">
+    <value>4</value>
+  </data>
+  <data name="lbTime2.TabIndex" type="System.Int32, mscorlib">
+    <value>10</value>
+  </data>
+  <data name="lbCount17.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="label2.TabIndex" type="System.Int32, mscorlib">
+    <value>1</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V5.ZOrder" xml:space="preserve">
+    <value>62</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod13.Name" xml:space="preserve">
+    <value>lbTimePriod13</value>
+  </data>
+  <data name="&gt;&gt;lbCy2.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;lbCount20.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="&gt;&gt;lbTime1.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="lbTime4.Text" xml:space="preserve">
+    <value>12-12</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod14.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;lbCy10.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H10.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="lbTime5.Size" type="System.Drawing.Size, System.Drawing">
+    <value>35, 12</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod9.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="button1.Location" type="System.Drawing.Point, System.Drawing">
+    <value>359, 299</value>
+  </data>
+  <data name="lbCy11.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="label8.Text" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="lbCy11.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleLeft</value>
+  </data>
+  <data name="lbTimePriod7.Size" type="System.Drawing.Size, System.Drawing">
+    <value>71, 12</value>
+  </data>
+  <data name="lbCy13.Size" type="System.Drawing.Size, System.Drawing">
+    <value>11, 12</value>
+  </data>
+  <data name="lbTimePriod4.Location" type="System.Drawing.Point, System.Drawing">
+    <value>57, 96</value>
+  </data>
+  <data name="lbTime18.Size" type="System.Drawing.Size, System.Drawing">
+    <value>35, 12</value>
+  </data>
+  <data name="lbTime2.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H7.ZOrder" xml:space="preserve">
+    <value>73</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod8.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H4.ZOrder" xml:space="preserve">
+    <value>76</value>
+  </data>
+  <data name="ucSplitLine_H3.Location" type="System.Drawing.Point, System.Drawing">
+    <value>6, 49</value>
+  </data>
+  <data name="lbTimePriod13.TabIndex" type="System.Int32, mscorlib">
+    <value>145</value>
+  </data>
+  <data name="label2.Text" xml:space="preserve">
+    <value>时间段</value>
+  </data>
+  <data name="lbTime10.Size" type="System.Drawing.Size, System.Drawing">
+    <value>35, 12</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod1.ZOrder" xml:space="preserve">
+    <value>126</value>
+  </data>
+  <data name="&gt;&gt;lbCy23.ZOrder" xml:space="preserve">
+    <value>19</value>
+  </data>
+  <data name="$this.AutoScaleDimensions" type="System.Drawing.SizeF, System.Drawing">
+    <value>6, 12</value>
+  </data>
+  <data name="lbTimePriod12.Size" type="System.Drawing.Size, System.Drawing">
+    <value>71, 12</value>
+  </data>
+  <data name="button1.Text" xml:space="preserve">
+    <value>导出当前产能表</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H12.Name" xml:space="preserve">
+    <value>ucSplitLine_H12</value>
+  </data>
+  <data name="lbCount18.Size" type="System.Drawing.Size, System.Drawing">
+    <value>11, 12</value>
+  </data>
+  <data name="lbCy21.Size" type="System.Drawing.Size, System.Drawing">
+    <value>11, 12</value>
+  </data>
+  <data name="lbCy16.Text" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="label5.Location" type="System.Drawing.Point, System.Drawing">
+    <value>183, 10</value>
+  </data>
+  <data name="lbTime21.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lbTimePriod10.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lbCount9.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleLeft</value>
+  </data>
+  <data name="label9.TabIndex" type="System.Int32, mscorlib">
+    <value>140</value>
+  </data>
+  <data name="button1.Size" type="System.Drawing.Size, System.Drawing">
+    <value>104, 23</value>
+  </data>
+  <data name="lbCount17.TabIndex" type="System.Int32, mscorlib">
+    <value>166</value>
+  </data>
+  <data name="&gt;&gt;lbCy13.ZOrder" xml:space="preserve">
+    <value>50</value>
+  </data>
+  <data name="lbCy17.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleCenter</value>
+  </data>
+  <data name="lbTimePriod14.TabIndex" type="System.Int32, mscorlib">
+    <value>148</value>
+  </data>
+  <data name="lbCy22.Text" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="label8.Location" type="System.Drawing.Point, System.Drawing">
+    <value>269, 304</value>
+  </data>
+  <data name="lbTime11.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;label4.ZOrder" xml:space="preserve">
+    <value>129</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod6.Name" xml:space="preserve">
+    <value>lbTimePriod6</value>
+  </data>
+  <data name="lbCount15.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lbTime1.Size" type="System.Drawing.Size, System.Drawing">
+    <value>35, 12</value>
+  </data>
+  <data name="ucSplitLine_V9.Size" type="System.Drawing.Size, System.Drawing">
+    <value>1, 280</value>
+  </data>
+  <data name="lbCount13.Size" type="System.Drawing.Size, System.Drawing">
+    <value>11, 12</value>
+  </data>
+  <data name="lbTimePriod5.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lbTimePriod16.TabIndex" type="System.Int32, mscorlib">
+    <value>150</value>
+  </data>
+  <data name="&gt;&gt;lbCy5.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="lbCount21.Text" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H6.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="lbTimePriod8.Text" xml:space="preserve">
+    <value>15:00~16:00</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod15.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H11.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="lbCount6.Location" type="System.Drawing.Point, System.Drawing">
+    <value>142, 138</value>
+  </data>
+  <data name="&gt;&gt;lbCount10.ZOrder" xml:space="preserve">
+    <value>85</value>
+  </data>
+  <data name="&gt;&gt;lbCount18.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="lbTimePriod2.Text" xml:space="preserve">
+    <value>09:00~10:00</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod21.Name" xml:space="preserve">
+    <value>lbTimePriod21</value>
+  </data>
+  <data name="lbCy21.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="label1.Text" xml:space="preserve">
+    <value>日期</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod3.ZOrder" xml:space="preserve">
+    <value>120</value>
+  </data>
+  <data name="lbTimePriod5.Location" type="System.Drawing.Point, System.Drawing">
+    <value>57, 117</value>
+  </data>
+  <data name="label7.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lbCount12.Size" type="System.Drawing.Size, System.Drawing">
+    <value>11, 12</value>
+  </data>
+  <data name="lbTime9.Size" type="System.Drawing.Size, System.Drawing">
+    <value>35, 12</value>
+  </data>
+  <data name="ucSplitLine_H13.Location" type="System.Drawing.Point, System.Drawing">
+    <value>6, 262</value>
+  </data>
+  <data name="lbCy21.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleCenter</value>
+  </data>
+  <data name="lbTimePriod19.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod18.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="&gt;&gt;lbTime19.Name" xml:space="preserve">
+    <value>lbTime19</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod16.Name" xml:space="preserve">
+    <value>lbTimePriod16</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H4.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_H, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod7.Name" xml:space="preserve">
+    <value>lbTimePriod7</value>
+  </data>
+  <data name="lbCount9.Text" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H14.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="ucSplitLine_H6.Location" type="System.Drawing.Point, System.Drawing">
+    <value>6, 112</value>
+  </data>
+  <data name="lbCount19.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleCenter</value>
+  </data>
+  <data name="ucSplitLine_V3.Location" type="System.Drawing.Point, System.Drawing">
+    <value>136, 4</value>
+  </data>
+  <data name="&gt;&gt;lbCy8.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="lbTime22.TabIndex" type="System.Int32, mscorlib">
+    <value>198</value>
+  </data>
+  <data name="&gt;&gt;lbCount24.Name" xml:space="preserve">
+    <value>lbCount24</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H9.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="lbTimePriod11.Size" type="System.Drawing.Size, System.Drawing">
+    <value>71, 12</value>
+  </data>
+  <data name="lbCount10.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleLeft</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod11.Name" xml:space="preserve">
+    <value>lbTimePriod11</value>
+  </data>
+  <data name="&gt;&gt;lbCy8.ZOrder" xml:space="preserve">
+    <value>88</value>
+  </data>
+  <data name="lbCount24.Size" type="System.Drawing.Size, System.Drawing">
+    <value>11, 12</value>
+  </data>
+  <data name="lbCy3.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleLeft</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H11.ZOrder" xml:space="preserve">
+    <value>69</value>
+  </data>
+  <data name="&gt;&gt;SaveFile.Type" xml:space="preserve">
+    <value>System.Windows.Forms.SaveFileDialog, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;lbCy21.Name" xml:space="preserve">
+    <value>lbCy21</value>
+  </data>
+  <data name="&gt;&gt;lbTime10.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="lbCy11.Location" type="System.Drawing.Point, System.Drawing">
+    <value>193, 245</value>
+  </data>
+  <data name="lbCy18.Text" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="lbCount22.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="label50.Location" type="System.Drawing.Point, System.Drawing">
+    <value>308, 10</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V7.Name" xml:space="preserve">
+    <value>ucSplitLine_V7</value>
+  </data>
+  <data name="lbCount4.TabIndex" type="System.Int32, mscorlib">
+    <value>55</value>
+  </data>
+  <data name="&gt;&gt;lbCount19.ZOrder" xml:space="preserve">
+    <value>28</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H11.Name" xml:space="preserve">
+    <value>ucSplitLine_H11</value>
+  </data>
+  <data name="&gt;&gt;lbTime8.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod1.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;lbTime7.ZOrder" xml:space="preserve">
+    <value>113</value>
+  </data>
+  <data name="&gt;&gt;lbCount14.Name" xml:space="preserve">
+    <value>lbCount14</value>
+  </data>
+  <data name="&gt;&gt;lbCy15.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="&gt;&gt;lbCount9.ZOrder" xml:space="preserve">
+    <value>87</value>
+  </data>
+  <data name="lbCount10.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lbCy1.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleLeft</value>
+  </data>
+  <data name="lbTime3.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lbTime6.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lbTime19.Location" type="System.Drawing.Point, System.Drawing">
+    <value>245, 159</value>
+  </data>
+  <data name="ucSplitLine_V8.Location" type="System.Drawing.Point, System.Drawing">
+    <value>476, 4</value>
+  </data>
+  <data name="&gt;&gt;lbCount9.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="&gt;&gt;lbCount18.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="lbTime5.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;label49.Name" xml:space="preserve">
+    <value>label49</value>
+  </data>
+  <data name="lbCount20.TabIndex" type="System.Int32, mscorlib">
+    <value>172</value>
+  </data>
+  <data name="&gt;&gt;lbCy3.Name" xml:space="preserve">
+    <value>lbCy3</value>
+  </data>
+  <data name="lbTimePriod3.Text" xml:space="preserve">
+    <value>10:00~11:00</value>
+  </data>
+  <data name="&gt;&gt;lbCount18.Name" xml:space="preserve">
+    <value>lbCount18</value>
+  </data>
+  <data name="&gt;&gt;lbTime5.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="label1.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="lbTimePriod6.TabIndex" type="System.Int32, mscorlib">
+    <value>19</value>
+  </data>
+  <data name="lbTimePriod17.Size" type="System.Drawing.Size, System.Drawing">
+    <value>71, 12</value>
+  </data>
+  <data name="ucSplitLine_H8.Location" type="System.Drawing.Point, System.Drawing">
+    <value>6, 154</value>
+  </data>
+  <data name="ucSplitLine_V5.Size" type="System.Drawing.Size, System.Drawing">
+    <value>1, 280</value>
+  </data>
+  <data name="ucSplitLine_V2.Location" type="System.Drawing.Point, System.Drawing">
+    <value>372, 4</value>
+  </data>
+  <data name="lbTime17.Location" type="System.Drawing.Point, System.Drawing">
+    <value>245, 117</value>
+  </data>
+  <data name="lbTime13.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;label10.ZOrder" xml:space="preserve">
+    <value>58</value>
+  </data>
+  <data name="ucSplitLine_H5.Size" type="System.Drawing.Size, System.Drawing">
+    <value>470, 1</value>
+  </data>
+  <data name="lbTimePriod13.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H13.ZOrder" xml:space="preserve">
+    <value>67</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod12.ZOrder" xml:space="preserve">
+    <value>102</value>
+  </data>
+  <data name="&gt;&gt;lbTime6.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="&gt;&gt;lbCy3.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="lbCount13.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="ucSplitLine_V7.Location" type="System.Drawing.Point, System.Drawing">
+    <value>415, 4</value>
+  </data>
+  <data name="lbTimePriod14.Size" type="System.Drawing.Size, System.Drawing">
+    <value>71, 12</value>
+  </data>
+  <data name="ucSplitLine_H2.Size" type="System.Drawing.Size, System.Drawing">
+    <value>470, 1</value>
+  </data>
+  <data name="ucSplitLine_H14.Location" type="System.Drawing.Point, System.Drawing">
+    <value>6, 284</value>
+  </data>
+  <data name="lbTime13.TabIndex" type="System.Int32, mscorlib">
+    <value>189</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H10.Name" xml:space="preserve">
+    <value>ucSplitLine_H10</value>
+  </data>
+  <data name="lbCount8.Size" type="System.Drawing.Size, System.Drawing">
+    <value>11, 12</value>
+  </data>
+  <data name="lbCount5.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lbTimePriod4.Text" xml:space="preserve">
+    <value>11:00~12:00</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H12.ZOrder" xml:space="preserve">
+    <value>68</value>
+  </data>
+  <data name="&gt;&gt;label10.Name" xml:space="preserve">
+    <value>label10</value>
+  </data>
+  <data name="&gt;&gt;lbCy7.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V6.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="ucSplitLine_V1.Location" type="System.Drawing.Point, System.Drawing">
+    <value>179, 4</value>
+  </data>
+  <data name="lbCy17.Text" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H8.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="lbCy16.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lbTimePriod15.Location" type="System.Drawing.Point, System.Drawing">
+    <value>293, 75</value>
+  </data>
+  <data name="&gt;&gt;lbTime7.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H1.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_H, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod11.ZOrder" xml:space="preserve">
+    <value>104</value>
+  </data>
+  <data name="lbTimePriod15.Size" type="System.Drawing.Size, System.Drawing">
+    <value>71, 12</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod14.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="lbCy9.Size" type="System.Drawing.Size, System.Drawing">
+    <value>11, 12</value>
+  </data>
+  <data name="label10.Location" type="System.Drawing.Point, System.Drawing">
+    <value>14, 304</value>
+  </data>
+  <data name="&gt;&gt;lbTime16.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="lbCy23.Text" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod15.Name" xml:space="preserve">
+    <value>lbTimePriod15</value>
+  </data>
+  <data name="&gt;&gt;lbCy20.ZOrder" xml:space="preserve">
+    <value>25</value>
+  </data>
+  <data name="lbCount5.Size" type="System.Drawing.Size, System.Drawing">
+    <value>11, 12</value>
+  </data>
+  <data name="lbCount24.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lbTime2.Text" xml:space="preserve">
+    <value>12-12</value>
+  </data>
+  <data name="lbCy14.Text" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="label49.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;lbCy20.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="&gt;&gt;lbCy5.ZOrder" xml:space="preserve">
+    <value>94</value>
+  </data>
+  <data name="label8.TabIndex" type="System.Int32, mscorlib">
+    <value>138</value>
+  </data>
+  <data name="lbCy6.Size" type="System.Drawing.Size, System.Drawing">
+    <value>11, 12</value>
+  </data>
+  <data name="lbTimePriod17.Location" type="System.Drawing.Point, System.Drawing">
+    <value>293, 117</value>
+  </data>
+  <data name="&gt;&gt;lbCount24.ZOrder" xml:space="preserve">
+    <value>18</value>
+  </data>
+  <data name="&gt;&gt;label5.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="lbCount2.Location" type="System.Drawing.Point, System.Drawing">
+    <value>142, 54</value>
+  </data>
+  <data name="&gt;&gt;lbCount17.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="lbCount19.TabIndex" type="System.Int32, mscorlib">
+    <value>170</value>
+  </data>
+  <data name="lbCy16.Location" type="System.Drawing.Point, System.Drawing">
+    <value>429, 96</value>
+  </data>
+  <data name="lbCount1.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleLeft</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H3.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="&gt;&gt;lbCy16.ZOrder" xml:space="preserve">
+    <value>33</value>
+  </data>
+  <data name="&gt;&gt;label60.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="lbTimePriod1.Location" type="System.Drawing.Point, System.Drawing">
+    <value>57, 32</value>
+  </data>
+  <data name="lbTime3.Text" xml:space="preserve">
+    <value>12-12</value>
+  </data>
+  <data name="lbTimePriod13.Size" type="System.Drawing.Size, System.Drawing">
+    <value>71, 12</value>
+  </data>
+  <data name="lbCy23.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod13.ZOrder" xml:space="preserve">
+    <value>52</value>
+  </data>
+  <data name="label9.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lbCount7.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lbCount10.TabIndex" type="System.Int32, mscorlib">
+    <value>73</value>
+  </data>
+  <data name="&gt;&gt;lbTime1.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="&gt;&gt;lbCount3.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="lbCy21.Text" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="lbTime1.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lbCy5.Location" type="System.Drawing.Point, System.Drawing">
+    <value>193, 117</value>
+  </data>
+  <data name="lbTimePriod3.TabIndex" type="System.Int32, mscorlib">
+    <value>13</value>
+  </data>
+  <data name="&gt;&gt;lbTime6.ZOrder" xml:space="preserve">
+    <value>115</value>
+  </data>
+  <data name="label5.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod17.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="&gt;&gt;lbCy19.Name" xml:space="preserve">
+    <value>lbCy19</value>
+  </data>
+  <data name="&gt;&gt;lbCount3.Name" xml:space="preserve">
+    <value>lbCount3</value>
+  </data>
+  <data name="lbCy3.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod15.ZOrder" xml:space="preserve">
+    <value>48</value>
+  </data>
+  <data name="lbTimePriod10.Text" xml:space="preserve">
+    <value>17:00~18:00</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod8.Name" xml:space="preserve">
+    <value>lbTimePriod8</value>
+  </data>
+  <data name="lbTimePriod22.Size" type="System.Drawing.Size, System.Drawing">
+    <value>71, 12</value>
+  </data>
+  <data name="&gt;&gt;$this.Type" xml:space="preserve">
+    <value>System.Windows.Forms.UserControl, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="lbCount3.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleLeft</value>
+  </data>
+  <data name="lbTimePriod7.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;lbCy13.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="&gt;&gt;lbTime2.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod2.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="lbCy8.Size" type="System.Drawing.Size, System.Drawing">
+    <value>11, 12</value>
+  </data>
+  <data name="lbTime15.Text" xml:space="preserve">
+    <value>12-12</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H14.Name" xml:space="preserve">
+    <value>ucSplitLine_H14</value>
+  </data>
+  <data name="lbCy19.Text" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="lbCy12.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lbTimePriod7.Location" type="System.Drawing.Point, System.Drawing">
+    <value>57, 159</value>
+  </data>
+  <data name="lbCy15.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleCenter</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H10.ZOrder" xml:space="preserve">
+    <value>70</value>
+  </data>
+  <data name="ucSplitLine_V1.Size" type="System.Drawing.Size, System.Drawing">
+    <value>1, 280</value>
+  </data>
+  <data name="lbTimePriod23.Size" type="System.Drawing.Size, System.Drawing">
+    <value>71, 12</value>
+  </data>
+  <data name="lbCy13.Text" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="lbCount11.Location" type="System.Drawing.Point, System.Drawing">
+    <value>142, 245</value>
+  </data>
+  <data name="label7.Text" xml:space="preserve">
+    <value>上个班次产能:</value>
+  </data>
+  <data name="lbCy4.TabIndex" type="System.Int32, mscorlib">
+    <value>56</value>
+  </data>
+  <data name="&gt;&gt;lbTime14.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="lbCount5.TabIndex" type="System.Int32, mscorlib">
+    <value>58</value>
+  </data>
+  <data name="lbTimePriod3.Location" type="System.Drawing.Point, System.Drawing">
+    <value>57, 75</value>
+  </data>
+  <data name="&gt;&gt;lbTime3.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="lbCount22.Size" type="System.Drawing.Size, System.Drawing">
+    <value>11, 12</value>
+  </data>
+  <data name="lbCy14.TabIndex" type="System.Int32, mscorlib">
+    <value>161</value>
+  </data>
+  <data name="lbTime16.Text" xml:space="preserve">
+    <value>12-12</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod6.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="lbCount7.TabIndex" type="System.Int32, mscorlib">
+    <value>64</value>
+  </data>
+  <data name="lbCount18.Location" type="System.Drawing.Point, System.Drawing">
+    <value>378, 138</value>
+  </data>
+  <data name="&gt;&gt;lbCount16.Name" xml:space="preserve">
+    <value>lbCount16</value>
+  </data>
+  <data name="ucSplitLine_H11.Location" type="System.Drawing.Point, System.Drawing">
+    <value>6, 219</value>
+  </data>
+  <data name="lbTime16.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lbTimePriod1.Size" type="System.Drawing.Size, System.Drawing">
+    <value>71, 12</value>
+  </data>
+  <data name="ucSplitLine_H1.Location" type="System.Drawing.Point, System.Drawing">
+    <value>6, 4</value>
+  </data>
+  <data name="lbTimePriod22.Text" xml:space="preserve">
+    <value>05:00~06:00</value>
+  </data>
+  <data name="lbCount23.TabIndex" type="System.Int32, mscorlib">
+    <value>178</value>
+  </data>
+  <data name="lbTime13.Location" type="System.Drawing.Point, System.Drawing">
+    <value>245, 32</value>
+  </data>
+  <data name="lbTimePriod22.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;lbCount3.ZOrder" xml:space="preserve">
+    <value>99</value>
+  </data>
+  <data name="&gt;&gt;label10.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V7.ZOrder" xml:space="preserve">
+    <value>16</value>
+  </data>
+  <data name="lbCount23.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleCenter</value>
+  </data>
+  <data name="ucSplitLine_H3.TabIndex" type="System.Int32, mscorlib">
+    <value>107</value>
+  </data>
+  <data name="lbTimePriod20.Size" type="System.Drawing.Size, System.Drawing">
+    <value>71, 12</value>
+  </data>
+  <data name="lbCy2.Size" type="System.Drawing.Size, System.Drawing">
+    <value>11, 12</value>
+  </data>
+  <data name="label9.Size" type="System.Drawing.Size, System.Drawing">
+    <value>11, 12</value>
+  </data>
+  <data name="lbTime23.Location" type="System.Drawing.Point, System.Drawing">
+    <value>245, 245</value>
+  </data>
+  <data name="&gt;&gt;lbCount4.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V2.Name" xml:space="preserve">
+    <value>ucSplitLine_V2</value>
+  </data>
+  <data name="lbTimePriod8.Location" type="System.Drawing.Point, System.Drawing">
+    <value>57, 181</value>
+  </data>
+  <data name="lbTimePriod23.Text" xml:space="preserve">
+    <value>06:00~07:00</value>
+  </data>
+  <data name="&gt;&gt;lbCy8.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;lbTime20.Name" xml:space="preserve">
+    <value>lbTime20</value>
+  </data>
+  <data name="&gt;&gt;label2.Name" xml:space="preserve">
+    <value>label2</value>
+  </data>
+  <data name="lbTime9.TabIndex" type="System.Int32, mscorlib">
+    <value>24</value>
+  </data>
+  <data name="&gt;&gt;lbCount15.ZOrder" xml:space="preserve">
+    <value>36</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod19.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="lbTimePriod21.Size" type="System.Drawing.Size, System.Drawing">
+    <value>71, 12</value>
+  </data>
+  <data name="&gt;&gt;lbCount8.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="lbCy5.Size" type="System.Drawing.Size, System.Drawing">
+    <value>11, 12</value>
+  </data>
+  <data name="lbCy10.Text" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="lbTimePriod23.Location" type="System.Drawing.Point, System.Drawing">
+    <value>293, 245</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V1.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="&gt;&gt;lbCount7.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V6.Name" xml:space="preserve">
+    <value>ucSplitLine_V6</value>
+  </data>
+  <data name="&gt;&gt;lbCy22.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="&gt;&gt;lbCy19.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="lbCount23.Size" type="System.Drawing.Size, System.Drawing">
+    <value>11, 12</value>
+  </data>
+  <data name="lbTime14.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lbCount20.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleCenter</value>
+  </data>
+  <data name="&gt;&gt;lbTime23.Name" xml:space="preserve">
+    <value>lbTime23</value>
+  </data>
+  <data name="lbCy20.TabIndex" type="System.Int32, mscorlib">
+    <value>173</value>
+  </data>
+  <data name="lbCy9.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lbCy3.Location" type="System.Drawing.Point, System.Drawing">
+    <value>193, 75</value>
+  </data>
+  <data name="lbCy12.TabIndex" type="System.Int32, mscorlib">
+    <value>80</value>
+  </data>
+  <data name="lbCount7.Location" type="System.Drawing.Point, System.Drawing">
+    <value>142, 159</value>
+  </data>
+  <data name="lbTimePriod10.Location" type="System.Drawing.Point, System.Drawing">
+    <value>57, 224</value>
+  </data>
+  <data name="ucSplitLine_H7.Location" type="System.Drawing.Point, System.Drawing">
+    <value>6, 133</value>
+  </data>
+  <data name="lbTimePriod20.Text" xml:space="preserve">
+    <value>03:00~04:00</value>
+  </data>
+  <data name="lbCy15.Text" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="lbCy4.Size" type="System.Drawing.Size, System.Drawing">
+    <value>11, 12</value>
+  </data>
+  <data name="lbTime13.Text" xml:space="preserve">
+    <value>12-12</value>
+  </data>
+  <data name="lbTime6.Size" type="System.Drawing.Size, System.Drawing">
+    <value>35, 12</value>
+  </data>
+  <data name="lbCount20.Location" type="System.Drawing.Point, System.Drawing">
+    <value>378, 181</value>
+  </data>
+  <data name="ucSplitLine_H1.TabIndex" type="System.Int32, mscorlib">
+    <value>105</value>
+  </data>
+  <data name="lbTime15.Size" type="System.Drawing.Size, System.Drawing">
+    <value>35, 12</value>
+  </data>
+  <data name="lbCount1.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;lbCount6.Name" xml:space="preserve">
+    <value>lbCount6</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod9.Name" xml:space="preserve">
+    <value>lbTimePriod9</value>
+  </data>
+  <data name="lbCy18.Location" type="System.Drawing.Point, System.Drawing">
+    <value>429, 138</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod7.ZOrder" xml:space="preserve">
+    <value>112</value>
+  </data>
+  <data name="&gt;&gt;label48.ZOrder" xml:space="preserve">
+    <value>53</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H14.ZOrder" xml:space="preserve">
+    <value>66</value>
+  </data>
+  <data name="label4.Text" xml:space="preserve">
+    <value>产量</value>
+  </data>
+  <data name="&gt;&gt;lbCount15.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="lbTimePriod21.Text" xml:space="preserve">
+    <value>04:00~05:00</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod2.Name" xml:space="preserve">
+    <value>lbTimePriod2</value>
+  </data>
+  <data name="lbCy7.Size" type="System.Drawing.Size, System.Drawing">
+    <value>11, 12</value>
+  </data>
+  <data name="lbTimePriod18.TabIndex" type="System.Int32, mscorlib">
+    <value>152</value>
+  </data>
+  <data name="lbCount23.Location" type="System.Drawing.Point, System.Drawing">
+    <value>378, 245</value>
+  </data>
+  <data name="label7.Size" type="System.Drawing.Size, System.Drawing">
+    <value>83, 12</value>
+  </data>
+  <data name="lbTimePriod8.Size" type="System.Drawing.Size, System.Drawing">
+    <value>71, 12</value>
+  </data>
+  <data name="lbCount14.Size" type="System.Drawing.Size, System.Drawing">
+    <value>11, 12</value>
+  </data>
+  <data name="&gt;&gt;lbCount4.ZOrder" xml:space="preserve">
+    <value>97</value>
+  </data>
+  <data name="lbTimePriod9.Location" type="System.Drawing.Point, System.Drawing">
+    <value>57, 203</value>
+  </data>
+  <data name="&gt;&gt;lbCount5.Name" xml:space="preserve">
+    <value>lbCount5</value>
+  </data>
+  <data name="lbCount1.Text" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="&gt;&gt;lbCount5.ZOrder" xml:space="preserve">
+    <value>95</value>
+  </data>
+  <data name="&gt;&gt;lbCount4.Name" xml:space="preserve">
+    <value>lbCount4</value>
+  </data>
+  <data name="&gt;&gt;lbCount13.Name" xml:space="preserve">
+    <value>lbCount13</value>
+  </data>
+  <data name="lbTimePriod24.Size" type="System.Drawing.Size, System.Drawing">
+    <value>71, 12</value>
+  </data>
+  <data name="lbCount21.Size" type="System.Drawing.Size, System.Drawing">
+    <value>11, 12</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod20.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;lbCount5.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V5.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="lbCount13.TabIndex" type="System.Int32, mscorlib">
+    <value>146</value>
+  </data>
+  <data name="lbCount2.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleLeft</value>
+  </data>
+  <data name="lbTime4.Location" type="System.Drawing.Point, System.Drawing">
+    <value>11, 96</value>
+  </data>
+  <data name="lbTime20.Size" type="System.Drawing.Size, System.Drawing">
+    <value>35, 12</value>
+  </data>
+  <data name="&gt;&gt;lbCount8.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="lbCount22.Text" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="label5.Size" type="System.Drawing.Size, System.Drawing">
+    <value>53, 12</value>
+  </data>
+  <data name="&gt;&gt;label1.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="&gt;&gt;lbTime2.ZOrder" xml:space="preserve">
+    <value>123</value>
+  </data>
+  <data name="&gt;&gt;lbTime11.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="&gt;&gt;lbCy10.ZOrder" xml:space="preserve">
+    <value>84</value>
+  </data>
+  <data name="&gt;&gt;lbCy15.Name" xml:space="preserve">
+    <value>lbCy15</value>
+  </data>
+  <data name="&gt;&gt;lbTime2.Name" xml:space="preserve">
+    <value>lbTime2</value>
+  </data>
+  <data name="&gt;&gt;lbCy5.Name" xml:space="preserve">
+    <value>lbCy5</value>
+  </data>
+  <data name="lbCy1.Size" type="System.Drawing.Size, System.Drawing">
+    <value>11, 12</value>
+  </data>
+  <data name="lbCount20.Size" type="System.Drawing.Size, System.Drawing">
+    <value>11, 12</value>
+  </data>
+  <data name="lbCy7.Location" type="System.Drawing.Point, System.Drawing">
+    <value>193, 159</value>
+  </data>
+  <data name="lbCount11.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleLeft</value>
+  </data>
+  <data name="label48.Size" type="System.Drawing.Size, System.Drawing">
+    <value>53, 12</value>
+  </data>
+  <data name="&gt;&gt;lbCy16.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="lbTime3.TabIndex" type="System.Int32, mscorlib">
+    <value>12</value>
+  </data>
+  <data name="ucSplitLine_V3.TabIndex" type="System.Int32, mscorlib">
+    <value>129</value>
+  </data>
+  <data name="&gt;&gt;label2.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="lbTime7.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="label60.Text" xml:space="preserve">
+    <value>日期</value>
+  </data>
+  <data name="&gt;&gt;lbCount15.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;lbTime9.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="lbCount1.TabIndex" type="System.Int32, mscorlib">
+    <value>8</value>
+  </data>
+  <data name="lbTimePriod9.Size" type="System.Drawing.Size, System.Drawing">
+    <value>71, 12</value>
+  </data>
+  <data name="&gt;&gt;lbCount23.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="lbCount4.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleLeft</value>
+  </data>
+  <data name="lbTimePriod21.Location" type="System.Drawing.Point, System.Drawing">
+    <value>293, 203</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V4.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_V, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;lbCount16.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="&gt;&gt;lbCount11.Name" xml:space="preserve">
+    <value>lbCount11</value>
+  </data>
+  <data name="lbTime20.Text" xml:space="preserve">
+    <value>12-12</value>
+  </data>
+  <data name="lbTime23.Size" type="System.Drawing.Size, System.Drawing">
+    <value>35, 12</value>
+  </data>
+  <data name="lbCount3.TabIndex" type="System.Int32, mscorlib">
+    <value>52</value>
+  </data>
+  <data name="lbTimePriod24.Text" xml:space="preserve">
+    <value>07:00~08:00</value>
+  </data>
+  <data name="lbTime3.Location" type="System.Drawing.Point, System.Drawing">
+    <value>11, 75</value>
+  </data>
+  <data name="lbCy6.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleLeft</value>
+  </data>
+  <data name="&gt;&gt;lbCy17.ZOrder" xml:space="preserve">
+    <value>31</value>
+  </data>
+  <data name="ucSplitLine_H13.Size" type="System.Drawing.Size, System.Drawing">
+    <value>470, 1</value>
+  </data>
+  <data name="&gt;&gt;lbCount9.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;lbCount23.ZOrder" xml:space="preserve">
+    <value>20</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod10.ZOrder" xml:space="preserve">
+    <value>106</value>
+  </data>
+  <data name="lbCount24.Text" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="lbCy20.Size" type="System.Drawing.Size, System.Drawing">
+    <value>11, 12</value>
+  </data>
+  <data name="&gt;&gt;label48.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="lbTimePriod14.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lbCount6.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H13.Name" xml:space="preserve">
+    <value>ucSplitLine_H13</value>
+  </data>
+  <data name="lbTime12.Size" type="System.Drawing.Size, System.Drawing">
+    <value>35, 12</value>
+  </data>
+  <data name="ucSplitLine_H10.TabIndex" type="System.Int32, mscorlib">
+    <value>114</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod4.Name" xml:space="preserve">
+    <value>lbTimePriod4</value>
+  </data>
+  <data name="&gt;&gt;lbTime12.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="&gt;&gt;lbCy1.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="label8.Size" type="System.Drawing.Size, System.Drawing">
+    <value>11, 12</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod8.ZOrder" xml:space="preserve">
+    <value>110</value>
+  </data>
+  <data name="&gt;&gt;lbCy15.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;lbCy4.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="lbCy3.Size" type="System.Drawing.Size, System.Drawing">
+    <value>11, 12</value>
+  </data>
+  <data name="label7.Location" type="System.Drawing.Point, System.Drawing">
+    <value>174, 304</value>
+  </data>
+  <data name="&gt;&gt;lbTime14.ZOrder" xml:space="preserve">
+    <value>10</value>
+  </data>
+  <data name="lbCount12.Location" type="System.Drawing.Point, System.Drawing">
+    <value>142, 267</value>
+  </data>
+  <data name="label48.Text" xml:space="preserve">
+    <value>平均时间</value>
+  </data>
+  <data name="label5.TabIndex" type="System.Int32, mscorlib">
+    <value>4</value>
+  </data>
+  <data name="lbTime10.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lbCount5.Location" type="System.Drawing.Point, System.Drawing">
+    <value>142, 117</value>
+  </data>
+  <data name="ucSplitLine_H14.TabIndex" type="System.Int32, mscorlib">
+    <value>118</value>
+  </data>
+  <data name="&gt;&gt;lbCount24.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H3.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_H, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;label49.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="&gt;&gt;lbCy6.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="lbCy11.Text" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod5.Name" xml:space="preserve">
+    <value>lbTimePriod5</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V3.ZOrder" xml:space="preserve">
+    <value>64</value>
+  </data>
+  <data name="lbTimePriod6.Size" type="System.Drawing.Size, System.Drawing">
+    <value>71, 12</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H1.ZOrder" xml:space="preserve">
+    <value>79</value>
+  </data>
+  <data name="lbTime17.Size" type="System.Drawing.Size, System.Drawing">
+    <value>35, 12</value>
+  </data>
+  <data name="ucSplitLine_V1.TabIndex" type="System.Int32, mscorlib">
+    <value>127</value>
+  </data>
+  <data name="&gt;&gt;lbTime3.ZOrder" xml:space="preserve">
+    <value>121</value>
+  </data>
+  <data name="&gt;&gt;label4.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="&gt;&gt;lbCount3.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="lbCount5.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleLeft</value>
+  </data>
+  <data name="&gt;&gt;lbCy3.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="&gt;&gt;lbCount14.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="lbCount2.Size" type="System.Drawing.Size, System.Drawing">
+    <value>11, 12</value>
+  </data>
+  <data name="button1.TabIndex" type="System.Int32, mscorlib">
+    <value>141</value>
+  </data>
+  <data name="&gt;&gt;lbCy18.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;lbCy3.ZOrder" xml:space="preserve">
+    <value>98</value>
+  </data>
+  <data name="&gt;&gt;lbTime12.Name" xml:space="preserve">
+    <value>lbTime12</value>
+  </data>
+  <data name="lbTimePriod9.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;label4.Name" xml:space="preserve">
+    <value>label4</value>
+  </data>
+  <data name="&gt;&gt;lbCount21.ZOrder" xml:space="preserve">
+    <value>24</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H2.ZOrder" xml:space="preserve">
+    <value>78</value>
+  </data>
+  <data name="lbCount17.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleCenter</value>
+  </data>
+  <data name="lbTime13.Size" type="System.Drawing.Size, System.Drawing">
+    <value>35, 12</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H6.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_H, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod23.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="lbCy7.Text" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="&gt;&gt;lbTime18.Name" xml:space="preserve">
+    <value>lbTime18</value>
+  </data>
+  <data name="lbCy5.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lbCy18.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;lbTime12.ZOrder" xml:space="preserve">
+    <value>103</value>
+  </data>
+  <data name="lbCy10.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lbCy4.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleLeft</value>
+  </data>
+  <data name="lbCount23.Text" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="lbTime2.Location" type="System.Drawing.Point, System.Drawing">
+    <value>11, 54</value>
+  </data>
+  <data name="&gt;&gt;lbTime15.Name" xml:space="preserve">
+    <value>lbTime15</value>
+  </data>
+  <data name="&gt;&gt;lbTime22.Name" xml:space="preserve">
+    <value>lbTime22</value>
+  </data>
+  <data name="lbCy8.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleLeft</value>
+  </data>
+  <data name="label1.Size" type="System.Drawing.Size, System.Drawing">
+    <value>29, 12</value>
+  </data>
+  <data name="lbTimePriod19.Location" type="System.Drawing.Point, System.Drawing">
+    <value>293, 159</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V1.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_V, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;lbTime5.Name" xml:space="preserve">
+    <value>lbTime5</value>
+  </data>
+  <data name="&gt;&gt;lbCy9.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="label8.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H2.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_H, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;lbCount5.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod18.Name" xml:space="preserve">
+    <value>lbTimePriod18</value>
+  </data>
+  <data name="ucSplitLine_V4.Size" type="System.Drawing.Size, System.Drawing">
+    <value>1, 280</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod21.ZOrder" xml:space="preserve">
+    <value>42</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod16.ZOrder" xml:space="preserve">
+    <value>47</value>
+  </data>
+  <data name="&gt;&gt;lbTime17.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H5.ZOrder" xml:space="preserve">
+    <value>75</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod9.ZOrder" xml:space="preserve">
+    <value>108</value>
+  </data>
+  <data name="&gt;&gt;label1.ZOrder" xml:space="preserve">
+    <value>131</value>
+  </data>
+  <data name="lbTime14.Size" type="System.Drawing.Size, System.Drawing">
+    <value>35, 12</value>
+  </data>
+  <data name="&gt;&gt;lbCount23.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="lbTimePriod21.TabIndex" type="System.Int32, mscorlib">
+    <value>155</value>
+  </data>
+  <data name="label4.Size" type="System.Drawing.Size, System.Drawing">
+    <value>29, 12</value>
+  </data>
+  <data name="lbCy1.Location" type="System.Drawing.Point, System.Drawing">
+    <value>193, 32</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H9.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_H, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;lbTime6.Name" xml:space="preserve">
+    <value>lbTime6</value>
+  </data>
+  <data name="$this.Size" type="System.Drawing.Size, System.Drawing">
+    <value>486, 330</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod13.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="lbCy2.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lbTime21.Location" type="System.Drawing.Point, System.Drawing">
+    <value>245, 203</value>
+  </data>
+  <data name="&gt;&gt;lbCount7.Name" xml:space="preserve">
+    <value>lbCount7</value>
+  </data>
+  <data name="&gt;&gt;label60.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="lbCy14.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="ucSplitLine_H10.Size" type="System.Drawing.Size, System.Drawing">
+    <value>470, 1</value>
+  </data>
+  <data name="lbTime22.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lbTime8.Size" type="System.Drawing.Size, System.Drawing">
+    <value>35, 12</value>
+  </data>
+  <data name="&gt;&gt;lbTime8.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="&gt;&gt;lbCount11.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="&gt;&gt;lbCy24.ZOrder" xml:space="preserve">
+    <value>17</value>
+  </data>
+  <data name="lbCount5.Text" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="&gt;&gt;lbTime7.Name" xml:space="preserve">
+    <value>lbTime7</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H5.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_H, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="lbTime18.TabIndex" type="System.Int32, mscorlib">
+    <value>194</value>
+  </data>
+  <data name="label4.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;label50.ZOrder" xml:space="preserve">
+    <value>55</value>
+  </data>
+  <data name="&gt;&gt;lbCy24.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="lbTimePriod7.TabIndex" type="System.Int32, mscorlib">
+    <value>21</value>
+  </data>
+  <data name="&gt;&gt;lbCy6.Name" xml:space="preserve">
+    <value>lbCy6</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod10.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="lbCy6.Location" type="System.Drawing.Point, System.Drawing">
+    <value>193, 138</value>
+  </data>
+  <data name="lbTimePriod5.Text" xml:space="preserve">
+    <value>12:00~13:00</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H7.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="lbTimePriod15.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lbCy23.TabIndex" type="System.Int32, mscorlib">
+    <value>179</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H4.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="lbCy7.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lbCount17.Text" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="lbCount6.Size" type="System.Drawing.Size, System.Drawing">
+    <value>11, 12</value>
+  </data>
+  <data name="lbTimePriod2.TabIndex" type="System.Int32, mscorlib">
+    <value>11</value>
+  </data>
+  <data name="&gt;&gt;label7.ZOrder" xml:space="preserve">
+    <value>60</value>
+  </data>
+  <data name="lbCount3.Size" type="System.Drawing.Size, System.Drawing">
+    <value>11, 12</value>
+  </data>
+  <data name="lbTimePriod10.Size" type="System.Drawing.Size, System.Drawing">
+    <value>71, 12</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod7.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="lbCount2.TabIndex" type="System.Int32, mscorlib">
+    <value>49</value>
+  </data>
+  <data name="&gt;&gt;lbCy22.ZOrder" xml:space="preserve">
+    <value>21</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod5.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H5.Name" xml:space="preserve">
+    <value>ucSplitLine_H5</value>
+  </data>
+  <data name="&gt;&gt;lbCy6.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H8.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_H, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="lbTime7.Text" xml:space="preserve">
+    <value>12-12</value>
+  </data>
+  <data name="lbCount14.Location" type="System.Drawing.Point, System.Drawing">
+    <value>378, 54</value>
+  </data>
+  <data name="&gt;&gt;lbCy10.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="&gt;&gt;lbTime1.Name" xml:space="preserve">
+    <value>lbTime1</value>
+  </data>
+  <data name="&gt;&gt;lbCy10.Name" xml:space="preserve">
+    <value>lbCy10</value>
+  </data>
+  <data name="&gt;&gt;label2.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="lbCount9.TabIndex" type="System.Int32, mscorlib">
+    <value>70</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod24.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="lbCount16.Text" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="&gt;&gt;lbCy14.Name" xml:space="preserve">
+    <value>lbCy14</value>
+  </data>
+  <data name="ucSplitLine_H7.TabIndex" type="System.Int32, mscorlib">
+    <value>111</value>
+  </data>
+  <data name="lbTime1.Text" xml:space="preserve">
+    <value>12-12</value>
+  </data>
+  <data name="&gt;&gt;lbCount1.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;lbCy18.Name" xml:space="preserve">
+    <value>lbCy18</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod11.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;lbCount17.ZOrder" xml:space="preserve">
+    <value>32</value>
+  </data>
+  <data name="&gt;&gt;lbTime13.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;lbCount20.Name" xml:space="preserve">
+    <value>lbCount20</value>
+  </data>
+  <data name="&gt;&gt;label7.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;lbCy7.Name" xml:space="preserve">
+    <value>lbCy7</value>
+  </data>
+  <data name="lbTime5.TabIndex" type="System.Int32, mscorlib">
+    <value>16</value>
+  </data>
+  <data name="ucSplitLine_H4.TabIndex" type="System.Int32, mscorlib">
+    <value>108</value>
+  </data>
+  <data name="lbCy12.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleLeft</value>
+  </data>
+  <data name="lbCount7.Size" type="System.Drawing.Size, System.Drawing">
+    <value>11, 12</value>
+  </data>
+  <data name="label7.TabIndex" type="System.Int32, mscorlib">
+    <value>137</value>
+  </data>
+  <data name="lbCount19.Text" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="&gt;&gt;lbCount1.ZOrder" xml:space="preserve">
+    <value>125</value>
+  </data>
+  <data name="ucSplitLine_H5.Location" type="System.Drawing.Point, System.Drawing">
+    <value>6, 91</value>
+  </data>
+  <data name="&gt;&gt;label60.Name" xml:space="preserve">
+    <value>label60</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod11.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="lbTime11.Text" xml:space="preserve">
+    <value>12-12</value>
+  </data>
+  <data name="&gt;&gt;lbCount1.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod12.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="label60.TabIndex" type="System.Int32, mscorlib">
+    <value>188</value>
+  </data>
+  <data name="&gt;&gt;lbCount8.Name" xml:space="preserve">
+    <value>lbCount8</value>
+  </data>
+  <data name="lbTime11.Location" type="System.Drawing.Point, System.Drawing">
+    <value>11, 245</value>
+  </data>
+  <data name="lbTime24.Location" type="System.Drawing.Point, System.Drawing">
+    <value>245, 267</value>
+  </data>
+  <data name="&gt;&gt;lbCount13.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;lbCount10.Name" xml:space="preserve">
+    <value>lbCount10</value>
+  </data>
+  <data name="lbTimePriod7.Text" xml:space="preserve">
+    <value>14:00~15:00</value>
+  </data>
+  <data name="&gt;&gt;lbCy4.Name" xml:space="preserve">
+    <value>lbCy4</value>
+  </data>
+  <data name="lbTime21.Text" xml:space="preserve">
+    <value>12-12</value>
+  </data>
+  <data name="&gt;&gt;lbTime19.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="lbCount2.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lbCount18.Text" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="lbCy24.TabIndex" type="System.Int32, mscorlib">
+    <value>181</value>
+  </data>
+  <data name="&gt;&gt;lbCy8.Name" xml:space="preserve">
+    <value>lbCy8</value>
+  </data>
+  <data name="&gt;&gt;label8.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V8.ZOrder" xml:space="preserve">
+    <value>14</value>
+  </data>
+  <data name="lbTime8.Text" xml:space="preserve">
+    <value>12-12</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod8.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="&gt;&gt;label60.ZOrder" xml:space="preserve">
+    <value>12</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V6.ZOrder" xml:space="preserve">
+    <value>61</value>
+  </data>
+  <data name="&gt;&gt;lbCount6.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;lbCy9.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="lbTime6.Text" xml:space="preserve">
+    <value>12-12</value>
+  </data>
+  <data name="lbCount4.Size" type="System.Drawing.Size, System.Drawing">
+    <value>11, 12</value>
+  </data>
+  <data name="ucSplitLine_H12.Location" type="System.Drawing.Point, System.Drawing">
+    <value>6, 240</value>
+  </data>
+  <data name="&gt;&gt;lbCount10.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="&gt;&gt;lbTime14.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;lbCy9.ZOrder" xml:space="preserve">
+    <value>86</value>
+  </data>
+  <data name="&gt;&gt;label10.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="lbCy3.Text" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="&gt;&gt;lbCy24.Name" xml:space="preserve">
+    <value>lbCy24</value>
+  </data>
+  <data name="lbCy22.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleCenter</value>
+  </data>
+  <data name="lbCount13.Text" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="lbCount9.Location" type="System.Drawing.Point, System.Drawing">
+    <value>142, 203</value>
+  </data>
+  <data name="&gt;&gt;lbTime23.ZOrder" xml:space="preserve">
+    <value>1</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod16.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;label4.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="lbTimePriod14.Location" type="System.Drawing.Point, System.Drawing">
+    <value>293, 54</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod22.ZOrder" xml:space="preserve">
+    <value>41</value>
+  </data>
+  <data name="&gt;&gt;lbCount16.ZOrder" xml:space="preserve">
+    <value>34</value>
+  </data>
+  <data name="&gt;&gt;lbTime10.Name" xml:space="preserve">
+    <value>lbTime10</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V7.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod15.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="lbCy18.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleCenter</value>
+  </data>
+  <data name="lbTime16.Location" type="System.Drawing.Point, System.Drawing">
+    <value>245, 96</value>
+  </data>
+  <data name="&gt;&gt;lbTime16.ZOrder" xml:space="preserve">
+    <value>8</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod10.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="lbTimePriod12.Location" type="System.Drawing.Point, System.Drawing">
+    <value>57, 267</value>
+  </data>
+  <data name="lbCount4.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lbCy6.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lbCount12.Text" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod22.Name" xml:space="preserve">
+    <value>lbTimePriod22</value>
+  </data>
+  <data name="lbTime2.Size" type="System.Drawing.Size, System.Drawing">
+    <value>35, 12</value>
+  </data>
+  <data name="lbCy19.Size" type="System.Drawing.Size, System.Drawing">
+    <value>11, 12</value>
+  </data>
+  <data name="&gt;&gt;lbTime10.ZOrder" xml:space="preserve">
+    <value>107</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod13.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="&gt;&gt;lbCy21.ZOrder" xml:space="preserve">
+    <value>23</value>
+  </data>
+  <data name="&gt;&gt;lbCy6.ZOrder" xml:space="preserve">
+    <value>92</value>
+  </data>
+  <data name="lbTimePriod16.Location" type="System.Drawing.Point, System.Drawing">
+    <value>293, 96</value>
+  </data>
+  <data name="&gt;&gt;lbCount22.ZOrder" xml:space="preserve">
+    <value>22</value>
+  </data>
+  <data name="lbCy22.TabIndex" type="System.Int32, mscorlib">
+    <value>177</value>
+  </data>
+  <data name="lbCount16.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;lbCy16.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="lbTimePriod24.TabIndex" type="System.Int32, mscorlib">
+    <value>158</value>
+  </data>
+  <data name="lbCount15.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleCenter</value>
+  </data>
+  <data name="lbCount20.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lbTime6.Location" type="System.Drawing.Point, System.Drawing">
+    <value>11, 138</value>
+  </data>
+  <data name="&gt;&gt;label9.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="label10.Text" xml:space="preserve">
+    <value>当班班次产能:</value>
+  </data>
+  <data name="lbCount15.Text" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="lbTimePriod24.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;button1.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod20.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="lbTime19.TabIndex" type="System.Int32, mscorlib">
+    <value>195</value>
+  </data>
+  <data name="ucSplitLine_H2.Location" type="System.Drawing.Point, System.Drawing">
+    <value>6, 27</value>
+  </data>
+  <data name="lbCount16.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleCenter</value>
+  </data>
+  <data name="lbTime22.Size" type="System.Drawing.Size, System.Drawing">
+    <value>35, 12</value>
+  </data>
+  <data name="ucSplitLine_H13.TabIndex" type="System.Int32, mscorlib">
+    <value>117</value>
+  </data>
+  <data name="lbCy4.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;lbTime21.ZOrder" xml:space="preserve">
+    <value>3</value>
+  </data>
+  <data name="lbTimePriod1.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lbTime14.Location" type="System.Drawing.Point, System.Drawing">
+    <value>245, 54</value>
+  </data>
+  <data name="ucSplitLine_V4.TabIndex" type="System.Int32, mscorlib">
+    <value>130</value>
+  </data>
+  <data name="lbTimePriod4.TabIndex" type="System.Int32, mscorlib">
+    <value>15</value>
+  </data>
+  <data name="ucSplitLine_V6.Size" type="System.Drawing.Size, System.Drawing">
+    <value>1, 280</value>
+  </data>
+  <data name="&gt;&gt;lbCount21.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="lbTime18.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lbCount14.Text" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="lbTime19.Text" xml:space="preserve">
+    <value>12-12</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod24.ZOrder" xml:space="preserve">
+    <value>39</value>
+  </data>
+  <data name="lbCount21.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleCenter</value>
+  </data>
+  <data name="&gt;&gt;lbTime4.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod17.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="lbCount13.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleCenter</value>
+  </data>
+  <data name="lbCy17.Location" type="System.Drawing.Point, System.Drawing">
+    <value>429, 117</value>
+  </data>
+  <data name="lbTime10.TabIndex" type="System.Int32, mscorlib">
+    <value>26</value>
+  </data>
+  <data name="label2.Location" type="System.Drawing.Point, System.Drawing">
+    <value>72, 10</value>
+  </data>
+  <data name="lbCount23.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;lbCount2.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="lbCount6.Text" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="&gt;&gt;lbCount7.ZOrder" xml:space="preserve">
+    <value>91</value>
+  </data>
+  <data name="lbCount11.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;lbCy14.ZOrder" xml:space="preserve">
+    <value>37</value>
+  </data>
+  <data name="lbCount16.TabIndex" type="System.Int32, mscorlib">
+    <value>164</value>
+  </data>
+  <data name="&gt;&gt;lbTime10.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="lbTimePriod15.TabIndex" type="System.Int32, mscorlib">
+    <value>149</value>
+  </data>
+  <data name="&gt;&gt;lbCount11.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="lbCount21.TabIndex" type="System.Int32, mscorlib">
+    <value>174</value>
+  </data>
+  <data name="&gt;&gt;lbCy4.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;lbCy20.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="lbTimePriod23.TabIndex" type="System.Int32, mscorlib">
+    <value>157</value>
+  </data>
+  <data name="&gt;&gt;lbCount12.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="&gt;&gt;lbTime18.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;lbTime4.Name" xml:space="preserve">
+    <value>lbTime4</value>
+  </data>
+  <data name="&gt;&gt;lbTime9.Name" xml:space="preserve">
+    <value>lbTime9</value>
+  </data>
+  <data name="lbCy16.TabIndex" type="System.Int32, mscorlib">
+    <value>165</value>
+  </data>
+  <data name="lbTimePriod17.TabIndex" type="System.Int32, mscorlib">
+    <value>151</value>
+  </data>
+  <data name="&gt;&gt;lbCount22.Name" xml:space="preserve">
+    <value>lbCount22</value>
+  </data>
+  <data name="lbTime20.Location" type="System.Drawing.Point, System.Drawing">
+    <value>245, 181</value>
+  </data>
+  <data name="lbCy11.TabIndex" type="System.Int32, mscorlib">
+    <value>77</value>
+  </data>
+  <data name="&gt;&gt;lbTime20.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="lbTimePriod12.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="label2.Size" type="System.Drawing.Size, System.Drawing">
+    <value>41, 12</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V3.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_V, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;lbCy20.Name" xml:space="preserve">
+    <value>lbCy20</value>
+  </data>
+  <data name="lbTimePriod22.TabIndex" type="System.Int32, mscorlib">
+    <value>156</value>
+  </data>
+  <data name="lbCount17.Location" type="System.Drawing.Point, System.Drawing">
+    <value>378, 117</value>
+  </data>
+  <data name="lbCount3.Text" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="&gt;&gt;lbTime13.Name" xml:space="preserve">
+    <value>lbTime13</value>
+  </data>
+  <data name="&gt;&gt;lbCy13.Name" xml:space="preserve">
+    <value>lbCy13</value>
+  </data>
+  <data name="lbCount18.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;label8.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="lbCount7.Text" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="lbTimePriod20.Location" type="System.Drawing.Point, System.Drawing">
+    <value>293, 181</value>
+  </data>
+  <data name="&gt;&gt;lbCount23.Name" xml:space="preserve">
+    <value>lbCount23</value>
+  </data>
+  <data name="&gt;&gt;lbCy17.Name" xml:space="preserve">
+    <value>lbCy17</value>
+  </data>
+  <data name="&gt;&gt;label5.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="lbTimePriod11.TabIndex" type="System.Int32, mscorlib">
+    <value>29</value>
+  </data>
+  <data name="lbCount11.Text" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="lbTimePriod18.Text" xml:space="preserve">
+    <value>01:00~02:00</value>
+  </data>
+  <data name="&gt;&gt;lbCount12.Name" xml:space="preserve">
+    <value>lbCount12</value>
+  </data>
+  <data name="&gt;&gt;lbCount14.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="lbCy20.Location" type="System.Drawing.Point, System.Drawing">
+    <value>429, 181</value>
+  </data>
+  <data name="label60.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod6.ZOrder" xml:space="preserve">
+    <value>114</value>
+  </data>
+  <data name="lbCount18.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleCenter</value>
+  </data>
+  <data name="&gt;&gt;lbCount20.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="lbTimePriod21.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;lbTime11.Name" xml:space="preserve">
+    <value>lbTime11</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H3.ZOrder" xml:space="preserve">
+    <value>77</value>
+  </data>
+  <data name="&gt;&gt;lbCount16.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="lbCount15.TabIndex" type="System.Int32, mscorlib">
+    <value>162</value>
+  </data>
+  <data name="lbTime16.TabIndex" type="System.Int32, mscorlib">
+    <value>192</value>
+  </data>
+  <data name="&gt;&gt;lbTime15.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="ucSplitLine_V7.TabIndex" type="System.Int32, mscorlib">
+    <value>184</value>
+  </data>
+  <data name="&gt;&gt;lbCount11.ZOrder" xml:space="preserve">
+    <value>83</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V9.ZOrder" xml:space="preserve">
+    <value>13</value>
+  </data>
+  <data name="lbTime24.Size" type="System.Drawing.Size, System.Drawing">
+    <value>35, 12</value>
+  </data>
+  <data name="lbTime6.TabIndex" type="System.Int32, mscorlib">
+    <value>18</value>
+  </data>
+  <data name="lbCount10.Text" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="lbTimePriod19.Text" xml:space="preserve">
+    <value>02:00~03:00</value>
+  </data>
+  <data name="ucSplitLine_H2.TabIndex" type="System.Int32, mscorlib">
+    <value>106</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V6.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_V, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="ucSplitLine_H4.Location" type="System.Drawing.Point, System.Drawing">
+    <value>6, 70</value>
+  </data>
+  <data name="lbCy21.TabIndex" type="System.Int32, mscorlib">
+    <value>175</value>
+  </data>
+  <data name="ucSplitLine_V2.Size" type="System.Drawing.Size, System.Drawing">
+    <value>1, 280</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V9.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V4.ZOrder" xml:space="preserve">
+    <value>63</value>
+  </data>
+  <data name="lbTime24.TabIndex" type="System.Int32, mscorlib">
+    <value>200</value>
+  </data>
+  <data name="lbCy13.TabIndex" type="System.Int32, mscorlib">
+    <value>147</value>
+  </data>
+  <data name="lbCount1.Location" type="System.Drawing.Point, System.Drawing">
+    <value>142, 32</value>
+  </data>
+  <data name="lbTime12.Location" type="System.Drawing.Point, System.Drawing">
+    <value>11, 267</value>
+  </data>
+  <data name="lbCy17.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;lbCy12.ZOrder" xml:space="preserve">
+    <value>80</value>
+  </data>
+  <data name="&gt;&gt;lbCy23.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="&gt;&gt;lbCy1.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="lbTime17.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lbTime1.TabIndex" type="System.Int32, mscorlib">
+    <value>5</value>
+  </data>
+  <data name="&gt;&gt;lbTime5.ZOrder" xml:space="preserve">
+    <value>117</value>
+  </data>
+  <data name="&gt;&gt;lbCy12.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="lbCount6.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleLeft</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod1.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="lbTimePriod22.Location" type="System.Drawing.Point, System.Drawing">
+    <value>293, 224</value>
+  </data>
+  <data name="&gt;&gt;lbCy14.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V2.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_V, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="lbCy13.Location" type="System.Drawing.Point, System.Drawing">
+    <value>429, 32</value>
+  </data>
+  <data name="lbTimePriod3.Size" type="System.Drawing.Size, System.Drawing">
+    <value>71, 12</value>
+  </data>
+  <data name="lbTime22.Text" xml:space="preserve">
+    <value>12-12</value>
+  </data>
+  <data name="lbCy4.Location" type="System.Drawing.Point, System.Drawing">
+    <value>193, 96</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H6.ZOrder" xml:space="preserve">
+    <value>74</value>
+  </data>
+  <data name="lbCount21.Location" type="System.Drawing.Point, System.Drawing">
+    <value>378, 203</value>
+  </data>
+  <data name="lbCount8.Text" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="lbCount11.TabIndex" type="System.Int32, mscorlib">
+    <value>76</value>
+  </data>
+  <data name="ucSplitLine_H7.Size" type="System.Drawing.Size, System.Drawing">
+    <value>470, 1</value>
+  </data>
+  <data name="lbCount15.Size" type="System.Drawing.Size, System.Drawing">
+    <value>11, 12</value>
+  </data>
+  <data name="&gt;&gt;lbCount21.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod18.ZOrder" xml:space="preserve">
+    <value>45</value>
+  </data>
+  <data name="label9.Location" type="System.Drawing.Point, System.Drawing">
+    <value>109, 304</value>
+  </data>
+  <data name="lbCy24.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;lbTime16.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V9.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_V, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="lbCy10.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleLeft</value>
+  </data>
+  <data name="lbTime4.TabIndex" type="System.Int32, mscorlib">
+    <value>14</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod3.Name" xml:space="preserve">
+    <value>lbTimePriod3</value>
+  </data>
+  <data name="ucSplitLine_H10.Location" type="System.Drawing.Point, System.Drawing">
+    <value>6, 198</value>
+  </data>
+  <data name="lbCount12.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lbTime8.Location" type="System.Drawing.Point, System.Drawing">
+    <value>11, 181</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H8.ZOrder" xml:space="preserve">
+    <value>72</value>
+  </data>
+  <data name="lbCy18.Size" type="System.Drawing.Size, System.Drawing">
+    <value>11, 12</value>
+  </data>
+  <data name="lbTime19.Size" type="System.Drawing.Size, System.Drawing">
+    <value>35, 12</value>
+  </data>
+  <data name="&gt;&gt;lbCy17.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="lbTime10.Location" type="System.Drawing.Point, System.Drawing">
+    <value>11, 224</value>
+  </data>
+  <data name="&gt;&gt;lbCount19.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;lbCy13.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;lbTime17.Name" xml:space="preserve">
+    <value>lbTime17</value>
+  </data>
+  <data name="&gt;&gt;lbTime24.Name" xml:space="preserve">
+    <value>lbTime24</value>
+  </data>
+  <data name="lbCy24.Size" type="System.Drawing.Size, System.Drawing">
+    <value>11, 12</value>
+  </data>
+  <data name="lbCount3.Location" type="System.Drawing.Point, System.Drawing">
+    <value>142, 75</value>
+  </data>
+  <data name="lbTime11.Size" type="System.Drawing.Size, System.Drawing">
+    <value>35, 12</value>
+  </data>
+  <data name="lbTimePriod18.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H11.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_H, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H9.ZOrder" xml:space="preserve">
+    <value>71</value>
+  </data>
+  <data name="lbCount10.Size" type="System.Drawing.Size, System.Drawing">
+    <value>11, 12</value>
+  </data>
+  <data name="&gt;&gt;label5.ZOrder" xml:space="preserve">
+    <value>128</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V5.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_V, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="lbCount19.Size" type="System.Drawing.Size, System.Drawing">
+    <value>11, 12</value>
+  </data>
+  <data name="&gt;&gt;lbCount7.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="lbTime23.Text" xml:space="preserve">
+    <value>12-12</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V1.Name" xml:space="preserve">
+    <value>ucSplitLine_V1</value>
+  </data>
+  <data name="lbTimePriod20.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod14.ZOrder" xml:space="preserve">
+    <value>49</value>
+  </data>
+  <data name="&gt;&gt;lbCy18.ZOrder" xml:space="preserve">
+    <value>29</value>
+  </data>
+  <data name="lbTimePriod5.TabIndex" type="System.Int32, mscorlib">
+    <value>17</value>
+  </data>
+  <data name="lbCy6.Text" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod3.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod24.Name" xml:space="preserve">
+    <value>lbTimePriod24</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod6.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;lbTime11.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="lbCy16.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleCenter</value>
+  </data>
+  <data name="&gt;&gt;lbTime8.Name" xml:space="preserve">
+    <value>lbTime8</value>
+  </data>
+  <data name="&gt;&gt;lbCy11.ZOrder" xml:space="preserve">
+    <value>82</value>
+  </data>
+  <data name="&gt;&gt;button1.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H12.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_H, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="lbCount8.TabIndex" type="System.Int32, mscorlib">
+    <value>67</value>
+  </data>
+  <data name="lbCy13.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lbCy2.Location" type="System.Drawing.Point, System.Drawing">
+    <value>193, 54</value>
+  </data>
+  <data name="lbCy20.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleCenter</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod23.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="ucSplitLine_V5.Location" type="System.Drawing.Point, System.Drawing">
+    <value>290, 4</value>
+  </data>
+  <data name="lbTimePriod9.Text" xml:space="preserve">
+    <value>16:00~17:00</value>
+  </data>
+  <data name="&gt;&gt;lbCy23.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="lbCy22.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod12.Name" xml:space="preserve">
+    <value>lbTimePriod12</value>
+  </data>
+  <data name="label10.TabIndex" type="System.Int32, mscorlib">
+    <value>139</value>
+  </data>
+  <data name="lbCy2.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleLeft</value>
+  </data>
+  <data name="lbCy9.Text" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="&gt;&gt;lbCy1.Name" xml:space="preserve">
+    <value>lbCy1</value>
+  </data>
+  <data name="lbCount6.TabIndex" type="System.Int32, mscorlib">
+    <value>61</value>
+  </data>
+  <data name="lbCount20.Text" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="lbTimePriod2.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lbCount8.Location" type="System.Drawing.Point, System.Drawing">
+    <value>142, 181</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V3.Name" xml:space="preserve">
+    <value>ucSplitLine_V3</value>
+  </data>
+  <data name="lbTime9.Text" xml:space="preserve">
+    <value>12-12</value>
+  </data>
+  <data name="ucSplitLine_V6.Location" type="System.Drawing.Point, System.Drawing">
+    <value>5, 4</value>
+  </data>
+  <data name="lbTime24.Text" xml:space="preserve">
+    <value>12-12</value>
+  </data>
+  <data name="&gt;&gt;lbCy17.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H13.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_H, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;lbCy11.Name" xml:space="preserve">
+    <value>lbCy11</value>
+  </data>
+  <data name="lbCount9.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lbCy4.Text" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="&gt;&gt;lbTime18.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="ucSplitLine_V2.TabIndex" type="System.Int32, mscorlib">
+    <value>185</value>
+  </data>
+  <data name="&gt;&gt;lbTime1.ZOrder" xml:space="preserve">
+    <value>127</value>
+  </data>
+  <data name="&gt;&gt;label1.Name" xml:space="preserve">
+    <value>label1</value>
+  </data>
+  <data name="lbTime1.Location" type="System.Drawing.Point, System.Drawing">
+    <value>11, 32</value>
+  </data>
+  <data name="lbTime12.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="ucSplitLine_H4.Size" type="System.Drawing.Size, System.Drawing">
+    <value>470, 1</value>
+  </data>
+  <data name="lbTimePriod13.Text" xml:space="preserve">
+    <value>20:00~21:00</value>
+  </data>
+  <data name="lbCount4.Location" type="System.Drawing.Point, System.Drawing">
+    <value>142, 96</value>
+  </data>
+  <data name="&gt;&gt;label5.Name" xml:space="preserve">
+    <value>label5</value>
+  </data>
+  <data name="&gt;&gt;lbCount9.Name" xml:space="preserve">
+    <value>lbCount9</value>
+  </data>
+  <data name="lbCy5.TabIndex" type="System.Int32, mscorlib">
+    <value>59</value>
+  </data>
+  <data name="lbTime16.Size" type="System.Drawing.Size, System.Drawing">
+    <value>35, 12</value>
+  </data>
+  <data name="lbCy15.TabIndex" type="System.Int32, mscorlib">
+    <value>163</value>
+  </data>
+  <data name="&gt;&gt;lbTime24.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;label9.Name" xml:space="preserve">
+    <value>label9</value>
+  </data>
+  <data name="lbCy10.Location" type="System.Drawing.Point, System.Drawing">
+    <value>193, 224</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod17.ZOrder" xml:space="preserve">
+    <value>46</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod22.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="&gt;&gt;lbCy2.ZOrder" xml:space="preserve">
+    <value>100</value>
+  </data>
+  <data name="&gt;&gt;lbCy19.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="lbCount14.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;lbTime12.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="lbTimePriod16.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod22.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod4.ZOrder" xml:space="preserve">
+    <value>118</value>
+  </data>
+  <data name="lbTime17.Text" xml:space="preserve">
+    <value>12-12</value>
+  </data>
+  <data name="&gt;&gt;lbCy14.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="lbCount19.Location" type="System.Drawing.Point, System.Drawing">
+    <value>378, 159</value>
+  </data>
+  <data name="&gt;&gt;lbCount22.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="&gt;&gt;lbCy2.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="lbCy14.Size" type="System.Drawing.Size, System.Drawing">
+    <value>11, 12</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod19.Name" xml:space="preserve">
+    <value>lbTimePriod19</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H7.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_H, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="lbTime17.TabIndex" type="System.Int32, mscorlib">
+    <value>193</value>
+  </data>
+  <data name="ucSplitLine_V3.Size" type="System.Drawing.Size, System.Drawing">
+    <value>1, 280</value>
+  </data>
+  <data name="lbTime20.TabIndex" type="System.Int32, mscorlib">
+    <value>196</value>
+  </data>
+  <data name="lbCy21.Location" type="System.Drawing.Point, System.Drawing">
+    <value>429, 203</value>
+  </data>
+  <data name="lbTime23.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lbTimePriod18.Location" type="System.Drawing.Point, System.Drawing">
+    <value>293, 138</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod18.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;lbTime22.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="label1.Location" type="System.Drawing.Point, System.Drawing">
+    <value>14, 10</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod9.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;label9.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod21.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;lbCy1.ZOrder" xml:space="preserve">
+    <value>124</value>
+  </data>
+  <data name="lbCy19.Location" type="System.Drawing.Point, System.Drawing">
+    <value>429, 159</value>
+  </data>
+  <data name="ucSplitLine_V9.Location" type="System.Drawing.Point, System.Drawing">
+    <value>240, 4</value>
+  </data>
+  <data name="&gt;&gt;lbCy21.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="lbTimePriod9.TabIndex" type="System.Int32, mscorlib">
+    <value>25</value>
+  </data>
+  <data name="lbCount18.TabIndex" type="System.Int32, mscorlib">
+    <value>168</value>
+  </data>
+  <data name="&gt;&gt;lbTime22.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="lbCy2.Text" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod2.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H1.Name" xml:space="preserve">
+    <value>ucSplitLine_H1</value>
+  </data>
+  <data name="&gt;&gt;lbTime15.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="label4.Location" type="System.Drawing.Point, System.Drawing">
+    <value>144, 10</value>
+  </data>
+  <data name="ucSplitLine_H9.Size" type="System.Drawing.Size, System.Drawing">
+    <value>470, 1</value>
+  </data>
+  <data name="&gt;&gt;lbCount24.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="lbTimePriod11.Text" xml:space="preserve">
+    <value>18:00~19:00</value>
+  </data>
+  <data name="&gt;&gt;lbTime14.Name" xml:space="preserve">
+    <value>lbTime14</value>
+  </data>
+  <data name="lbTimePriod5.Size" type="System.Drawing.Size, System.Drawing">
+    <value>71, 12</value>
+  </data>
+  <data name="&gt;&gt;label50.Name" xml:space="preserve">
+    <value>label50</value>
+  </data>
+  <data name="label60.Location" type="System.Drawing.Point, System.Drawing">
+    <value>248, 10</value>
+  </data>
+  <data name="lbCount22.TabIndex" type="System.Int32, mscorlib">
+    <value>176</value>
+  </data>
+  <data name="&gt;&gt;lbCy12.Name" xml:space="preserve">
+    <value>lbCy12</value>
+  </data>
+  <data name="&gt;&gt;lbTime4.ZOrder" xml:space="preserve">
+    <value>119</value>
+  </data>
+  <data name="&gt;&gt;lbCount13.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="&gt;&gt;lbCount18.ZOrder" xml:space="preserve">
+    <value>30</value>
+  </data>
+  <data name="&gt;&gt;lbCy16.Name" xml:space="preserve">
+    <value>lbCy16</value>
+  </data>
+  <data name="label48.Location" type="System.Drawing.Point, System.Drawing">
+    <value>420, 10</value>
+  </data>
+  <data name="&gt;&gt;lbCy9.Name" xml:space="preserve">
+    <value>lbCy9</value>
+  </data>
+  <data name="&gt;&gt;button1.ZOrder" xml:space="preserve">
+    <value>56</value>
+  </data>
+  <data name="ucSplitLine_H14.Size" type="System.Drawing.Size, System.Drawing">
+    <value>470, 1</value>
+  </data>
+  <data name="lbCy5.Text" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="&gt;&gt;lbCy5.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="label4.TabIndex" type="System.Int32, mscorlib">
+    <value>3</value>
+  </data>
+  <data name="lbCy22.Location" type="System.Drawing.Point, System.Drawing">
+    <value>429, 224</value>
+  </data>
+  <data name="lbTime4.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lbCy24.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleCenter</value>
+  </data>
+  <data name="lbCy7.TabIndex" type="System.Int32, mscorlib">
+    <value>65</value>
+  </data>
+  <data name="&gt;&gt;lbCount17.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="lbCount21.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lbTimePriod8.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lbTime23.TabIndex" type="System.Int32, mscorlib">
+    <value>199</value>
+  </data>
+  <data name="lbTimePriod6.Location" type="System.Drawing.Point, System.Drawing">
+    <value>57, 138</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H3.Name" xml:space="preserve">
+    <value>ucSplitLine_H3</value>
+  </data>
+  <data name="lbTime11.TabIndex" type="System.Int32, mscorlib">
+    <value>28</value>
+  </data>
+  <data name="ucSplitLine_V6.TabIndex" type="System.Int32, mscorlib">
+    <value>132</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod10.Name" xml:space="preserve">
+    <value>lbTimePriod10</value>
+  </data>
+  <data name="label50.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H1.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V5.Name" xml:space="preserve">
+    <value>ucSplitLine_V5</value>
+  </data>
+  <data name="ucSplitLine_H8.TabIndex" type="System.Int32, mscorlib">
+    <value>112</value>
+  </data>
+  <data name="ucSplitLine_H12.Size" type="System.Drawing.Size, System.Drawing">
+    <value>470, 1</value>
+  </data>
+  <data name="&gt;&gt;lbCount6.ZOrder" xml:space="preserve">
+    <value>93</value>
+  </data>
+  <data name="&gt;&gt;label2.ZOrder" xml:space="preserve">
+    <value>130</value>
+  </data>
+  <data name="lbTimePriod8.TabIndex" type="System.Int32, mscorlib">
+    <value>23</value>
+  </data>
+  <data name="lbTimePriod17.Text" xml:space="preserve">
+    <value>00:00~01:00</value>
+  </data>
+  <data name="&gt;&gt;lbCount12.ZOrder" xml:space="preserve">
+    <value>81</value>
+  </data>
+  <data name="&gt;&gt;label49.ZOrder" xml:space="preserve">
+    <value>54</value>
+  </data>
+  <data name="lbCount11.Size" type="System.Drawing.Size, System.Drawing">
+    <value>11, 12</value>
+  </data>
+  <data name="lbCount1.Size" type="System.Drawing.Size, System.Drawing">
+    <value>11, 12</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V3.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="&gt;&gt;lbCount6.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="lbCount22.Location" type="System.Drawing.Point, System.Drawing">
+    <value>378, 224</value>
+  </data>
+  <data name="lbTimePriod1.TabIndex" type="System.Int32, mscorlib">
+    <value>6</value>
+  </data>
+  <data name="&gt;&gt;label7.Name" xml:space="preserve">
+    <value>label7</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod20.Name" xml:space="preserve">
+    <value>lbTimePriod20</value>
+  </data>
+  <data name="&gt;&gt;lbCy23.Name" xml:space="preserve">
+    <value>lbCy23</value>
+  </data>
+  <data name="lbTime10.Text" xml:space="preserve">
+    <value>12-12</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H10.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_H, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;lbCount15.Name" xml:space="preserve">
+    <value>lbCount15</value>
+  </data>
+  <data name="lbCount9.Size" type="System.Drawing.Size, System.Drawing">
+    <value>11, 12</value>
+  </data>
+  <data name="label10.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V8.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="&gt;&gt;button1.Name" xml:space="preserve">
+    <value>button1</value>
+  </data>
+  <data name="&gt;&gt;label1.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="lbCy8.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lbCount19.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H2.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="&gt;&gt;lbCy7.ZOrder" xml:space="preserve">
+    <value>90</value>
+  </data>
+  <data name="&gt;&gt;lbTime16.Name" xml:space="preserve">
+    <value>lbTime16</value>
+  </data>
+  <data name="lbTimePriod14.Text" xml:space="preserve">
+    <value>21:00~22:00</value>
+  </data>
+  <data name="&gt;&gt;lbTime5.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;lbCy4.ZOrder" xml:space="preserve">
+    <value>96</value>
+  </data>
+  <data name="lbTimePriod10.TabIndex" type="System.Int32, mscorlib">
+    <value>27</value>
+  </data>
+  <data name="&gt;&gt;lbCount13.ZOrder" xml:space="preserve">
+    <value>51</value>
+  </data>
+  <data name="&gt;&gt;lbCount19.Name" xml:space="preserve">
+    <value>lbCount19</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod19.ZOrder" xml:space="preserve">
+    <value>44</value>
+  </data>
+  <data name="lbTime14.TabIndex" type="System.Int32, mscorlib">
+    <value>190</value>
+  </data>
+  <data name="lbCount7.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleLeft</value>
+  </data>
+  <data name="lbTime4.Size" type="System.Drawing.Size, System.Drawing">
+    <value>35, 12</value>
+  </data>
+  <data name="lbTime22.Location" type="System.Drawing.Point, System.Drawing">
+    <value>245, 224</value>
+  </data>
+  <data name="lbCount8.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="label49.Location" type="System.Drawing.Point, System.Drawing">
+    <value>379, 10</value>
+  </data>
+  <data name="&gt;&gt;lbCount22.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;lbCount14.ZOrder" xml:space="preserve">
+    <value>38</value>
+  </data>
+  <data name="lbCount22.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleCenter</value>
+  </data>
+  <data name="lbCy14.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleCenter</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V9.Name" xml:space="preserve">
+    <value>ucSplitLine_V9</value>
+  </data>
+  <data name="lbCount12.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleLeft</value>
+  </data>
+  <data name="lbTimePriod1.Text" xml:space="preserve">
+    <value>08:00~09:00</value>
+  </data>
+  <data name="&gt;&gt;lbTime21.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="lbTimePriod15.Text" xml:space="preserve">
+    <value>22:00~23:00</value>
+  </data>
+  <data name="&gt;&gt;lbTime6.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V8.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_V, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;lbCount21.Name" xml:space="preserve">
+    <value>lbCount21</value>
+  </data>
+  <data name="lbTime19.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;lbTime24.ZOrder" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="label60.Size" type="System.Drawing.Size, System.Drawing">
+    <value>29, 12</value>
+  </data>
+  <data name="ucSplitLine_H6.Size" type="System.Drawing.Size, System.Drawing">
+    <value>470, 1</value>
+  </data>
+  <data name="&gt;&gt;lbTime17.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="lbCy10.Size" type="System.Drawing.Size, System.Drawing">
+    <value>11, 12</value>
+  </data>
+  <data name="label2.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lbTime20.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lbTimePriod4.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;lbCy12.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H5.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="lbCount16.Location" type="System.Drawing.Point, System.Drawing">
+    <value>378, 96</value>
+  </data>
+  <data name="&gt;&gt;lbCount20.ZOrder" xml:space="preserve">
+    <value>26</value>
+  </data>
+  <data name="lbCy8.Text" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="lbCy1.Text" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="lbCount16.Size" type="System.Drawing.Size, System.Drawing">
+    <value>11, 12</value>
+  </data>
+  <data name="&gt;&gt;lbCy19.ZOrder" xml:space="preserve">
+    <value>27</value>
+  </data>
+  <data name="lbCy17.TabIndex" type="System.Int32, mscorlib">
+    <value>167</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod4.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="lbCount12.TabIndex" type="System.Int32, mscorlib">
+    <value>79</value>
+  </data>
+  <data name="lbTime15.TabIndex" type="System.Int32, mscorlib">
+    <value>191</value>
+  </data>
+  <data name="&gt;&gt;lbTime7.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="label50.Size" type="System.Drawing.Size, System.Drawing">
+    <value>41, 12</value>
+  </data>
+  <data name="label49.Text" xml:space="preserve">
+    <value>产量</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod2.ZOrder" xml:space="preserve">
+    <value>122</value>
+  </data>
+  <data name="lbTime15.Location" type="System.Drawing.Point, System.Drawing">
+    <value>245, 75</value>
+  </data>
+  <data name="ucSplitLine_V7.Size" type="System.Drawing.Size, System.Drawing">
+    <value>1, 280</value>
+  </data>
+  <data name="lbCy15.Size" type="System.Drawing.Size, System.Drawing">
+    <value>11, 12</value>
+  </data>
+  <data name="&gt;&gt;SaveFile.Name" xml:space="preserve">
+    <value>SaveFile</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H7.Name" xml:space="preserve">
+    <value>ucSplitLine_H7</value>
+  </data>
+  <data name="&gt;&gt;lbCy11.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="label10.Size" type="System.Drawing.Size, System.Drawing">
+    <value>83, 12</value>
+  </data>
+  <data name="lbCount4.Text" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="&gt;&gt;label48.Name" xml:space="preserve">
+    <value>label48</value>
+  </data>
+  <data name="ucSplitLine_H6.TabIndex" type="System.Int32, mscorlib">
+    <value>110</value>
+  </data>
+  <data name="lbCy13.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleCenter</value>
+  </data>
+  <data name="&gt;&gt;lbTime3.Name" xml:space="preserve">
+    <value>lbTime3</value>
+  </data>
+  <data name="&gt;&gt;lbTime13.ZOrder" xml:space="preserve">
+    <value>11</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod14.Name" xml:space="preserve">
+    <value>lbTimePriod14</value>
+  </data>
+  <data name="lbTimePriod12.Text" xml:space="preserve">
+    <value>19:00~20:00</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod5.ZOrder" xml:space="preserve">
+    <value>116</value>
+  </data>
+  <data name="lbCy1.TabIndex" type="System.Int32, mscorlib">
+    <value>9</value>
+  </data>
+  <data name="&gt;&gt;lbTime9.ZOrder" xml:space="preserve">
+    <value>109</value>
+  </data>
+  <data name="&gt;&gt;$this.Name" xml:space="preserve">
+    <value>ucProductionCount</value>
+  </data>
+  <data name="lbCy5.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleLeft</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod23.Name" xml:space="preserve">
+    <value>lbTimePriod23</value>
+  </data>
+  <data name="&gt;&gt;lbCount10.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="lbTime15.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lbTime8.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lbCy16.Size" type="System.Drawing.Size, System.Drawing">
+    <value>11, 12</value>
+  </data>
+  <data name="lbCy1.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lbCount13.Location" type="System.Drawing.Point, System.Drawing">
+    <value>378, 32</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H9.Name" xml:space="preserve">
+    <value>ucSplitLine_H9</value>
+  </data>
+  <data name="&gt;&gt;lbTime22.ZOrder" xml:space="preserve">
+    <value>2</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod16.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="lbTimePriod24.Location" type="System.Drawing.Point, System.Drawing">
+    <value>293, 267</value>
+  </data>
+  <data name="lbCy22.Size" type="System.Drawing.Size, System.Drawing">
+    <value>11, 12</value>
+  </data>
+  <data name="lbCy8.Location" type="System.Drawing.Point, System.Drawing">
+    <value>193, 181</value>
+  </data>
+  <data name="&gt;&gt;lbTime20.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="lbTimePriod4.Size" type="System.Drawing.Size, System.Drawing">
+    <value>71, 12</value>
+  </data>
+  <data name="label49.Size" type="System.Drawing.Size, System.Drawing">
+    <value>29, 12</value>
+  </data>
+  <data name="&gt;&gt;lbTime19.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="ucSplitLine_V8.TabIndex" type="System.Int32, mscorlib">
+    <value>186</value>
+  </data>
+  <data name="&gt;&gt;lbTime17.ZOrder" xml:space="preserve">
+    <value>7</value>
+  </data>
+  <data name="lbTimePriod11.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H8.Name" xml:space="preserve">
+    <value>ucSplitLine_H8</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod12.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="lbCy24.Location" type="System.Drawing.Point, System.Drawing">
+    <value>429, 267</value>
+  </data>
+  <data name="lbTime7.TabIndex" type="System.Int32, mscorlib">
+    <value>20</value>
+  </data>
+  <data name="lbTime5.Location" type="System.Drawing.Point, System.Drawing">
+    <value>11, 117</value>
+  </data>
+  <data name="lbTimePriod12.TabIndex" type="System.Int32, mscorlib">
+    <value>31</value>
+  </data>
+  <data name="lbCount10.Location" type="System.Drawing.Point, System.Drawing">
+    <value>142, 224</value>
+  </data>
+  <data name="lbCount14.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleCenter</value>
+  </data>
+  <data name="&gt;&gt;lbCount1.Name" xml:space="preserve">
+    <value>lbCount1</value>
+  </data>
+  <data name="&gt;&gt;lbTime21.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="lbTime9.Location" type="System.Drawing.Point, System.Drawing">
+    <value>11, 203</value>
+  </data>
+  <data name="lbCy19.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lbCy12.Location" type="System.Drawing.Point, System.Drawing">
+    <value>193, 267</value>
+  </data>
+  <data name="lbTime24.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lbTime8.TabIndex" type="System.Int32, mscorlib">
+    <value>22</value>
+  </data>
+  <data name="lbCy9.TabIndex" type="System.Int32, mscorlib">
+    <value>71</value>
+  </data>
+  <data name="&gt;&gt;label8.ZOrder" xml:space="preserve">
+    <value>59</value>
+  </data>
+  <data name="&gt;&gt;lbCount12.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="ucSplitLine_H9.Location" type="System.Drawing.Point, System.Drawing">
+    <value>6, 176</value>
+  </data>
+  <data name="lbTime18.Location" type="System.Drawing.Point, System.Drawing">
+    <value>245, 138</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V2.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="&gt;&gt;lbCount4.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="lbCy23.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleCenter</value>
+  </data>
+  <data name="lbCy20.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lbTimePriod20.TabIndex" type="System.Int32, mscorlib">
+    <value>154</value>
+  </data>
+  <data name="&gt;&gt;label8.Name" xml:space="preserve">
+    <value>label8</value>
+  </data>
+  <data name="&gt;&gt;lbTime2.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;lbTime13.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="lbTimePriod17.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lbCy23.Location" type="System.Drawing.Point, System.Drawing">
+    <value>429, 245</value>
+  </data>
+  <data name="lbTime21.Size" type="System.Drawing.Size, System.Drawing">
+    <value>35, 12</value>
+  </data>
+  <data name="lbCy19.TabIndex" type="System.Int32, mscorlib">
+    <value>171</value>
+  </data>
+  <data name="lbCount24.TabIndex" type="System.Int32, mscorlib">
+    <value>180</value>
+  </data>
+  <data name="&gt;&gt;label50.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="lbTime7.Location" type="System.Drawing.Point, System.Drawing">
+    <value>11, 159</value>
+  </data>
+  <data name="&gt;&gt;lbCount8.ZOrder" xml:space="preserve">
+    <value>89</value>
+  </data>
+  <data name="lbCy19.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleCenter</value>
+  </data>
+  <data name="&gt;&gt;lbTime4.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="label1.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lbCount24.Location" type="System.Drawing.Point, System.Drawing">
+    <value>378, 267</value>
+  </data>
+  <data name="ucSplitLine_V4.Location" type="System.Drawing.Point, System.Drawing">
+    <value>52, 4</value>
+  </data>
+  <data name="lbTimePriod23.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="ucSplitLine_V5.TabIndex" type="System.Int32, mscorlib">
+    <value>131</value>
+  </data>
+  <data name="lbTimePriod6.Text" xml:space="preserve">
+    <value>13:00~14:00</value>
+  </data>
+  <data name="lbTimePriod11.Location" type="System.Drawing.Point, System.Drawing">
+    <value>57, 245</value>
+  </data>
+  <data name="ucSplitLine_H9.TabIndex" type="System.Int32, mscorlib">
+    <value>113</value>
+  </data>
+  <data name="lbTime3.Size" type="System.Drawing.Size, System.Drawing">
+    <value>35, 12</value>
+  </data>
+  <data name="&gt;&gt;label49.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;lbTime15.ZOrder" xml:space="preserve">
+    <value>9</value>
+  </data>
+  <data name="lbCy24.Text" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod17.Name" xml:space="preserve">
+    <value>lbTimePriod17</value>
+  </data>
+  <data name="&gt;&gt;lbCy22.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="lbTime14.Text" xml:space="preserve">
+    <value>12-12</value>
+  </data>
+  <data name="&gt;&gt;lbTime11.ZOrder" xml:space="preserve">
+    <value>105</value>
+  </data>
+  <data name="lbCy15.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;lbCount19.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="ucSplitLine_H1.Size" type="System.Drawing.Size, System.Drawing">
+    <value>470, 1</value>
+  </data>
+  <data name="SaveFile.Filter" xml:space="preserve">
+    <value>"CSV files (*.csv)|*.csv"</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod5.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="lbCount3.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lbCy15.Location" type="System.Drawing.Point, System.Drawing">
+    <value>429, 75</value>
+  </data>
+  <data name="lbCy20.Text" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="&gt;&gt;lbCount17.Name" xml:space="preserve">
+    <value>lbCount17</value>
+  </data>
+  <data name="&gt;&gt;lbTime18.ZOrder" xml:space="preserve">
+    <value>6</value>
+  </data>
+  <data name="&gt;&gt;lbTimePriod7.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="lbTime9.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="ucSplitLine_H12.TabIndex" type="System.Int32, mscorlib">
+    <value>116</value>
+  </data>
+  <data name="lbTime18.Text" xml:space="preserve">
+    <value>12-12</value>
+  </data>
+  <data name="&gt;&gt;lbTime23.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="lbCy6.TabIndex" type="System.Int32, mscorlib">
+    <value>62</value>
+  </data>
+  <data name="label9.Text" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H12.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="lbTimePriod13.Location" type="System.Drawing.Point, System.Drawing">
+    <value>293, 32</value>
+  </data>
+  <data name="lbTimePriod19.TabIndex" type="System.Int32, mscorlib">
+    <value>153</value>
+  </data>
+  <data name="lbCy12.Size" type="System.Drawing.Size, System.Drawing">
+    <value>11, 12</value>
+  </data>
+  <data name="lbCount24.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleCenter</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V4.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="lbTime21.TabIndex" type="System.Int32, mscorlib">
+    <value>197</value>
+  </data>
+  <data name="ucSplitLine_H11.TabIndex" type="System.Int32, mscorlib">
+    <value>115</value>
+  </data>
+  <data name="lbTime12.TabIndex" type="System.Int32, mscorlib">
+    <value>30</value>
+  </data>
+  <data name="&gt;&gt;timer1.Name" xml:space="preserve">
+    <value>timer1</value>
+  </data>
+  <data name="lbCy11.Size" type="System.Drawing.Size, System.Drawing">
+    <value>11, 12</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H14.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_H, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;timer1.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Timer, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="lbTimePriod16.Size" type="System.Drawing.Size, System.Drawing">
+    <value>71, 12</value>
+  </data>
+  <data name="lbCount8.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleLeft</value>
+  </data>
+  <data name="&gt;&gt;lbTime3.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="lbCy23.Size" type="System.Drawing.Size, System.Drawing">
+    <value>11, 12</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H2.Name" xml:space="preserve">
+    <value>ucSplitLine_H2</value>
+  </data>
+  <data name="lbTimePriod16.Text" xml:space="preserve">
+    <value>23:00~24:00</value>
+  </data>
+  <metadata name="$this.Language" type="System.Globalization.CultureInfo, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089">
+    <value>en</value>
+  </metadata>
+  <metadata name="SaveFile.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
+    <value>17, 17</value>
+  </metadata>
+  <metadata name="timer1.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
+    <value>116, 17</value>
+  </metadata>
+  <metadata name="$this.Localizable" type="System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089">
+    <value>True</value>
+  </metadata>
+</root>

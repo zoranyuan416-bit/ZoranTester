@@ -1,0 +1,8 @@
+﻿1>------ 已启动生成: 项目: SMUController, 配置: Debug Any CPU ------
+1>D:\【Project】\【联讯】\【ChipTest】\【海信】\SMUDLL-20220620\SMUController\cSMU3002.cs(92,37,92,40): warning CS0168: The variable 'exp' is declared but never used
+1>D:\【Project】\【联讯】\【ChipTest】\【海信】\SMUDLL-20220620\SMUController\cSMU9614.cs(105,18,105,27): warning CS0219: The variable 'SingleSmu' is assigned but its value is never used
+1>D:\【Project】\【联讯】\【ChipTest】\【海信】\SMUDLL-20220620\SMUController\cSMU9614.cs(374,38,374,41): warning CS0168: The variable 'exp' is declared but never used
+1>D:\【Project】\【联讯】\【ChipTest】\【海信】\SMUDLL-20220620\SMUController\cSMU9614.cs(556,22,556,31): warning CS0219: The variable 'SingleSmu' is assigned but its value is never used
+1>D:\【Project】\【联讯】\【ChipTest】\【海信】\SMUDLL-20220620\SMUController\cSMU9614.cs(803,22,803,31): warning CS0219: The variable 'SingleSmu' is assigned but its value is never used
+1>  SMUController -> D:\【Project】\【联讯】\【ChipTest】\【海信】\SMUDLL-20220620\SMUController\bin\Debug\SMUController.dll
+========== 生成: 成功 1 个，失败 0 个，最新 0 个，跳过 0 个 ==========

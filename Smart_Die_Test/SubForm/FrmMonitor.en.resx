@@ -1,0 +1,711 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <assembly alias="System.Windows.Forms" name="System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" />
+  <data name="lbUnLoadScrewTime.ImeMode" type="System.Windows.Forms.ImeMode, System.Windows.Forms">
+    <value>NoControl</value>
+  </data>
+  <assembly alias="System.Drawing" name="System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a" />
+  <data name="lbUnLoadScrewTime.Location" type="System.Drawing.Point, System.Drawing">
+    <value>261, 389</value>
+  </data>
+  <data name="button2.ImeMode" type="System.Windows.Forms.ImeMode, System.Windows.Forms">
+    <value>NoControl</value>
+  </data>
+  <data name="button2.Location" type="System.Drawing.Point, System.Drawing">
+    <value>367, 394</value>
+  </data>
+  <data name="button2.Text" xml:space="preserve">
+    <value>Zero</value>
+  </data>
+  <data name="button1.ImeMode" type="System.Windows.Forms.ImeMode, System.Windows.Forms">
+    <value>NoControl</value>
+  </data>
+  <data name="button1.Location" type="System.Drawing.Point, System.Drawing">
+    <value>367, 352</value>
+  </data>
+  <data name="button1.Text" xml:space="preserve">
+    <value>Zero</value>
+  </data>
+  <data name="nud_UnLoadScrewCount.Location" type="System.Drawing.Point, System.Drawing">
+    <value>157, 391</value>
+  </data>
+  <data name="nud_UnLoadScrewCount.TextAlign" type="System.Windows.Forms.HorizontalAlignment, System.Windows.Forms">
+    <value>Center</value>
+  </data>
+  <data name="nud_LoadScrewCount.Location" type="System.Drawing.Point, System.Drawing">
+    <value>157, 354</value>
+  </data>
+  <data name="nud_LoadScrewCount.TextAlign" type="System.Windows.Forms.HorizontalAlignment, System.Windows.Forms">
+    <value>Center</value>
+  </data>
+  <data name="ucSplitLine_H2.Location" type="System.Drawing.Point, System.Drawing">
+    <value>3, 423</value>
+  </data>
+  <data name="lbLoadScrewTime.ImeMode" type="System.Windows.Forms.ImeMode, System.Windows.Forms">
+    <value>NoControl</value>
+  </data>
+  <data name="lbLoadScrewTime.Location" type="System.Drawing.Point, System.Drawing">
+    <value>261, 349</value>
+  </data>
+  <data name="ucSplitLine_H1.Location" type="System.Drawing.Point, System.Drawing">
+    <value>3, 384</value>
+  </data>
+  <data name="lbStageTime.Location" type="System.Drawing.Point, System.Drawing">
+    <value>261, 284</value>
+  </data>
+  <data name="lbLRTime.Location" type="System.Drawing.Point, System.Drawing">
+    <value>261, 251</value>
+  </data>
+  <data name="lbRRTime.Location" type="System.Drawing.Point, System.Drawing">
+    <value>261, 218</value>
+  </data>
+  <data name="lbPinBTime.Location" type="System.Drawing.Point, System.Drawing">
+    <value>261, 185</value>
+  </data>
+  <data name="lbPinATime.Location" type="System.Drawing.Point, System.Drawing">
+    <value>261, 152</value>
+  </data>
+  <data name="lbTool3Time.Location" type="System.Drawing.Point, System.Drawing">
+    <value>261, 118</value>
+  </data>
+  <data name="lbTool2Time.Location" type="System.Drawing.Point, System.Drawing">
+    <value>261, 85</value>
+  </data>
+  <data name="lbBlueTime.Location" type="System.Drawing.Point, System.Drawing">
+    <value>261, 317</value>
+  </data>
+  <assembly alias="mscorlib" name="mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" />
+  <data name="lbBlueTime.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="lbTool1Time.Location" type="System.Drawing.Point, System.Drawing">
+    <value>261, 50</value>
+  </data>
+  <data name="ucSplitLine_H39.Location" type="System.Drawing.Point, System.Drawing">
+    <value>2, 311</value>
+  </data>
+  <data name="button15.Location" type="System.Drawing.Point, System.Drawing">
+    <value>367, 284</value>
+  </data>
+  <data name="button15.Text" xml:space="preserve">
+    <value>Zero</value>
+  </data>
+  <data name="nud_StageUseCount.Location" type="System.Drawing.Point, System.Drawing">
+    <value>157, 283</value>
+  </data>
+  <data name="numericUpDown9.Location" type="System.Drawing.Point, System.Drawing">
+    <value>261, 284</value>
+  </data>
+  <data name="ucSplitLine_V39.Location" type="System.Drawing.Point, System.Drawing">
+    <value>3, 15</value>
+  </data>
+  <data name="ucSplitLine_V39.Size" type="System.Drawing.Size, System.Drawing">
+    <value>1, 408</value>
+  </data>
+  <data name="ucSplitLine_V38.Location" type="System.Drawing.Point, System.Drawing">
+    <value>448, 15</value>
+  </data>
+  <data name="ucSplitLine_V38.Size" type="System.Drawing.Size, System.Drawing">
+    <value>1, 409</value>
+  </data>
+  <data name="ucSplitLine_V37.Location" type="System.Drawing.Point, System.Drawing">
+    <value>358, 15</value>
+  </data>
+  <data name="ucSplitLine_V36.Location" type="System.Drawing.Point, System.Drawing">
+    <value>252, 15</value>
+  </data>
+  <data name="ucSplitLine_V35.Location" type="System.Drawing.Point, System.Drawing">
+    <value>153, 15</value>
+  </data>
+  <data name="ucSplitLine_V35.Size" type="System.Drawing.Size, System.Drawing">
+    <value>1, 410</value>
+  </data>
+  <data name="ucSplitLine_H38.Location" type="System.Drawing.Point, System.Drawing">
+    <value>3, 279</value>
+  </data>
+  <data name="ucSplitLine_H37.Location" type="System.Drawing.Point, System.Drawing">
+    <value>3, 246</value>
+  </data>
+  <data name="ucSplitLine_H36.Location" type="System.Drawing.Point, System.Drawing">
+    <value>3, 213</value>
+  </data>
+  <data name="ucSplitLine_H35.Location" type="System.Drawing.Point, System.Drawing">
+    <value>3, 180</value>
+  </data>
+  <data name="ucSplitLine_H34.Location" type="System.Drawing.Point, System.Drawing">
+    <value>3, 147</value>
+  </data>
+  <data name="ucSplitLine_H33.Location" type="System.Drawing.Point, System.Drawing">
+    <value>3, 114</value>
+  </data>
+  <data name="ucSplitLine_H32.Location" type="System.Drawing.Point, System.Drawing">
+    <value>2, 345</value>
+  </data>
+  <data name="ucSplitLine_H31.Location" type="System.Drawing.Point, System.Drawing">
+    <value>3, 80</value>
+  </data>
+  <data name="ucSplitLine_H30.Location" type="System.Drawing.Point, System.Drawing">
+    <value>3, 47</value>
+  </data>
+  <data name="ucSplitLine_H29.Location" type="System.Drawing.Point, System.Drawing">
+    <value>3, 14</value>
+  </data>
+  <data name="button14.Location" type="System.Drawing.Point, System.Drawing">
+    <value>367, 252</value>
+  </data>
+  <data name="button14.Text" xml:space="preserve">
+    <value>Zero</value>
+  </data>
+  <data name="button13.Location" type="System.Drawing.Point, System.Drawing">
+    <value>367, 219</value>
+  </data>
+  <data name="button13.Text" xml:space="preserve">
+    <value>Zero</value>
+  </data>
+  <data name="button12.Location" type="System.Drawing.Point, System.Drawing">
+    <value>367, 186</value>
+  </data>
+  <data name="button12.Text" xml:space="preserve">
+    <value>Zero</value>
+  </data>
+  <data name="button11.Location" type="System.Drawing.Point, System.Drawing">
+    <value>367, 153</value>
+  </data>
+  <data name="button11.Text" xml:space="preserve">
+    <value>Zero</value>
+  </data>
+  <data name="button9.Location" type="System.Drawing.Point, System.Drawing">
+    <value>367, 119</value>
+  </data>
+  <data name="button9.Text" xml:space="preserve">
+    <value>Zero</value>
+  </data>
+  <data name="button7.Location" type="System.Drawing.Point, System.Drawing">
+    <value>367, 86</value>
+  </data>
+  <data name="button7.Text" xml:space="preserve">
+    <value>Zero</value>
+  </data>
+  <data name="button4.Location" type="System.Drawing.Point, System.Drawing">
+    <value>367, 317</value>
+  </data>
+  <data name="button4.Text" xml:space="preserve">
+    <value>Zero</value>
+  </data>
+  <data name="button3.Location" type="System.Drawing.Point, System.Drawing">
+    <value>367, 51</value>
+  </data>
+  <data name="button3.Text" xml:space="preserve">
+    <value>Zero</value>
+  </data>
+  <data name="nud_LRCount.Location" type="System.Drawing.Point, System.Drawing">
+    <value>157, 251</value>
+  </data>
+  <data name="nud_RRCount.Location" type="System.Drawing.Point, System.Drawing">
+    <value>157, 218</value>
+  </data>
+  <data name="nud_PinBCount.Location" type="System.Drawing.Point, System.Drawing">
+    <value>157, 185</value>
+  </data>
+  <data name="nud_PinACount.Location" type="System.Drawing.Point, System.Drawing">
+    <value>157, 152</value>
+  </data>
+  <data name="nud_ToolCCount.Location" type="System.Drawing.Point, System.Drawing">
+    <value>157, 118</value>
+  </data>
+  <data name="nud_ToolACount.Location" type="System.Drawing.Point, System.Drawing">
+    <value>157, 50</value>
+  </data>
+  <data name="nud_ToolBCount.Location" type="System.Drawing.Point, System.Drawing">
+    <value>157, 85</value>
+  </data>
+  <data name="nud_BluePinCount.Location" type="System.Drawing.Point, System.Drawing">
+    <value>157, 315</value>
+  </data>
+  <data name="label71.Location" type="System.Drawing.Point, System.Drawing">
+    <value>258, 22</value>
+  </data>
+  <data name="label71.Size" type="System.Drawing.Size, System.Drawing">
+    <value>102, 18</value>
+  </data>
+  <data name="label71.Text" xml:space="preserve">
+    <value>Current Value</value>
+  </data>
+  <data name="nud_LRCurrentCount.Location" type="System.Drawing.Point, System.Drawing">
+    <value>262, 251</value>
+  </data>
+  <data name="nud_RRCurrentCount.Location" type="System.Drawing.Point, System.Drawing">
+    <value>262, 218</value>
+  </data>
+  <data name="nud_PinBCurrentCount.Location" type="System.Drawing.Point, System.Drawing">
+    <value>262, 185</value>
+  </data>
+  <data name="nud_PinACurrentCount.Location" type="System.Drawing.Point, System.Drawing">
+    <value>262, 152</value>
+  </data>
+  <data name="nud_ToolCCurrentCount.Location" type="System.Drawing.Point, System.Drawing">
+    <value>262, 118</value>
+  </data>
+  <data name="nud_ToolACurrentCount.Location" type="System.Drawing.Point, System.Drawing">
+    <value>262, 50</value>
+  </data>
+  <data name="nud_ToolBCurrentCount.Location" type="System.Drawing.Point, System.Drawing">
+    <value>262, 85</value>
+  </data>
+  <data name="nud_BluePinCurrentCount.Location" type="System.Drawing.Point, System.Drawing">
+    <value>261, 317</value>
+  </data>
+  <data name="label212.Location" type="System.Drawing.Point, System.Drawing">
+    <value>162, 22</value>
+  </data>
+  <data name="label212.Size" type="System.Drawing.Size, System.Drawing">
+    <value>75, 18</value>
+  </data>
+  <data name="label212.Text" xml:space="preserve">
+    <value>Set Value</value>
+  </data>
+  <data name="label211.Location" type="System.Drawing.Point, System.Drawing">
+    <value>55, 22</value>
+  </data>
+  <data name="label211.Size" type="System.Drawing.Size, System.Drawing">
+    <value>37, 18</value>
+  </data>
+  <data name="label211.Text" xml:space="preserve">
+    <value>Item</value>
+  </data>
+  <data name="label203.Location" type="System.Drawing.Point, System.Drawing">
+    <value>2, 123</value>
+  </data>
+  <data name="label203.Size" type="System.Drawing.Size, System.Drawing">
+    <value>135, 18</value>
+  </data>
+  <data name="label203.Text" xml:space="preserve">
+    <value>Nozzle-UnLoading</value>
+  </data>
+  <data name="label205.Location" type="System.Drawing.Point, System.Drawing">
+    <value>2, 55</value>
+  </data>
+  <data name="label205.Size" type="System.Drawing.Size, System.Drawing">
+    <value>116, 18</value>
+  </data>
+  <data name="label205.Text" xml:space="preserve">
+    <value>Nozzle-Loading</value>
+  </data>
+  <data name="label206.Location" type="System.Drawing.Point, System.Drawing">
+    <value>2, 90</value>
+  </data>
+  <data name="label206.Size" type="System.Drawing.Size, System.Drawing">
+    <value>115, 18</value>
+  </data>
+  <data name="label206.Text" xml:space="preserve">
+    <value>Nozzle-Transfer</value>
+  </data>
+  <data name="label3.ImeMode" type="System.Windows.Forms.ImeMode, System.Windows.Forms">
+    <value>NoControl</value>
+  </data>
+  <data name="label3.Location" type="System.Drawing.Point, System.Drawing">
+    <value>2, 395</value>
+  </data>
+  <data name="label3.Size" type="System.Drawing.Size, System.Drawing">
+    <value>107, 18</value>
+  </data>
+  <data name="label3.Text" xml:space="preserve">
+    <value>UnLoadScrew</value>
+  </data>
+  <data name="label3.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleCenter</value>
+  </data>
+  <data name="label2.ImeMode" type="System.Windows.Forms.ImeMode, System.Windows.Forms">
+    <value>NoControl</value>
+  </data>
+  <data name="label2.Location" type="System.Drawing.Point, System.Drawing">
+    <value>2, 354</value>
+  </data>
+  <data name="label2.Size" type="System.Drawing.Size, System.Drawing">
+    <value>88, 18</value>
+  </data>
+  <data name="label2.Text" xml:space="preserve">
+    <value>LoadScrew</value>
+  </data>
+  <data name="label2.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleCenter</value>
+  </data>
+  <data name="label79.Location" type="System.Drawing.Point, System.Drawing">
+    <value>2, 288</value>
+  </data>
+  <data name="label79.Size" type="System.Drawing.Size, System.Drawing">
+    <value>50, 18</value>
+  </data>
+  <data name="label79.Text" xml:space="preserve">
+    <value>Stage</value>
+  </data>
+  <data name="label210.Location" type="System.Drawing.Point, System.Drawing">
+    <value>2, 256</value>
+  </data>
+  <data name="label210.Size" type="System.Drawing.Size, System.Drawing">
+    <value>143, 18</value>
+  </data>
+  <data name="label210.Text" xml:space="preserve">
+    <value>Stage-Left Platform</value>
+  </data>
+  <data name="label209.Location" type="System.Drawing.Point, System.Drawing">
+    <value>2, 223</value>
+  </data>
+  <data name="label209.Size" type="System.Drawing.Size, System.Drawing">
+    <value>153, 18</value>
+  </data>
+  <data name="label209.Text" xml:space="preserve">
+    <value>Stage-Right Platform</value>
+  </data>
+  <data name="label208.Location" type="System.Drawing.Point, System.Drawing">
+    <value>2, 190</value>
+  </data>
+  <data name="label208.Size" type="System.Drawing.Size, System.Drawing">
+    <value>144, 18</value>
+  </data>
+  <data name="label208.Text" xml:space="preserve">
+    <value>Probe-Left Platform</value>
+  </data>
+  <data name="label207.Location" type="System.Drawing.Point, System.Drawing">
+    <value>2, 157</value>
+  </data>
+  <data name="label207.Size" type="System.Drawing.Size, System.Drawing">
+    <value>154, 18</value>
+  </data>
+  <data name="label207.Text" xml:space="preserve">
+    <value>Probe-Right Platform</value>
+  </data>
+  <data name="label204.Location" type="System.Drawing.Point, System.Drawing">
+    <value>2, 319</value>
+  </data>
+  <data name="label204.Size" type="System.Drawing.Size, System.Drawing">
+    <value>90, 18</value>
+  </data>
+  <data name="label204.Text" xml:space="preserve">
+    <value>Thimble Pin</value>
+  </data>
+  <data name="tabPage4.Text" xml:space="preserve">
+    <value>Hardware</value>
+  </data>
+  <data name="ucSplitLine_V42.Location" type="System.Drawing.Point, System.Drawing">
+    <value>6, 23</value>
+  </data>
+  <data name="ucSplitLine_V43.Location" type="System.Drawing.Point, System.Drawing">
+    <value>453, 23</value>
+  </data>
+  <data name="ucSplitLine_V44.Location" type="System.Drawing.Point, System.Drawing">
+    <value>361, 23</value>
+  </data>
+  <data name="ucSplitLine_V45.Location" type="System.Drawing.Point, System.Drawing">
+    <value>255, 23</value>
+  </data>
+  <data name="ucSplitLine_V46.Location" type="System.Drawing.Point, System.Drawing">
+    <value>154, 22</value>
+  </data>
+  <data name="ucSplitLine_H47.Location" type="System.Drawing.Point, System.Drawing">
+    <value>6, 121</value>
+  </data>
+  <data name="ucSplitLine_H48.Location" type="System.Drawing.Point, System.Drawing">
+    <value>6, 88</value>
+  </data>
+  <data name="ucSplitLine_H49.Location" type="System.Drawing.Point, System.Drawing">
+    <value>6, 55</value>
+  </data>
+  <data name="ucSplitLine_H50.Location" type="System.Drawing.Point, System.Drawing">
+    <value>6, 22</value>
+  </data>
+  <data name="button23.Location" type="System.Drawing.Point, System.Drawing">
+    <value>370, 94</value>
+  </data>
+  <data name="button23.Text" xml:space="preserve">
+    <value>Zero</value>
+  </data>
+  <data name="button24.Location" type="System.Drawing.Point, System.Drawing">
+    <value>370, 60</value>
+  </data>
+  <data name="button24.Text" xml:space="preserve">
+    <value>Zero</value>
+  </data>
+  <data name="nudRCleanCount.Location" type="System.Drawing.Point, System.Drawing">
+    <value>160, 58</value>
+  </data>
+  <data name="nudLCleanCount.Location" type="System.Drawing.Point, System.Drawing">
+    <value>160, 92</value>
+  </data>
+  <data name="label83.Location" type="System.Drawing.Point, System.Drawing">
+    <value>266, 30</value>
+  </data>
+  <data name="label83.Size" type="System.Drawing.Size, System.Drawing">
+    <value>74, 18</value>
+  </data>
+  <data name="label83.Text" xml:space="preserve">
+    <value>CurCount</value>
+  </data>
+  <data name="nudRCleanCurCount.Location" type="System.Drawing.Point, System.Drawing">
+    <value>265, 58</value>
+  </data>
+  <data name="nudLCleanCurCount.Location" type="System.Drawing.Point, System.Drawing">
+    <value>265, 92</value>
+  </data>
+  <data name="label85.Location" type="System.Drawing.Point, System.Drawing">
+    <value>165, 30</value>
+  </data>
+  <data name="label85.Size" type="System.Drawing.Size, System.Drawing">
+    <value>73, 18</value>
+  </data>
+  <data name="label85.Text" xml:space="preserve">
+    <value>SetCount</value>
+  </data>
+  <data name="label87.Location" type="System.Drawing.Point, System.Drawing">
+    <value>58, 30</value>
+  </data>
+  <data name="label87.Size" type="System.Drawing.Size, System.Drawing">
+    <value>45, 18</value>
+  </data>
+  <data name="label87.Text" xml:space="preserve">
+    <value>Items</value>
+  </data>
+  <data name="label99.Location" type="System.Drawing.Point, System.Drawing">
+    <value>7, 96</value>
+  </data>
+  <data name="label99.Size" type="System.Drawing.Size, System.Drawing">
+    <value>147, 18</value>
+  </data>
+  <data name="label99.Text" xml:space="preserve">
+    <value>L-ProbeCleanCount</value>
+  </data>
+  <data name="label101.Location" type="System.Drawing.Point, System.Drawing">
+    <value>6, 62</value>
+  </data>
+  <data name="label101.Size" type="System.Drawing.Size, System.Drawing">
+    <value>149, 18</value>
+  </data>
+  <data name="label101.Text" xml:space="preserve">
+    <value>R-ProbeCleanCount</value>
+  </data>
+  <data name="tabPage9.Text" xml:space="preserve">
+    <value>Cleaning</value>
+  </data>
+  <data name="ucSplitLine_V51.Location" type="System.Drawing.Point, System.Drawing">
+    <value>422, 13</value>
+  </data>
+  <data name="ucSplitLine_V50.Location" type="System.Drawing.Point, System.Drawing">
+    <value>342, 13</value>
+  </data>
+  <data name="ucSplitLine_V49.Location" type="System.Drawing.Point, System.Drawing">
+    <value>242, 13</value>
+  </data>
+  <data name="ucSplitLine_V48.Location" type="System.Drawing.Point, System.Drawing">
+    <value>12, 13</value>
+  </data>
+  <data name="ucSplitLine_H46.Location" type="System.Drawing.Point, System.Drawing">
+    <value>12, 13</value>
+  </data>
+  <data name="ucSplitLine_H45.Location" type="System.Drawing.Point, System.Drawing">
+    <value>12, 38</value>
+  </data>
+  <data name="ucSplitLine_H44.Location" type="System.Drawing.Point, System.Drawing">
+    <value>12, 69</value>
+  </data>
+  <data name="ucSplitLine_H43.Location" type="System.Drawing.Point, System.Drawing">
+    <value>12, 100</value>
+  </data>
+  <data name="ucSplitLine_H42.Location" type="System.Drawing.Point, System.Drawing">
+    <value>12, 129</value>
+  </data>
+  <data name="label109.Location" type="System.Drawing.Point, System.Drawing">
+    <value>238, 17</value>
+  </data>
+  <data name="label109.Size" type="System.Drawing.Size, System.Drawing">
+    <value>104, 18</value>
+  </data>
+  <data name="label109.Text" xml:space="preserve">
+    <value>Current Count</value>
+  </data>
+  <data name="label107.Location" type="System.Drawing.Point, System.Drawing">
+    <value>136, 17</value>
+  </data>
+  <data name="label107.Size" type="System.Drawing.Size, System.Drawing">
+    <value>37, 18</value>
+  </data>
+  <data name="label107.Text" xml:space="preserve">
+    <value>Item</value>
+  </data>
+  <data name="button16.Location" type="System.Drawing.Point, System.Drawing">
+    <value>353, 102</value>
+  </data>
+  <data name="button16.Text" xml:space="preserve">
+    <value>Zero</value>
+  </data>
+  <data name="lbAllTestReslutLeftAContuineNG.Location" type="System.Drawing.Point, System.Drawing">
+    <value>279, 107</value>
+  </data>
+  <data name="label97.Location" type="System.Drawing.Point, System.Drawing">
+    <value>24, 107</value>
+  </data>
+  <data name="label97.Size" type="System.Drawing.Size, System.Drawing">
+    <value>212, 18</value>
+  </data>
+  <data name="label97.Text" xml:space="preserve">
+    <value>Left Count Of Continuous NG:</value>
+  </data>
+  <data name="button8.Location" type="System.Drawing.Point, System.Drawing">
+    <value>353, 71</value>
+  </data>
+  <data name="button8.Text" xml:space="preserve">
+    <value>Zero</value>
+  </data>
+  <data name="lbAllTestReslutRightAContuineNG.Location" type="System.Drawing.Point, System.Drawing">
+    <value>279, 76</value>
+  </data>
+  <data name="label89.Location" type="System.Drawing.Point, System.Drawing">
+    <value>14, 76</value>
+  </data>
+  <data name="label89.Size" type="System.Drawing.Size, System.Drawing">
+    <value>222, 18</value>
+  </data>
+  <data name="label89.Text" xml:space="preserve">
+    <value>Right Count Of Continuous NG:</value>
+  </data>
+  <data name="button5.Location" type="System.Drawing.Point, System.Drawing">
+    <value>353, 41</value>
+  </data>
+  <data name="button5.Text" xml:space="preserve">
+    <value>Zero</value>
+  </data>
+  <data name="lbAllTestReslutContuineNG.Location" type="System.Drawing.Point, System.Drawing">
+    <value>279, 46</value>
+  </data>
+  <data name="label11.Location" type="System.Drawing.Point, System.Drawing">
+    <value>18, 46</value>
+  </data>
+  <data name="label11.Size" type="System.Drawing.Size, System.Drawing">
+    <value>218, 18</value>
+  </data>
+  <data name="label11.Text" xml:space="preserve">
+    <value>Total Count Of Continuous NG:</value>
+  </data>
+  <data name="tabPage12.Text" xml:space="preserve">
+    <value>Consecutive NG Count</value>
+  </data>
+  <data name="$this.Text" xml:space="preserve">
+    <value>Production Monitor</value>
+  </data>
+</root>

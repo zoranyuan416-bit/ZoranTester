@@ -1,0 +1,3660 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="&gt;&gt;ucSplitLine_H13.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="&gt;&gt;label112.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <assembly alias="mscorlib" name="mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" />
+  <data name="groupBox2.TabIndex" type="System.Int32, mscorlib">
+    <value>152</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V12.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_V, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H6.Name" xml:space="preserve">
+    <value>ucSplitLine_H6</value>
+  </data>
+  <assembly alias="System.Drawing" name="System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a" />
+  <data name="lbLeftARank1Count.Size" type="System.Drawing.Size, System.Drawing">
+    <value>41, 12</value>
+  </data>
+  <data name="&gt;&gt;lbLsCount.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="lbTotalOKPecenter.Text" xml:space="preserve">
+    <value>0.00</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V8.Name" xml:space="preserve">
+    <value>ucSplitLine_V8</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H1.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="lbRank8Precent.Size" type="System.Drawing.Size, System.Drawing">
+    <value>29, 12</value>
+  </data>
+  <data name="&gt;&gt;lbRank10Count.ZOrder" xml:space="preserve">
+    <value>88</value>
+  </data>
+  <data name="&gt;&gt;lbRank11Precent.Name" xml:space="preserve">
+    <value>lbRank11Precent</value>
+  </data>
+  <data name="lbRank7Count.Location" type="System.Drawing.Point, System.Drawing">
+    <value>62, 206</value>
+  </data>
+  <data name="label104.Location" type="System.Drawing.Point, System.Drawing">
+    <value>10, 233</value>
+  </data>
+  <data name="label82.Text" xml:space="preserve">
+    <value>占比(%)：</value>
+  </data>
+  <data name="label98.TabIndex" type="System.Int32, mscorlib">
+    <value>192</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H4.Name" xml:space="preserve">
+    <value>ucSplitLine_H4</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V13.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_V, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;label57.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="ucSplitLine_V8.Size" type="System.Drawing.Size, System.Drawing">
+    <value>1, 43</value>
+  </data>
+  <data name="&gt;&gt;label78.Name" xml:space="preserve">
+    <value>label78</value>
+  </data>
+  <data name="&gt;&gt;label70.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;label116.ZOrder" xml:space="preserve">
+    <value>58</value>
+  </data>
+  <data name="lbRightARank1Precent.Text" xml:space="preserve">
+    <value>100.00</value>
+  </data>
+  <data name="lbLeftANG.TabIndex" type="System.Int32, mscorlib">
+    <value>292</value>
+  </data>
+  <data name="lbRank7Count.Size" type="System.Drawing.Size, System.Drawing">
+    <value>50, 25</value>
+  </data>
+  <data name="label136.Size" type="System.Drawing.Size, System.Drawing">
+    <value>41, 12</value>
+  </data>
+  <data name="lbLeftANG.Size" type="System.Drawing.Size, System.Drawing">
+    <value>41, 12</value>
+  </data>
+  <data name="label94.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="label114.Text" xml:space="preserve">
+    <value>总数量</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V1.ZOrder" xml:space="preserve">
+    <value>31</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H15.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="ucSplitLine_H3.Location" type="System.Drawing.Point, System.Drawing">
+    <value>5, 159</value>
+  </data>
+  <data name="ucSplitLine_V14.Location" type="System.Drawing.Point, System.Drawing">
+    <value>270, 67</value>
+  </data>
+  <data name="label104.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="label112.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lbTotalCount.Size" type="System.Drawing.Size, System.Drawing">
+    <value>50, 25</value>
+  </data>
+  <data name="ucSplitLine_H11.Size" type="System.Drawing.Size, System.Drawing">
+    <value>541, 1</value>
+  </data>
+  <data name="label48.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="label41.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lbRank14Count.TabIndex" type="System.Int32, mscorlib">
+    <value>211</value>
+  </data>
+  <data name="ucSplitLine_V9.TabIndex" type="System.Int32, mscorlib">
+    <value>270</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V2.ZOrder" xml:space="preserve">
+    <value>30</value>
+  </data>
+  <data name="lbRank16Count.TabIndex" type="System.Int32, mscorlib">
+    <value>219</value>
+  </data>
+  <data name="lbRank16Count.Text" xml:space="preserve">
+    <value>0000000</value>
+  </data>
+  <data name="&gt;&gt;lbRank5Count.Name" xml:space="preserve">
+    <value>lbRank5Count</value>
+  </data>
+  <data name="&gt;&gt;label92.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V15.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_V, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="label66.Location" type="System.Drawing.Point, System.Drawing">
+    <value>139, 164</value>
+  </data>
+  <data name="label48.TabIndex" type="System.Int32, mscorlib">
+    <value>156</value>
+  </data>
+  <data name="lbLeftARank1Count.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleCenter</value>
+  </data>
+  <data name="&gt;&gt;label58.ZOrder" xml:space="preserve">
+    <value>113</value>
+  </data>
+  <data name="label110.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lbRightANGPrecent.Text" xml:space="preserve">
+    <value>100.00</value>
+  </data>
+  <data name="label118.Size" type="System.Drawing.Size, System.Drawing">
+    <value>35, 12</value>
+  </data>
+  <data name="ucSplitLine_V9.Location" type="System.Drawing.Point, System.Drawing">
+    <value>393, 281</value>
+  </data>
+  <data name="label118.Text" xml:space="preserve">
+    <value>Rank1</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V12.ZOrder" xml:space="preserve">
+    <value>19</value>
+  </data>
+  <data name="label50.TabIndex" type="System.Int32, mscorlib">
+    <value>158</value>
+  </data>
+  <data name="&gt;&gt;lbRank8Count.Name" xml:space="preserve">
+    <value>lbRank8Count</value>
+  </data>
+  <data name="lbRank7Count.TabIndex" type="System.Int32, mscorlib">
+    <value>183</value>
+  </data>
+  <data name="&gt;&gt;lbRank7Precent.Name" xml:space="preserve">
+    <value>lbRank7Precent</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V4.Name" xml:space="preserve">
+    <value>ucSplitLine_V4</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H17.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="&gt;&gt;label46.Name" xml:space="preserve">
+    <value>label46</value>
+  </data>
+  <data name="lbRank14Count.Location" type="System.Drawing.Point, System.Drawing">
+    <value>349, 187</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V16.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_V, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;label52.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;label66.Name" xml:space="preserve">
+    <value>label66</value>
+  </data>
+  <data name="lbRank1Count.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleCenter</value>
+  </data>
+  <data name="ucSplitLine_V15.Size" type="System.Drawing.Size, System.Drawing">
+    <value>1, 185</value>
+  </data>
+  <data name="lbRank2Precent.Text" xml:space="preserve">
+    <value>0.00</value>
+  </data>
+  <data name="label70.Location" type="System.Drawing.Point, System.Drawing">
+    <value>139, 187</value>
+  </data>
+  <data name="&gt;&gt;lbRank5Precent.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V5.ZOrder" xml:space="preserve">
+    <value>27</value>
+  </data>
+  <data name="label65.Text" xml:space="preserve">
+    <value>NG</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H8.Name" xml:space="preserve">
+    <value>ucSplitLine_H8</value>
+  </data>
+  <data name="&gt;&gt;label84.Name" xml:space="preserve">
+    <value>label84</value>
+  </data>
+  <data name="&gt;&gt;lbRightANG.ZOrder" xml:space="preserve">
+    <value>8</value>
+  </data>
+  <data name="&gt;&gt;label132.ZOrder" xml:space="preserve">
+    <value>49</value>
+  </data>
+  <data name="label78.Location" type="System.Drawing.Point, System.Drawing">
+    <value>420, 187</value>
+  </data>
+  <data name="lbRank10Precent.Size" type="System.Drawing.Size, System.Drawing">
+    <value>29, 12</value>
+  </data>
+  <data name="lbTotalNGPrecent.Size" type="System.Drawing.Size, System.Drawing">
+    <value>29, 12</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H10.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="ucSplitLine_V28.Location" type="System.Drawing.Point, System.Drawing">
+    <value>443, 281</value>
+  </data>
+  <data name="&gt;&gt;lbRank13Precent.Name" xml:space="preserve">
+    <value>lbRank13Precent</value>
+  </data>
+  <data name="ucSplitLine_V4.Size" type="System.Drawing.Size, System.Drawing">
+    <value>1, 66</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V17.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_V, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="label114.Location" type="System.Drawing.Point, System.Drawing">
+    <value>30, 286</value>
+  </data>
+  <data name="lbRank5Count.Text" xml:space="preserve">
+    <value>0000000</value>
+  </data>
+  <data name="lbTotalNGPrecent.Location" type="System.Drawing.Point, System.Drawing">
+    <value>301, 52</value>
+  </data>
+  <data name="&gt;&gt;label98.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="label72.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H11.Name" xml:space="preserve">
+    <value>ucSplitLine_H11</value>
+  </data>
+  <data name="&gt;&gt;lbRank7Precent.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="label135.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H7.ZOrder" xml:space="preserve">
+    <value>40</value>
+  </data>
+  <data name="ucSplitLine_V25.Location" type="System.Drawing.Point, System.Drawing">
+    <value>180, 281</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H4.ZOrder" xml:space="preserve">
+    <value>43</value>
+  </data>
+  <data name="&gt;&gt;label132.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="lbLeftATotalCount.Size" type="System.Drawing.Size, System.Drawing">
+    <value>41, 12</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V34.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="&gt;&gt;lbTotalOKCount.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;lbLeftARank1Precent.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="&gt;&gt;label100.Name" xml:space="preserve">
+    <value>label100</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V10.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_V, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="label42.TabIndex" type="System.Int32, mscorlib">
+    <value>150</value>
+  </data>
+  <data name="label136.Text" xml:space="preserve">
+    <value>总数量</value>
+  </data>
+  <data name="&gt;&gt;lbRank11Count.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="label135.TabIndex" type="System.Int32, mscorlib">
+    <value>236</value>
+  </data>
+  <data name="label116.Size" type="System.Drawing.Size, System.Drawing">
+    <value>77, 12</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H12.Name" xml:space="preserve">
+    <value>ucSplitLine_H12</value>
+  </data>
+  <data name="&gt;&gt;lbRank7Count.ZOrder" xml:space="preserve">
+    <value>100</value>
+  </data>
+  <data name="&gt;&gt;label58.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="label52.TabIndex" type="System.Int32, mscorlib">
+    <value>160</value>
+  </data>
+  <data name="lbRank8Precent.TabIndex" type="System.Int32, mscorlib">
+    <value>189</value>
+  </data>
+  <data name="lbRank4Precent.TabIndex" type="System.Int32, mscorlib">
+    <value>173</value>
+  </data>
+  <data name="label104.Size" type="System.Drawing.Size, System.Drawing">
+    <value>47, 12</value>
+  </data>
+  <data name="ucSplitLine_V26.TabIndex" type="System.Int32, mscorlib">
+    <value>290</value>
+  </data>
+  <data name="&gt;&gt;label110.Name" xml:space="preserve">
+    <value>label110</value>
+  </data>
+  <data name="&gt;&gt;label100.ZOrder" xml:space="preserve">
+    <value>91</value>
+  </data>
+  <data name="&gt;&gt;label80.ZOrder" xml:space="preserve">
+    <value>71</value>
+  </data>
+  <data name="lbRank14Precent.TabIndex" type="System.Int32, mscorlib">
+    <value>213</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V34.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_V, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="label72.Text" xml:space="preserve">
+    <value>Rank6：</value>
+  </data>
+  <data name="&gt;&gt;label72.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;lbRank11Count.Name" xml:space="preserve">
+    <value>lbRank11Count</value>
+  </data>
+  <data name="lbRank5Precent.Text" xml:space="preserve">
+    <value>0.00</value>
+  </data>
+  <data name="ucSplitLine_V14.Size" type="System.Drawing.Size, System.Drawing">
+    <value>1, 185</value>
+  </data>
+  <data name="ucSplitLine_V9.Size" type="System.Drawing.Size, System.Drawing">
+    <value>1, 43</value>
+  </data>
+  <data name="lbRank13Count.Text" xml:space="preserve">
+    <value>0000000</value>
+  </data>
+  <data name="label64.Text" xml:space="preserve">
+    <value>Rank4：</value>
+  </data>
+  <data name="&gt;&gt;lbTotalOKPecenter.ZOrder" xml:space="preserve">
+    <value>122</value>
+  </data>
+  <data name="label132.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;label118.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="label86.TabIndex" type="System.Int32, mscorlib">
+    <value>204</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H6.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="lbLsCount.Text" xml:space="preserve">
+    <value>0000000</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H11.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V11.Name" xml:space="preserve">
+    <value>ucSplitLine_V11</value>
+  </data>
+  <data name="label78.Text" xml:space="preserve">
+    <value>占比(%)：</value>
+  </data>
+  <data name="label90.Location" type="System.Drawing.Point, System.Drawing">
+    <value>420, 118</value>
+  </data>
+  <data name="&gt;&gt;label48.Name" xml:space="preserve">
+    <value>label48</value>
+  </data>
+  <data name="&gt;&gt;groupBox2.ZOrder" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="lbRank8Count.Size" type="System.Drawing.Size, System.Drawing">
+    <value>50, 25</value>
+  </data>
+  <data name="&gt;&gt;lbTotalNGPrecent.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="label60.Location" type="System.Drawing.Point, System.Drawing">
+    <value>10, 118</value>
+  </data>
+  <data name="lbRank8Precent.Text" xml:space="preserve">
+    <value>0.00</value>
+  </data>
+  <data name="label120.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="label98.Location" type="System.Drawing.Point, System.Drawing">
+    <value>420, 72</value>
+  </data>
+  <data name="&gt;&gt;label44.ZOrder" xml:space="preserve">
+    <value>129</value>
+  </data>
+  <data name="&gt;&gt;label135.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="ucSplitLine_H13.Location" type="System.Drawing.Point, System.Drawing">
+    <value>9, 281</value>
+  </data>
+  <data name="&gt;&gt;$this.Name" xml:space="preserve">
+    <value>FrmProduct</value>
+  </data>
+  <data name="label62.Size" type="System.Drawing.Size, System.Drawing">
+    <value>59, 12</value>
+  </data>
+  <data name="ucSplitLine_V15.TabIndex" type="System.Int32, mscorlib">
+    <value>277</value>
+  </data>
+  <data name="&gt;&gt;lbRank2Count.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;lbRank4Count.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;lbTotalNGCount.Name" xml:space="preserve">
+    <value>lbTotalNGCount</value>
+  </data>
+  <data name="label72.Location" type="System.Drawing.Point, System.Drawing">
+    <value>10, 187</value>
+  </data>
+  <data name="&gt;&gt;label90.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H4.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_H, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="lbRightARank1Precent.Size" type="System.Drawing.Size, System.Drawing">
+    <value>41, 12</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H14.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="ucSplitLine_V18.Size" type="System.Drawing.Size, System.Drawing">
+    <value>1, 185</value>
+  </data>
+  <data name="&gt;&gt;label86.ZOrder" xml:space="preserve">
+    <value>77</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H4.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="&gt;&gt;label94.ZOrder" xml:space="preserve">
+    <value>85</value>
+  </data>
+  <data name="lbRank10Precent.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H15.Name" xml:space="preserve">
+    <value>ucSplitLine_H15</value>
+  </data>
+  <data name="label130.Location" type="System.Drawing.Point, System.Drawing">
+    <value>398, 286</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H9.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="&gt;&gt;label78.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;label106.ZOrder" xml:space="preserve">
+    <value>65</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V25.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_V, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="label108.Size" type="System.Drawing.Size, System.Drawing">
+    <value>53, 12</value>
+  </data>
+  <data name="label130.Size" type="System.Drawing.Size, System.Drawing">
+    <value>47, 12</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H11.ZOrder" xml:space="preserve">
+    <value>36</value>
+  </data>
+  <data name="ucSplitLine_V18.Location" type="System.Drawing.Point, System.Drawing">
+    <value>61, 67</value>
+  </data>
+  <data name="&gt;&gt;label98.ZOrder" xml:space="preserve">
+    <value>89</value>
+  </data>
+  <data name="label50.Location" type="System.Drawing.Point, System.Drawing">
+    <value>239, 52</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V7.Name" xml:space="preserve">
+    <value>ucSplitLine_V7</value>
+  </data>
+  <data name="&gt;&gt;lbRank15Precent.ZOrder" xml:space="preserve">
+    <value>66</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V14.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_V, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;lbRank1Count.Name" xml:space="preserve">
+    <value>lbRank1Count</value>
+  </data>
+  <data name="label84.Location" type="System.Drawing.Point, System.Drawing">
+    <value>288, 164</value>
+  </data>
+  <data name="lbRank12Count.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="label58.Location" type="System.Drawing.Point, System.Drawing">
+    <value>139, 118</value>
+  </data>
+  <data name="ucSplitLine_V18.TabIndex" type="System.Int32, mscorlib">
+    <value>279</value>
+  </data>
+  <data name="&gt;&gt;lblsCount1.Name" xml:space="preserve">
+    <value>lblsCount1</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V26.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_V, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="label51.Size" type="System.Drawing.Size, System.Drawing">
+    <value>47, 12</value>
+  </data>
+  <data name="&gt;&gt;lbRank7Precent.ZOrder" xml:space="preserve">
+    <value>98</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H12.ZOrder" xml:space="preserve">
+    <value>35</value>
+  </data>
+  <data name="lbRank12Precent.TabIndex" type="System.Int32, mscorlib">
+    <value>205</value>
+  </data>
+  <data name="lbRank16Count.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="label41.Location" type="System.Drawing.Point, System.Drawing">
+    <value>8, 27</value>
+  </data>
+  <data name="label112.Text" xml:space="preserve">
+    <value>Rank16：</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V13.Name" xml:space="preserve">
+    <value>ucSplitLine_V13</value>
+  </data>
+  <data name="lbRank11Count.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lbRightANG.Location" type="System.Drawing.Point, System.Drawing">
+    <value>445, 309</value>
+  </data>
+  <data name="&gt;&gt;lbRank8Count.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H17.Name" xml:space="preserve">
+    <value>ucSplitLine_H17</value>
+  </data>
+  <data name="&gt;&gt;label116.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="&gt;&gt;lbTotalNGPrecent.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="ucSplitLine_H8.Location" type="System.Drawing.Point, System.Drawing">
+    <value>5, 113</value>
+  </data>
+  <data name="ucSplitLine_V5.Size" type="System.Drawing.Size, System.Drawing">
+    <value>1, 43</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V27.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_V, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="label66.Text" xml:space="preserve">
+    <value>占比(%)：</value>
+  </data>
+  <data name="lbLeftARank1Precent.Text" xml:space="preserve">
+    <value>100.00</value>
+  </data>
+  <data name="&gt;&gt;label65.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="&gt;&gt;label50.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H17.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_H, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="lbLeftANG.Text" xml:space="preserve">
+    <value>000000</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H13.ZOrder" xml:space="preserve">
+    <value>34</value>
+  </data>
+  <data name="label41.TabIndex" type="System.Int32, mscorlib">
+    <value>148</value>
+  </data>
+  <data name="&gt;&gt;lbRank12Precent.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="label136.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;label44.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="&gt;&gt;label120.Name" xml:space="preserve">
+    <value>label120</value>
+  </data>
+  <data name="&gt;&gt;label90.ZOrder" xml:space="preserve">
+    <value>81</value>
+  </data>
+  <data name="lbRightARank1Precent.Location" type="System.Drawing.Point, System.Drawing">
+    <value>396, 309</value>
+  </data>
+  <data name="lbTotalNGPrecent.TabIndex" type="System.Int32, mscorlib">
+    <value>159</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H10.Name" xml:space="preserve">
+    <value>ucSplitLine_H10</value>
+  </data>
+  <data name="&gt;&gt;lbRightANGPrecent.ZOrder" xml:space="preserve">
+    <value>7</value>
+  </data>
+  <data name="label92.Location" type="System.Drawing.Point, System.Drawing">
+    <value>288, 118</value>
+  </data>
+  <data name="&gt;&gt;lbRank8Precent.Name" xml:space="preserve">
+    <value>lbRank8Precent</value>
+  </data>
+  <data name="label74.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;label70.Name" xml:space="preserve">
+    <value>label70</value>
+  </data>
+  <data name="&gt;&gt;label51.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="lbTotalCount.Location" type="System.Drawing.Point, System.Drawing">
+    <value>64, 21</value>
+  </data>
+  <data name="lbRank15Precent.Size" type="System.Drawing.Size, System.Drawing">
+    <value>29, 12</value>
+  </data>
+  <data name="label132.Location" type="System.Drawing.Point, System.Drawing">
+    <value>348, 286</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H8.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H8.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_H, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;label130.Name" xml:space="preserve">
+    <value>label130</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V15.Name" xml:space="preserve">
+    <value>ucSplitLine_V15</value>
+  </data>
+  <data name="&gt;&gt;label45.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H1.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_H, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;lbRank11Count.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="label70.TabIndex" type="System.Int32, mscorlib">
+    <value>180</value>
+  </data>
+  <data name="&gt;&gt;lbRank10Count.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="&gt;&gt;lbRank1Precent.Name" xml:space="preserve">
+    <value>lbRank1Precent</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V18.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_V, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="label94.Text" xml:space="preserve">
+    <value>占比(%)：</value>
+  </data>
+  <data name="lbRank3Count.Size" type="System.Drawing.Size, System.Drawing">
+    <value>50, 25</value>
+  </data>
+  <data name="lbRank2Precent.TabIndex" type="System.Int32, mscorlib">
+    <value>165</value>
+  </data>
+  <data name="&gt;&gt;label41.ZOrder" xml:space="preserve">
+    <value>133</value>
+  </data>
+  <data name="&gt;&gt;lbRank7Precent.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="lbRank6Count.Size" type="System.Drawing.Size, System.Drawing">
+    <value>50, 25</value>
+  </data>
+  <data name="lbRightANGPrecent.Location" type="System.Drawing.Point, System.Drawing">
+    <value>495, 309</value>
+  </data>
+  <data name="label74.Location" type="System.Drawing.Point, System.Drawing">
+    <value>139, 210</value>
+  </data>
+  <data name="&gt;&gt;lbLeftANGPrecent.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H15.ZOrder" xml:space="preserve">
+    <value>32</value>
+  </data>
+  <data name="&gt;&gt;label90.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="lbLeftARank1Precent.TabIndex" type="System.Int32, mscorlib">
+    <value>241</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V16.Name" xml:space="preserve">
+    <value>ucSplitLine_V16</value>
+  </data>
+  <data name="label56.Size" type="System.Drawing.Size, System.Drawing">
+    <value>47, 12</value>
+  </data>
+  <data name="lbLeftARank1Count.Location" type="System.Drawing.Point, System.Drawing">
+    <value>84, 309</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V9.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="lbRank4Precent.Location" type="System.Drawing.Point, System.Drawing">
+    <value>214, 141</value>
+  </data>
+  <data name="lbRank3Count.Text" xml:space="preserve">
+    <value>0000000</value>
+  </data>
+  <data name="&gt;&gt;lbLeftANG.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H3.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="&gt;&gt;label57.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="lbRank14Count.Size" type="System.Drawing.Size, System.Drawing">
+    <value>47, 12</value>
+  </data>
+  <data name="&gt;&gt;label60.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="label52.Location" type="System.Drawing.Point, System.Drawing">
+    <value>239, 28</value>
+  </data>
+  <data name="label86.Location" type="System.Drawing.Point, System.Drawing">
+    <value>420, 141</value>
+  </data>
+  <data name="lbRank14Precent.Location" type="System.Drawing.Point, System.Drawing">
+    <value>494, 187</value>
+  </data>
+  <data name="&gt;&gt;lbRank1Precent.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="lbRank6Precent.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="$this.AutoScaleDimensions" type="System.Drawing.SizeF, System.Drawing">
+    <value>6, 12</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V17.Name" xml:space="preserve">
+    <value>ucSplitLine_V17</value>
+  </data>
+  <data name="&gt;&gt;lbRightARank1Precent.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H7.Name" xml:space="preserve">
+    <value>ucSplitLine_H7</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V7.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_V, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="lbRank8Count.TabIndex" type="System.Int32, mscorlib">
+    <value>187</value>
+  </data>
+  <data name="ucSplitLine_V12.Size" type="System.Drawing.Size, System.Drawing">
+    <value>1, 230</value>
+  </data>
+  <data name="&gt;&gt;label88.ZOrder" xml:space="preserve">
+    <value>79</value>
+  </data>
+  <data name="&gt;&gt;label108.Name" xml:space="preserve">
+    <value>label108</value>
+  </data>
+  <data name="&gt;&gt;label96.ZOrder" xml:space="preserve">
+    <value>87</value>
+  </data>
+  <data name="label106.Text" xml:space="preserve">
+    <value>占比(%)：</value>
+  </data>
+  <data name="&gt;&gt;label112.Name" xml:space="preserve">
+    <value>label112</value>
+  </data>
+  <data name="label132.Text" xml:space="preserve">
+    <value>Rank1</value>
+  </data>
+  <data name="&gt;&gt;label102.Name" xml:space="preserve">
+    <value>label102</value>
+  </data>
+  <data name="lbLeftANGPrecent.Text" xml:space="preserve">
+    <value>100.00</value>
+  </data>
+  <data name="ucSplitLine_H2.TabIndex" type="System.Int32, mscorlib">
+    <value>247</value>
+  </data>
+  <data name="lbRank10Count.Text" xml:space="preserve">
+    <value>0000000</value>
+  </data>
+  <data name="label56.TabIndex" type="System.Int32, mscorlib">
+    <value>162</value>
+  </data>
+  <data name="label78.TabIndex" type="System.Int32, mscorlib">
+    <value>212</value>
+  </data>
+  <data name="&gt;&gt;lbRank15Count.ZOrder" xml:space="preserve">
+    <value>68</value>
+  </data>
+  <data name="lbRightATotalCount.Text" xml:space="preserve">
+    <value>0000000</value>
+  </data>
+  <data name="&gt;&gt;label136.ZOrder" xml:space="preserve">
+    <value>52</value>
+  </data>
+  <data name="&gt;&gt;lbRank16Precent.Name" xml:space="preserve">
+    <value>lbRank16Precent</value>
+  </data>
+  <data name="ucSplitLine_V4.Location" type="System.Drawing.Point, System.Drawing">
+    <value>274, 261</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V10.Name" xml:space="preserve">
+    <value>ucSplitLine_V10</value>
+  </data>
+  <data name="lbRank1Count.Size" type="System.Drawing.Size, System.Drawing">
+    <value>50, 25</value>
+  </data>
+  <data name="label68.TabIndex" type="System.Int32, mscorlib">
+    <value>174</value>
+  </data>
+  <data name="lbRank8Count.Location" type="System.Drawing.Point, System.Drawing">
+    <value>62, 229</value>
+  </data>
+  <data name="&gt;&gt;lbRank10Precent.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="label80.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lbRank12Count.TabIndex" type="System.Int32, mscorlib">
+    <value>203</value>
+  </data>
+  <data name="&gt;&gt;label66.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H10.ZOrder" xml:space="preserve">
+    <value>37</value>
+  </data>
+  <data name="ucSplitLine_V1.Size" type="System.Drawing.Size, System.Drawing">
+    <value>1, 66</value>
+  </data>
+  <data name="&gt;&gt;label104.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;lbRank13Count.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="&gt;&gt;lbRank11Count.ZOrder" xml:space="preserve">
+    <value>84</value>
+  </data>
+  <data name="&gt;&gt;lbLeftANG.ZOrder" xml:space="preserve">
+    <value>135</value>
+  </data>
+  <data name="&gt;&gt;label120.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V3.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="lbRank14Count.Text" xml:space="preserve">
+    <value>0000000</value>
+  </data>
+  <data name="&gt;&gt;label41.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="lbRank9Precent.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="label46.Text" xml:space="preserve">
+    <value>Rank1：</value>
+  </data>
+  <data name="&gt;&gt;label64.Name" xml:space="preserve">
+    <value>label64</value>
+  </data>
+  <data name="lbRightANGPrecent.Size" type="System.Drawing.Size, System.Drawing">
+    <value>41, 12</value>
+  </data>
+  <data name="&gt;&gt;lbTotalCount.ZOrder" xml:space="preserve">
+    <value>134</value>
+  </data>
+  <data name="&gt;&gt;lbRank13Precent.ZOrder" xml:space="preserve">
+    <value>74</value>
+  </data>
+  <data name="lbRank14Count.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lbRank7Precent.Size" type="System.Drawing.Size, System.Drawing">
+    <value>29, 12</value>
+  </data>
+  <data name="ucSplitLine_H1.Location" type="System.Drawing.Point, System.Drawing">
+    <value>6, 20</value>
+  </data>
+  <data name="lbLeftATotalCount.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleCenter</value>
+  </data>
+  <data name="lbRank2Count.Size" type="System.Drawing.Size, System.Drawing">
+    <value>50, 25</value>
+  </data>
+  <data name="label90.TabIndex" type="System.Int32, mscorlib">
+    <value>200</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V7.ZOrder" xml:space="preserve">
+    <value>25</value>
+  </data>
+  <data name="ucSplitLine_H3.TabIndex" type="System.Int32, mscorlib">
+    <value>248</value>
+  </data>
+  <data name="&gt;&gt;lbLeftANGPrecent.ZOrder" xml:space="preserve">
+    <value>4</value>
+  </data>
+  <data name="&gt;&gt;label82.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="lbRank16Count.Location" type="System.Drawing.Point, System.Drawing">
+    <value>349, 233</value>
+  </data>
+  <data name="lbLeftARank1Precent.Location" type="System.Drawing.Point, System.Drawing">
+    <value>135, 309</value>
+  </data>
+  <data name="&gt;&gt;lbRank8Precent.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;label65.Name" xml:space="preserve">
+    <value>label65</value>
+  </data>
+  <data name="&gt;&gt;lbRank5Precent.Name" xml:space="preserve">
+    <value>lbRank5Precent</value>
+  </data>
+  <data name="ucSplitLine_V8.Location" type="System.Drawing.Point, System.Drawing">
+    <value>343, 281</value>
+  </data>
+  <data name="lbRightATotalCount.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="label100.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;label42.ZOrder" xml:space="preserve">
+    <value>131</value>
+  </data>
+  <data name="&gt;&gt;lbRank15Count.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="label84.TabIndex" type="System.Int32, mscorlib">
+    <value>206</value>
+  </data>
+  <data name="&gt;&gt;lbRank16Count.Name" xml:space="preserve">
+    <value>lbRank16Count</value>
+  </data>
+  <data name="label88.Size" type="System.Drawing.Size, System.Drawing">
+    <value>53, 12</value>
+  </data>
+  <data name="label136.Location" type="System.Drawing.Point, System.Drawing">
+    <value>292, 286</value>
+  </data>
+  <data name="&gt;&gt;label132.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V2.Name" xml:space="preserve">
+    <value>ucSplitLine_V2</value>
+  </data>
+  <data name="ucSplitLine_H17.TabIndex" type="System.Int32, mscorlib">
+    <value>271</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V1.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="label86.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="label54.Location" type="System.Drawing.Point, System.Drawing">
+    <value>139, 95</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V6.Name" xml:space="preserve">
+    <value>ucSplitLine_V6</value>
+  </data>
+  <data name="&gt;&gt;label92.ZOrder" xml:space="preserve">
+    <value>83</value>
+  </data>
+  <data name="&gt;&gt;lbRank8Count.ZOrder" xml:space="preserve">
+    <value>96</value>
+  </data>
+  <data name="&gt;&gt;label86.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="lbTotalNGPrecent.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V28.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_V, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="label66.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lbRank9Precent.TabIndex" type="System.Int32, mscorlib">
+    <value>193</value>
+  </data>
+  <data name="label98.Size" type="System.Drawing.Size, System.Drawing">
+    <value>59, 12</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V14.Name" xml:space="preserve">
+    <value>ucSplitLine_V14</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V18.Name" xml:space="preserve">
+    <value>ucSplitLine_V18</value>
+  </data>
+  <data name="&gt;&gt;lbLsCount.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="label80.Size" type="System.Drawing.Size, System.Drawing">
+    <value>53, 12</value>
+  </data>
+  <data name="&gt;&gt;lblsCount1.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="&gt;&gt;label114.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="label96.Size" type="System.Drawing.Size, System.Drawing">
+    <value>53, 12</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H1.ZOrder" xml:space="preserve">
+    <value>46</value>
+  </data>
+  <data name="&gt;&gt;lbRank13Count.Name" xml:space="preserve">
+    <value>lbRank13Count</value>
+  </data>
+  <data name="ucSplitLine_H1.TabIndex" type="System.Int32, mscorlib">
+    <value>246</value>
+  </data>
+  <data name="label76.TabIndex" type="System.Int32, mscorlib">
+    <value>182</value>
+  </data>
+  <data name="&gt;&gt;label120.ZOrder" xml:space="preserve">
+    <value>54</value>
+  </data>
+  <data name="label92.TabIndex" type="System.Int32, mscorlib">
+    <value>198</value>
+  </data>
+  <data name="lbRank11Precent.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;lbRank13Count.ZOrder" xml:space="preserve">
+    <value>76</value>
+  </data>
+  <data name="label120.Text" xml:space="preserve">
+    <value>占比(%)</value>
+  </data>
+  <data name="&gt;&gt;lbRank9Precent.Name" xml:space="preserve">
+    <value>lbRank9Precent</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H14.ZOrder" xml:space="preserve">
+    <value>33</value>
+  </data>
+  <data name="label116.Text" xml:space="preserve">
+    <value>常温平台监控</value>
+  </data>
+  <data name="&gt;&gt;lbRightARank1Count.Name" xml:space="preserve">
+    <value>lbRightARank1Count</value>
+  </data>
+  <data name="lbRank9Count.Location" type="System.Drawing.Point, System.Drawing">
+    <value>349, 72</value>
+  </data>
+  <data name="lbRank2Precent.Location" type="System.Drawing.Point, System.Drawing">
+    <value>214, 95</value>
+  </data>
+  <data name="&gt;&gt;label84.ZOrder" xml:space="preserve">
+    <value>75</value>
+  </data>
+  <data name="label90.Size" type="System.Drawing.Size, System.Drawing">
+    <value>59, 12</value>
+  </data>
+  <data name="label45.TabIndex" type="System.Int32, mscorlib">
+    <value>284</value>
+  </data>
+  <data name="&gt;&gt;lbRank9Count.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="lbRightANGPrecent.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleCenter</value>
+  </data>
+  <data name="&gt;&gt;label60.Name" xml:space="preserve">
+    <value>label60</value>
+  </data>
+  <data name="&gt;&gt;label44.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="label84.Text" xml:space="preserve">
+    <value>Rank13：</value>
+  </data>
+  <data name="label102.Location" type="System.Drawing.Point, System.Drawing">
+    <value>139, 233</value>
+  </data>
+  <data name="ucSplitLine_V11.Location" type="System.Drawing.Point, System.Drawing">
+    <value>474, 67</value>
+  </data>
+  <data name="lbRank13Precent.TabIndex" type="System.Int32, mscorlib">
+    <value>209</value>
+  </data>
+  <data name="ucSplitLine_V16.TabIndex" type="System.Int32, mscorlib">
+    <value>280</value>
+  </data>
+  <data name="&gt;&gt;label100.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;label88.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="lbTotalOKCount.Location" type="System.Drawing.Point, System.Drawing">
+    <value>183, 27</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H8.ZOrder" xml:space="preserve">
+    <value>39</value>
+  </data>
+  <data name="&gt;&gt;label102.ZOrder" xml:space="preserve">
+    <value>93</value>
+  </data>
+  <data name="lbRank3Count.TabIndex" type="System.Int32, mscorlib">
+    <value>167</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V5.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="label68.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;lbRank5Count.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="lblsCount1.Text" xml:space="preserve">
+    <value>LS：</value>
+  </data>
+  <data name="&gt;&gt;label42.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="&gt;&gt;lbRank6Count.ZOrder" xml:space="preserve">
+    <value>104</value>
+  </data>
+  <data name="&gt;&gt;lbRank16Precent.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="lbRank5Precent.Size" type="System.Drawing.Size, System.Drawing">
+    <value>29, 12</value>
+  </data>
+  <data name="&gt;&gt;lbRank3Precent.Name" xml:space="preserve">
+    <value>lbRank3Precent</value>
+  </data>
+  <data name="&gt;&gt;label110.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;lbRank14Count.Name" xml:space="preserve">
+    <value>lbRank14Count</value>
+  </data>
+  <data name="lbRank5Count.Location" type="System.Drawing.Point, System.Drawing">
+    <value>62, 160</value>
+  </data>
+  <data name="lbRank1Precent.Size" type="System.Drawing.Size, System.Drawing">
+    <value>29, 12</value>
+  </data>
+  <data name="lbRank1Precent.Text" xml:space="preserve">
+    <value>0.00</value>
+  </data>
+  <data name="&gt;&gt;label68.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="ucSplitLine_H4.Size" type="System.Drawing.Size, System.Drawing">
+    <value>541, 1</value>
+  </data>
+  <data name="lbLeftARank1Precent.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="label48.Size" type="System.Drawing.Size, System.Drawing">
+    <value>59, 12</value>
+  </data>
+  <data name="lbLeftANG.Location" type="System.Drawing.Point, System.Drawing">
+    <value>185, 309</value>
+  </data>
+  <data name="label108.Location" type="System.Drawing.Point, System.Drawing">
+    <value>288, 210</value>
+  </data>
+  <data name="&gt;&gt;lbRank1Precent.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="ucSplitLine_V3.TabIndex" type="System.Int32, mscorlib">
+    <value>264</value>
+  </data>
+  <data name="label60.Text" xml:space="preserve">
+    <value>Rank3：</value>
+  </data>
+  <data name="label46.Size" type="System.Drawing.Size, System.Drawing">
+    <value>47, 12</value>
+  </data>
+  <data name="&gt;&gt;label76.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="&gt;&gt;label82.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;lbLsCount.Name" xml:space="preserve">
+    <value>lbLsCount</value>
+  </data>
+  <data name="&gt;&gt;lbLeftARank1Count.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="lbRank16Precent.Location" type="System.Drawing.Point, System.Drawing">
+    <value>494, 233</value>
+  </data>
+  <data name="label41.Text" xml:space="preserve">
+    <value>总数量：</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V4.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_V, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="label57.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="label56.Location" type="System.Drawing.Point, System.Drawing">
+    <value>10, 95</value>
+  </data>
+  <data name="&gt;&gt;lbTotalNGCount.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="label58.Size" type="System.Drawing.Size, System.Drawing">
+    <value>59, 12</value>
+  </data>
+  <data name="lbRank9Precent.Size" type="System.Drawing.Size, System.Drawing">
+    <value>29, 12</value>
+  </data>
+  <data name="ucSplitLine_V2.Location" type="System.Drawing.Point, System.Drawing">
+    <value>77, 281</value>
+  </data>
+  <data name="label46.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;lbRank11Precent.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="ucSplitLine_H13.Size" type="System.Drawing.Size, System.Drawing">
+    <value>536, 1</value>
+  </data>
+  <data name="label42.Text" xml:space="preserve">
+    <value>OK数：</value>
+  </data>
+  <data name="lbRightARank1Precent.TabIndex" type="System.Int32, mscorlib">
+    <value>229</value>
+  </data>
+  <assembly alias="System.Windows.Forms" name="System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" />
+  <data name="groupBox2.Dock" type="System.Windows.Forms.DockStyle, System.Windows.Forms">
+    <value>Fill</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H13.Name" xml:space="preserve">
+    <value>ucSplitLine_H13</value>
+  </data>
+  <data name="&gt;&gt;lbTotalCount.Name" xml:space="preserve">
+    <value>lbTotalCount</value>
+  </data>
+  <data name="lbLsCount.Location" type="System.Drawing.Point, System.Drawing">
+    <value>447, 27</value>
+  </data>
+  <data name="$this.ClientSize" type="System.Drawing.Size, System.Drawing">
+    <value>551, 336</value>
+  </data>
+  <data name="ucSplitLine_H8.Size" type="System.Drawing.Size, System.Drawing">
+    <value>541, 1</value>
+  </data>
+  <data name="lbLeftARank1Count.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;lblsCount1.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V12.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="&gt;&gt;label80.Name" xml:space="preserve">
+    <value>label80</value>
+  </data>
+  <data name="&gt;&gt;lbRightANG.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="ucSplitLine_V1.Location" type="System.Drawing.Point, System.Drawing">
+    <value>7, 261</value>
+  </data>
+  <data name="lbRank12Precent.Text" xml:space="preserve">
+    <value>0.00</value>
+  </data>
+  <data name="lbRank9Count.Size" type="System.Drawing.Size, System.Drawing">
+    <value>47, 12</value>
+  </data>
+  <data name="&gt;&gt;label64.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="label82.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lbRank1Precent.TabIndex" type="System.Int32, mscorlib">
+    <value>157</value>
+  </data>
+  <data name="label48.Text" xml:space="preserve">
+    <value>占比(%)：</value>
+  </data>
+  <data name="&gt;&gt;label52.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="label52.Text" xml:space="preserve">
+    <value>占比(%)：</value>
+  </data>
+  <data name="ucSplitLine_H14.TabIndex" type="System.Int32, mscorlib">
+    <value>259</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H3.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_H, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="label114.Size" type="System.Drawing.Size, System.Drawing">
+    <value>41, 12</value>
+  </data>
+  <data name="ucSplitLine_V1.TabIndex" type="System.Int32, mscorlib">
+    <value>262</value>
+  </data>
+  <data name="lbLeftANGPrecent.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleCenter</value>
+  </data>
+  <data name="&gt;&gt;label72.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V3.ZOrder" xml:space="preserve">
+    <value>29</value>
+  </data>
+  <data name="&gt;&gt;lbRank12Precent.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V13.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="label118.TabIndex" type="System.Int32, mscorlib">
+    <value>226</value>
+  </data>
+  <data name="ucSplitLine_H7.Size" type="System.Drawing.Size, System.Drawing">
+    <value>541, 1</value>
+  </data>
+  <data name="groupBox2.Text" xml:space="preserve">
+    <value>总预览</value>
+  </data>
+  <data name="ucSplitLine_V6.TabIndex" type="System.Int32, mscorlib">
+    <value>267</value>
+  </data>
+  <data name="lbRank2Count.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleCenter</value>
+  </data>
+  <data name="&gt;&gt;label65.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="lbTotalNGCount.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="label58.Text" xml:space="preserve">
+    <value>占比(%)：</value>
+  </data>
+  <data name="label68.Location" type="System.Drawing.Point, System.Drawing">
+    <value>10, 164</value>
+  </data>
+  <data name="&gt;&gt;lbTotalOKCount.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="&gt;&gt;label102.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="&gt;&gt;label56.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="&gt;&gt;label74.Name" xml:space="preserve">
+    <value>label74</value>
+  </data>
+  <data name="&gt;&gt;label86.Name" xml:space="preserve">
+    <value>label86</value>
+  </data>
+  <data name="ucSplitLine_H9.TabIndex" type="System.Int32, mscorlib">
+    <value>254</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H2.ZOrder" xml:space="preserve">
+    <value>45</value>
+  </data>
+  <data name="&gt;&gt;lbRank4Count.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H6.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_H, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="label116.TabIndex" type="System.Int32, mscorlib">
+    <value>224</value>
+  </data>
+  <data name="ucSplitLine_H6.TabIndex" type="System.Int32, mscorlib">
+    <value>251</value>
+  </data>
+  <data name="&gt;&gt;label62.Name" xml:space="preserve">
+    <value>label62</value>
+  </data>
+  <data name="label92.Size" type="System.Drawing.Size, System.Drawing">
+    <value>53, 12</value>
+  </data>
+  <data name="label102.Size" type="System.Drawing.Size, System.Drawing">
+    <value>59, 12</value>
+  </data>
+  <data name="lbLeftANGPrecent.Location" type="System.Drawing.Point, System.Drawing">
+    <value>227, 309</value>
+  </data>
+  <data name="ucSplitLine_V7.Location" type="System.Drawing.Point, System.Drawing">
+    <value>545, 261</value>
+  </data>
+  <data name="label98.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;lbRank10Precent.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="lbRank15Count.Location" type="System.Drawing.Point, System.Drawing">
+    <value>349, 210</value>
+  </data>
+  <data name="lbRank15Precent.Text" xml:space="preserve">
+    <value>0.00</value>
+  </data>
+  <data name="&gt;&gt;label78.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="&gt;&gt;lbRank13Count.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;lbRank16Count.ZOrder" xml:space="preserve">
+    <value>64</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V15.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V1.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_V, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="label106.Location" type="System.Drawing.Point, System.Drawing">
+    <value>420, 210</value>
+  </data>
+  <data name="lblsCount1.Location" type="System.Drawing.Point, System.Drawing">
+    <value>401, 27</value>
+  </data>
+  <data name="label80.Text" xml:space="preserve">
+    <value>Rank14：</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H2.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_H, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="label57.Size" type="System.Drawing.Size, System.Drawing">
+    <value>47, 12</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H14.Name" xml:space="preserve">
+    <value>ucSplitLine_H14</value>
+  </data>
+  <data name="&gt;&gt;lbLeftANG.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="label51.Text" xml:space="preserve">
+    <value>占比(%)</value>
+  </data>
+  <data name="ucSplitLine_H1.Size" type="System.Drawing.Size, System.Drawing">
+    <value>540, 1</value>
+  </data>
+  <data name="ucSplitLine_V13.TabIndex" type="System.Int32, mscorlib">
+    <value>275</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H5.ZOrder" xml:space="preserve">
+    <value>42</value>
+  </data>
+  <data name="&gt;&gt;label130.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="lbRank9Precent.Text" xml:space="preserve">
+    <value>0.00</value>
+  </data>
+  <data name="label112.Location" type="System.Drawing.Point, System.Drawing">
+    <value>288, 233</value>
+  </data>
+  <data name="&gt;&gt;label56.ZOrder" xml:space="preserve">
+    <value>119</value>
+  </data>
+  <data name="lbRank11Count.Size" type="System.Drawing.Size, System.Drawing">
+    <value>47, 12</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H9.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_H, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V16.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="&gt;&gt;lbTotalCount.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="label90.Text" xml:space="preserve">
+    <value>占比(%)：</value>
+  </data>
+  <data name="lbRank1Count.TabIndex" type="System.Int32, mscorlib">
+    <value>155</value>
+  </data>
+  <data name="label57.TabIndex" type="System.Int32, mscorlib">
+    <value>294</value>
+  </data>
+  <data name="&gt;&gt;label60.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;$this.Type" xml:space="preserve">
+    <value>WeifenLuo.WinFormsUI.Docking.DockContent, WeifenLuo.WinFormsUI.Docking, Version=1.0.0.0, Culture=neutral, PublicKeyToken=5cded1a1a0a7b481</value>
+  </data>
+  <data name="ucSplitLine_V16.Location" type="System.Drawing.Point, System.Drawing">
+    <value>338, 68</value>
+  </data>
+  <data name="ucSplitLine_H10.Size" type="System.Drawing.Size, System.Drawing">
+    <value>541, 1</value>
+  </data>
+  <data name="&gt;&gt;lbRank1Count.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;lbRank15Count.Name" xml:space="preserve">
+    <value>lbRank15Count</value>
+  </data>
+  <data name="lbTotalOKCount.TabIndex" type="System.Int32, mscorlib">
+    <value>151</value>
+  </data>
+  <data name="lbRank2Precent.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="label65.Location" type="System.Drawing.Point, System.Drawing">
+    <value>460, 286</value>
+  </data>
+  <data name="label132.Size" type="System.Drawing.Size, System.Drawing">
+    <value>35, 12</value>
+  </data>
+  <data name="&gt;&gt;lbRank9Count.ZOrder" xml:space="preserve">
+    <value>92</value>
+  </data>
+  <data name="ucSplitLine_V34.Location" type="System.Drawing.Point, System.Drawing">
+    <value>266, 67</value>
+  </data>
+  <data name="label50.Text" xml:space="preserve">
+    <value>占比(%)：</value>
+  </data>
+  <data name="&gt;&gt;label108.ZOrder" xml:space="preserve">
+    <value>67</value>
+  </data>
+  <data name="label44.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="label42.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="label44.TabIndex" type="System.Int32, mscorlib">
+    <value>152</value>
+  </data>
+  <data name="ucSplitLine_H3.Size" type="System.Drawing.Size, System.Drawing">
+    <value>541, 1</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V17.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="ucSplitLine_V34.TabIndex" type="System.Int32, mscorlib">
+    <value>299</value>
+  </data>
+  <data name="&gt;&gt;lbRank14Count.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="label96.TabIndex" type="System.Int32, mscorlib">
+    <value>194</value>
+  </data>
+  <data name="label74.Text" xml:space="preserve">
+    <value>占比(%)：</value>
+  </data>
+  <data name="ucSplitLine_V13.Location" type="System.Drawing.Point, System.Drawing">
+    <value>414, 67</value>
+  </data>
+  <data name="label42.Size" type="System.Drawing.Size, System.Drawing">
+    <value>41, 12</value>
+  </data>
+  <data name="&gt;&gt;lbRank12Count.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="label57.Text" xml:space="preserve">
+    <value>占比(%)</value>
+  </data>
+  <data name="&gt;&gt;label94.Name" xml:space="preserve">
+    <value>label94</value>
+  </data>
+  <data name="&gt;&gt;label102.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;label135.ZOrder" xml:space="preserve">
+    <value>51</value>
+  </data>
+  <data name="&gt;&gt;label136.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="lbRightARank1Count.TabIndex" type="System.Int32, mscorlib">
+    <value>227</value>
+  </data>
+  <data name="&gt;&gt;label118.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;label82.Name" xml:space="preserve">
+    <value>label82</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V10.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V14.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="lbRank8Precent.Location" type="System.Drawing.Point, System.Drawing">
+    <value>214, 233</value>
+  </data>
+  <data name="&gt;&gt;lbRank14Precent.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="ucSplitLine_V15.Location" type="System.Drawing.Point, System.Drawing">
+    <value>202, 67</value>
+  </data>
+  <data name="&gt;&gt;label66.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="ucSplitLine_V26.Location" type="System.Drawing.Point, System.Drawing">
+    <value>225, 282</value>
+  </data>
+  <data name="ucSplitLine_V12.TabIndex" type="System.Int32, mscorlib">
+    <value>274</value>
+  </data>
+  <data name="&gt;&gt;lbLeftATotalCount.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="&gt;&gt;lbRank8Count.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;lbRank3Precent.ZOrder" xml:space="preserve">
+    <value>114</value>
+  </data>
+  <data name="lbRank10Precent.Text" xml:space="preserve">
+    <value>0.00</value>
+  </data>
+  <data name="&gt;&gt;label112.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;label76.ZOrder" xml:space="preserve">
+    <value>99</value>
+  </data>
+  <data name="&gt;&gt;label65.ZOrder" xml:space="preserve">
+    <value>5</value>
+  </data>
+  <data name="&gt;&gt;label54.Name" xml:space="preserve">
+    <value>label54</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H5.Name" xml:space="preserve">
+    <value>ucSplitLine_H5</value>
+  </data>
+  <data name="label64.Location" type="System.Drawing.Point, System.Drawing">
+    <value>10, 141</value>
+  </data>
+  <data name="label116.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lbRank11Precent.Location" type="System.Drawing.Point, System.Drawing">
+    <value>494, 118</value>
+  </data>
+  <data name="ucSplitLine_V11.TabIndex" type="System.Int32, mscorlib">
+    <value>273</value>
+  </data>
+  <data name="&gt;&gt;lbRank3Count.ZOrder" xml:space="preserve">
+    <value>116</value>
+  </data>
+  <data name="lbRank15Count.Text" xml:space="preserve">
+    <value>0000000</value>
+  </data>
+  <data name="lbRank8Precent.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="label56.Text" xml:space="preserve">
+    <value>Rank2：</value>
+  </data>
+  <data name="label58.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="label51.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lbRightATotalCount.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleCenter</value>
+  </data>
+  <data name="&gt;&gt;label46.ZOrder" xml:space="preserve">
+    <value>127</value>
+  </data>
+  <data name="lbRank12Precent.Size" type="System.Drawing.Size, System.Drawing">
+    <value>29, 12</value>
+  </data>
+  <data name="lbLeftANG.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;lbRank15Precent.Name" xml:space="preserve">
+    <value>lbRank15Precent</value>
+  </data>
+  <data name="&gt;&gt;label98.Name" xml:space="preserve">
+    <value>label98</value>
+  </data>
+  <data name="label46.TabIndex" type="System.Int32, mscorlib">
+    <value>154</value>
+  </data>
+  <data name="&gt;&gt;label132.Name" xml:space="preserve">
+    <value>label132</value>
+  </data>
+  <data name="label112.Size" type="System.Drawing.Size, System.Drawing">
+    <value>53, 12</value>
+  </data>
+  <data name="&gt;&gt;label88.Name" xml:space="preserve">
+    <value>label88</value>
+  </data>
+  <data name="lbRank6Count.Location" type="System.Drawing.Point, System.Drawing">
+    <value>62, 183</value>
+  </data>
+  <data name="ucSplitLine_H4.TabIndex" type="System.Int32, mscorlib">
+    <value>249</value>
+  </data>
+  <data name="ucSplitLine_H5.Size" type="System.Drawing.Size, System.Drawing">
+    <value>541, 1</value>
+  </data>
+  <data name="label120.Location" type="System.Drawing.Point, System.Drawing">
+    <value>136, 286</value>
+  </data>
+  <data name="&gt;&gt;lbLeftANGPrecent.Name" xml:space="preserve">
+    <value>lbLeftANGPrecent</value>
+  </data>
+  <data name="ucSplitLine_H17.Location" type="System.Drawing.Point, System.Drawing">
+    <value>3, 17</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V25.ZOrder" xml:space="preserve">
+    <value>10</value>
+  </data>
+  <data name="lbRightARank1Count.Size" type="System.Drawing.Size, System.Drawing">
+    <value>41, 12</value>
+  </data>
+  <data name="&gt;&gt;lbRank9Count.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="lbLsCount.Size" type="System.Drawing.Size, System.Drawing">
+    <value>47, 12</value>
+  </data>
+  <data name="label41.Size" type="System.Drawing.Size, System.Drawing">
+    <value>53, 12</value>
+  </data>
+  <data name="lbRank12Precent.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="label60.TabIndex" type="System.Int32, mscorlib">
+    <value>166</value>
+  </data>
+  <data name="&gt;&gt;lbRank4Precent.Name" xml:space="preserve">
+    <value>lbRank4Precent</value>
+  </data>
+  <data name="&gt;&gt;groupBox2.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="label88.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;lbRank14Precent.ZOrder" xml:space="preserve">
+    <value>70</value>
+  </data>
+  <data name="&gt;&gt;label68.Name" xml:space="preserve">
+    <value>label68</value>
+  </data>
+  <data name="lbRank3Precent.Location" type="System.Drawing.Point, System.Drawing">
+    <value>214, 118</value>
+  </data>
+  <data name="&gt;&gt;groupBox2.Name" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="&gt;&gt;lbTotalOKCount.ZOrder" xml:space="preserve">
+    <value>132</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V26.ZOrder" xml:space="preserve">
+    <value>6</value>
+  </data>
+  <data name="label65.TabIndex" type="System.Int32, mscorlib">
+    <value>291</value>
+  </data>
+  <data name="&gt;&gt;label90.Name" xml:space="preserve">
+    <value>label90</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V8.ZOrder" xml:space="preserve">
+    <value>24</value>
+  </data>
+  <data name="lbLsCount.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="label135.Location" type="System.Drawing.Point, System.Drawing">
+    <value>105, 265</value>
+  </data>
+  <data name="&gt;&gt;label60.ZOrder" xml:space="preserve">
+    <value>115</value>
+  </data>
+  <data name="&gt;&gt;label45.Name" xml:space="preserve">
+    <value>label45</value>
+  </data>
+  <data name="&gt;&gt;label106.Name" xml:space="preserve">
+    <value>label106</value>
+  </data>
+  <data name="lbLeftATotalCount.Text" xml:space="preserve">
+    <value>000000</value>
+  </data>
+  <data name="ucSplitLine_H12.Location" type="System.Drawing.Point, System.Drawing">
+    <value>9, 261</value>
+  </data>
+  <data name="lbRank4Precent.Text" xml:space="preserve">
+    <value>0.00</value>
+  </data>
+  <data name="&gt;&gt;lbTotalOKPecenter.Name" xml:space="preserve">
+    <value>lbTotalOKPecenter</value>
+  </data>
+  <data name="lbRank12Precent.Location" type="System.Drawing.Point, System.Drawing">
+    <value>494, 141</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H12.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_H, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="lbRank7Precent.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="ucSplitLine_H6.Location" type="System.Drawing.Point, System.Drawing">
+    <value>5, 251</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V27.ZOrder" xml:space="preserve">
+    <value>2</value>
+  </data>
+  <data name="ucSplitLine_V11.Size" type="System.Drawing.Size, System.Drawing">
+    <value>1, 185</value>
+  </data>
+  <data name="&gt;&gt;label62.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="lbRank15Precent.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;lbRightARank1Count.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="&gt;&gt;label116.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;lbRank4Count.ZOrder" xml:space="preserve">
+    <value>112</value>
+  </data>
+  <data name="&gt;&gt;label114.ZOrder" xml:space="preserve">
+    <value>59</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V7.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="ucSplitLine_H10.TabIndex" type="System.Int32, mscorlib">
+    <value>255</value>
+  </data>
+  <data name="label72.TabIndex" type="System.Int32, mscorlib">
+    <value>178</value>
+  </data>
+  <data name="&gt;&gt;label62.ZOrder" xml:space="preserve">
+    <value>109</value>
+  </data>
+  <data name="label110.Text" xml:space="preserve">
+    <value>占比(%)：</value>
+  </data>
+  <data name="lbRank16Count.Size" type="System.Drawing.Size, System.Drawing">
+    <value>47, 12</value>
+  </data>
+  <data name="lbRightARank1Count.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleCenter</value>
+  </data>
+  <data name="&gt;&gt;lbRank6Count.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="label62.TabIndex" type="System.Int32, mscorlib">
+    <value>172</value>
+  </data>
+  <data name="lbRank15Count.TabIndex" type="System.Int32, mscorlib">
+    <value>215</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V28.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="&gt;&gt;label108.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;label114.Name" xml:space="preserve">
+    <value>label114</value>
+  </data>
+  <data name="lbTotalOKPecenter.TabIndex" type="System.Int32, mscorlib">
+    <value>161</value>
+  </data>
+  <data name="&gt;&gt;lbRank2Count.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="&gt;&gt;label51.Name" xml:space="preserve">
+    <value>label51</value>
+  </data>
+  <data name="ucSplitLine_H7.TabIndex" type="System.Int32, mscorlib">
+    <value>252</value>
+  </data>
+  <data name="&gt;&gt;lbRank13Precent.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="lbRightANG.TabIndex" type="System.Int32, mscorlib">
+    <value>285</value>
+  </data>
+  <data name="ucSplitLine_H15.TabIndex" type="System.Int32, mscorlib">
+    <value>260</value>
+  </data>
+  <data name="&gt;&gt;label66.ZOrder" xml:space="preserve">
+    <value>105</value>
+  </data>
+  <data name="lbRank5Count.Size" type="System.Drawing.Size, System.Drawing">
+    <value>50, 25</value>
+  </data>
+  <data name="lbTotalOKPecenter.Location" type="System.Drawing.Point, System.Drawing">
+    <value>301, 28</value>
+  </data>
+  <data name="ucSplitLine_H17.Size" type="System.Drawing.Size, System.Drawing">
+    <value>100, 1</value>
+  </data>
+  <data name="&gt;&gt;label76.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="ucSplitLine_V27.TabIndex" type="System.Int32, mscorlib">
+    <value>297</value>
+  </data>
+  <data name="lbLeftATotalCount.TabIndex" type="System.Int32, mscorlib">
+    <value>235</value>
+  </data>
+  <data name="lbRank13Count.Size" type="System.Drawing.Size, System.Drawing">
+    <value>47, 12</value>
+  </data>
+  <data name="&gt;&gt;lbRightANGPrecent.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="ucSplitLine_V17.Location" type="System.Drawing.Point, System.Drawing">
+    <value>134, 67</value>
+  </data>
+  <data name="&gt;&gt;lbRank7Count.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="lbTotalNGCount.TabIndex" type="System.Int32, mscorlib">
+    <value>153</value>
+  </data>
+  <data name="lbRank12Count.Text" xml:space="preserve">
+    <value>0000000</value>
+  </data>
+  <data name="&gt;&gt;label41.Name" xml:space="preserve">
+    <value>label41</value>
+  </data>
+  <data name="lbLeftATotalCount.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="ucSplitLine_H2.Location" type="System.Drawing.Point, System.Drawing">
+    <value>5, 182</value>
+  </data>
+  <data name="&gt;&gt;label56.Name" xml:space="preserve">
+    <value>label56</value>
+  </data>
+  <data name="lbRank16Precent.TabIndex" type="System.Int32, mscorlib">
+    <value>221</value>
+  </data>
+  <data name="&gt;&gt;label68.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="label80.Location" type="System.Drawing.Point, System.Drawing">
+    <value>288, 187</value>
+  </data>
+  <data name="&gt;&gt;label51.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;lbRightARank1Precent.Name" xml:space="preserve">
+    <value>lbRightARank1Precent</value>
+  </data>
+  <data name="lbRank15Precent.TabIndex" type="System.Int32, mscorlib">
+    <value>217</value>
+  </data>
+  <data name="&gt;&gt;label52.Name" xml:space="preserve">
+    <value>label52</value>
+  </data>
+  <data name="&gt;&gt;lbRightANGPrecent.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="lbRank9Count.Text" xml:space="preserve">
+    <value>0000000</value>
+  </data>
+  <data name="&gt;&gt;label64.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="label54.TabIndex" type="System.Int32, mscorlib">
+    <value>164</value>
+  </data>
+  <data name="label76.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="label88.Location" type="System.Drawing.Point, System.Drawing">
+    <value>288, 141</value>
+  </data>
+  <data name="lbRank7Precent.TabIndex" type="System.Int32, mscorlib">
+    <value>185</value>
+  </data>
+  <data name="&gt;&gt;lbRank8Precent.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="ucSplitLine_H7.Location" type="System.Drawing.Point, System.Drawing">
+    <value>5, 136</value>
+  </data>
+  <data name="ucSplitLine_V6.Size" type="System.Drawing.Size, System.Drawing">
+    <value>1, 43</value>
+  </data>
+  <data name="&gt;&gt;label106.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="&gt;&gt;label42.Name" xml:space="preserve">
+    <value>label42</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V25.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="label78.Size" type="System.Drawing.Size, System.Drawing">
+    <value>59, 12</value>
+  </data>
+  <data name="&gt;&gt;lbRightANG.Name" xml:space="preserve">
+    <value>lbRightANG</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V34.Name" xml:space="preserve">
+    <value>ucSplitLine_V34</value>
+  </data>
+  <data name="label102.Text" xml:space="preserve">
+    <value>占比(%)：</value>
+  </data>
+  <data name="&gt;&gt;lbRank12Precent.ZOrder" xml:space="preserve">
+    <value>78</value>
+  </data>
+  <data name="label76.Size" type="System.Drawing.Size, System.Drawing">
+    <value>47, 12</value>
+  </data>
+  <data name="label78.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;label57.Name" xml:space="preserve">
+    <value>label57</value>
+  </data>
+  <data name="label100.TabIndex" type="System.Int32, mscorlib">
+    <value>190</value>
+  </data>
+  <data name="&gt;&gt;label54.ZOrder" xml:space="preserve">
+    <value>117</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H7.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="ucSplitLine_H5.Location" type="System.Drawing.Point, System.Drawing">
+    <value>5, 228</value>
+  </data>
+  <data name="&gt;&gt;lbRightATotalCount.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="ucSplitLine_V12.Location" type="System.Drawing.Point, System.Drawing">
+    <value>5, 20</value>
+  </data>
+  <data name="&gt;&gt;lbRank14Count.ZOrder" xml:space="preserve">
+    <value>72</value>
+  </data>
+  <data name="ucSplitLine_H2.Size" type="System.Drawing.Size, System.Drawing">
+    <value>541, 1</value>
+  </data>
+  <data name="&gt;&gt;lbRank3Precent.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="ucSplitLine_V27.Location" type="System.Drawing.Point, System.Drawing">
+    <value>492, 281</value>
+  </data>
+  <data name="label88.TabIndex" type="System.Int32, mscorlib">
+    <value>202</value>
+  </data>
+  <data name="lbRank13Precent.Size" type="System.Drawing.Size, System.Drawing">
+    <value>29, 12</value>
+  </data>
+  <data name="lbRank14Precent.Size" type="System.Drawing.Size, System.Drawing">
+    <value>29, 12</value>
+  </data>
+  <data name="&gt;&gt;label135.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="label110.TabIndex" type="System.Int32, mscorlib">
+    <value>220</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V26.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="lbRank2Count.Location" type="System.Drawing.Point, System.Drawing">
+    <value>62, 91</value>
+  </data>
+  <data name="lbRank2Count.Text" xml:space="preserve">
+    <value>0000000</value>
+  </data>
+  <data name="lbTotalOKPecenter.Size" type="System.Drawing.Size, System.Drawing">
+    <value>29, 12</value>
+  </data>
+  <data name="label70.Size" type="System.Drawing.Size, System.Drawing">
+    <value>59, 12</value>
+  </data>
+  <data name="&gt;&gt;lbRank13Precent.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;label48.ZOrder" xml:space="preserve">
+    <value>125</value>
+  </data>
+  <data name="&gt;&gt;lbLeftARank1Count.ZOrder" xml:space="preserve">
+    <value>50</value>
+  </data>
+  <data name="&gt;&gt;label104.ZOrder" xml:space="preserve">
+    <value>95</value>
+  </data>
+  <data name="lbRank14Precent.Text" xml:space="preserve">
+    <value>0.00</value>
+  </data>
+  <data name="&gt;&gt;label110.ZOrder" xml:space="preserve">
+    <value>61</value>
+  </data>
+  <data name="&gt;&gt;label78.ZOrder" xml:space="preserve">
+    <value>69</value>
+  </data>
+  <data name="lbRank11Precent.Size" type="System.Drawing.Size, System.Drawing">
+    <value>29, 12</value>
+  </data>
+  <data name="lbRank3Precent.Size" type="System.Drawing.Size, System.Drawing">
+    <value>29, 12</value>
+  </data>
+  <data name="lbTotalCount.TabIndex" type="System.Int32, mscorlib">
+    <value>149</value>
+  </data>
+  <data name="lbRank3Precent.Text" xml:space="preserve">
+    <value>0.00</value>
+  </data>
+  <data name="lbRightATotalCount.TabIndex" type="System.Int32, mscorlib">
+    <value>223</value>
+  </data>
+  <data name="&gt;&gt;lbRank16Precent.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="label68.Size" type="System.Drawing.Size, System.Drawing">
+    <value>47, 12</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H13.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_H, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="lbRightANGPrecent.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;lbRank10Precent.ZOrder" xml:space="preserve">
+    <value>86</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V12.Name" xml:space="preserve">
+    <value>ucSplitLine_V12</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V3.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_V, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;label94.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="ucSplitLine_V3.Location" type="System.Drawing.Point, System.Drawing">
+    <value>134, 281</value>
+  </data>
+  <data name="&gt;&gt;lbRank11Precent.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="ucSplitLine_H5.TabIndex" type="System.Int32, mscorlib">
+    <value>250</value>
+  </data>
+  <data name="&gt;&gt;lbRank11Precent.ZOrder" xml:space="preserve">
+    <value>82</value>
+  </data>
+  <data name="ucSplitLine_H12.Size" type="System.Drawing.Size, System.Drawing">
+    <value>536, 1</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V25.Name" xml:space="preserve">
+    <value>ucSplitLine_V25</value>
+  </data>
+  <data name="&gt;&gt;lbRank10Count.Name" xml:space="preserve">
+    <value>lbRank10Count</value>
+  </data>
+  <data name="label51.Location" type="System.Drawing.Point, System.Drawing">
+    <value>230, 286</value>
+  </data>
+  <data name="label132.TabIndex" type="System.Int32, mscorlib">
+    <value>238</value>
+  </data>
+  <data name="&gt;&gt;lbRank12Count.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;lbLeftARank1Precent.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;label104.Name" xml:space="preserve">
+    <value>label104</value>
+  </data>
+  <data name="label60.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;lbRank2Precent.Name" xml:space="preserve">
+    <value>lbRank2Precent</value>
+  </data>
+  <data name="&gt;&gt;lbLeftANG.Name" xml:space="preserve">
+    <value>lbLeftANG</value>
+  </data>
+  <data name="label84.Size" type="System.Drawing.Size, System.Drawing">
+    <value>53, 12</value>
+  </data>
+  <data name="lbRank4Count.Size" type="System.Drawing.Size, System.Drawing">
+    <value>50, 25</value>
+  </data>
+  <data name="label48.Location" type="System.Drawing.Point, System.Drawing">
+    <value>139, 72</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H3.ZOrder" xml:space="preserve">
+    <value>44</value>
+  </data>
+  <data name="ucSplitLine_H13.TabIndex" type="System.Int32, mscorlib">
+    <value>258</value>
+  </data>
+  <data name="label94.Location" type="System.Drawing.Point, System.Drawing">
+    <value>420, 95</value>
+  </data>
+  <data name="ucSplitLine_V7.TabIndex" type="System.Int32, mscorlib">
+    <value>268</value>
+  </data>
+  <data name="label104.Text" xml:space="preserve">
+    <value>Rank8：</value>
+  </data>
+  <data name="&gt;&gt;label106.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;label136.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V9.ZOrder" xml:space="preserve">
+    <value>23</value>
+  </data>
+  <data name="&gt;&gt;lbRightATotalCount.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;lbRank1Count.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="lbRank10Precent.Location" type="System.Drawing.Point, System.Drawing">
+    <value>494, 95</value>
+  </data>
+  <data name="lbRank15Precent.Location" type="System.Drawing.Point, System.Drawing">
+    <value>494, 210</value>
+  </data>
+  <data name="ucSplitLine_V13.Size" type="System.Drawing.Size, System.Drawing">
+    <value>1, 185</value>
+  </data>
+  <data name="&gt;&gt;lbRank5Precent.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V6.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_V, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="label82.Location" type="System.Drawing.Point, System.Drawing">
+    <value>420, 164</value>
+  </data>
+  <data name="lbLeftATotalCount.Location" type="System.Drawing.Point, System.Drawing">
+    <value>30, 309</value>
+  </data>
+  <data name="ucSplitLine_V2.Size" type="System.Drawing.Size, System.Drawing">
+    <value>1, 43</value>
+  </data>
+  <data name="&gt;&gt;lbRank15Count.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V4.ZOrder" xml:space="preserve">
+    <value>28</value>
+  </data>
+  <data name="label76.Location" type="System.Drawing.Point, System.Drawing">
+    <value>10, 210</value>
+  </data>
+  <data name="label94.Size" type="System.Drawing.Size, System.Drawing">
+    <value>59, 12</value>
+  </data>
+  <data name="label46.Location" type="System.Drawing.Point, System.Drawing">
+    <value>10, 72</value>
+  </data>
+  <data name="ucSplitLine_V6.Location" type="System.Drawing.Point, System.Drawing">
+    <value>291, 281</value>
+  </data>
+  <data name="&gt;&gt;lbRank6Count.Name" xml:space="preserve">
+    <value>lbRank6Count</value>
+  </data>
+  <data name="label45.Size" type="System.Drawing.Size, System.Drawing">
+    <value>17, 12</value>
+  </data>
+  <data name="label74.TabIndex" type="System.Int32, mscorlib">
+    <value>184</value>
+  </data>
+  <data name="lbRank13Count.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V27.Name" xml:space="preserve">
+    <value>ucSplitLine_V27</value>
+  </data>
+  <data name="&gt;&gt;label50.ZOrder" xml:space="preserve">
+    <value>123</value>
+  </data>
+  <data name="&gt;&gt;label96.Name" xml:space="preserve">
+    <value>label96</value>
+  </data>
+  <data name="label65.Size" type="System.Drawing.Size, System.Drawing">
+    <value>17, 12</value>
+  </data>
+  <data name="label64.TabIndex" type="System.Int32, mscorlib">
+    <value>170</value>
+  </data>
+  <data name="&gt;&gt;lbTotalNGCount.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="label86.Text" xml:space="preserve">
+    <value>占比(%)：</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V2.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_V, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;lbRank8Precent.ZOrder" xml:space="preserve">
+    <value>94</value>
+  </data>
+  <data name="lbTotalNGPrecent.Text" xml:space="preserve">
+    <value>0.00</value>
+  </data>
+  <data name="&gt;&gt;lbRightATotalCount.ZOrder" xml:space="preserve">
+    <value>60</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H6.ZOrder" xml:space="preserve">
+    <value>41</value>
+  </data>
+  <data name="&gt;&gt;label58.Name" xml:space="preserve">
+    <value>label58</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V11.ZOrder" xml:space="preserve">
+    <value>20</value>
+  </data>
+  <data name="lbLeftANGPrecent.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lbRank6Precent.TabIndex" type="System.Int32, mscorlib">
+    <value>181</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V28.ZOrder" xml:space="preserve">
+    <value>1</value>
+  </data>
+  <data name="&gt;&gt;lbRightARank1Count.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="lbRank13Precent.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lbRank6Count.Text" xml:space="preserve">
+    <value>0000000</value>
+  </data>
+  <data name="label66.Size" type="System.Drawing.Size, System.Drawing">
+    <value>59, 12</value>
+  </data>
+  <data name="lbRank11Count.TabIndex" type="System.Int32, mscorlib">
+    <value>199</value>
+  </data>
+  <data name="lbRank13Precent.Location" type="System.Drawing.Point, System.Drawing">
+    <value>494, 164</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V9.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_V, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;groupBox2.Type" xml:space="preserve">
+    <value>System.Windows.Forms.GroupBox, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;lbRightATotalCount.Name" xml:space="preserve">
+    <value>lbRightATotalCount</value>
+  </data>
+  <data name="&gt;&gt;lbLeftANGPrecent.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="ucSplitLine_H10.Location" type="System.Drawing.Point, System.Drawing">
+    <value>5, 67</value>
+  </data>
+  <data name="&gt;&gt;label84.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;label84.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="&gt;&gt;lblsCount1.ZOrder" xml:space="preserve">
+    <value>11</value>
+  </data>
+  <data name="lblsCount1.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="ucSplitLine_V4.TabIndex" type="System.Int32, mscorlib">
+    <value>265</value>
+  </data>
+  <data name="label112.TabIndex" type="System.Int32, mscorlib">
+    <value>218</value>
+  </data>
+  <data name="&gt;&gt;lbRank14Precent.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="label45.Text" xml:space="preserve">
+    <value>NG</value>
+  </data>
+  <data name="label130.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="label45.Location" type="System.Drawing.Point, System.Drawing">
+    <value>198, 286</value>
+  </data>
+  <data name="ucSplitLine_V7.Size" type="System.Drawing.Size, System.Drawing">
+    <value>1, 66</value>
+  </data>
+  <data name="lbRank5Precent.Location" type="System.Drawing.Point, System.Drawing">
+    <value>214, 164</value>
+  </data>
+  <data name="lbRank7Precent.Text" xml:space="preserve">
+    <value>0.00</value>
+  </data>
+  <data name="&gt;&gt;lbTotalNGPrecent.ZOrder" xml:space="preserve">
+    <value>124</value>
+  </data>
+  <data name="&gt;&gt;lbRank7Count.Name" xml:space="preserve">
+    <value>lbRank7Count</value>
+  </data>
+  <data name="label120.Size" type="System.Drawing.Size, System.Drawing">
+    <value>47, 12</value>
+  </data>
+  <data name="lbRank15Count.Size" type="System.Drawing.Size, System.Drawing">
+    <value>47, 12</value>
+  </data>
+  <data name="&gt;&gt;lbTotalOKPecenter.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H11.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_H, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H9.ZOrder" xml:space="preserve">
+    <value>38</value>
+  </data>
+  <data name="lbRightARank1Count.Text" xml:space="preserve">
+    <value>000000</value>
+  </data>
+  <data name="lbRank10Precent.TabIndex" type="System.Int32, mscorlib">
+    <value>197</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V5.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_V, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="lbRank13Count.Location" type="System.Drawing.Point, System.Drawing">
+    <value>349, 164</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V1.Name" xml:space="preserve">
+    <value>ucSplitLine_V1</value>
+  </data>
+  <data name="&gt;&gt;label48.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="&gt;&gt;lbRank5Count.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="label62.Text" xml:space="preserve">
+    <value>占比(%)：</value>
+  </data>
+  <data name="label94.TabIndex" type="System.Int32, mscorlib">
+    <value>196</value>
+  </data>
+  <data name="label42.Location" type="System.Drawing.Point, System.Drawing">
+    <value>137, 27</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V13.ZOrder" xml:space="preserve">
+    <value>18</value>
+  </data>
+  <data name="&gt;&gt;lbRightARank1Count.ZOrder" xml:space="preserve">
+    <value>57</value>
+  </data>
+  <data name="&gt;&gt;label96.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="label72.Size" type="System.Drawing.Size, System.Drawing">
+    <value>47, 12</value>
+  </data>
+  <data name="label66.TabIndex" type="System.Int32, mscorlib">
+    <value>176</value>
+  </data>
+  <data name="lbLeftARank1Precent.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleCenter</value>
+  </data>
+  <data name="ucSplitLine_H15.Location" type="System.Drawing.Point, System.Drawing">
+    <value>9, 325</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H5.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_H, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;label57.ZOrder" xml:space="preserve">
+    <value>3</value>
+  </data>
+  <data name="&gt;&gt;lbLeftARank1Count.Name" xml:space="preserve">
+    <value>lbLeftARank1Count</value>
+  </data>
+  <data name="&gt;&gt;lbRank6Precent.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="label96.Location" type="System.Drawing.Point, System.Drawing">
+    <value>288, 95</value>
+  </data>
+  <data name="label106.Size" type="System.Drawing.Size, System.Drawing">
+    <value>59, 12</value>
+  </data>
+  <data name="ucSplitLine_V5.Location" type="System.Drawing.Point, System.Drawing">
+    <value>21, 281</value>
+  </data>
+  <data name="lbRank8Count.Text" xml:space="preserve">
+    <value>0000000</value>
+  </data>
+  <data name="lbRank10Count.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="label68.Text" xml:space="preserve">
+    <value>Rank5：</value>
+  </data>
+  <data name="&gt;&gt;label45.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;label74.ZOrder" xml:space="preserve">
+    <value>97</value>
+  </data>
+  <data name="&gt;&gt;lbRank4Precent.ZOrder" xml:space="preserve">
+    <value>110</value>
+  </data>
+  <data name="lbRank4Precent.Size" type="System.Drawing.Size, System.Drawing">
+    <value>29, 12</value>
+  </data>
+  <data name="label54.Size" type="System.Drawing.Size, System.Drawing">
+    <value>59, 12</value>
+  </data>
+  <data name="lbRank10Count.TabIndex" type="System.Int32, mscorlib">
+    <value>195</value>
+  </data>
+  <data name="label64.Size" type="System.Drawing.Size, System.Drawing">
+    <value>47, 12</value>
+  </data>
+  <data name="label90.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;lbTotalOKPecenter.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="label116.Location" type="System.Drawing.Point, System.Drawing">
+    <value>356, 266</value>
+  </data>
+  <data name="label57.Location" type="System.Drawing.Point, System.Drawing">
+    <value>492, 286</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V3.Name" xml:space="preserve">
+    <value>ucSplitLine_V3</value>
+  </data>
+  <data name="&gt;&gt;label96.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="lbTotalOKCount.Size" type="System.Drawing.Size, System.Drawing">
+    <value>47, 12</value>
+  </data>
+  <data name="label50.Size" type="System.Drawing.Size, System.Drawing">
+    <value>59, 12</value>
+  </data>
+  <data name="&gt;&gt;label135.Name" xml:space="preserve">
+    <value>label135</value>
+  </data>
+  <data name="lbRank1Precent.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="ucSplitLine_V2.TabIndex" type="System.Int32, mscorlib">
+    <value>263</value>
+  </data>
+  <data name="&gt;&gt;lbRank16Precent.ZOrder" xml:space="preserve">
+    <value>62</value>
+  </data>
+  <data name="label102.TabIndex" type="System.Int32, mscorlib">
+    <value>188</value>
+  </data>
+  <data name="&gt;&gt;label56.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;lbRank3Count.Name" xml:space="preserve">
+    <value>lbRank3Count</value>
+  </data>
+  <data name="&gt;&gt;label104.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="&gt;&gt;lbRank3Count.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="&gt;&gt;lbRank16Count.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="label58.TabIndex" type="System.Int32, mscorlib">
+    <value>168</value>
+  </data>
+  <data name="label136.TabIndex" type="System.Int32, mscorlib">
+    <value>234</value>
+  </data>
+  <data name="&gt;&gt;lbLeftARank1Count.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;lbRank6Precent.Name" xml:space="preserve">
+    <value>lbRank6Precent</value>
+  </data>
+  <data name="label44.Text" xml:space="preserve">
+    <value>NG数：</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H10.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_H, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V15.ZOrder" xml:space="preserve">
+    <value>16</value>
+  </data>
+  <data name="label114.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lbRank4Count.TabIndex" type="System.Int32, mscorlib">
+    <value>171</value>
+  </data>
+  <data name="&gt;&gt;lbRightARank1Precent.ZOrder" xml:space="preserve">
+    <value>55</value>
+  </data>
+  <data name="&gt;&gt;label130.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="&gt;&gt;label82.ZOrder" xml:space="preserve">
+    <value>73</value>
+  </data>
+  <data name="lbTotalNGCount.Location" type="System.Drawing.Point, System.Drawing">
+    <value>183, 52</value>
+  </data>
+  <data name="&gt;&gt;lbRank14Count.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="lbRank3Precent.TabIndex" type="System.Int32, mscorlib">
+    <value>169</value>
+  </data>
+  <data name="ucSplitLine_V10.Location" type="System.Drawing.Point, System.Drawing">
+    <value>545, 21</value>
+  </data>
+  <data name="&gt;&gt;lbRightARank1Precent.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;label80.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V18.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="lbRank4Precent.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V8.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_V, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H7.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_H, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="ucSplitLine_V27.Size" type="System.Drawing.Size, System.Drawing">
+    <value>1, 43</value>
+  </data>
+  <data name="label54.Text" xml:space="preserve">
+    <value>占比(%)：</value>
+  </data>
+  <data name="&gt;&gt;label64.ZOrder" xml:space="preserve">
+    <value>111</value>
+  </data>
+  <data name="ucSplitLine_V3.Size" type="System.Drawing.Size, System.Drawing">
+    <value>1, 43</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V16.ZOrder" xml:space="preserve">
+    <value>13</value>
+  </data>
+  <data name="lbRank4Count.Location" type="System.Drawing.Point, System.Drawing">
+    <value>62, 137</value>
+  </data>
+  <data name="&gt;&gt;label46.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="lbRank11Count.Location" type="System.Drawing.Point, System.Drawing">
+    <value>349, 118</value>
+  </data>
+  <data name="lbRank3Count.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleCenter</value>
+  </data>
+  <data name="lbRank2Count.TabIndex" type="System.Int32, mscorlib">
+    <value>163</value>
+  </data>
+  <data name="lbRank10Count.Size" type="System.Drawing.Size, System.Drawing">
+    <value>47, 12</value>
+  </data>
+  <data name="lbRank12Count.Location" type="System.Drawing.Point, System.Drawing">
+    <value>349, 141</value>
+  </data>
+  <data name="lbRank14Precent.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="label130.Text" xml:space="preserve">
+    <value>占比(%)</value>
+  </data>
+  <data name="&gt;&gt;label52.ZOrder" xml:space="preserve">
+    <value>121</value>
+  </data>
+  <data name="&gt;&gt;label114.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="label96.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;lbRightANG.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;lbRank9Precent.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="lbRank15Count.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lbRank7Precent.Location" type="System.Drawing.Point, System.Drawing">
+    <value>214, 210</value>
+  </data>
+  <data name="&gt;&gt;lbRank5Count.ZOrder" xml:space="preserve">
+    <value>108</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V17.ZOrder" xml:space="preserve">
+    <value>15</value>
+  </data>
+  <data name="label118.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lbRank13Count.TabIndex" type="System.Int32, mscorlib">
+    <value>207</value>
+  </data>
+  <data name="lbLeftARank1Count.TabIndex" type="System.Int32, mscorlib">
+    <value>239</value>
+  </data>
+  <data name="label70.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="label44.Size" type="System.Drawing.Size, System.Drawing">
+    <value>41, 12</value>
+  </data>
+  <data name="lbLeftARank1Precent.Size" type="System.Drawing.Size, System.Drawing">
+    <value>41, 12</value>
+  </data>
+  <data name="lbRank3Precent.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;lbRank10Count.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;label50.Name" xml:space="preserve">
+    <value>label50</value>
+  </data>
+  <data name="&gt;&gt;label68.ZOrder" xml:space="preserve">
+    <value>107</value>
+  </data>
+  <data name="lbRank9Count.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lbLeftANGPrecent.TabIndex" type="System.Int32, mscorlib">
+    <value>295</value>
+  </data>
+  <data name="groupBox2.Size" type="System.Drawing.Size, System.Drawing">
+    <value>551, 336</value>
+  </data>
+  <data name="label52.Size" type="System.Drawing.Size, System.Drawing">
+    <value>59, 12</value>
+  </data>
+  <data name="label135.Size" type="System.Drawing.Size, System.Drawing">
+    <value>77, 12</value>
+  </data>
+  <data name="lbRank6Precent.Size" type="System.Drawing.Size, System.Drawing">
+    <value>29, 12</value>
+  </data>
+  <data name="label135.Text" xml:space="preserve">
+    <value>高温平台监控</value>
+  </data>
+  <data name="&gt;&gt;lbRank4Count.Name" xml:space="preserve">
+    <value>lbRank4Count</value>
+  </data>
+  <data name="&gt;&gt;label62.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="&gt;&gt;label41.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;label70.ZOrder" xml:space="preserve">
+    <value>101</value>
+  </data>
+  <data name="&gt;&gt;label54.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="ucSplitLine_H14.Size" type="System.Drawing.Size, System.Drawing">
+    <value>536, 1</value>
+  </data>
+  <data name="label44.Location" type="System.Drawing.Point, System.Drawing">
+    <value>137, 52</value>
+  </data>
+  <data name="&gt;&gt;label130.ZOrder" xml:space="preserve">
+    <value>47</value>
+  </data>
+  <data name="label86.Size" type="System.Drawing.Size, System.Drawing">
+    <value>59, 12</value>
+  </data>
+  <data name="lblsCount1.TabIndex" type="System.Int32, mscorlib">
+    <value>281</value>
+  </data>
+  <data name="&gt;&gt;lbLeftATotalCount.ZOrder" xml:space="preserve">
+    <value>53</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V28.Name" xml:space="preserve">
+    <value>ucSplitLine_V28</value>
+  </data>
+  <data name="&gt;&gt;lbRightANGPrecent.Name" xml:space="preserve">
+    <value>lbRightANGPrecent</value>
+  </data>
+  <data name="&gt;&gt;label116.Name" xml:space="preserve">
+    <value>label116</value>
+  </data>
+  <data name="&gt;&gt;label80.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="&gt;&gt;lbTotalCount.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="&gt;&gt;label92.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="label88.Text" xml:space="preserve">
+    <value>Rank12：</value>
+  </data>
+  <data name="lbRank9Count.TabIndex" type="System.Int32, mscorlib">
+    <value>191</value>
+  </data>
+  <data name="&gt;&gt;label51.ZOrder" xml:space="preserve">
+    <value>136</value>
+  </data>
+  <data name="&gt;&gt;lbRank2Precent.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="lbTotalCount.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleCenter</value>
+  </data>
+  <data name="label92.Text" xml:space="preserve">
+    <value>Rank11：</value>
+  </data>
+  <data name="label54.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="ucSplitLine_H4.Location" type="System.Drawing.Point, System.Drawing">
+    <value>5, 205</value>
+  </data>
+  <data name="label50.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;lbRank7Count.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V5.Name" xml:space="preserve">
+    <value>ucSplitLine_V5</value>
+  </data>
+  <data name="ucSplitLine_H8.TabIndex" type="System.Int32, mscorlib">
+    <value>253</value>
+  </data>
+  <data name="&gt;&gt;lbRank6Precent.ZOrder" xml:space="preserve">
+    <value>102</value>
+  </data>
+  <data name="&gt;&gt;lbRank6Count.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;lbRank15Precent.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;lbRank12Count.Name" xml:space="preserve">
+    <value>lbRank12Count</value>
+  </data>
+  <data name="label108.TabIndex" type="System.Int32, mscorlib">
+    <value>214</value>
+  </data>
+  <data name="label76.Text" xml:space="preserve">
+    <value>Rank7：</value>
+  </data>
+  <data name="&gt;&gt;lbRank12Precent.Name" xml:space="preserve">
+    <value>lbRank12Precent</value>
+  </data>
+  <data name="lbRightARank1Count.Location" type="System.Drawing.Point, System.Drawing">
+    <value>351, 309</value>
+  </data>
+  <data name="label98.Text" xml:space="preserve">
+    <value>占比(%)：</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V10.ZOrder" xml:space="preserve">
+    <value>21</value>
+  </data>
+  <data name="&gt;&gt;label92.Name" xml:space="preserve">
+    <value>label92</value>
+  </data>
+  <data name="ucSplitLine_V17.TabIndex" type="System.Int32, mscorlib">
+    <value>278</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V8.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H1.Name" xml:space="preserve">
+    <value>ucSplitLine_H1</value>
+  </data>
+  <data name="label130.TabIndex" type="System.Int32, mscorlib">
+    <value>240</value>
+  </data>
+  <data name="label120.TabIndex" type="System.Int32, mscorlib">
+    <value>228</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H2.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V6.ZOrder" xml:space="preserve">
+    <value>26</value>
+  </data>
+  <data name="&gt;&gt;label110.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="&gt;&gt;lbTotalNGCount.ZOrder" xml:space="preserve">
+    <value>130</value>
+  </data>
+  <data name="label114.TabIndex" type="System.Int32, mscorlib">
+    <value>222</value>
+  </data>
+  <data name="label96.Text" xml:space="preserve">
+    <value>Rank10：</value>
+  </data>
+  <data name="lbRank5Precent.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lbRank7Count.Text" xml:space="preserve">
+    <value>0000000</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V26.Name" xml:space="preserve">
+    <value>ucSplitLine_V26</value>
+  </data>
+  <data name="lbTotalNGCount.Size" type="System.Drawing.Size, System.Drawing">
+    <value>47, 12</value>
+  </data>
+  <data name="&gt;&gt;lbRank4Precent.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="label70.Text" xml:space="preserve">
+    <value>占比(%)：</value>
+  </data>
+  <data name="&gt;&gt;label98.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V9.Name" xml:space="preserve">
+    <value>ucSplitLine_V9</value>
+  </data>
+  <data name="label65.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lbLsCount.TabIndex" type="System.Int32, mscorlib">
+    <value>282</value>
+  </data>
+  <data name="label106.TabIndex" type="System.Int32, mscorlib">
+    <value>216</value>
+  </data>
+  <data name="ucSplitLine_H14.Location" type="System.Drawing.Point, System.Drawing">
+    <value>9, 303</value>
+  </data>
+  <data name="&gt;&gt;label94.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="label60.Size" type="System.Drawing.Size, System.Drawing">
+    <value>47, 12</value>
+  </data>
+  <data name="ucSplitLine_H6.Size" type="System.Drawing.Size, System.Drawing">
+    <value>541, 1</value>
+  </data>
+  <data name="&gt;&gt;lbRank1Count.ZOrder" xml:space="preserve">
+    <value>128</value>
+  </data>
+  <data name="&gt;&gt;lbRank10Precent.Name" xml:space="preserve">
+    <value>lbRank10Precent</value>
+  </data>
+  <data name="groupBox2.Location" type="System.Drawing.Point, System.Drawing">
+    <value>0, 0</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H5.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="&gt;&gt;lbRank3Count.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="lbRank12Count.Size" type="System.Drawing.Size, System.Drawing">
+    <value>47, 12</value>
+  </data>
+  <data name="label100.Size" type="System.Drawing.Size, System.Drawing">
+    <value>47, 12</value>
+  </data>
+  <data name="lbRank4Count.Text" xml:space="preserve">
+    <value>0000000</value>
+  </data>
+  <data name="label118.Location" type="System.Drawing.Point, System.Drawing">
+    <value>86, 286</value>
+  </data>
+  <data name="&gt;&gt;lbRank6Precent.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V11.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="lbRank5Count.TabIndex" type="System.Int32, mscorlib">
+    <value>175</value>
+  </data>
+  <data name="label102.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="ucSplitLine_V25.TabIndex" type="System.Int32, mscorlib">
+    <value>283</value>
+  </data>
+  <data name="lbRank11Precent.TabIndex" type="System.Int32, mscorlib">
+    <value>201</value>
+  </data>
+  <data name="label62.Location" type="System.Drawing.Point, System.Drawing">
+    <value>139, 141</value>
+  </data>
+  <data name="lbTotalNGCount.Text" xml:space="preserve">
+    <value>0000000</value>
+  </data>
+  <data name="&gt;&gt;label70.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="ucSplitLine_V25.Size" type="System.Drawing.Size, System.Drawing">
+    <value>1, 43</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V14.ZOrder" xml:space="preserve">
+    <value>17</value>
+  </data>
+  <data name="&gt;&gt;label54.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;label120.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="&gt;&gt;lbRank5Precent.ZOrder" xml:space="preserve">
+    <value>106</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V34.ZOrder" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="lbLeftARank1Count.Text" xml:space="preserve">
+    <value>000000</value>
+  </data>
+  <data name="&gt;&gt;lbLeftARank1Precent.ZOrder" xml:space="preserve">
+    <value>48</value>
+  </data>
+  <data name="&gt;&gt;label58.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="label92.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;lbRank2Count.ZOrder" xml:space="preserve">
+    <value>120</value>
+  </data>
+  <data name="ucSplitLine_H15.Size" type="System.Drawing.Size, System.Drawing">
+    <value>536, 1</value>
+  </data>
+  <data name="&gt;&gt;lbRank2Count.Name" xml:space="preserve">
+    <value>lbRank2Count</value>
+  </data>
+  <data name="lbTotalOKCount.Text" xml:space="preserve">
+    <value>0000000</value>
+  </data>
+  <data name="label104.TabIndex" type="System.Int32, mscorlib">
+    <value>186</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V27.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="lbRank11Precent.Text" xml:space="preserve">
+    <value>0.00</value>
+  </data>
+  <data name="lbRank16Precent.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;label42.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;lbRank2Precent.ZOrder" xml:space="preserve">
+    <value>118</value>
+  </data>
+  <data name="&gt;&gt;lbLeftATotalCount.Name" xml:space="preserve">
+    <value>lbLeftATotalCount</value>
+  </data>
+  <data name="label62.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lbRightATotalCount.Location" type="System.Drawing.Point, System.Drawing">
+    <value>292, 309</value>
+  </data>
+  <data name="lbTotalOKPecenter.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H15.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_H, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="ucSplitLine_H11.Location" type="System.Drawing.Point, System.Drawing">
+    <value>5, 44</value>
+  </data>
+  <data name="&gt;&gt;label118.Name" xml:space="preserve">
+    <value>label118</value>
+  </data>
+  <data name="&gt;&gt;label46.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="&gt;&gt;label45.ZOrder" xml:space="preserve">
+    <value>9</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H9.Name" xml:space="preserve">
+    <value>ucSplitLine_H9</value>
+  </data>
+  <data name="lbRank4Count.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleCenter</value>
+  </data>
+  <data name="label51.TabIndex" type="System.Int32, mscorlib">
+    <value>287</value>
+  </data>
+  <data name="&gt;&gt;label74.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="&gt;&gt;label76.Name" xml:space="preserve">
+    <value>label76</value>
+  </data>
+  <data name="lbRightANG.Size" type="System.Drawing.Size, System.Drawing">
+    <value>41, 12</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H14.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_H, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="label110.Size" type="System.Drawing.Size, System.Drawing">
+    <value>59, 12</value>
+  </data>
+  <data name="ucSplitLine_V28.TabIndex" type="System.Int32, mscorlib">
+    <value>298</value>
+  </data>
+  <data name="lbRank5Precent.TabIndex" type="System.Int32, mscorlib">
+    <value>177</value>
+  </data>
+  <data name="label56.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="ucSplitLine_V8.TabIndex" type="System.Int32, mscorlib">
+    <value>269</value>
+  </data>
+  <data name="&gt;&gt;lbLeftARank1Precent.Name" xml:space="preserve">
+    <value>lbLeftARank1Precent</value>
+  </data>
+  <data name="label80.TabIndex" type="System.Int32, mscorlib">
+    <value>210</value>
+  </data>
+  <data name="&gt;&gt;lbRank15Precent.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="lbTotalOKCount.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lbRank6Count.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleCenter</value>
+  </data>
+  <data name="&gt;&gt;lbRank9Count.Name" xml:space="preserve">
+    <value>lbRank9Count</value>
+  </data>
+  <data name="label84.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;label88.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;label72.ZOrder" xml:space="preserve">
+    <value>103</value>
+  </data>
+  <data name="ucSplitLine_V34.Size" type="System.Drawing.Size, System.Drawing">
+    <value>1, 185</value>
+  </data>
+  <data name="lbRightANG.Text" xml:space="preserve">
+    <value>000000</value>
+  </data>
+  <data name="&gt;&gt;lbTotalNGPrecent.Name" xml:space="preserve">
+    <value>lbTotalNGPrecent</value>
+  </data>
+  <data name="&gt;&gt;lbLeftATotalCount.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="label108.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lbRank3Count.Location" type="System.Drawing.Point, System.Drawing">
+    <value>62, 114</value>
+  </data>
+  <data name="&gt;&gt;label136.Name" xml:space="preserve">
+    <value>label136</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H17.ZOrder" xml:space="preserve">
+    <value>22</value>
+  </data>
+  <data name="label64.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;lbRank3Precent.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="lbRightATotalCount.Size" type="System.Drawing.Size, System.Drawing">
+    <value>47, 12</value>
+  </data>
+  <data name="ucSplitLine_H9.Location" type="System.Drawing.Point, System.Drawing">
+    <value>5, 90</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V2.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="&gt;&gt;label100.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="ucSplitLine_V10.TabIndex" type="System.Int32, mscorlib">
+    <value>272</value>
+  </data>
+  <data name="label82.Size" type="System.Drawing.Size, System.Drawing">
+    <value>59, 12</value>
+  </data>
+  <data name="lbRank16Precent.Size" type="System.Drawing.Size, System.Drawing">
+    <value>29, 12</value>
+  </data>
+  <data name="lbRightARank1Precent.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleCenter</value>
+  </data>
+  <data name="&gt;&gt;lbRank2Precent.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="label45.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;label48.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="ucSplitLine_V16.Size" type="System.Drawing.Size, System.Drawing">
+    <value>1, 185</value>
+  </data>
+  <data name="&gt;&gt;label74.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V18.ZOrder" xml:space="preserve">
+    <value>14</value>
+  </data>
+  <data name="ucSplitLine_V26.Size" type="System.Drawing.Size, System.Drawing">
+    <value>1, 43</value>
+  </data>
+  <data name="label106.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lbRank7Count.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleCenter</value>
+  </data>
+  <data name="lbRank2Precent.Size" type="System.Drawing.Size, System.Drawing">
+    <value>29, 12</value>
+  </data>
+  <data name="lbRank13Precent.Text" xml:space="preserve">
+    <value>0.00</value>
+  </data>
+  <data name="lbRightANG.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lbLeftANGPrecent.Size" type="System.Drawing.Size, System.Drawing">
+    <value>41, 12</value>
+  </data>
+  <data name="ucSplitLine_V14.TabIndex" type="System.Int32, mscorlib">
+    <value>276</value>
+  </data>
+  <data name="lbRank6Precent.Text" xml:space="preserve">
+    <value>0.00</value>
+  </data>
+  <data name="lbRank16Precent.Text" xml:space="preserve">
+    <value>0.00</value>
+  </data>
+  <data name="lbRightARank1Count.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lbRank5Count.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleCenter</value>
+  </data>
+  <data name="&gt;&gt;label118.ZOrder" xml:space="preserve">
+    <value>56</value>
+  </data>
+  <data name="ucSplitLine_V5.TabIndex" type="System.Int32, mscorlib">
+    <value>266</value>
+  </data>
+  <data name="$this.Text" xml:space="preserve">
+    <value>FrmProduct</value>
+  </data>
+  <data name="&gt;&gt;lbRank16Count.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="label100.Text" xml:space="preserve">
+    <value>Rank9：</value>
+  </data>
+  <data name="lbRank8Count.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleCenter</value>
+  </data>
+  <data name="lbRank1Precent.Location" type="System.Drawing.Point, System.Drawing">
+    <value>214, 72</value>
+  </data>
+  <data name="lbRank6Count.TabIndex" type="System.Int32, mscorlib">
+    <value>179</value>
+  </data>
+  <data name="lbRank1Count.Text" xml:space="preserve">
+    <value>0000000</value>
+  </data>
+  <data name="&gt;&gt;label108.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="lbRank1Count.Location" type="System.Drawing.Point, System.Drawing">
+    <value>62, 68</value>
+  </data>
+  <data name="&gt;&gt;label50.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;label112.ZOrder" xml:space="preserve">
+    <value>63</value>
+  </data>
+  <data name="&gt;&gt;lbRank9Precent.ZOrder" xml:space="preserve">
+    <value>90</value>
+  </data>
+  <data name="ucSplitLine_V17.Size" type="System.Drawing.Size, System.Drawing">
+    <value>1, 185</value>
+  </data>
+  <data name="&gt;&gt;label44.Name" xml:space="preserve">
+    <value>label44</value>
+  </data>
+  <data name="label108.Text" xml:space="preserve">
+    <value>Rank15：</value>
+  </data>
+  <data name="ucSplitLine_H9.Size" type="System.Drawing.Size, System.Drawing">
+    <value>541, 1</value>
+  </data>
+  <data name="label82.TabIndex" type="System.Int32, mscorlib">
+    <value>208</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V6.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="&gt;&gt;lbRank1Precent.ZOrder" xml:space="preserve">
+    <value>126</value>
+  </data>
+  <data name="&gt;&gt;lbRank9Precent.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;lbRank4Precent.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="lbRightANGPrecent.TabIndex" type="System.Int32, mscorlib">
+    <value>288</value>
+  </data>
+  <data name="ucSplitLine_V28.Size" type="System.Drawing.Size, System.Drawing">
+    <value>1, 43</value>
+  </data>
+  <data name="ucSplitLine_H12.TabIndex" type="System.Int32, mscorlib">
+    <value>257</value>
+  </data>
+  <data name="label110.Location" type="System.Drawing.Point, System.Drawing">
+    <value>420, 233</value>
+  </data>
+  <data name="ucSplitLine_V10.Size" type="System.Drawing.Size, System.Drawing">
+    <value>1, 230</value>
+  </data>
+  <data name="lblsCount1.Size" type="System.Drawing.Size, System.Drawing">
+    <value>29, 12</value>
+  </data>
+  <data name="&gt;&gt;lbLsCount.ZOrder" xml:space="preserve">
+    <value>12</value>
+  </data>
+  <data name="lbRank9Precent.Location" type="System.Drawing.Point, System.Drawing">
+    <value>494, 72</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H12.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="lbRank10Count.Location" type="System.Drawing.Point, System.Drawing">
+    <value>349, 95</value>
+  </data>
+  <data name="label52.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V11.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_V, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;lbRank14Precent.Name" xml:space="preserve">
+    <value>lbRank14Precent</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V4.Parent" xml:space="preserve">
+    <value>groupBox2</value>
+  </data>
+  <data name="&gt;&gt;label72.Name" xml:space="preserve">
+    <value>label72</value>
+  </data>
+  <data name="ucSplitLine_H11.TabIndex" type="System.Int32, mscorlib">
+    <value>256</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H3.Name" xml:space="preserve">
+    <value>ucSplitLine_H3</value>
+  </data>
+  <data name="lbTotalCount.Text" xml:space="preserve">
+    <value>0000000</value>
+  </data>
+  <data name="lbRank11Count.Text" xml:space="preserve">
+    <value>0000000</value>
+  </data>
+  <data name="label100.Location" type="System.Drawing.Point, System.Drawing">
+    <value>294, 72</value>
+  </data>
+  <data name="lbRightARank1Precent.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lbRank6Precent.Location" type="System.Drawing.Point, System.Drawing">
+    <value>214, 187</value>
+  </data>
+  <data name="&gt;&gt;label86.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;lbTotalOKCount.Name" xml:space="preserve">
+    <value>lbTotalOKCount</value>
+  </data>
+  <data name="label74.Size" type="System.Drawing.Size, System.Drawing">
+    <value>59, 12</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H2.Name" xml:space="preserve">
+    <value>ucSplitLine_H2</value>
+  </data>
+  <data name="&gt;&gt;lbRank12Count.ZOrder" xml:space="preserve">
+    <value>80</value>
+  </data>
+  <metadata name="$this.Localizable" type="System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089">
+    <value>True</value>
+  </metadata>
+  <metadata name="$this.Language" type="System.Globalization.CultureInfo, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089">
+    <value>en</value>
+  </metadata>
+</root>

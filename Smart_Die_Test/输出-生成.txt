@@ -1,0 +1,56 @@
+﻿1>------ 已启动全部重新生成: 项目: Stelight_Die_Test, 配置: Debug Any CPU ------
+1>  无法解决“NationalInstruments.Common, Version=17.5.40.49153, Culture=neutral, PublicKeyToken=dc6ad606294fc298”与“NationalInstruments.Common, Version=13.0.40.168, Culture=neutral, PublicKeyToken=dc6ad606294fc298”之间的冲突。正在随意选择“NationalInstruments.Common, Version=17.5.40.49153, Culture=neutral, PublicKeyToken=dc6ad606294fc298”。
+1>  请考虑使用 app.config 将程序集“NationalInstruments.Common, Culture=neutral, PublicKeyToken=dc6ad606294fc298”从版本“17.5.40.49153”[]重新映射到版本“19.0.40.49152”[C:\Program Files (x86)\National Instruments\Measurement Studio\DotNET\v4.0\AnyCPU\NationalInstruments.Common 19.0.40\NationalInstruments.Common.dll]，以解决冲突并消除警告。
+1>C:\Program Files (x86)\Microsoft Visual Studio\2017\Enterprise\MSBuild\15.0\Bin\Microsoft.Common.CurrentVersion.targets(2110,5): warning MSB3276: 发现同一依赖程序集的不同版本间存在冲突。请将项目文件中的“AutoGenerateBindingRedirects”属性设置为 true。有关详细信息，请参阅 http://go.microsoft.com/fwlink/?LinkId=294190。
+1>C:\Program Files (x86)\Microsoft Visual Studio\2017\Enterprise\MSBuild\15.0\Bin\Microsoft.Common.CurrentVersion.targets(2110,5): warning MSB3270: 所生成项目的处理器架构“MSIL”与引用“CommGPIBDll”的处理器架构“x86”不匹配。这种不匹配可能会导致运行时失败。请考虑通过配置管理器更改您的项目的目标处理器架构，以使您的项目与引用间的处理器架构保持一致，或者为引用关联一个与您的项目的目标处理器架构相符的处理器架构。
+1>C:\Program Files (x86)\Microsoft Visual Studio\2017\Enterprise\MSBuild\15.0\Bin\Microsoft.Common.CurrentVersion.targets(2110,5): warning MSB3270: 所生成项目的处理器架构“MSIL”与引用“IoRS485, Version=1.0.1.5, Culture=neutral, processorArchitecture=x86”的处理器架构“x86”不匹配。这种不匹配可能会导致运行时失败。请考虑通过配置管理器更改您的项目的目标处理器架构，以使您的项目与引用间的处理器架构保持一致，或者为引用关联一个与您的项目的目标处理器架构相符的处理器架构。
+1>C:\Program Files (x86)\Microsoft Visual Studio\2017\Enterprise\MSBuild\15.0\Bin\Microsoft.Common.CurrentVersion.targets(2110,5): warning MSB3270: 所生成项目的处理器架构“MSIL”与引用“STD_IFrameWork, Version=2020.4.2.2, Culture=neutral, processorArchitecture=x86”的处理器架构“x86”不匹配。这种不匹配可能会导致运行时失败。请考虑通过配置管理器更改您的项目的目标处理器架构，以使您的项目与引用间的处理器架构保持一致，或者为引用关联一个与您的项目的目标处理器架构相符的处理器架构。
+1>D:\【Project】\【联讯】\【ChipTest】\HUWEI_COC_Test20210118\Stelight_Die_Test\SocketSevre.cs(43,30,43,33): warning CS0168: 声明了变量“exp”，但从未使用过
+1>D:\【Project】\【联讯】\【ChipTest】\HUWEI_COC_Test20210118\Stelight_Die_Test\AQ6370B_Socket.cs(187,33,187,36): warning CS0168: 声明了变量“exp”，但从未使用过
+1>D:\【Project】\【联讯】\【ChipTest】\HUWEI_COC_Test20210118\Stelight_Die_Test\AQ6370B_Socket.cs(312,13,312,19): warning CS0162: 检测到无法访问的代码
+1>D:\【Project】\【联讯】\【ChipTest】\HUWEI_COC_Test20210118\Stelight_Die_Test\Engineering.cs(81,13,81,19): warning CS0162: 检测到无法访问的代码
+1>D:\【Project】\【联讯】\【ChipTest】\HUWEI_COC_Test20210118\Stelight_Die_Test\AQ6370B_Socket.cs(337,13,337,19): warning CS0162: 检测到无法访问的代码
+1>D:\【Project】\【联讯】\【ChipTest】\HUWEI_COC_Test20210118\Stelight_Die_Test\SocketClient.cs(68,30,68,33): warning CS0168: 声明了变量“exp”，但从未使用过
+1>D:\【Project】\【联讯】\【ChipTest】\HUWEI_COC_Test20210118\Stelight_Die_Test\AQ6370B_Socket.cs(446,24,446,31): warning CS0219: 变量“command”已被赋值，但从未使用过它的值
+1>D:\【Project】\【联讯】\【ChipTest】\HUWEI_COC_Test20210118\Stelight_Die_Test\AQ6370B_Socket.cs(469,24,469,31): warning CS0219: 变量“command”已被赋值，但从未使用过它的值
+1>D:\【Project】\【联讯】\【ChipTest】\HUWEI_COC_Test20210118\Stelight_Die_Test\Algorithm.cs(170,20,170,28): warning CS0219: 变量“PowerPre”已被赋值，但从未使用过它的值
+1>D:\【Project】\【联讯】\【ChipTest】\HUWEI_COC_Test20210118\Stelight_Die_Test\ManualForm\FrmIO.cs(49,30,49,32): warning CS0168: 声明了变量“ex”，但从未使用过
+1>D:\【Project】\【联讯】\【ChipTest】\HUWEI_COC_Test20210118\Stelight_Die_Test\ManualForm\FrmIO.cs(94,22,94,28): warning CS0219: 变量“Status”已被赋值，但从未使用过它的值
+1>D:\【Project】\【联讯】\【ChipTest】\HUWEI_COC_Test20210118\Stelight_Die_Test\Algorithm.cs(237,20,237,28): warning CS0219: 变量“PowerPre”已被赋值，但从未使用过它的值
+1>D:\【Project】\【联讯】\【ChipTest】\HUWEI_COC_Test20210118\Stelight_Die_Test\TCM1031.cs(33,34,33,35): warning CS0168: 声明了变量“e”，但从未使用过
+1>D:\【Project】\【联讯】\【ChipTest】\HUWEI_COC_Test20210118\Stelight_Die_Test\ManualForm\光源控制器.cs(26,17,26,19): warning CS0219: 变量“ii”已被赋值，但从未使用过它的值
+1>D:\【Project】\【联讯】\【ChipTest】\HUWEI_COC_Test20210118\Stelight_Die_Test\ManualForm\手动操作.cs(467,13,467,19): warning CS0162: 检测到无法访问的代码
+1>D:\【Project】\【联讯】\【ChipTest】\HUWEI_COC_Test20210118\Stelight_Die_Test\Log\ucLog.cs(65,34,65,36): warning CS0168: 声明了变量“ex”，但从未使用过
+1>D:\【Project】\【联讯】\【ChipTest】\HUWEI_COC_Test20210118\Stelight_Die_Test\Parameter\LIV_Profile_Paramter.cs(198,30,198,31): warning CS0168: 声明了变量“e”，但从未使用过
+1>D:\【Project】\【联讯】\【ChipTest】\HUWEI_COC_Test20210118\Stelight_Die_Test\Parameter\LIV_Profile_Paramter.cs(169,30,169,31): warning CS0168: 声明了变量“e”，但从未使用过
+1>D:\【Project】\【联讯】\【ChipTest】\HUWEI_COC_Test20210118\Stelight_Die_Test\GlobalTool.cs(847,85,847,96): warning CS0219: 变量“MotionDonX4”已被赋值，但从未使用过它的值
+1>D:\【Project】\【联讯】\【ChipTest】\HUWEI_COC_Test20210118\Stelight_Die_Test\GlobalTool.cs(847,106,847,117): warning CS0219: 变量“MotionDonX5”已被赋值，但从未使用过它的值
+1>D:\【Project】\【联讯】\【ChipTest】\HUWEI_COC_Test20210118\Stelight_Die_Test\ManualForm\手动操作.cs(1465,13,1465,16): warning CS0162: 检测到无法访问的代码
+1>D:\【Project】\【联讯】\【ChipTest】\HUWEI_COC_Test20210118\Stelight_Die_Test\Form1.cs(604,30,604,32): warning CS0168: 声明了变量“ex”，但从未使用过
+1>D:\【Project】\【联讯】\【ChipTest】\HUWEI_COC_Test20210118\Stelight_Die_Test\GlobalTool.cs(982,20,982,26): warning CS0219: 变量“offset”已被赋值，但从未使用过它的值
+1>D:\【Project】\【联讯】\【ChipTest】\HUWEI_COC_Test20210118\Stelight_Die_Test\Form1.cs(1202,25,1202,58): warning CS0618: “Thread.Suspend()”已过时:“Thread.Suspend has been deprecated.  Please use other classes in System.Threading, such as Monitor, Mutex, Event, and Semaphore, to synchronize Threads or protect resources.  http://go.microsoft.com/fwlink/?linkid=14202”
+1>D:\【Project】\【联讯】\【ChipTest】\HUWEI_COC_Test20210118\Stelight_Die_Test\Form1.cs(1206,25,1206,64): warning CS0618: “Thread.Suspend()”已过时:“Thread.Suspend has been deprecated.  Please use other classes in System.Threading, such as Monitor, Mutex, Event, and Semaphore, to synchronize Threads or protect resources.  http://go.microsoft.com/fwlink/?linkid=14202”
+1>D:\【Project】\【联讯】\【ChipTest】\HUWEI_COC_Test20210118\Stelight_Die_Test\Form1.cs(1210,25,1210,63): warning CS0618: “Thread.Suspend()”已过时:“Thread.Suspend has been deprecated.  Please use other classes in System.Threading, such as Monitor, Mutex, Event, and Semaphore, to synchronize Threads or protect resources.  http://go.microsoft.com/fwlink/?linkid=14202”
+1>D:\【Project】\【联讯】\【ChipTest】\HUWEI_COC_Test20210118\Stelight_Die_Test\Form1.cs(1220,25,1220,57): warning CS0618: “Thread.Resume()”已过时:“Thread.Resume has been deprecated.  Please use other classes in System.Threading, such as Monitor, Mutex, Event, and Semaphore, to synchronize Threads or protect resources.  http://go.microsoft.com/fwlink/?linkid=14202”
+1>D:\【Project】\【联讯】\【ChipTest】\HUWEI_COC_Test20210118\Stelight_Die_Test\Form1.cs(1221,25,1221,66): warning CS0618: “Thread.Resume()”已过时:“Thread.Resume has been deprecated.  Please use other classes in System.Threading, such as Monitor, Mutex, Event, and Semaphore, to synchronize Threads or protect resources.  http://go.microsoft.com/fwlink/?linkid=14202”
+1>D:\【Project】\【联讯】\【ChipTest】\HUWEI_COC_Test20210118\Stelight_Die_Test\Form1.cs(1222,25,1222,60): warning CS0618: “Thread.Resume()”已过时:“Thread.Resume has been deprecated.  Please use other classes in System.Threading, such as Monitor, Mutex, Event, and Semaphore, to synchronize Threads or protect resources.  http://go.microsoft.com/fwlink/?linkid=14202”
+1>D:\【Project】\【联讯】\【ChipTest】\HUWEI_COC_Test20210118\Stelight_Die_Test\Form1.cs(1223,25,1223,61): warning CS0618: “Thread.Resume()”已过时:“Thread.Resume has been deprecated.  Please use other classes in System.Threading, such as Monitor, Mutex, Event, and Semaphore, to synchronize Threads or protect resources.  http://go.microsoft.com/fwlink/?linkid=14202”
+1>D:\【Project】\【联讯】\【ChipTest】\HUWEI_COC_Test20210118\Stelight_Die_Test\Form1.cs(1224,25,1224,63): warning CS0618: “Thread.Resume()”已过时:“Thread.Resume has been deprecated.  Please use other classes in System.Threading, such as Monitor, Mutex, Event, and Semaphore, to synchronize Threads or protect resources.  http://go.microsoft.com/fwlink/?linkid=14202”
+1>D:\【Project】\【联讯】\【ChipTest】\HUWEI_COC_Test20210118\Stelight_Die_Test\Form1.cs(1225,25,1225,62): warning CS0618: “Thread.Resume()”已过时:“Thread.Resume has been deprecated.  Please use other classes in System.Threading, such as Monitor, Mutex, Event, and Semaphore, to synchronize Threads or protect resources.  http://go.microsoft.com/fwlink/?linkid=14202”
+1>D:\【Project】\【联讯】\【ChipTest】\HUWEI_COC_Test20210118\Stelight_Die_Test\WorkFlow.cs(1872,37,1872,43): warning CS0162: 检测到无法访问的代码
+1>D:\【Project】\【联讯】\【ChipTest】\HUWEI_COC_Test20210118\Stelight_Die_Test\GlobalTool.cs(1946,33,1946,36): warning CS0162: 检测到无法访问的代码
+1>D:\【Project】\【联讯】\【ChipTest】\HUWEI_COC_Test20210118\Stelight_Die_Test\WorkFlow.cs(3411,17,3411,23): warning CS0162: 检测到无法访问的代码
+1>D:\【Project】\【联讯】\【ChipTest】\HUWEI_COC_Test20210118\Stelight_Die_Test\GlobalTool.cs(2354,13,2354,19): warning CS0162: 检测到无法访问的代码
+1>D:\【Project】\【联讯】\【ChipTest】\HUWEI_COC_Test20210118\Stelight_Die_Test\WorkFlow.cs(4939,13,4939,19): warning CS0162: 检测到无法访问的代码
+1>D:\【Project】\【联讯】\【ChipTest】\HUWEI_COC_Test20210118\Stelight_Die_Test\WorkFlow.cs(5095,13,5095,19): warning CS0162: 检测到无法访问的代码
+1>D:\【Project】\【联讯】\【ChipTest】\HUWEI_COC_Test20210118\Stelight_Die_Test\AQ6370B_Socket.cs(161,16,161,29): warning CS0169: 从不使用字段“AQ6370B_Socket.Socket_Server”
+1>D:\【Project】\【联讯】\【ChipTest】\HUWEI_COC_Test20210118\Stelight_Die_Test\GlobalTool.cs(283,28,283,41): warning CS0649: 从未对字段“GlobalTool.typeofControl”赋值，字段将一直保持其默认值 null
+1>D:\【Project】\【联讯】\【ChipTest】\HUWEI_COC_Test20210118\Stelight_Die_Test\GlobalTool.cs(285,31,285,37): warning CS0169: 从不使用字段“GlobalTool.theObj”
+1>D:\【Project】\【联讯】\【ChipTest】\HUWEI_COC_Test20210118\Stelight_Die_Test\WorkFlow.cs(4383,21,4383,33): warning CS0414: 字段“WorkFlow.IsCalPosOver”已被赋值，但从未使用过它的值
+1>D:\【Project】\【联讯】\【ChipTest】\HUWEI_COC_Test20210118\Stelight_Die_Test\WorkFlow.cs(127,29,127,37): warning CS0414: 字段“WorkFlow.IsNewBar”已被赋值，但从未使用过它的值
+1>D:\【Project】\【联讯】\【ChipTest】\HUWEI_COC_Test20210118\Stelight_Die_Test\WorkFlow.cs(1595,23,1595,37): warning CS0414: 字段“WorkFlow.LeftTestThread”已被赋值，但从未使用过它的值
+1>D:\【Project】\【联讯】\【ChipTest】\HUWEI_COC_Test20210118\Stelight_Die_Test\cLightController.cs(12,12,12,19): warning CS0414: 字段“cLightController.TimeOut”已被赋值，但从未使用过它的值
+1>D:\【Project】\【联讯】\【ChipTest】\HUWEI_COC_Test20210118\Stelight_Die_Test\WorkFlow.cs(128,29,128,44): warning CS0414: 字段“WorkFlow.RoughVisionIsOk”已被赋值，但从未使用过它的值
+1>D:\【Project】\【联讯】\【ChipTest】\HUWEI_COC_Test20210118\Stelight_Die_Test\WorkFlow.cs(1594,23,1594,38): warning CS0414: 字段“WorkFlow.RightTestThread”已被赋值，但从未使用过它的值
+1>  Stelight_Die_Test -> D:\【Project】\【联讯】\【ChipTest】\HUWEI_COC_Test20210118\Stelight_Die_Test\bin\Debug\Stelight_Die_Test.exe
+========== 全部重新生成: 成功 1 个，失败 0 个，跳过 0 个 ==========

@@ -1,0 +1,786 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <assembly alias="System.Drawing" name="System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a" />
+  <data name="button10.Location" type="System.Drawing.Point, System.Drawing">
+    <value>114, 5</value>
+  </data>
+  <data name="button10.Size" type="System.Drawing.Size, System.Drawing">
+    <value>159, 28</value>
+  </data>
+  <data name="button10.Text" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="button2.Location" type="System.Drawing.Point, System.Drawing">
+    <value>280, 5</value>
+  </data>
+  <data name="button2.Size" type="System.Drawing.Size, System.Drawing">
+    <value>72, 28</value>
+  </data>
+  <data name="button2.Text" xml:space="preserve">
+    <value>Save As</value>
+  </data>
+  <data name="button1.Location" type="System.Drawing.Point, System.Drawing">
+    <value>7, 5</value>
+  </data>
+  <data name="button1.Text" xml:space="preserve">
+    <value>Load</value>
+  </data>
+  <data name="txt_CheckOCROperationName.Location" type="System.Drawing.Point, System.Drawing">
+    <value>297, 102</value>
+  </data>
+  <data name="label2.Location" type="System.Drawing.Point, System.Drawing">
+    <value>136, 106</value>
+  </data>
+  <data name="btn_GetFailureTable_LS.Location" type="System.Drawing.Point, System.Drawing">
+    <value>467, 74</value>
+  </data>
+  <data name="btn_GetFailureTable_RS.Location" type="System.Drawing.Point, System.Drawing">
+    <value>467, 46</value>
+  </data>
+  <data name="cbx_EnableGetFailureTable_LS.Location" type="System.Drawing.Point, System.Drawing">
+    <value>399, 78</value>
+  </data>
+  <data name="cbx_EnableGetFailureTable_RS.Location" type="System.Drawing.Point, System.Drawing">
+    <value>399, 51</value>
+  </data>
+  <data name="txt_OperationName_LS.Location" type="System.Drawing.Point, System.Drawing">
+    <value>297, 75</value>
+  </data>
+  <data name="txt_OperationName_RS.Location" type="System.Drawing.Point, System.Drawing">
+    <value>297, 49</value>
+  </data>
+  <data name="txt_ProductionFamilyName.Location" type="System.Drawing.Point, System.Drawing">
+    <value>297, 24</value>
+  </data>
+  <data name="label41.Location" type="System.Drawing.Point, System.Drawing">
+    <value>16, 78</value>
+  </data>
+  <data name="label40.Location" type="System.Drawing.Point, System.Drawing">
+    <value>10, 51</value>
+  </data>
+  <data name="label39.Location" type="System.Drawing.Point, System.Drawing">
+    <value>34, 27</value>
+  </data>
+  <data name="groupBox8.Location" type="System.Drawing.Point, System.Drawing">
+    <value>373, 515</value>
+  </data>
+  <data name="groupBox8.Size" type="System.Drawing.Size, System.Drawing">
+    <value>605, 160</value>
+  </data>
+  <assembly alias="System.Windows.Forms" name="System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" />
+  <data name="cbx_ForceInput.ImeMode" type="System.Windows.Forms.ImeMode, System.Windows.Forms">
+    <value>NoControl</value>
+  </data>
+  <data name="cbx_Polarity.Location" type="System.Drawing.Point, System.Drawing">
+    <value>68, 425</value>
+  </data>
+  <data name="label33.Location" type="System.Drawing.Point, System.Drawing">
+    <value>9, 430</value>
+  </data>
+  <data name="txtCurrentTestStep_L.Location" type="System.Drawing.Point, System.Drawing">
+    <value>543, 414</value>
+  </data>
+  <data name="txtCurrentTestStep_L.Size" type="System.Drawing.Size, System.Drawing">
+    <value>168, 21</value>
+  </data>
+  <data name="label29.Location" type="System.Drawing.Point, System.Drawing">
+    <value>389, 418</value>
+  </data>
+  <data name="nud_RightNominalTec.Location" type="System.Drawing.Point, System.Drawing">
+    <value>834, 158</value>
+  </data>
+  <data name="nud_RightNominalTec.Size" type="System.Drawing.Size, System.Drawing">
+    <value>60, 21</value>
+  </data>
+  <data name="label25.Location" type="System.Drawing.Point, System.Drawing">
+    <value>637, 162</value>
+  </data>
+  <data name="label25.Size" type="System.Drawing.Size, System.Drawing">
+    <value>191, 12</value>
+  </data>
+  <data name="label25.Text" xml:space="preserve">
+    <value>R_Platform Nominal Temperature:</value>
+  </data>
+  <data name="nud_LeftNominalTec.Location" type="System.Drawing.Point, System.Drawing">
+    <value>834, 190</value>
+  </data>
+  <data name="nud_LeftNominalTec.Size" type="System.Drawing.Size, System.Drawing">
+    <value>60, 21</value>
+  </data>
+  <data name="label28.Location" type="System.Drawing.Point, System.Drawing">
+    <value>632, 194</value>
+  </data>
+  <data name="label28.Size" type="System.Drawing.Size, System.Drawing">
+    <value>191, 12</value>
+  </data>
+  <data name="label28.Text" xml:space="preserve">
+    <value>L_Platform Nominal Temperature:</value>
+  </data>
+  <data name="ckIsOnlyForWafferToWafferCanCalDelta.Location" type="System.Drawing.Point, System.Drawing">
+    <value>726, 361</value>
+  </data>
+  <data name="ckIsOnlyForWafferToWafferCanCalDelta.Size" type="System.Drawing.Size, System.Drawing">
+    <value>252, 16</value>
+  </data>
+  <data name="ckIsOnlyForWafferToWafferCanCalDelta.Text" xml:space="preserve">
+    <value>Only For Waffle To Waffle Can CalDelta</value>
+  </data>
+  <data name="chEnableQuerData.Location" type="System.Drawing.Point, System.Drawing">
+    <value>717, 442</value>
+  </data>
+  <data name="txt_QueryDataOperationInTDS.Location" type="System.Drawing.Point, System.Drawing">
+    <value>543, 466</value>
+  </data>
+  <data name="txt_QueryDataOperationInTDS.Size" type="System.Drawing.Size, System.Drawing">
+    <value>168, 21</value>
+  </data>
+  <data name="txt_QueryDataOperationInTDS.Text" xml:space="preserve">
+    <value>PreBITest – 50C</value>
+  </data>
+  <data name="label23.Location" type="System.Drawing.Point, System.Drawing">
+    <value>383, 470</value>
+  </data>
+  <data name="label23.Size" type="System.Drawing.Size, System.Drawing">
+    <value>149, 12</value>
+  </data>
+  <data name="label23.Text" xml:space="preserve">
+    <value>QueryDataOperationInTDS:</value>
+  </data>
+  <data name="txt_TestRecipeRev.Size" type="System.Drawing.Size, System.Drawing">
+    <value>143, 21</value>
+  </data>
+  <data name="txt_TestRecipeRev.Text" xml:space="preserve">
+    <value>1.0.0.0</value>
+  </data>
+  <assembly alias="mscorlib" name="mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" />
+  <data name="label18.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="label18.Size" type="System.Drawing.Size, System.Drawing">
+    <value>29, 12</value>
+  </data>
+  <data name="txt_QuerySNOperationInTDS.Location" type="System.Drawing.Point, System.Drawing">
+    <value>543, 440</value>
+  </data>
+  <data name="txt_QuerySNOperationInTDS.Size" type="System.Drawing.Size, System.Drawing">
+    <value>168, 21</value>
+  </data>
+  <data name="txt_QuerySNOperationInTDS.Text" xml:space="preserve">
+    <value>PreBITest – 50C</value>
+  </data>
+  <data name="label16.Location" type="System.Drawing.Point, System.Drawing">
+    <value>395, 444</value>
+  </data>
+  <data name="label16.Size" type="System.Drawing.Size, System.Drawing">
+    <value>137, 12</value>
+  </data>
+  <data name="label16.Text" xml:space="preserve">
+    <value>QuerySNOperationInTDS:</value>
+  </data>
+  <data name="checkBox2.Location" type="System.Drawing.Point, System.Drawing">
+    <value>774, 335</value>
+  </data>
+  <data name="checkBox2.Size" type="System.Drawing.Size, System.Drawing">
+    <value>204, 16</value>
+  </data>
+  <data name="checkBox2.Text" xml:space="preserve">
+    <value>Manual Input After OCR Failure</value>
+  </data>
+  <data name="txtCurrentTestStep.Location" type="System.Drawing.Point, System.Drawing">
+    <value>543, 388</value>
+  </data>
+  <data name="txtCurrentTestStep.Size" type="System.Drawing.Size, System.Drawing">
+    <value>168, 21</value>
+  </data>
+  <data name="txtCurrentTestStep.Text" xml:space="preserve">
+    <value>PreBITest – 50C</value>
+  </data>
+  <data name="checkBox1.Location" type="System.Drawing.Point, System.Drawing">
+    <value>612, 335</value>
+  </data>
+  <data name="checkBox1.TabIndex" type="System.Int32, mscorlib">
+    <value>459</value>
+  </data>
+  <data name="ckOCRByDataBase.Location" type="System.Drawing.Point, System.Drawing">
+    <value>480, 335</value>
+  </data>
+  <data name="ckOCRByDataBase.Size" type="System.Drawing.Size, System.Drawing">
+    <value>114, 16</value>
+  </data>
+  <data name="ckOCRByDataBase.Text" xml:space="preserve">
+    <value>IsOCRByDataBase</value>
+  </data>
+  <data name="label7.Location" type="System.Drawing.Point, System.Drawing">
+    <value>391, 233</value>
+  </data>
+  <data name="label7.Size" type="System.Drawing.Size, System.Drawing">
+    <value>71, 12</value>
+  </data>
+  <data name="label7.Text" xml:space="preserve">
+    <value>PartNumber:</value>
+  </data>
+  <data name="label5.Location" type="System.Drawing.Point, System.Drawing">
+    <value>395, 392</value>
+  </data>
+  <data name="label5.Size" type="System.Drawing.Size, System.Drawing">
+    <value>137, 12</value>
+  </data>
+  <data name="label5.Text" xml:space="preserve">
+    <value>CurrentOperationInTDS:</value>
+  </data>
+  <data name="comboBox5.Location" type="System.Drawing.Point, System.Drawing">
+    <value>802, 103</value>
+  </data>
+  <data name="comboBox5.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="comboBox4.Location" type="System.Drawing.Point, System.Drawing">
+    <value>801, 59</value>
+  </data>
+  <data name="comboBox4.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="numericUpDown7.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="numericUpDown5.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="ucSplitLine_V5.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="label31.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="label27.Location" type="System.Drawing.Point, System.Drawing">
+    <value>632, 23</value>
+  </data>
+  <data name="label27.Size" type="System.Drawing.Size, System.Drawing">
+    <value>41, 12</value>
+  </data>
+  <data name="label27.Text" xml:space="preserve">
+    <value>RearPd</value>
+  </data>
+  <data name="ucSplitLine_V2.Location" type="System.Drawing.Point, System.Drawing">
+    <value>461, 14</value>
+  </data>
+  <data name="ucSplitLine_H5.Size" type="System.Drawing.Size, System.Drawing">
+    <value>517, 1</value>
+  </data>
+  <data name="ucSplitLine_H3.Size" type="System.Drawing.Size, System.Drawing">
+    <value>517, 1</value>
+  </data>
+  <data name="ucSplitLine_H1.Size" type="System.Drawing.Size, System.Drawing">
+    <value>517, 1</value>
+  </data>
+  <data name="ucSplitLine_V6.Location" type="System.Drawing.Point, System.Drawing">
+    <value>908, 15</value>
+  </data>
+  <data name="ucSplitLine_V6.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="ucSplitLine_H23.Size" type="System.Drawing.Size, System.Drawing">
+    <value>517, 1</value>
+  </data>
+  <data name="numericUpDown3.Location" type="System.Drawing.Point, System.Drawing">
+    <value>470, 103</value>
+  </data>
+  <data name="numericUpDown3.Size" type="System.Drawing.Size, System.Drawing">
+    <value>56, 21</value>
+  </data>
+  <data name="numericUpDown1.Location" type="System.Drawing.Point, System.Drawing">
+    <value>470, 59</value>
+  </data>
+  <data name="numericUpDown1.Size" type="System.Drawing.Size, System.Drawing">
+    <value>56, 21</value>
+  </data>
+  <data name="label17.Size" type="System.Drawing.Size, System.Drawing">
+    <value>65, 12</value>
+  </data>
+  <data name="label17.Text" xml:space="preserve">
+    <value>L_Platform</value>
+  </data>
+  <data name="label15.Size" type="System.Drawing.Size, System.Drawing">
+    <value>65, 12</value>
+  </data>
+  <data name="label15.Text" xml:space="preserve">
+    <value>R_Platform</value>
+  </data>
+  <data name="label14.Location" type="System.Drawing.Point, System.Drawing">
+    <value>541, 23</value>
+  </data>
+  <data name="label14.Size" type="System.Drawing.Size, System.Drawing">
+    <value>47, 12</value>
+  </data>
+  <data name="label14.Text" xml:space="preserve">
+    <value>FrontPd</value>
+  </data>
+  <data name="label13.Location" type="System.Drawing.Point, System.Drawing">
+    <value>463, 23</value>
+  </data>
+  <data name="label13.Size" type="System.Drawing.Size, System.Drawing">
+    <value>65, 12</value>
+  </data>
+  <data name="label13.Text" xml:space="preserve">
+    <value>Wavelength</value>
+  </data>
+  <data name="label9.Location" type="System.Drawing.Point, System.Drawing">
+    <value>396, 23</value>
+  </data>
+  <data name="label9.Size" type="System.Drawing.Size, System.Drawing">
+    <value>53, 12</value>
+  </data>
+  <data name="label9.Text" xml:space="preserve">
+    <value>Platform</value>
+  </data>
+  <data name="cbx_Classify.ImeMode" type="System.Windows.Forms.ImeMode, System.Windows.Forms">
+    <value>NoControl</value>
+  </data>
+  <data name="checkBox3.Size" type="System.Drawing.Size, System.Drawing">
+    <value>216, 16</value>
+  </data>
+  <data name="checkBox3.Text" xml:space="preserve">
+    <value>Automatically Switch Temperature</value>
+  </data>
+  <data name="numericUpDown_RightATec.Location" type="System.Drawing.Point, System.Drawing">
+    <value>546, 158</value>
+  </data>
+  <data name="label6.Size" type="System.Drawing.Size, System.Drawing">
+    <value>143, 12</value>
+  </data>
+  <data name="label6.Text" xml:space="preserve">
+    <value>R_Platform Temperature:</value>
+  </data>
+  <data name="numericUpDown_LeftATec.Location" type="System.Drawing.Point, System.Drawing">
+    <value>544, 190</value>
+  </data>
+  <data name="label4.Size" type="System.Drawing.Size, System.Drawing">
+    <value>143, 12</value>
+  </data>
+  <data name="label4.Text" xml:space="preserve">
+    <value>L_Platform Temperature:</value>
+  </data>
+  <data name="measurentChose2.Location" type="System.Drawing.Point, System.Drawing">
+    <value>191, 6</value>
+  </data>
+  <data name="measurentChose2.Size" type="System.Drawing.Size, System.Drawing">
+    <value>182, 403</value>
+  </data>
+  <data name="measurentChose1.Size" type="System.Drawing.Size, System.Drawing">
+    <value>182, 398</value>
+  </data>
+  <data name="label32.Size" type="System.Drawing.Size, System.Drawing">
+    <value>137, 12</value>
+  </data>
+  <data name="label32.Text" xml:space="preserve">
+    <value>Front Attenuation film</value>
+  </data>
+  <data name="label32.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="tabPage1.Text" xml:space="preserve">
+    <value>Test Job Setting</value>
+  </data>
+  <data name="RightifSweep1.Size" type="System.Drawing.Size, System.Drawing">
+    <value>163, 654</value>
+  </data>
+  <data name="tabPage2.Text" xml:space="preserve">
+    <value>Right Platform LIV Setting</value>
+  </data>
+  <data name="tabPage3.Text" xml:space="preserve">
+    <value>Left Platform LIV Setting</value>
+  </data>
+  <data name="lmtVrLD1.Size" type="System.Drawing.Size, System.Drawing">
+    <value>177, 340</value>
+  </data>
+  <data name="SvfLD1.Location" type="System.Drawing.Point, System.Drawing">
+    <value>192, 6</value>
+  </data>
+  <data name="SvfLD1.Size" type="System.Drawing.Size, System.Drawing">
+    <value>165, 227</value>
+  </data>
+  <data name="tabPage16.Text" xml:space="preserve">
+    <value>Right Platform Short Setting</value>
+  </data>
+  <data name="lmtVrLD2.Size" type="System.Drawing.Size, System.Drawing">
+    <value>177, 340</value>
+  </data>
+  <data name="SvfLD2.Location" type="System.Drawing.Point, System.Drawing">
+    <value>192, 6</value>
+  </data>
+  <data name="SvfLD2.Size" type="System.Drawing.Size, System.Drawing">
+    <value>165, 227</value>
+  </data>
+  <data name="tabPage17.Text" xml:space="preserve">
+    <value>Left Platform Short Setting</value>
+  </data>
+  <data name="tabPage18.Text" xml:space="preserve">
+    <value>Right Platform EA Setting</value>
+  </data>
+  <data name="tabPage19.Text" xml:space="preserve">
+    <value>Left Platform EA Setting</value>
+  </data>
+  <data name="tabPage8.Text" xml:space="preserve">
+    <value>Right Platform VM Setting</value>
+  </data>
+  <data name="tabPage10.Text" xml:space="preserve">
+    <value>Left Platform VM Setting</value>
+  </data>
+  <data name="tabPage14.Text" xml:space="preserve">
+    <value>Right Platform SOA Setting</value>
+  </data>
+  <data name="tabPage15.Text" xml:space="preserve">
+    <value>Left Platform VM Setting</value>
+  </data>
+  <data name="spectrum10.Size" type="System.Drawing.Size, System.Drawing">
+    <value>175, 672</value>
+  </data>
+  <data name="spectrum4.Size" type="System.Drawing.Size, System.Drawing">
+    <value>175, 672</value>
+  </data>
+  <data name="spectrum3.Size" type="System.Drawing.Size, System.Drawing">
+    <value>175, 672</value>
+  </data>
+  <data name="spectrum2.Size" type="System.Drawing.Size, System.Drawing">
+    <value>175, 672</value>
+  </data>
+  <data name="spectrum1.Size" type="System.Drawing.Size, System.Drawing">
+    <value>175, 672</value>
+  </data>
+  <data name="tabPage4.Text" xml:space="preserve">
+    <value>Right Platform Spectrum Setting</value>
+  </data>
+  <data name="spectrum9.Size" type="System.Drawing.Size, System.Drawing">
+    <value>175, 672</value>
+  </data>
+  <data name="spectrum5.Size" type="System.Drawing.Size, System.Drawing">
+    <value>175, 672</value>
+  </data>
+  <data name="spectrum6.Size" type="System.Drawing.Size, System.Drawing">
+    <value>175, 672</value>
+  </data>
+  <data name="spectrum7.Size" type="System.Drawing.Size, System.Drawing">
+    <value>175, 672</value>
+  </data>
+  <data name="spectrum8.Size" type="System.Drawing.Size, System.Drawing">
+    <value>175, 672</value>
+  </data>
+  <data name="tabPage5.Text" xml:space="preserve">
+    <value>Left Platform Spectrum Setting</value>
+  </data>
+  <data name="tabPage11.Text" xml:space="preserve">
+    <value>Right FFP Setting</value>
+  </data>
+  <data name="tabPage22.Text" xml:space="preserve">
+    <value>Left FFP Setting</value>
+  </data>
+  <data name="button4.Text" xml:space="preserve">
+    <value>Export Item</value>
+  </data>
+  <data name="button3.Text" xml:space="preserve">
+    <value>Load Item</value>
+  </data>
+  <data name="Column12.HeaderText" xml:space="preserve">
+    <value>TestItem</value>
+  </data>
+  <data name="Column2.HeaderText" xml:space="preserve">
+    <value>SeightTestItem</value>
+  </data>
+  <data name="Column16.HeaderText" xml:space="preserve">
+    <value>Unit</value>
+  </data>
+  <data name="Column3.HeaderText" xml:space="preserve">
+    <value>Show</value>
+  </data>
+  <data name="tabPage6.Text" xml:space="preserve">
+    <value>RightPlatform TestItem Set</value>
+  </data>
+  <data name="button5.Text" xml:space="preserve">
+    <value>Export Item</value>
+  </data>
+  <data name="button6.Text" xml:space="preserve">
+    <value>Load Item</value>
+  </data>
+  <data name="dataGridViewTextBoxColumn2.HeaderText" xml:space="preserve">
+    <value>TestItem</value>
+  </data>
+  <data name="dataGridViewTextBoxColumn3.HeaderText" xml:space="preserve">
+    <value>SemightItem</value>
+  </data>
+  <data name="dataGridViewTextBoxColumn4.HeaderText" xml:space="preserve">
+    <value>Unit</value>
+  </data>
+  <data name="dataGridViewCheckBoxColumn2.HeaderText" xml:space="preserve">
+    <value>Show</value>
+  </data>
+  <data name="tabPage20.Text" xml:space="preserve">
+    <value>LeftPlatform TestItem Set</value>
+  </data>
+  <data name="button14.Text" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="button15.Text" xml:space="preserve">
+    <value>Load</value>
+  </data>
+  <data name="button27.Text" xml:space="preserve">
+    <value>Set Item</value>
+  </data>
+  <data name="button26.Text" xml:space="preserve">
+    <value>All Item</value>
+  </data>
+  <data name="groupBox3.Text" xml:space="preserve">
+    <value>Item Show</value>
+  </data>
+  <data name="button9.Text" xml:space="preserve">
+    <value>Defult</value>
+  </data>
+  <data name="tabPage13.Text" xml:space="preserve">
+    <value>Calibration coefficient for test items</value>
+  </data>
+  <data name="tabPage7.Text" xml:space="preserve">
+    <value>Related Coeff Setting</value>
+  </data>
+  <data name="txt_SpecRev.Location" type="System.Drawing.Point, System.Drawing">
+    <value>449, 542</value>
+  </data>
+  <data name="txt_SpecRev.Size" type="System.Drawing.Size, System.Drawing">
+    <value>173, 21</value>
+  </data>
+  <data name="txt_SpecRev.Text" xml:space="preserve">
+    <value>1.0.0.1</value>
+  </data>
+  <data name="label22.Location" type="System.Drawing.Point, System.Drawing">
+    <value>348, 573</value>
+  </data>
+  <data name="label22.Size" type="System.Drawing.Size, System.Drawing">
+    <value>95, 12</value>
+  </data>
+  <data name="label22.Text" xml:space="preserve">
+    <value>ModifyDateTime:</value>
+  </data>
+  <data name="txt_SpecRevDate.Enabled" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="txt_SpecRevDate.Location" type="System.Drawing.Point, System.Drawing">
+    <value>449, 569</value>
+  </data>
+  <data name="txt_SpecRevDate.Size" type="System.Drawing.Size, System.Drawing">
+    <value>173, 21</value>
+  </data>
+  <data name="txt_SpecRevDate.Text" xml:space="preserve">
+    <value>1.0.0.1</value>
+  </data>
+  <data name="label20.Location" type="System.Drawing.Point, System.Drawing">
+    <value>414, 545</value>
+  </data>
+  <data name="label20.Size" type="System.Drawing.Size, System.Drawing">
+    <value>29, 12</value>
+  </data>
+  <data name="label20.Text" xml:space="preserve">
+    <value>Ver:</value>
+  </data>
+  <data name="button16.Location" type="System.Drawing.Point, System.Drawing">
+    <value>6, 22</value>
+  </data>
+  <data name="button16.Size" type="System.Drawing.Size, System.Drawing">
+    <value>122, 54</value>
+  </data>
+  <data name="button16.Text" xml:space="preserve">
+    <value>Load Classification File</value>
+  </data>
+  <data name="button17.Location" type="System.Drawing.Point, System.Drawing">
+    <value>134, 21</value>
+  </data>
+  <data name="button17.Size" type="System.Drawing.Size, System.Drawing">
+    <value>125, 55</value>
+  </data>
+  <data name="button17.Text" xml:space="preserve">
+    <value>Export Classification File</value>
+  </data>
+  <data name="button7.Location" type="System.Drawing.Point, System.Drawing">
+    <value>6, 89</value>
+  </data>
+  <data name="button7.Size" type="System.Drawing.Size, System.Drawing">
+    <value>122, 54</value>
+  </data>
+  <data name="button7.Text" xml:space="preserve">
+    <value>Item Default</value>
+  </data>
+  <data name="groupBox2.Size" type="System.Drawing.Size, System.Drawing">
+    <value>265, 155</value>
+  </data>
+  <data name="groupBox2.Text" xml:space="preserve">
+    <value>file Operation</value>
+  </data>
+  <data name="button8.Location" type="System.Drawing.Point, System.Drawing">
+    <value>171, 73</value>
+  </data>
+  <data name="button8.Text" xml:space="preserve">
+    <value>Update</value>
+  </data>
+  <data name="comboBox2.Location" type="System.Drawing.Point, System.Drawing">
+    <value>103, 75</value>
+  </data>
+  <data name="label30.Location" type="System.Drawing.Point, System.Drawing">
+    <value>4, 79</value>
+  </data>
+  <data name="label30.Size" type="System.Drawing.Size, System.Drawing">
+    <value>95, 12</value>
+  </data>
+  <data name="label30.Text" xml:space="preserve">
+    <value>Classification:</value>
+  </data>
+  <data name="button13.Location" type="System.Drawing.Point, System.Drawing">
+    <value>121, 18</value>
+  </data>
+  <data name="button13.Text" xml:space="preserve">
+    <value>Selected Item</value>
+  </data>
+  <data name="button12.Location" type="System.Drawing.Point, System.Drawing">
+    <value>13, 18</value>
+  </data>
+  <data name="button12.Text" xml:space="preserve">
+    <value>All Items</value>
+  </data>
+  <data name="groupBox1.Size" type="System.Drawing.Size, System.Drawing">
+    <value>229, 130</value>
+  </data>
+  <data name="groupBox1.Text" xml:space="preserve">
+    <value>Item Display</value>
+  </data>
+  <data name="tabPage9.Text" xml:space="preserve">
+    <value>Item judgment Interval Seting</value>
+  </data>
+  <data name="tabPage12.Text" xml:space="preserve">
+    <value>Storage Configuration</value>
+  </data>
+  <data name="dgv_FailureTable_R.Location" type="System.Drawing.Point, System.Drawing">
+    <value>3, 3</value>
+  </data>
+  <data name="dgv_FailureTable_R.Size" type="System.Drawing.Size, System.Drawing">
+    <value>1010, 680</value>
+  </data>
+  <data name="tabPage21.Padding" type="System.Windows.Forms.Padding, System.Windows.Forms">
+    <value>3, 3, 3, 3</value>
+  </data>
+  <data name="$this.Text" xml:space="preserve">
+    <value>Test Plan Configuration</value>
+  </data>
+</root>

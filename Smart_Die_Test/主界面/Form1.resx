@@ -1,0 +1,1415 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <metadata name="menuStrip1.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
+    <value>17, 17</value>
+  </metadata>
+  <assembly alias="System.Drawing" name="System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a" />
+  <data name="ToolStripMenuItem_Login.Size" type="System.Drawing.Size, System.Drawing">
+    <value>149, 22</value>
+  </data>
+  <data name="ToolStripMenuItem_Login.Text" xml:space="preserve">
+    <value>LogIn/LogOut</value>
+  </data>
+  <data name="ToolStripMenuItem_Logoff.Size" type="System.Drawing.Size, System.Drawing">
+    <value>149, 22</value>
+  </data>
+  <data name="ToolStripMenuItem_Logoff.Text" xml:space="preserve">
+    <value>UserManager</value>
+  </data>
+  <data name="UserToolStripMenuItem.Size" type="System.Drawing.Size, System.Drawing">
+    <value>42, 24</value>
+  </data>
+  <data name="UserToolStripMenuItem.Text" xml:space="preserve">
+    <value>User</value>
+  </data>
+  <data name="设备归位ToolStripMenuItem.Image" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+    <value>
+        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
+</value>
+  </data>
+  <data name="设备归位ToolStripMenuItem.Size" type="System.Drawing.Size, System.Drawing">
+    <value>177, 22</value>
+  </data>
+  <data name="设备归位ToolStripMenuItem.Text" xml:space="preserve">
+    <value>DeviceReset</value>
+  </data>
+  <data name="手动操作ToolStripMenuItem.Image" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+    <value>
+        iVBORw0KGgoAAAANSUhEUgAAAA8AAAAPCAIAAAC0tAIdAAAABGdBTUEAALGPC/xhBQAAAAlwSFlzAAAO
+        vAAADrwBlbxySQAAAYRJREFUKFOV0clLAmEcxnH/FfEcnfTSVRSDoEOnFrIMD3aICIIiqEsLqRRFCHko
+        PJQRGC2aGTVS0QJlojNNNFa0TNaMpjbvzPi+zlSg0kK2ffkdPzyH91UghAiCsFiPIYTZD4miKOTj8wEA
+        OI5TIIT6nFGSJP+qm4bO/qenpl0sy7ZPxr1e3y+60RpvMHfPzrqrevC6wVg8CSLUvQfDl7ZO386D4UVd
+        bxmwLwv6zrB9ERgdcmUXwaZzsvwCpWcByhwvpZ5ymsqWosYwTNu21T+fMTrk6l5S0+RV6UboRJYXpQyQ
+        EpncCUWrDaaiRgit+v3lDWsV5kBZjUulGwnHuB1CGJx7bB5laoeZEH71vo0QghBSFKXSjym1NjYF0kBK
+        pHPxJLphsud34m4o9mkb5lNqbTRNY/skk0IdTqZ1gilsb+6RJXTh7Rwz69cP8JzOnl4L0Us+RAFfMPKt
+        HnetUrfix+2FtaOfdPSCD+6TgW18ZSPs8R+6Vw5+0mqD6euV1oVK/vwrYlQlesVgQ9wAAAAASUVORK5C
+        YII=
+</value>
+  </data>
+  <data name="手动操作ToolStripMenuItem.Size" type="System.Drawing.Size, System.Drawing">
+    <value>177, 22</value>
+  </data>
+  <data name="手动操作ToolStripMenuItem.Text" xml:space="preserve">
+    <value>ManualUI</value>
+  </data>
+  <data name="单元测试ToolStripMenuItem.Size" type="System.Drawing.Size, System.Drawing">
+    <value>177, 22</value>
+  </data>
+  <data name="单元测试ToolStripMenuItem.Text" xml:space="preserve">
+    <value>UnitTest</value>
+  </data>
+  <data name="源表测试ToolStripMenuItem.Size" type="System.Drawing.Size, System.Drawing">
+    <value>177, 22</value>
+  </data>
+  <data name="源表测试ToolStripMenuItem.Text" xml:space="preserve">
+    <value>SMUTest</value>
+  </data>
+  <data name="gUIGAOToolStripMenuItem.Image" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+    <value>
+        iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAABGdBTUEAALGPC/xhBQAAABl0RVh0U29m
+        dHdhcmUAQWRvYmUgSW1hZ2VSZWFkeXHJZTwAAASySURBVFhHzZddTFNnGMfPxbIsWXaxi3mxyyWLF/tC
+        yqFFAWVQPEBb+gUFRMxARD5Kix8zTpQqFoXi/IBaWaGUgpWPKeBINk2cEjVLliXo3P2WLNuFzs14s939
+        lvcVHFDwzrIn+eX/Pm+fc87/fXtyznMUQFlLEiaSTcJEskmYSDYiXvX5fCwgcjmbxHhdUZR3FEVJnTfw
+        5vKClx1ixeKi6+cNrFtekKxY9z8wcHRtDRzzta+tAb/Pv7YG2tuOs6H5fdTmDaQ3p740DJ40Mr36GUVR
+        XllioK31KDfuT3Bz7gq35qa4OTfFt3OTEjG+dW+K2XvTzN6f/k8Xj+9Ny5oXMjfJ7R+vYvCqYrffWGLg
+        yKE2xu8Ecban4mxPw+xLofDwBxKLL4WSDpWKgIFtgq55XTYuO5lOaYeO0hOpuE4KdFJFXuJPpaQ9lem7
+        /eg9OmHgrSUGDh86wtBsAFenirMjHf5+AE9/eMY/D3B1G8jdZMKYZWZnaAt5mSaJGOdmmfg4s4gd5zby
+        1ZfXCHSc4VTnOT7v6pEq8unxbyjvTGd0Nojek5Zwv63rPnWW7kAPA6FheTEeXoPfZ+C3GXh4ncqz2RQX
+        lGMrqqC+Pw+T5pQ0RPIoNFopyCumpi+boYGL5GzJI9+okZ9fIFXk0fAIVac3ErvRjcEj/4KlBoKhPs6H
+        wvSHBtnRm4XFl46pTaWoVcXSqqc2ZKSyK4vKQDYNA1txmLZJGqP5mDUHZs1O3UAOZ7qDaFoRJnMxZotV
+        qshPB4JU92YTvn58ZQOR6AjRoTjhUITacC75WTbys+zUhwvZfaGQxnARWraDgs0OmiJFVHXmUNWVQ1O0
+        EKupDKvJRUPMiK/Vj9lsw2p3YrM7pYrcd8jPrr5cgl+3kuFJTzQwcXmKy1euEj4fYXdkK1WBXHYE8miK
+        WGjst0gVucAdsdA08GzOHbPgMFXK3XDHi/A27sdmdeK0l+J0lEoVuadhP/WDGqdn9q9s4EKojy+C/USC
+        wzQMFuKOWmmOWnEPWnFHnqnIl895hq1U9xqp6TXivWShqqwOR3EFTtu254i8yrULd8zMiatNbPTqEw0c
+        +czHwSsVssgbs9ESc9ASc+KNOfAMOWheBW/cgTHTJtkz5qCmR2NnsICd5wuoCWpUC3o1qs9p7Blx0D5Z
+        u7KBY4ePc3CynE/HSzkwVvacvaMuGkec7IrZJbVDtiVaN2KnvEeTuEdL2Dfu4sBEGfvGSmmKO6i/aJe6
+        d7SUA+MufFOfkNliSDTg93WgejdId5u8BkmG10CKW+WPeDU8usTPg5XwML5UH8X5ZWg7PL7E43i1rNd7
+        9HzYoIM/x/g1ul2qyDM8ejJbMjDUpd1JeBD5j8qXkaYoSu4iNLXFwE9nzPBkjO+6NPhrFX0yLutEvaIo
+        ltRmFZ5O8H1Akyry+fNvVhTlvYRH8fzreP381izwrlqXdlecNKVZ5aMXIH4XdWqd7raiKGlptbrbOk86
+        KR4VoWqt7q443/zKxcWXvoxWaUhEoXArXC/emdVYWN3by45bcdWLY7WWTLgUBwnXi3dmNRZW99qy41Zc
+        9eIQjanojpPeFS+E6I5Fi57074K1jeWfSskmYSLZ/As0UNbvbhHAdwAAAABJRU5ErkJggg==
+</value>
+  </data>
+  <data name="gUIGAOToolStripMenuItem.Size" type="System.Drawing.Size, System.Drawing">
+    <value>177, 22</value>
+  </data>
+  <data name="gUIGAOToolStripMenuItem.Text" xml:space="preserve">
+    <value>AxisDebug</value>
+  </data>
+  <data name="矩阵开关调试ToolStripMenuItem.Size" type="System.Drawing.Size, System.Drawing">
+    <value>177, 22</value>
+  </data>
+  <data name="矩阵开关调试ToolStripMenuItem.Text" xml:space="preserve">
+    <value>MatrixSwitchDebug</value>
+  </data>
+  <assembly alias="mscorlib" name="mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" />
+  <data name="矩阵开关调试ToolStripMenuItem.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="iO操作ToolStripMenuItem.Image" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+    <value>
+        /9j/4AAQSkZJRgABAQEAAAAAAAD/2wBDAAMCAgMCAgMDAwMEAwMEBQgFBQQEBQoHBwYIDAoMDAsKCwsN
+        DhIQDQ4RDgsLEBYQERMUFRUVDA8XGBYUGBIUFRT/2wBDAQMEBAUEBQkFBQkUDQsNFBQUFBQUFBQUFBQU
+        FBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBT/wAARCAAwADADAREAAhEBAxEB/8QA
+        HwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIh
+        MUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVW
+        V1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXG
+        x8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQF
+        BgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAV
+        YnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOE
+        hYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq
+        8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD9O/EdxqMaWMGlz21tdXNx5XnXdu06KBG7n5FdCT8mPvDr3oE7
+        9DP/ALP8af8AQf0L/wAEc3/yXQL3hP7P8af9B/Qf/BJN/wDJdAWkL/Z/jT/oP6F/4JJv/kugPeD+z/Gn
+        /Qf0L/wRzf8AyXQHvFvwZf6jqOiGTVZbae+ju7qB5LOBoY2EdxJGpCM7kHaq5+Y5OTxnAAi31LOsf8hD
+        Q/8Ar8b/ANJ5qCixq2rWmiafPfX0621pAheWZzhUUdSayq1YUYOpUdorVt9DCvXp4alKtWlyxirtvoj5
+        eg+MPj34rfEn+zfCOonSNOLYWMW0cvlQK2GnkLAnJz0BA+6oBOWb8mjnuZZ9mDw+VT5Ka6tLbrJtp6vo
+        vvZ+If6w5zxFmqw+UTdOkutl8K+1K8Zb9Fp2ut19R6bBJaWMEM1zLeSooVp5goeQ/wB47QBk+wA9q/Wa
+        cXCCi5OTXV7vz0SX4H7fRg6dOMJScmurtd+bskvuSLO4Vpc2uYPgv/kE3P8A2Eb/AP8ASuamTEt6x/yE
+        ND/6/G/9J5qCzyb43eAPHvxKu203TbnTrPwygGYJLlw92xHJlAjI2jkBASD94kkqE+E4ly3Ns2isNhZR
+        jTWr1abfnZbLprufmfFeU51nTWHwjjGirPVtOT87LRLSy7q55tpn7NnxJ0OWeTTNfg0yScKspstUuIPM
+        C527tiDOMnGfU18hhOFs/wADB08PVjFPV2lJX+6J8PheDOJMApLCV1Dm35ZyV/WyXc0P+FH/ABhH/M7X
+        H/g/vP8ACu7+w+Jv+gj/AMqT/wAjt/1c4v8A+gz/AMqVCzpnwY+LVpqdpNdeMriW2jmR5Y/7du23KGBI
+        wRg5HrW1DJeJIVYSniPdTTf7yb0T1Vmrao6MPw/xbTrQnPFtpNNr2k9VfXdW2PfvBYxo83/YQvv/AErl
+        r9WStoftkSxr2ftmibev2xv/AERNQX6nz7fW37QBvrn7MJfs3mv5WTp2dm47epz0xX5FiKXGPtp+xl7t
+        3bWntfTdH4pWXHKqSVJe7d21o7X03d9u5XNr+0MO0n56bXP7HjX+f8af+Rj/AMZ52/Gj/mct4t+I/wAX
+        vAd1bwa9qhsZbhWeNDHYyEgEAkhASBk9T159K8vMsx4lyqnGWLrcrlt/Dd/kk38zxMyzvizJ+X69UUeb
+        Zfum/W0bu3nt0PU/gBd+PfGTDXvEesT/ANjLlba3NpBGbk4wWJCAhATxggll64GG+44XqZxjIfWswqvk
+        fwxtFX83aOy6a6+h99wjXzzMo/XswrP2L+GNorm83ZaJdNdfQ9a8HNu0u5P/AFEL4f8Ak3LX6CfpcSzr
+        H/IQ0P8A6/G/9J5qCzUoAq6o91Hp87WMMdxeBCYopZPLRm7BmAOB74P0NZVXNQbpK8uibsvv1MK8qkac
+        nRjzStom7JvzdnZfJ+h83Rfs2+KPG3jx9U8d39tNYSES3AsJGVpsZAgToYk6ZYckZxhm3j8wpcNY7MMw
+        +tZw0472Tv6Lpov63PxqhwfmWZZr9dz2SlHeyd722jsrR/HTe+p9KWNjb6ZZw2lpBHa2sCCOKGFQqRqB
+        gKoHAAAxgV+pRiopRirI/aYQjCKjFWSMfwX/AMgm5/7CN/8A+lc1UETR1TTDqSQhbmWzlhk8xJoAhZTt
+        Kn76sOjEdO9BTVyl/YF9/wBDJqf/AH7tf/jNArPuH9gX3/Qyan/37tf/AIzQFn3D+wL7/oZNT/792v8A
+        8ZoCz7h/YF9/0Mmp/wDfu1/+M0BZ9yx4e0T/AIR/Tjafa574meecz3IQOxllaQg7FVcAuQOOgGcnJICV
+        h//Z
+</value>
+  </data>
+  <data name="iO操作ToolStripMenuItem.Size" type="System.Drawing.Size, System.Drawing">
+    <value>177, 22</value>
+  </data>
+  <data name="iO操作ToolStripMenuItem.Text" xml:space="preserve">
+    <value>Input/Output</value>
+  </data>
+  <data name="清除报警ToolStripMenuItem.Size" type="System.Drawing.Size, System.Drawing">
+    <value>177, 22</value>
+  </data>
+  <data name="清除报警ToolStripMenuItem.Text" xml:space="preserve">
+    <value>Stop</value>
+  </data>
+  <data name="异常停止ToolStripMenuItem.Size" type="System.Drawing.Size, System.Drawing">
+    <value>177, 22</value>
+  </data>
+  <data name="异常停止ToolStripMenuItem.Text" xml:space="preserve">
+    <value>AbnormalStop</value>
+  </data>
+  <data name="ModuleToolStripMenuItem.Size" type="System.Drawing.Size, System.Drawing">
+    <value>60, 24</value>
+  </data>
+  <data name="ModuleToolStripMenuItem.Text" xml:space="preserve">
+    <value>Module</value>
+  </data>
+  <data name="systemConfigurationToolStripMenuItem.Image" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+    <value>
+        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
+        AElFTkSuQmCC
+</value>
+  </data>
+  <data name="systemConfigurationToolStripMenuItem.Size" type="System.Drawing.Size, System.Drawing">
+    <value>226, 22</value>
+  </data>
+  <data name="systemConfigurationToolStripMenuItem.Text" xml:space="preserve">
+    <value>SystemConfig</value>
+  </data>
+  <data name="axisConfirgurationToolStripMenuItem.Image" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+    <value>
+        iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAABGdBTUEAALGPC/xhBQAAABl0RVh0U29m
+        dHdhcmUAQWRvYmUgSW1hZ2VSZWFkeXHJZTwAAASySURBVFhHzZddTFNnGMfPxbIsWXaxi3mxyyWLF/tC
+        yqFFAWVQPEBb+gUFRMxARD5Kix8zTpQqFoXi/IBaWaGUgpWPKeBINk2cEjVLliXo3P2WLNuFzs14s939
+        lvcVHFDwzrIn+eX/Pm+fc87/fXtyznMUQFlLEiaSTcJEskmYSDYiXvX5fCwgcjmbxHhdUZR3FEVJnTfw
+        5vKClx1ixeKi6+cNrFtekKxY9z8wcHRtDRzzta+tAb/Pv7YG2tuOs6H5fdTmDaQ3p740DJ40Mr36GUVR
+        XllioK31KDfuT3Bz7gq35qa4OTfFt3OTEjG+dW+K2XvTzN6f/k8Xj+9Ny5oXMjfJ7R+vYvCqYrffWGLg
+        yKE2xu8Ecban4mxPw+xLofDwBxKLL4WSDpWKgIFtgq55XTYuO5lOaYeO0hOpuE4KdFJFXuJPpaQ9lem7
+        /eg9OmHgrSUGDh86wtBsAFenirMjHf5+AE9/eMY/D3B1G8jdZMKYZWZnaAt5mSaJGOdmmfg4s4gd5zby
+        1ZfXCHSc4VTnOT7v6pEq8unxbyjvTGd0Nojek5Zwv63rPnWW7kAPA6FheTEeXoPfZ+C3GXh4ncqz2RQX
+        lGMrqqC+Pw+T5pQ0RPIoNFopyCumpi+boYGL5GzJI9+okZ9fIFXk0fAIVac3ErvRjcEj/4KlBoKhPs6H
+        wvSHBtnRm4XFl46pTaWoVcXSqqc2ZKSyK4vKQDYNA1txmLZJGqP5mDUHZs1O3UAOZ7qDaFoRJnMxZotV
+        qshPB4JU92YTvn58ZQOR6AjRoTjhUITacC75WTbys+zUhwvZfaGQxnARWraDgs0OmiJFVHXmUNWVQ1O0
+        EKupDKvJRUPMiK/Vj9lsw2p3YrM7pYrcd8jPrr5cgl+3kuFJTzQwcXmKy1euEj4fYXdkK1WBXHYE8miK
+        WGjst0gVucAdsdA08GzOHbPgMFXK3XDHi/A27sdmdeK0l+J0lEoVuadhP/WDGqdn9q9s4EKojy+C/USC
+        wzQMFuKOWmmOWnEPWnFHnqnIl895hq1U9xqp6TXivWShqqwOR3EFTtu254i8yrULd8zMiatNbPTqEw0c
+        +czHwSsVssgbs9ESc9ASc+KNOfAMOWheBW/cgTHTJtkz5qCmR2NnsICd5wuoCWpUC3o1qs9p7Blx0D5Z
+        u7KBY4ePc3CynE/HSzkwVvacvaMuGkec7IrZJbVDtiVaN2KnvEeTuEdL2Dfu4sBEGfvGSmmKO6i/aJe6
+        d7SUA+MufFOfkNliSDTg93WgejdId5u8BkmG10CKW+WPeDU8usTPg5XwML5UH8X5ZWg7PL7E43i1rNd7
+        9HzYoIM/x/g1ul2qyDM8ejJbMjDUpd1JeBD5j8qXkaYoSu4iNLXFwE9nzPBkjO+6NPhrFX0yLutEvaIo
+        ltRmFZ5O8H1Akyry+fNvVhTlvYRH8fzreP381izwrlqXdlecNKVZ5aMXIH4XdWqd7raiKGlptbrbOk86
+        KR4VoWqt7q443/zKxcWXvoxWaUhEoXArXC/emdVYWN3by45bcdWLY7WWTLgUBwnXi3dmNRZW99qy41Zc
+        9eIQjanojpPeFS+E6I5Fi57074K1jeWfSskmYSLZ/As0UNbvbhHAdwAAAABJRU5ErkJggg==
+</value>
+  </data>
+  <data name="axisConfirgurationToolStripMenuItem.Size" type="System.Drawing.Size, System.Drawing">
+    <value>226, 22</value>
+  </data>
+  <data name="axisConfirgurationToolStripMenuItem.Text" xml:space="preserve">
+    <value>AxisConfig</value>
+  </data>
+  <data name="testPlanConfigurationToolStripMenuItem.Image" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+    <value>
+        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
+</value>
+  </data>
+  <data name="testPlanConfigurationToolStripMenuItem.Size" type="System.Drawing.Size, System.Drawing">
+    <value>226, 22</value>
+  </data>
+  <data name="testPlanConfigurationToolStripMenuItem.Text" xml:space="preserve">
+    <value>TestPlan</value>
+  </data>
+  <data name="ssssToolStripMenuItem.Image" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+    <value>
+        iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAABGdBTUEAALGPC/xhBQAAAAlwSFlzAAAL
+        DAAACwwBP0AiyAAAAnNJREFUOE+VkFFIE3Ecx+9lT84h9ChoTz5USA+GCLMlxAxmtIOiEQiJBK0eBjnC
+        eghCGD5EgUcRlVHIinroIVY99aAWLVdid3PtbnO3225jt/Mc01M3ZP7ie4VE+LB+8IUv39//8/3/+TMd
+        HR2HvV6vz+fzDY+MjIz6/X5/IBAIBIPB4PifgUeGHc6wLHvZ4/GMgmV6e3s9ExMT4xzH3Q6Hw3cikcjD
+        2dnZmVgs9obn+fcQPDLscIbjuHuhUCgElnG5XGcWFxeXRDGZTKellKqqcqlUyum6XjQMowTBI8NOluWU
+        JElJMGAZt9t9VjMytWj2Bn3LT1Gm/JkqlQqtrKxQOp2mVCpFkiRZgkeWyWRI1/UaWGZoaMj3cWmmFgwf
+        IW5ugF58uUY7Ozu0vb29p62tLUt/ZxsbGzWwDMuyw/paqT42M0BXnx2in2oU7bS8vEzxeJwEQSCe5y3B
+        I0skElQul+tgmcHBwfObm5u13d1dajQa1OyAAcs4HI7j+aJoxpRb9F29T8pqrKkXKIpigrUK3kUfmTdf
+        HaUHn9z0Mjr272X7jmEYewX9cj5lXpk+RpemD5KgzP3PC/qZ1tbWfrShFf/Q7IABaxUUS1nzh3qXhOJz
+        0qpJqlarlM/nKZfL4SbKZrOW4JFhp6rq7wK73e78sPDYnIw46elXll4vXKd6vU7r6+tW0X7CTtM0E6xV
+        IMqCeWGqky4+OUBR6W3Tf2AVtLS0OOfn5xNCnFfiCV4tFApFTdM0wzBWK5XKGgSPDDtZllVRFBUwYBmb
+        zdbZ1tZ2or29/WRXV9ep7u7u0z09PWxfX985p9Ppg+CRYYczOAsG7C/Vv+NVbsmCGQAAAABJRU5ErkJg
+        gg==
+</value>
+  </data>
+  <data name="ssssToolStripMenuItem.Size" type="System.Drawing.Size, System.Drawing">
+    <value>226, 22</value>
+  </data>
+  <data name="ssssToolStripMenuItem.Text" xml:space="preserve">
+    <value>EquipmentConfig</value>
+  </data>
+  <data name="productionConfigurationToolStripMenuItem.Image" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+    <value>
+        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
+        gg==
+</value>
+  </data>
+  <data name="productionConfigurationToolStripMenuItem.Size" type="System.Drawing.Size, System.Drawing">
+    <value>226, 22</value>
+  </data>
+  <data name="productionConfigurationToolStripMenuItem.Text" xml:space="preserve">
+    <value>ProductConfig</value>
+  </data>
+  <data name="探测器校准ToolStripMenuItem.Size" type="System.Drawing.Size, System.Drawing">
+    <value>226, 22</value>
+  </data>
+  <data name="探测器校准ToolStripMenuItem.Text" xml:space="preserve">
+    <value>DetectorCorrection</value>
+  </data>
+  <data name="全局补偿系数设定ToolStripMenuItem.Size" type="System.Drawing.Size, System.Drawing">
+    <value>226, 22</value>
+  </data>
+  <data name="全局补偿系数设定ToolStripMenuItem.Text" xml:space="preserve">
+    <value>SetCompensationCoefficient</value>
+  </data>
+  <data name="finhBoneConfigToolStripMenuItem.Size" type="System.Drawing.Size, System.Drawing">
+    <value>226, 22</value>
+  </data>
+  <data name="finhBoneConfigToolStripMenuItem.Text" xml:space="preserve">
+    <value>FishBoneConfig</value>
+  </data>
+  <data name="wafflePackConfigToolStripMenuItem.Size" type="System.Drawing.Size, System.Drawing">
+    <value>226, 22</value>
+  </data>
+  <data name="wafflePackConfigToolStripMenuItem.Text" xml:space="preserve">
+    <value>WafflePackConfig</value>
+  </data>
+  <data name="ConfigurationStripMenuItem1.Size" type="System.Drawing.Size, System.Drawing">
+    <value>93, 24</value>
+  </data>
+  <data name="ConfigurationStripMenuItem1.Text" xml:space="preserve">
+    <value>Configuration</value>
+  </data>
+  <data name="数据导出ToolStripMenuItem.Size" type="System.Drawing.Size, System.Drawing">
+    <value>199, 22</value>
+  </data>
+  <data name="数据导出ToolStripMenuItem.Text" xml:space="preserve">
+    <value>ExportData</value>
+  </data>
+  <data name="图形及数据分析ToolStripMenuItem.Size" type="System.Drawing.Size, System.Drawing">
+    <value>199, 22</value>
+  </data>
+  <data name="图形及数据分析ToolStripMenuItem.Text" xml:space="preserve">
+    <value>图形及数据分析</value>
+  </data>
+  <data name="图形及数据分析ToolStripMenuItem.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="运行信息查看ToolStripMenuItem.Size" type="System.Drawing.Size, System.Drawing">
+    <value>199, 22</value>
+  </data>
+  <data name="运行信息查看ToolStripMenuItem.Text" xml:space="preserve">
+    <value>OperationalInformation</value>
+  </data>
+  <data name="calculateToolStripMenuItem.Size" type="System.Drawing.Size, System.Drawing">
+    <value>199, 22</value>
+  </data>
+  <data name="calculateToolStripMenuItem.Text" xml:space="preserve">
+    <value>Calculate</value>
+  </data>
+  <data name="HelptoolStripMenuItem1.Size" type="System.Drawing.Size, System.Drawing">
+    <value>64, 24</value>
+  </data>
+  <data name="HelptoolStripMenuItem1.Text" xml:space="preserve">
+    <value>Help</value>
+  </data>
+  <data name="menuStrip1.Location" type="System.Drawing.Point, System.Drawing">
+    <value>0, 0</value>
+  </data>
+  <assembly alias="System.Windows.Forms" name="System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" />
+  <data name="menuStrip1.Padding" type="System.Windows.Forms.Padding, System.Windows.Forms">
+    <value>4, 2, 0, 2</value>
+  </data>
+  <data name="menuStrip1.Size" type="System.Drawing.Size, System.Drawing">
+    <value>1132, 28</value>
+  </data>
+  <data name="menuStrip1.TabIndex" type="System.Int32, mscorlib">
+    <value>1</value>
+  </data>
+  <data name="menuStrip1.Text" xml:space="preserve">
+    <value>menuStrip1</value>
+  </data>
+  <data name="&gt;&gt;menuStrip1.Name" xml:space="preserve">
+    <value>menuStrip1</value>
+  </data>
+  <data name="&gt;&gt;menuStrip1.Type" xml:space="preserve">
+    <value>System.Windows.Forms.MenuStrip, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;menuStrip1.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="&gt;&gt;menuStrip1.ZOrder" xml:space="preserve">
+    <value>4</value>
+  </data>
+  <metadata name="timer1.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
+    <value>451, 22</value>
+  </metadata>
+  <metadata name="bdnInfo.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
+    <value>127, 19</value>
+  </metadata>
+  <data name="bdnInfo.Location" type="System.Drawing.Point, System.Drawing">
+    <value>0, 0</value>
+  </data>
+  <data name="bdnInfo.Size" type="System.Drawing.Size, System.Drawing">
+    <value>1554, 25</value>
+  </data>
+  <data name="bdnInfo.TabIndex" type="System.Int32, mscorlib">
+    <value>1</value>
+  </data>
+  <data name="bdnInfo.Text" xml:space="preserve">
+    <value>bindingNavigator1</value>
+  </data>
+  <data name="&gt;&gt;bdnInfo.Name" xml:space="preserve">
+    <value>bdnInfo</value>
+  </data>
+  <data name="&gt;&gt;bdnInfo.Type" xml:space="preserve">
+    <value>System.Windows.Forms.BindingNavigator, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="HomeReady.Anchor" type="System.Windows.Forms.AnchorStyles, System.Windows.Forms">
+    <value>Top, Right</value>
+  </data>
+  <data name="HomeReady.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Microsoft Sans Serif, 20.25pt, style=Bold</value>
+  </data>
+  <data name="HomeReady.Location" type="System.Drawing.Point, System.Drawing">
+    <value>1300, 577</value>
+  </data>
+  <data name="HomeReady.Size" type="System.Drawing.Size, System.Drawing">
+    <value>281, 50</value>
+  </data>
+  <data name="HomeReady.TabIndex" type="System.Int32, mscorlib">
+    <value>93</value>
+  </data>
+  <data name="HomeReady.Text" xml:space="preserve">
+    <value>复     位</value>
+  </data>
+  <data name="&gt;&gt;HomeReady.Name" xml:space="preserve">
+    <value>HomeReady</value>
+  </data>
+  <data name="&gt;&gt;HomeReady.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;HomeReady.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="&gt;&gt;HomeReady.ZOrder" xml:space="preserve">
+    <value>5</value>
+  </data>
+  <metadata name="imageList1.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
+    <value>541, 22</value>
+  </metadata>
+  <data name="imageList1.ImageStream" mimetype="application/x-microsoft.net.object.binary.base64">
+    <value>
+        AAEAAAD/////AQAAAAAAAAAMAgAAAFdTeXN0ZW0uV2luZG93cy5Gb3JtcywgVmVyc2lvbj00LjAuMC4w
+        LCBDdWx0dXJlPW5ldXRyYWwsIFB1YmxpY0tleVRva2VuPWI3N2E1YzU2MTkzNGUwODkFAQAAACZTeXN0
+        ZW0uV2luZG93cy5Gb3Jtcy5JbWFnZUxpc3RTdHJlYW1lcgEAAAAERGF0YQcCAgAAAAkDAAAADwMAAACg
+        CAAAAk1TRnQBSQFMAgEBAgIAARoBAAEaARABAAEQAQAE/wEJAQAI/wFCAU0BNgEEBgABNgEEAgABKAMA
+        AUADAAEQAwABAQEAAQgGAAEEGAABgAIAAYADAAKAAQABgAMAAYABAAGAAQACgAIAA8ABAAHAAdwBwAEA
+        AfABygGmAQABMwUAATMBAAEzAQABMwEAAjMCAAMWAQADHAEAAyIBAAMpAQADVQEAA00BAANCAQADOQEA
+        AYABfAH/AQACUAH/AQABkwEAAdYBAAH/AewBzAEAAcYB1gHvAQAB1gLnAQABkAGpAa0CAAH/ATMDAAFm
+        AwABmQMAAcwCAAEzAwACMwIAATMBZgIAATMBmQIAATMBzAIAATMB/wIAAWYDAAFmATMCAAJmAgABZgGZ
+        AgABZgHMAgABZgH/AgABmQMAAZkBMwIAAZkBZgIAApkCAAGZAcwCAAGZAf8CAAHMAwABzAEzAgABzAFm
+        AgABzAGZAgACzAIAAcwB/wIAAf8BZgIAAf8BmQIAAf8BzAEAATMB/wIAAf8BAAEzAQABMwEAAWYBAAEz
+        AQABmQEAATMBAAHMAQABMwEAAf8BAAH/ATMCAAMzAQACMwFmAQACMwGZAQACMwHMAQACMwH/AQABMwFm
+        AgABMwFmATMBAAEzAmYBAAEzAWYBmQEAATMBZgHMAQABMwFmAf8BAAEzAZkCAAEzAZkBMwEAATMBmQFm
+        AQABMwKZAQABMwGZAcwBAAEzAZkB/wEAATMBzAIAATMBzAEzAQABMwHMAWYBAAEzAcwBmQEAATMCzAEA
+        ATMBzAH/AQABMwH/ATMBAAEzAf8BZgEAATMB/wGZAQABMwH/AcwBAAEzAv8BAAFmAwABZgEAATMBAAFm
+        AQABZgEAAWYBAAGZAQABZgEAAcwBAAFmAQAB/wEAAWYBMwIAAWYCMwEAAWYBMwFmAQABZgEzAZkBAAFm
+        ATMBzAEAAWYBMwH/AQACZgIAAmYBMwEAA2YBAAJmAZkBAAJmAcwBAAFmAZkCAAFmAZkBMwEAAWYBmQFm
+        AQABZgKZAQABZgGZAcwBAAFmAZkB/wEAAWYBzAIAAWYBzAEzAQABZgHMAZkBAAFmAswBAAFmAcwB/wEA
+        AWYB/wIAAWYB/wEzAQABZgH/AZkBAAFmAf8BzAEAAcwBAAH/AQAB/wEAAcwBAAKZAgABmQEzAZkBAAGZ
+        AQABmQEAAZkBAAHMAQABmQMAAZkCMwEAAZkBAAFmAQABmQEzAcwBAAGZAQAB/wEAAZkBZgIAAZkBZgEz
+        AQABmQEzAWYBAAGZAWYBmQEAAZkBZgHMAQABmQEzAf8BAAKZATMBAAKZAWYBAAOZAQACmQHMAQACmQH/
+        AQABmQHMAgABmQHMATMBAAFmAcwBZgEAAZkBzAGZAQABmQLMAQABmQHMAf8BAAGZAf8CAAGZAf8BMwEA
+        AZkBzAFmAQABmQH/AZkBAAGZAf8BzAEAAZkC/wEAAcwDAAGZAQABMwEAAcwBAAFmAQABzAEAAZkBAAHM
+        AQABzAEAAZkBMwIAAcwCMwEAAcwBMwFmAQABzAEzAZkBAAHMATMBzAEAAcwBMwH/AQABzAFmAgABzAFm
+        ATMBAAGZAmYBAAHMAWYBmQEAAcwBZgHMAQABmQFmAf8BAAHMAZkCAAHMAZkBMwEAAcwBmQFmAQABzAKZ
+        AQABzAGZAcwBAAHMAZkB/wEAAswCAALMATMBAALMAWYBAALMAZkBAAPMAQACzAH/AQABzAH/AgABzAH/
+        ATMBAAGZAf8BZgEAAcwB/wGZAQABzAH/AcwBAAHMAv8BAAHMAQABMwEAAf8BAAFmAQAB/wEAAZkBAAHM
+        ATMCAAH/AjMBAAH/ATMBZgEAAf8BMwGZAQAB/wEzAcwBAAH/ATMB/wEAAf8BZgIAAf8BZgEzAQABzAJm
+        AQAB/wFmAZkBAAH/AWYBzAEAAcwBZgH/AQAB/wGZAgAB/wGZATMBAAH/AZkBZgEAAf8CmQEAAf8BmQHM
+        AQAB/wGZAf8BAAH/AcwCAAH/AcwBMwEAAf8BzAFmAQAB/wHMAZkBAAH/AswBAAH/AcwB/wEAAv8BMwEA
+        AcwB/wFmAQAC/wGZAQAC/wHMAQACZgH/AQABZgH/AWYBAAFmAv8BAAH/AmYBAAH/AWYB/wEAAv8BZgEA
+        ASEBAAGlAQADXwEAA3cBAAOGAQADlgEAA8sBAAOyAQAD1wEAA90BAAPjAQAD6gEAA/EBAAP4AQAB8AH7
+        Af8BAAGkAqABAAOAAwAB/wIAAf8DAAL/AQAB/wMAAf8BAAH/AQAC/wIAA/+IAAP/DQAD/ysAAf8B8wEH
+        Ae8B8AH0Af8JAAH/AfMBBwHvAfAB9AH/KAAB/wFvAUwBmgF1ASUB7QHyAf8HAAH/AXIBLgFVAU8BAgHt
+        AfIB/yYAAf8BRgJ1AZoBegF1AU0B7QH0BgAB/wFPBVUBLgHtAfQmAAHzAk0EdQFNASYB8AYAAfMEVgNV
+        AQIB8CYAAeMBRwZNASYB7wH/BQABlwVWAlUBTwHvAf8lAAFHAiYETQImAQcGAAFPAVsB5ARWAlUBByYA
+        AZQBJgFNAeMCdQJNASYB8wYAAZgDfQNWAVUBLgHzJwABJgHjAXUBlAJ1AU0BdAH/BwABVgJ9AVsCVgFV
+        AXIB/ycAAfYBJgEWAb0BmgFHAU0B/wgAAfQBVgF9A1YBTwH/KgABmgFHAeMB8wH/CwABmAFPAZcB8wH/
+        5QABQgFNAT4HAAE+AwABKAMAAUADAAEQAwABAQEAAQEFAAGAFwAD/wEABP8EAAT/BAAB/gE/Af4BPwQA
+        AfgBDwH4AQ8EAAHwAQcB8AEHBAAB4AEHAeABBwQAAeABBwHgAQcEAAHgAQMB4AEDBAAB4AEHAeABBwQA
+        AeABBwHgAQcEAAHwAQcB8AEHBAAB8AEPAfABDwQAAfwBHwH8AR8EAAT/BAAE/wQABP8EAAs=
+</value>
+  </data>
+  <metadata name="contextMenuStrip1.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
+    <value>656, 22</value>
+  </metadata>
+  <data name="toolStripMenuItem1.Size" type="System.Drawing.Size, System.Drawing">
+    <value>126, 22</value>
+  </data>
+  <data name="toolStripMenuItem1.Text" xml:space="preserve">
+    <value>数据曲线</value>
+  </data>
+  <data name="toolStripMenuItem2.Size" type="System.Drawing.Size, System.Drawing">
+    <value>126, 22</value>
+  </data>
+  <data name="toolStripMenuItem2.Text" xml:space="preserve">
+    <value>结果</value>
+  </data>
+  <data name="contextMenuStrip1.Size" type="System.Drawing.Size, System.Drawing">
+    <value>127, 48</value>
+  </data>
+  <data name="&gt;&gt;contextMenuStrip1.Name" xml:space="preserve">
+    <value>contextMenuStrip1</value>
+  </data>
+  <data name="&gt;&gt;contextMenuStrip1.Type" xml:space="preserve">
+    <value>System.Windows.Forms.ContextMenuStrip, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="btnEMS.Font" type="System.Drawing.Font, System.Drawing">
+    <value>宋体, 12pt</value>
+  </data>
+  <data name="btnEMS.Location" type="System.Drawing.Point, System.Drawing">
+    <value>1177, 54</value>
+  </data>
+  <data name="btnEMS.Size" type="System.Drawing.Size, System.Drawing">
+    <value>155, 87</value>
+  </data>
+  <data name="btnEMS.TabIndex" type="System.Int32, mscorlib">
+    <value>99</value>
+  </data>
+  <data name="btnEMS.Text" xml:space="preserve">
+    <value>停   止</value>
+  </data>
+  <data name="&gt;&gt;btnEMS.Name" xml:space="preserve">
+    <value>btnEMS</value>
+  </data>
+  <data name="&gt;&gt;btnEMS.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;btnEMS.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="&gt;&gt;btnEMS.ZOrder" xml:space="preserve">
+    <value>2</value>
+  </data>
+  <metadata name="statusStrip1.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
+    <value>240, 22</value>
+  </metadata>
+  <data name="toolStripStatusLabel1.Size" type="System.Drawing.Size, System.Drawing">
+    <value>88, 17</value>
+  </data>
+  <data name="toolStripStatusLabel1.Text" xml:space="preserve">
+    <value>机台运行信息:</value>
+  </data>
+  <data name="CurrentRunStatuslb.Size" type="System.Drawing.Size, System.Drawing">
+    <value>118, 17</value>
+  </data>
+  <data name="CurrentRunStatuslb.Text" xml:space="preserve">
+    <value>toolStripStatusLabel2</value>
+  </data>
+  <data name="toolStripStatusLabel2.Size" type="System.Drawing.Size, System.Drawing">
+    <value>62, 17</value>
+  </data>
+  <data name="toolStripStatusLabel2.Text" xml:space="preserve">
+    <value>压缩空气:</value>
+  </data>
+  <data name="toolStripStatusLabel3.BackgroundImageLayout" type="System.Windows.Forms.ImageLayout, System.Windows.Forms">
+    <value>Center</value>
+  </data>
+  <data name="toolStripStatusLabel3.Size" type="System.Drawing.Size, System.Drawing">
+    <value>13, 17</value>
+  </data>
+  <data name="toolStripStatusLabel3.Text" xml:space="preserve">
+    <value>  </value>
+  </data>
+  <data name="toolStripStatusLabel4.Size" type="System.Drawing.Size, System.Drawing">
+    <value>36, 17</value>
+  </data>
+  <data name="toolStripStatusLabel4.Text" xml:space="preserve">
+    <value>真空:</value>
+  </data>
+  <data name="toolStripStatusLabel6.Size" type="System.Drawing.Size, System.Drawing">
+    <value>13, 17</value>
+  </data>
+  <data name="toolStripStatusLabel6.Text" xml:space="preserve">
+    <value>  </value>
+  </data>
+  <data name="toolStripStatusLabel5.Size" type="System.Drawing.Size, System.Drawing">
+    <value>36, 17</value>
+  </data>
+  <data name="toolStripStatusLabel5.Text" xml:space="preserve">
+    <value>氮气:</value>
+  </data>
+  <data name="toolStripStatusLabel7.Size" type="System.Drawing.Size, System.Drawing">
+    <value>13, 17</value>
+  </data>
+  <data name="toolStripStatusLabel7.Text" xml:space="preserve">
+    <value>  </value>
+  </data>
+  <data name="toolStripStatusLabel8.Size" type="System.Drawing.Size, System.Drawing">
+    <value>59, 17</value>
+  </data>
+  <data name="toolStripStatusLabel8.Text" xml:space="preserve">
+    <value>自动找料</value>
+  </data>
+  <data name="toolStripStatusLabel9.Size" type="System.Drawing.Size, System.Drawing">
+    <value>13, 17</value>
+  </data>
+  <data name="toolStripStatusLabel9.Text" xml:space="preserve">
+    <value>  </value>
+  </data>
+  <data name="toolStripStatusLabel10.Size" type="System.Drawing.Size, System.Drawing">
+    <value>53, 17</value>
+  </data>
+  <data name="toolStripStatusLabel10.Text" xml:space="preserve">
+    <value>温度(℃)</value>
+  </data>
+  <data name="toolStripStatusLabel11.Size" type="System.Drawing.Size, System.Drawing">
+    <value>13, 17</value>
+  </data>
+  <data name="toolStripStatusLabel11.Text" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="toolStripStatusLabel12.Size" type="System.Drawing.Size, System.Drawing">
+    <value>62, 17</value>
+  </data>
+  <data name="toolStripStatusLabel12.Text" xml:space="preserve">
+    <value>湿度(%rh)</value>
+  </data>
+  <data name="toolStripStatusLabel13.Size" type="System.Drawing.Size, System.Drawing">
+    <value>13, 17</value>
+  </data>
+  <data name="toolStripStatusLabel13.Text" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="toolStripStatusLabel14.Size" type="System.Drawing.Size, System.Drawing">
+    <value>85, 17</value>
+  </data>
+  <data name="toolStripStatusLabel14.Text" xml:space="preserve">
+    <value>开始记录数据</value>
+  </data>
+  <data name="toolStripStatusLabel15.Size" type="System.Drawing.Size, System.Drawing">
+    <value>13, 17</value>
+  </data>
+  <data name="toolStripStatusLabel15.Text" xml:space="preserve">
+    <value>  </value>
+  </data>
+  <data name="toolStripStatusLabel16.Size" type="System.Drawing.Size, System.Drawing">
+    <value>13, 17</value>
+  </data>
+  <data name="toolStripStatusLabel16.Text" xml:space="preserve">
+    <value>  </value>
+  </data>
+  <data name="statusStrip1.Location" type="System.Drawing.Point, System.Drawing">
+    <value>0, 624</value>
+  </data>
+  <data name="statusStrip1.Size" type="System.Drawing.Size, System.Drawing">
+    <value>1132, 22</value>
+  </data>
+  <data name="statusStrip1.TabIndex" type="System.Int32, mscorlib">
+    <value>123</value>
+  </data>
+  <data name="statusStrip1.Text" xml:space="preserve">
+    <value>statusStrip1</value>
+  </data>
+  <data name="&gt;&gt;statusStrip1.Name" xml:space="preserve">
+    <value>statusStrip1</value>
+  </data>
+  <data name="&gt;&gt;statusStrip1.Type" xml:space="preserve">
+    <value>System.Windows.Forms.StatusStrip, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;statusStrip1.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="&gt;&gt;statusStrip1.ZOrder" xml:space="preserve">
+    <value>3</value>
+  </data>
+  <data name="dgvBarList.ColumnHeadersHeight" type="System.Int32, mscorlib">
+    <value>22</value>
+  </data>
+  <data name="dgvBarList.Dock" type="System.Windows.Forms.DockStyle, System.Windows.Forms">
+    <value>Fill</value>
+  </data>
+  <data name="dgvBarList.Location" type="System.Drawing.Point, System.Drawing">
+    <value>3, 3</value>
+  </data>
+  <data name="dgvBarList.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
+    <value>3, 4, 3, 4</value>
+  </data>
+  <data name="dgvBarList.Size" type="System.Drawing.Size, System.Drawing">
+    <value>165, 147</value>
+  </data>
+  <data name="dgvBarList.TabIndex" type="System.Int32, mscorlib">
+    <value>198</value>
+  </data>
+  <data name="&gt;&gt;dgvBarList.Name" xml:space="preserve">
+    <value>dgvBarList</value>
+  </data>
+  <data name="&gt;&gt;dgvBarList.Type" xml:space="preserve">
+    <value>System.Windows.Forms.DataGridView, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;dgvBarList.Parent" xml:space="preserve">
+    <value>tabPage6</value>
+  </data>
+  <data name="&gt;&gt;dgvBarList.ZOrder" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="tabPage6.Location" type="System.Drawing.Point, System.Drawing">
+    <value>4, 22</value>
+  </data>
+  <data name="tabPage6.Padding" type="System.Windows.Forms.Padding, System.Windows.Forms">
+    <value>3, 3, 3, 3</value>
+  </data>
+  <data name="tabPage6.Size" type="System.Drawing.Size, System.Drawing">
+    <value>171, 153</value>
+  </data>
+  <data name="tabPage6.TabIndex" type="System.Int32, mscorlib">
+    <value>6</value>
+  </data>
+  <data name="tabPage6.Text" xml:space="preserve">
+    <value>多Bar条信息</value>
+  </data>
+  <data name="&gt;&gt;tabPage6.Name" xml:space="preserve">
+    <value>tabPage6</value>
+  </data>
+  <data name="&gt;&gt;tabPage6.Type" xml:space="preserve">
+    <value>System.Windows.Forms.TabPage, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;tabPage6.Parent" xml:space="preserve">
+    <value>tabControl1</value>
+  </data>
+  <data name="&gt;&gt;tabPage6.ZOrder" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="tabControl1.Location" type="System.Drawing.Point, System.Drawing">
+    <value>626, 126</value>
+  </data>
+  <data name="tabControl1.Size" type="System.Drawing.Size, System.Drawing">
+    <value>179, 179</value>
+  </data>
+  <data name="tabControl1.TabIndex" type="System.Int32, mscorlib">
+    <value>124</value>
+  </data>
+  <data name="&gt;&gt;tabControl1.Name" xml:space="preserve">
+    <value>tabControl1</value>
+  </data>
+  <data name="&gt;&gt;tabControl1.Type" xml:space="preserve">
+    <value>System.Windows.Forms.TabControl, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;tabControl1.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="&gt;&gt;tabControl1.ZOrder" xml:space="preserve">
+    <value>1</value>
+  </data>
+  <data name="label36.Font" type="System.Drawing.Font, System.Drawing">
+    <value>宋体, 18pt, style=Bold</value>
+  </data>
+  <data name="label36.Location" type="System.Drawing.Point, System.Drawing">
+    <value>1025, 225</value>
+  </data>
+  <data name="label36.Size" type="System.Drawing.Size, System.Drawing">
+    <value>87, 80</value>
+  </data>
+  <data name="label36.TabIndex" type="System.Int32, mscorlib">
+    <value>25</value>
+  </data>
+  <data name="label36.Text" xml:space="preserve">
+    <value>0.00</value>
+  </data>
+  <data name="label36.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleCenter</value>
+  </data>
+  <data name="label36.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;label36.Name" xml:space="preserve">
+    <value>label36</value>
+  </data>
+  <data name="&gt;&gt;label36.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;label36.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="&gt;&gt;label36.ZOrder" xml:space="preserve">
+    <value>6</value>
+  </data>
+  <data name="label35.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="label35.Location" type="System.Drawing.Point, System.Drawing">
+    <value>1046, 196</value>
+  </data>
+  <data name="label35.Size" type="System.Drawing.Size, System.Drawing">
+    <value>29, 12</value>
+  </data>
+  <data name="label35.TabIndex" type="System.Int32, mscorlib">
+    <value>24</value>
+  </data>
+  <data name="label35.Text" xml:space="preserve">
+    <value>露点</value>
+  </data>
+  <data name="label35.Visible" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;label35.Name" xml:space="preserve">
+    <value>label35</value>
+  </data>
+  <data name="&gt;&gt;label35.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;label35.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="&gt;&gt;label35.ZOrder" xml:space="preserve">
+    <value>7</value>
+  </data>
+  <metadata name="timer2.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
+    <value>361, 22</value>
+  </metadata>
+  <data name="dockPanel1.Dock" type="System.Windows.Forms.DockStyle, System.Windows.Forms">
+    <value>Fill</value>
+  </data>
+  <data name="dockPanel1.Location" type="System.Drawing.Point, System.Drawing">
+    <value>0, 28</value>
+  </data>
+  <data name="dockPanel1.Padding" type="System.Windows.Forms.Padding, System.Windows.Forms">
+    <value>6, 6, 6, 6</value>
+  </data>
+  <data name="dockPanel1.Size" type="System.Drawing.Size, System.Drawing">
+    <value>1132, 596</value>
+  </data>
+  <data name="dockPanel1.TabIndex" type="System.Int32, mscorlib">
+    <value>125</value>
+  </data>
+  <metadata name="vS2015DarkTheme1.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
+    <value>680, 50</value>
+  </metadata>
+  <data name="&gt;&gt;dockPanel1.Name" xml:space="preserve">
+    <value>dockPanel1</value>
+  </data>
+  <data name="&gt;&gt;dockPanel1.Type" xml:space="preserve">
+    <value>WeifenLuo.WinFormsUI.Docking.DockPanel, WeifenLuo.WinFormsUI.Docking, Version=1.0.0.0, Culture=neutral, PublicKeyToken=5cded1a1a0a7b481</value>
+  </data>
+  <data name="&gt;&gt;dockPanel1.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="&gt;&gt;dockPanel1.ZOrder" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <metadata name="vS2015BlueTheme1.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
+    <value>513, 50</value>
+  </metadata>
+  <metadata name="vS2015LightTheme1.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
+    <value>849, 50</value>
+  </metadata>
+  <metadata name="$this.Localizable" type="System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089">
+    <value>True</value>
+  </metadata>
+  <metadata name="$this.TrayHeight" type="System.Int32, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089">
+    <value>92</value>
+  </metadata>
+  <data name="$this.AutoScaleDimensions" type="System.Drawing.SizeF, System.Drawing">
+    <value>6, 12</value>
+  </data>
+  <data name="$this.ClientSize" type="System.Drawing.Size, System.Drawing">
+    <value>1132, 646</value>
+  </data>
+  <data name="&gt;&gt;UserToolStripMenuItem.Name" xml:space="preserve">
+    <value>UserToolStripMenuItem</value>
+  </data>
+  <data name="&gt;&gt;UserToolStripMenuItem.Type" xml:space="preserve">
+    <value>System.Windows.Forms.ToolStripMenuItem, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;ToolStripMenuItem_Login.Name" xml:space="preserve">
+    <value>ToolStripMenuItem_Login</value>
+  </data>
+  <data name="&gt;&gt;ToolStripMenuItem_Login.Type" xml:space="preserve">
+    <value>System.Windows.Forms.ToolStripMenuItem, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;ToolStripMenuItem_Logoff.Name" xml:space="preserve">
+    <value>ToolStripMenuItem_Logoff</value>
+  </data>
+  <data name="&gt;&gt;ToolStripMenuItem_Logoff.Type" xml:space="preserve">
+    <value>System.Windows.Forms.ToolStripMenuItem, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;ModuleToolStripMenuItem.Name" xml:space="preserve">
+    <value>ModuleToolStripMenuItem</value>
+  </data>
+  <data name="&gt;&gt;ModuleToolStripMenuItem.Type" xml:space="preserve">
+    <value>System.Windows.Forms.ToolStripMenuItem, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;设备归位ToolStripMenuItem.Name" xml:space="preserve">
+    <value>设备归位ToolStripMenuItem</value>
+  </data>
+  <data name="&gt;&gt;设备归位ToolStripMenuItem.Type" xml:space="preserve">
+    <value>System.Windows.Forms.ToolStripMenuItem, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;手动操作ToolStripMenuItem.Name" xml:space="preserve">
+    <value>手动操作ToolStripMenuItem</value>
+  </data>
+  <data name="&gt;&gt;手动操作ToolStripMenuItem.Type" xml:space="preserve">
+    <value>System.Windows.Forms.ToolStripMenuItem, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;单元测试ToolStripMenuItem.Name" xml:space="preserve">
+    <value>单元测试ToolStripMenuItem</value>
+  </data>
+  <data name="&gt;&gt;单元测试ToolStripMenuItem.Type" xml:space="preserve">
+    <value>System.Windows.Forms.ToolStripMenuItem, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;源表测试ToolStripMenuItem.Name" xml:space="preserve">
+    <value>源表测试ToolStripMenuItem</value>
+  </data>
+  <data name="&gt;&gt;源表测试ToolStripMenuItem.Type" xml:space="preserve">
+    <value>System.Windows.Forms.ToolStripMenuItem, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;gUIGAOToolStripMenuItem.Name" xml:space="preserve">
+    <value>gUIGAOToolStripMenuItem</value>
+  </data>
+  <data name="&gt;&gt;gUIGAOToolStripMenuItem.Type" xml:space="preserve">
+    <value>System.Windows.Forms.ToolStripMenuItem, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;矩阵开关调试ToolStripMenuItem.Name" xml:space="preserve">
+    <value>矩阵开关调试ToolStripMenuItem</value>
+  </data>
+  <data name="&gt;&gt;矩阵开关调试ToolStripMenuItem.Type" xml:space="preserve">
+    <value>System.Windows.Forms.ToolStripMenuItem, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;iO操作ToolStripMenuItem.Name" xml:space="preserve">
+    <value>iO操作ToolStripMenuItem</value>
+  </data>
+  <data name="&gt;&gt;iO操作ToolStripMenuItem.Type" xml:space="preserve">
+    <value>System.Windows.Forms.ToolStripMenuItem, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;清除报警ToolStripMenuItem.Name" xml:space="preserve">
+    <value>清除报警ToolStripMenuItem</value>
+  </data>
+  <data name="&gt;&gt;清除报警ToolStripMenuItem.Type" xml:space="preserve">
+    <value>System.Windows.Forms.ToolStripMenuItem, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;异常停止ToolStripMenuItem.Name" xml:space="preserve">
+    <value>异常停止ToolStripMenuItem</value>
+  </data>
+  <data name="&gt;&gt;异常停止ToolStripMenuItem.Type" xml:space="preserve">
+    <value>System.Windows.Forms.ToolStripMenuItem, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;ConfigurationStripMenuItem1.Name" xml:space="preserve">
+    <value>ConfigurationStripMenuItem1</value>
+  </data>
+  <data name="&gt;&gt;ConfigurationStripMenuItem1.Type" xml:space="preserve">
+    <value>System.Windows.Forms.ToolStripMenuItem, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;systemConfigurationToolStripMenuItem.Name" xml:space="preserve">
+    <value>systemConfigurationToolStripMenuItem</value>
+  </data>
+  <data name="&gt;&gt;systemConfigurationToolStripMenuItem.Type" xml:space="preserve">
+    <value>System.Windows.Forms.ToolStripMenuItem, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;axisConfirgurationToolStripMenuItem.Name" xml:space="preserve">
+    <value>axisConfirgurationToolStripMenuItem</value>
+  </data>
+  <data name="&gt;&gt;axisConfirgurationToolStripMenuItem.Type" xml:space="preserve">
+    <value>System.Windows.Forms.ToolStripMenuItem, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;testPlanConfigurationToolStripMenuItem.Name" xml:space="preserve">
+    <value>testPlanConfigurationToolStripMenuItem</value>
+  </data>
+  <data name="&gt;&gt;testPlanConfigurationToolStripMenuItem.Type" xml:space="preserve">
+    <value>System.Windows.Forms.ToolStripMenuItem, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;ssssToolStripMenuItem.Name" xml:space="preserve">
+    <value>ssssToolStripMenuItem</value>
+  </data>
+  <data name="&gt;&gt;ssssToolStripMenuItem.Type" xml:space="preserve">
+    <value>System.Windows.Forms.ToolStripMenuItem, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;productionConfigurationToolStripMenuItem.Name" xml:space="preserve">
+    <value>productionConfigurationToolStripMenuItem</value>
+  </data>
+  <data name="&gt;&gt;productionConfigurationToolStripMenuItem.Type" xml:space="preserve">
+    <value>System.Windows.Forms.ToolStripMenuItem, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;探测器校准ToolStripMenuItem.Name" xml:space="preserve">
+    <value>探测器校准ToolStripMenuItem</value>
+  </data>
+  <data name="&gt;&gt;探测器校准ToolStripMenuItem.Type" xml:space="preserve">
+    <value>System.Windows.Forms.ToolStripMenuItem, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;全局补偿系数设定ToolStripMenuItem.Name" xml:space="preserve">
+    <value>全局补偿系数设定ToolStripMenuItem</value>
+  </data>
+  <data name="&gt;&gt;全局补偿系数设定ToolStripMenuItem.Type" xml:space="preserve">
+    <value>System.Windows.Forms.ToolStripMenuItem, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;finhBoneConfigToolStripMenuItem.Name" xml:space="preserve">
+    <value>finhBoneConfigToolStripMenuItem</value>
+  </data>
+  <data name="&gt;&gt;finhBoneConfigToolStripMenuItem.Type" xml:space="preserve">
+    <value>System.Windows.Forms.ToolStripMenuItem, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;wafflePackConfigToolStripMenuItem.Name" xml:space="preserve">
+    <value>wafflePackConfigToolStripMenuItem</value>
+  </data>
+  <data name="&gt;&gt;wafflePackConfigToolStripMenuItem.Type" xml:space="preserve">
+    <value>System.Windows.Forms.ToolStripMenuItem, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;HelptoolStripMenuItem1.Name" xml:space="preserve">
+    <value>HelptoolStripMenuItem1</value>
+  </data>
+  <data name="&gt;&gt;HelptoolStripMenuItem1.Type" xml:space="preserve">
+    <value>System.Windows.Forms.ToolStripMenuItem, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;数据导出ToolStripMenuItem.Name" xml:space="preserve">
+    <value>数据导出ToolStripMenuItem</value>
+  </data>
+  <data name="&gt;&gt;数据导出ToolStripMenuItem.Type" xml:space="preserve">
+    <value>System.Windows.Forms.ToolStripMenuItem, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;图形及数据分析ToolStripMenuItem.Name" xml:space="preserve">
+    <value>图形及数据分析ToolStripMenuItem</value>
+  </data>
+  <data name="&gt;&gt;图形及数据分析ToolStripMenuItem.Type" xml:space="preserve">
+    <value>System.Windows.Forms.ToolStripMenuItem, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;运行信息查看ToolStripMenuItem.Name" xml:space="preserve">
+    <value>运行信息查看ToolStripMenuItem</value>
+  </data>
+  <data name="&gt;&gt;运行信息查看ToolStripMenuItem.Type" xml:space="preserve">
+    <value>System.Windows.Forms.ToolStripMenuItem, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;calculateToolStripMenuItem.Name" xml:space="preserve">
+    <value>calculateToolStripMenuItem</value>
+  </data>
+  <data name="&gt;&gt;calculateToolStripMenuItem.Type" xml:space="preserve">
+    <value>System.Windows.Forms.ToolStripMenuItem, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;timer1.Name" xml:space="preserve">
+    <value>timer1</value>
+  </data>
+  <data name="&gt;&gt;timer1.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Timer, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;imageList1.Name" xml:space="preserve">
+    <value>imageList1</value>
+  </data>
+  <data name="&gt;&gt;imageList1.Type" xml:space="preserve">
+    <value>System.Windows.Forms.ImageList, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;toolStripMenuItem1.Name" xml:space="preserve">
+    <value>toolStripMenuItem1</value>
+  </data>
+  <data name="&gt;&gt;toolStripMenuItem1.Type" xml:space="preserve">
+    <value>System.Windows.Forms.ToolStripMenuItem, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;toolStripMenuItem2.Name" xml:space="preserve">
+    <value>toolStripMenuItem2</value>
+  </data>
+  <data name="&gt;&gt;toolStripMenuItem2.Type" xml:space="preserve">
+    <value>System.Windows.Forms.ToolStripMenuItem, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;toolStripStatusLabel1.Name" xml:space="preserve">
+    <value>toolStripStatusLabel1</value>
+  </data>
+  <data name="&gt;&gt;toolStripStatusLabel1.Type" xml:space="preserve">
+    <value>System.Windows.Forms.ToolStripStatusLabel, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;CurrentRunStatuslb.Name" xml:space="preserve">
+    <value>CurrentRunStatuslb</value>
+  </data>
+  <data name="&gt;&gt;CurrentRunStatuslb.Type" xml:space="preserve">
+    <value>System.Windows.Forms.ToolStripStatusLabel, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;toolStripStatusLabel2.Name" xml:space="preserve">
+    <value>toolStripStatusLabel2</value>
+  </data>
+  <data name="&gt;&gt;toolStripStatusLabel2.Type" xml:space="preserve">
+    <value>System.Windows.Forms.ToolStripStatusLabel, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;toolStripStatusLabel3.Name" xml:space="preserve">
+    <value>toolStripStatusLabel3</value>
+  </data>
+  <data name="&gt;&gt;toolStripStatusLabel3.Type" xml:space="preserve">
+    <value>System.Windows.Forms.ToolStripStatusLabel, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;toolStripStatusLabel4.Name" xml:space="preserve">
+    <value>toolStripStatusLabel4</value>
+  </data>
+  <data name="&gt;&gt;toolStripStatusLabel4.Type" xml:space="preserve">
+    <value>System.Windows.Forms.ToolStripStatusLabel, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;toolStripStatusLabel6.Name" xml:space="preserve">
+    <value>toolStripStatusLabel6</value>
+  </data>
+  <data name="&gt;&gt;toolStripStatusLabel6.Type" xml:space="preserve">
+    <value>System.Windows.Forms.ToolStripStatusLabel, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;toolStripStatusLabel5.Name" xml:space="preserve">
+    <value>toolStripStatusLabel5</value>
+  </data>
+  <data name="&gt;&gt;toolStripStatusLabel5.Type" xml:space="preserve">
+    <value>System.Windows.Forms.ToolStripStatusLabel, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;toolStripStatusLabel7.Name" xml:space="preserve">
+    <value>toolStripStatusLabel7</value>
+  </data>
+  <data name="&gt;&gt;toolStripStatusLabel7.Type" xml:space="preserve">
+    <value>System.Windows.Forms.ToolStripStatusLabel, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;toolStripStatusLabel8.Name" xml:space="preserve">
+    <value>toolStripStatusLabel8</value>
+  </data>
+  <data name="&gt;&gt;toolStripStatusLabel8.Type" xml:space="preserve">
+    <value>System.Windows.Forms.ToolStripStatusLabel, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;toolStripStatusLabel9.Name" xml:space="preserve">
+    <value>toolStripStatusLabel9</value>
+  </data>
+  <data name="&gt;&gt;toolStripStatusLabel9.Type" xml:space="preserve">
+    <value>System.Windows.Forms.ToolStripStatusLabel, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;toolStripStatusLabel10.Name" xml:space="preserve">
+    <value>toolStripStatusLabel10</value>
+  </data>
+  <data name="&gt;&gt;toolStripStatusLabel10.Type" xml:space="preserve">
+    <value>System.Windows.Forms.ToolStripStatusLabel, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;toolStripStatusLabel11.Name" xml:space="preserve">
+    <value>toolStripStatusLabel11</value>
+  </data>
+  <data name="&gt;&gt;toolStripStatusLabel11.Type" xml:space="preserve">
+    <value>System.Windows.Forms.ToolStripStatusLabel, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;toolStripStatusLabel12.Name" xml:space="preserve">
+    <value>toolStripStatusLabel12</value>
+  </data>
+  <data name="&gt;&gt;toolStripStatusLabel12.Type" xml:space="preserve">
+    <value>System.Windows.Forms.ToolStripStatusLabel, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;toolStripStatusLabel13.Name" xml:space="preserve">
+    <value>toolStripStatusLabel13</value>
+  </data>
+  <data name="&gt;&gt;toolStripStatusLabel13.Type" xml:space="preserve">
+    <value>System.Windows.Forms.ToolStripStatusLabel, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;toolStripStatusLabel14.Name" xml:space="preserve">
+    <value>toolStripStatusLabel14</value>
+  </data>
+  <data name="&gt;&gt;toolStripStatusLabel14.Type" xml:space="preserve">
+    <value>System.Windows.Forms.ToolStripStatusLabel, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;toolStripStatusLabel15.Name" xml:space="preserve">
+    <value>toolStripStatusLabel15</value>
+  </data>
+  <data name="&gt;&gt;toolStripStatusLabel15.Type" xml:space="preserve">
+    <value>System.Windows.Forms.ToolStripStatusLabel, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;toolStripStatusLabel16.Name" xml:space="preserve">
+    <value>toolStripStatusLabel16</value>
+  </data>
+  <data name="&gt;&gt;toolStripStatusLabel16.Type" xml:space="preserve">
+    <value>System.Windows.Forms.ToolStripStatusLabel, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;timer2.Name" xml:space="preserve">
+    <value>timer2</value>
+  </data>
+  <data name="&gt;&gt;timer2.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Timer, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;vS2015DarkTheme1.Name" xml:space="preserve">
+    <value>vS2015DarkTheme1</value>
+  </data>
+  <data name="&gt;&gt;vS2015DarkTheme1.Type" xml:space="preserve">
+    <value>WeifenLuo.WinFormsUI.Docking.VS2015DarkTheme, WeifenLuo.WinFormsUI.Docking.ThemeVS2015, Version=1.0.0.0, Culture=neutral, PublicKeyToken=5cded1a1a0a7b481</value>
+  </data>
+  <data name="&gt;&gt;vS2015BlueTheme1.Name" xml:space="preserve">
+    <value>vS2015BlueTheme1</value>
+  </data>
+  <data name="&gt;&gt;vS2015BlueTheme1.Type" xml:space="preserve">
+    <value>WeifenLuo.WinFormsUI.Docking.VS2015BlueTheme, WeifenLuo.WinFormsUI.Docking.ThemeVS2015, Version=1.0.0.0, Culture=neutral, PublicKeyToken=5cded1a1a0a7b481</value>
+  </data>
+  <data name="&gt;&gt;vS2015LightTheme1.Name" xml:space="preserve">
+    <value>vS2015LightTheme1</value>
+  </data>
+  <data name="&gt;&gt;vS2015LightTheme1.Type" xml:space="preserve">
+    <value>WeifenLuo.WinFormsUI.Docking.VS2015LightTheme, WeifenLuo.WinFormsUI.Docking.ThemeVS2015, Version=1.0.0.0, Culture=neutral, PublicKeyToken=5cded1a1a0a7b481</value>
+  </data>
+  <data name="&gt;&gt;$this.Name" xml:space="preserve">
+    <value>Form1</value>
+  </data>
+  <data name="&gt;&gt;$this.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Form, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+</root>

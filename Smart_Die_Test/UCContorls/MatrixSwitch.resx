@@ -1,0 +1,2334 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <assembly alias="mscorlib" name="mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" />
+  <data name="button269.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="&gt;&gt;button258.Parent" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <assembly alias="System.Drawing" name="System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a" />
+  <data name="label216.Location" type="System.Drawing.Point, System.Drawing">
+    <value>10, 271</value>
+  </data>
+  <data name="&gt;&gt;button210.Name" xml:space="preserve">
+    <value>button210</value>
+  </data>
+  <data name="&gt;&gt;button264.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;label211.ZOrder" xml:space="preserve">
+    <value>8</value>
+  </data>
+  <data name="button269.Location" type="System.Drawing.Point, System.Drawing">
+    <value>49, 42</value>
+  </data>
+  <data name="label208.Font" type="System.Drawing.Font, System.Drawing">
+    <value>宋体, 9pt, style=Bold</value>
+  </data>
+  <data name="&gt;&gt;label216.Name" xml:space="preserve">
+    <value>label216</value>
+  </data>
+  <data name="button259.Size" type="System.Drawing.Size, System.Drawing">
+    <value>42, 22</value>
+  </data>
+  <data name="&gt;&gt;button249.Parent" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <data name="button260.Location" type="System.Drawing.Point, System.Drawing">
+    <value>196, 74</value>
+  </data>
+  <data name="button265.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="&gt;&gt;button232.Name" xml:space="preserve">
+    <value>button232</value>
+  </data>
+  <data name="button237.Size" type="System.Drawing.Size, System.Drawing">
+    <value>42, 22</value>
+  </data>
+  <data name="&gt;&gt;button259.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;button232.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;button239.Name" xml:space="preserve">
+    <value>button239</value>
+  </data>
+  <data name="button268.Text" xml:space="preserve">
+    <value>SW2</value>
+  </data>
+  <data name="&gt;&gt;button261.Parent" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <data name="&gt;&gt;button260.ZOrder" xml:space="preserve">
+    <value>75</value>
+  </data>
+  <data name="&gt;&gt;button212.Parent" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <data name="label216.Size" type="System.Drawing.Size, System.Drawing">
+    <value>33, 12</value>
+  </data>
+  <data name="&gt;&gt;button240.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;button242.Name" xml:space="preserve">
+    <value>button242</value>
+  </data>
+  <data name="&gt;&gt;button217.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;button209.Name" xml:space="preserve">
+    <value>button209</value>
+  </data>
+  <data name="button269.Text" xml:space="preserve">
+    <value>SW1</value>
+  </data>
+  <data name="button257.Size" type="System.Drawing.Size, System.Drawing">
+    <value>42, 22</value>
+  </data>
+  <data name="button211.Location" type="System.Drawing.Point, System.Drawing">
+    <value>49, 330</value>
+  </data>
+  <data name="button234.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="&gt;&gt;button234.Parent" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <data name="button258.Size" type="System.Drawing.Size, System.Drawing">
+    <value>42, 22</value>
+  </data>
+  <data name="&gt;&gt;label203.Name" xml:space="preserve">
+    <value>label203</value>
+  </data>
+  <data name="&gt;&gt;button256.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="label218.TabIndex" type="System.Int32, mscorlib">
+    <value>1</value>
+  </data>
+  <data name="button266.Text" xml:space="preserve">
+    <value>SW4</value>
+  </data>
+  <data name="&gt;&gt;button211.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;button206.Parent" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <data name="button236.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="button254.Size" type="System.Drawing.Size, System.Drawing">
+    <value>42, 22</value>
+  </data>
+  <data name="button210.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="label217.Size" type="System.Drawing.Size, System.Drawing">
+    <value>33, 12</value>
+  </data>
+  <data name="label221.Size" type="System.Drawing.Size, System.Drawing">
+    <value>33, 12</value>
+  </data>
+  <data name="&gt;&gt;label213.Name" xml:space="preserve">
+    <value>label213</value>
+  </data>
+  <data name="&gt;&gt;button264.Parent" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <data name="&gt;&gt;label220.Parent" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <data name="&gt;&gt;button236.Name" xml:space="preserve">
+    <value>button236</value>
+  </data>
+  <data name="button267.Text" xml:space="preserve">
+    <value>SW3</value>
+  </data>
+  <data name="button209.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="button240.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="button262.Size" type="System.Drawing.Size, System.Drawing">
+    <value>42, 22</value>
+  </data>
+  <data name="&gt;&gt;button250.Name" xml:space="preserve">
+    <value>button250</value>
+  </data>
+  <data name="&gt;&gt;button214.ZOrder" xml:space="preserve">
+    <value>29</value>
+  </data>
+  <data name="button255.Size" type="System.Drawing.Size, System.Drawing">
+    <value>42, 22</value>
+  </data>
+  <data name="&gt;&gt;button218.ZOrder" xml:space="preserve">
+    <value>33</value>
+  </data>
+  <data name="&gt;&gt;label217.Parent" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <data name="&gt;&gt;button242.ZOrder" xml:space="preserve">
+    <value>57</value>
+  </data>
+  <data name="button264.Text" xml:space="preserve">
+    <value>SW6</value>
+  </data>
+  <data name="button260.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="button253.Location" type="System.Drawing.Point, System.Drawing">
+    <value>245, 106</value>
+  </data>
+  <data name="&gt;&gt;button258.ZOrder" xml:space="preserve">
+    <value>73</value>
+  </data>
+  <data name="&gt;&gt;button244.Parent" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <data name="&gt;&gt;label206.ZOrder" xml:space="preserve">
+    <value>3</value>
+  </data>
+  <data name="button210.Location" type="System.Drawing.Point, System.Drawing">
+    <value>98, 330</value>
+  </data>
+  <data name="label222.Size" type="System.Drawing.Size, System.Drawing">
+    <value>33, 12</value>
+  </data>
+  <data name="label208.TabIndex" type="System.Int32, mscorlib">
+    <value>1</value>
+  </data>
+  <data name="button207.Location" type="System.Drawing.Point, System.Drawing">
+    <value>245, 330</value>
+  </data>
+  <data name="&gt;&gt;button257.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="label205.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;label213.ZOrder" xml:space="preserve">
+    <value>10</value>
+  </data>
+  <data name="&gt;&gt;button242.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;button249.Name" xml:space="preserve">
+    <value>button249</value>
+  </data>
+  <data name="button264.Location" type="System.Drawing.Point, System.Drawing">
+    <value>294, 42</value>
+  </data>
+  <data name="button253.Size" type="System.Drawing.Size, System.Drawing">
+    <value>42, 22</value>
+  </data>
+  <data name="&gt;&gt;button243.Name" xml:space="preserve">
+    <value>button243</value>
+  </data>
+  <data name="button256.Size" type="System.Drawing.Size, System.Drawing">
+    <value>42, 22</value>
+  </data>
+  <data name="label213.Location" type="System.Drawing.Point, System.Drawing">
+    <value>115, 383</value>
+  </data>
+  <data name="label203.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;button207.ZOrder" xml:space="preserve">
+    <value>22</value>
+  </data>
+  <data name="&gt;&gt;button229.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;button237.Parent" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <data name="label223.Size" type="System.Drawing.Size, System.Drawing">
+    <value>33, 12</value>
+  </data>
+  <data name="button250.Size" type="System.Drawing.Size, System.Drawing">
+    <value>42, 22</value>
+  </data>
+  <data name="&gt;&gt;button264.Name" xml:space="preserve">
+    <value>button264</value>
+  </data>
+  <data name="button225.Location" type="System.Drawing.Point, System.Drawing">
+    <value>147, 266</value>
+  </data>
+  <data name="&gt;&gt;button223.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="label209.Size" type="System.Drawing.Size, System.Drawing">
+    <value>33, 12</value>
+  </data>
+  <data name="button267.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="&gt;&gt;button223.Name" xml:space="preserve">
+    <value>button223</value>
+  </data>
+  <data name="&gt;&gt;label208.Parent" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <data name="&gt;&gt;button240.Name" xml:space="preserve">
+    <value>button240</value>
+  </data>
+  <data name="&gt;&gt;button235.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;button268.Name" xml:space="preserve">
+    <value>button268</value>
+  </data>
+  <data name="button263.Text" xml:space="preserve">
+    <value>SW7</value>
+  </data>
+  <data name="button228.Location" type="System.Drawing.Point, System.Drawing">
+    <value>294, 234</value>
+  </data>
+  <data name="button262.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="&gt;&gt;button215.Parent" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <data name="&gt;&gt;$this.Name" xml:space="preserve">
+    <value>ucMatrixSwitch</value>
+  </data>
+  <data name="button219.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="button251.Size" type="System.Drawing.Size, System.Drawing">
+    <value>42, 22</value>
+  </data>
+  <data name="button249.Location" type="System.Drawing.Point, System.Drawing">
+    <value>147, 138</value>
+  </data>
+  <data name="&gt;&gt;label223.Name" xml:space="preserve">
+    <value>label223</value>
+  </data>
+  <data name="&gt;&gt;label222.ZOrder" xml:space="preserve">
+    <value>19</value>
+  </data>
+  <data name="&gt;&gt;button246.Name" xml:space="preserve">
+    <value>button246</value>
+  </data>
+  <data name="button240.Location" type="System.Drawing.Point, System.Drawing">
+    <value>294, 170</value>
+  </data>
+  <data name="button260.Text" xml:space="preserve">
+    <value>SW10</value>
+  </data>
+  <data name="button249.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="label218.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;button208.Parent" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <data name="&gt;&gt;label216.Parent" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <data name="button234.Location" type="System.Drawing.Point, System.Drawing">
+    <value>294, 202</value>
+  </data>
+  <data name="button236.Location" type="System.Drawing.Point, System.Drawing">
+    <value>196, 202</value>
+  </data>
+  <data name="&gt;&gt;button233.ZOrder" xml:space="preserve">
+    <value>48</value>
+  </data>
+  <data name="&gt;&gt;label212.Parent" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <data name="label210.Text" xml:space="preserve">
+    <value>PD3+</value>
+  </data>
+  <data name="button261.Text" xml:space="preserve">
+    <value>SW9</value>
+  </data>
+  <data name="&gt;&gt;label205.Parent" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <data name="&gt;&gt;button247.ZOrder" xml:space="preserve">
+    <value>62</value>
+  </data>
+  <data name="label220.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="label203.Text" xml:space="preserve">
+    <value>备份2</value>
+  </data>
+  <data name="label223.TabIndex" type="System.Int32, mscorlib">
+    <value>1</value>
+  </data>
+  <data name="label218.Text" xml:space="preserve">
+    <value>TO2+</value>
+  </data>
+  <data name="&gt;&gt;button211.ZOrder" xml:space="preserve">
+    <value>26</value>
+  </data>
+  <data name="button248.Location" type="System.Drawing.Point, System.Drawing">
+    <value>196, 138</value>
+  </data>
+  <data name="&gt;&gt;button220.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;button222.ZOrder" xml:space="preserve">
+    <value>37</value>
+  </data>
+  <data name="button246.Size" type="System.Drawing.Size, System.Drawing">
+    <value>42, 22</value>
+  </data>
+  <data name="&gt;&gt;button211.Name" xml:space="preserve">
+    <value>button211</value>
+  </data>
+  <data name="&gt;&gt;button251.ZOrder" xml:space="preserve">
+    <value>66</value>
+  </data>
+  <data name="label215.Text" xml:space="preserve">
+    <value>DUT4</value>
+  </data>
+  <data name="&gt;&gt;label213.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;button236.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;button215.Name" xml:space="preserve">
+    <value>button215</value>
+  </data>
+  <data name="&gt;&gt;button263.Name" xml:space="preserve">
+    <value>button263</value>
+  </data>
+  <data name="label206.Font" type="System.Drawing.Font, System.Drawing">
+    <value>宋体, 9pt, style=Bold</value>
+  </data>
+  <data name="button207.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="&gt;&gt;button206.ZOrder" xml:space="preserve">
+    <value>21</value>
+  </data>
+  <data name="&gt;&gt;button216.Parent" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <data name="&gt;&gt;button268.Parent" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <data name="button221.Text" xml:space="preserve">
+    <value>SW49</value>
+  </data>
+  <data name="label206.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;button206.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="label211.Text" xml:space="preserve">
+    <value>PD2+</value>
+  </data>
+  <data name="button244.Size" type="System.Drawing.Size, System.Drawing">
+    <value>42, 22</value>
+  </data>
+  <data name="&gt;&gt;label219.Parent" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <data name="&gt;&gt;button230.ZOrder" xml:space="preserve">
+    <value>45</value>
+  </data>
+  <data name="label223.Text" xml:space="preserve">
+    <value>DUT1</value>
+  </data>
+  <data name="&gt;&gt;button263.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="button255.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="&gt;&gt;button230.Name" xml:space="preserve">
+    <value>button230</value>
+  </data>
+  <data name="button223.Location" type="System.Drawing.Point, System.Drawing">
+    <value>245, 266</value>
+  </data>
+  <data name="label217.Location" type="System.Drawing.Point, System.Drawing">
+    <value>10, 239</value>
+  </data>
+  <data name="button252.Size" type="System.Drawing.Size, System.Drawing">
+    <value>42, 22</value>
+  </data>
+  <data name="button253.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="&gt;&gt;button208.ZOrder" xml:space="preserve">
+    <value>23</value>
+  </data>
+  <data name="button238.Text" xml:space="preserve">
+    <value>SW32</value>
+  </data>
+  <data name="&gt;&gt;button221.Parent" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <data name="button220.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="label213.TabIndex" type="System.Int32, mscorlib">
+    <value>1</value>
+  </data>
+  <data name="button225.Text" xml:space="preserve">
+    <value>SW45</value>
+  </data>
+  <data name="button245.Size" type="System.Drawing.Size, System.Drawing">
+    <value>42, 22</value>
+  </data>
+  <data name="button237.Location" type="System.Drawing.Point, System.Drawing">
+    <value>147, 202</value>
+  </data>
+  <data name="label212.Text" xml:space="preserve">
+    <value>PD1+</value>
+  </data>
+  <data name="button230.Location" type="System.Drawing.Point, System.Drawing">
+    <value>196, 234</value>
+  </data>
+  <data name="&gt;&gt;button262.ZOrder" xml:space="preserve">
+    <value>77</value>
+  </data>
+  <data name="label209.TabIndex" type="System.Int32, mscorlib">
+    <value>1</value>
+  </data>
+  <data name="&gt;&gt;button224.Name" xml:space="preserve">
+    <value>button224</value>
+  </data>
+  <data name="button258.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="&gt;&gt;label206.Parent" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <data name="button239.Text" xml:space="preserve">
+    <value>SW31</value>
+  </data>
+  <data name="&gt;&gt;label204.ZOrder" xml:space="preserve">
+    <value>1</value>
+  </data>
+  <data name="label207.Font" type="System.Drawing.Font, System.Drawing">
+    <value>宋体, 9pt, style=Bold</value>
+  </data>
+  <data name="label211.Font" type="System.Drawing.Font, System.Drawing">
+    <value>宋体, 9pt, style=Bold</value>
+  </data>
+  <data name="label215.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;button237.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="label203.Font" type="System.Drawing.Font, System.Drawing">
+    <value>宋体, 9pt, style=Bold</value>
+  </data>
+  <data name="$this.AutoScaleDimensions" type="System.Drawing.SizeF, System.Drawing">
+    <value>6, 12</value>
+  </data>
+  <data name="&gt;&gt;button222.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;button229.Name" xml:space="preserve">
+    <value>button229</value>
+  </data>
+  <data name="label207.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="button236.Text" xml:space="preserve">
+    <value>SW34</value>
+  </data>
+  <data name="&gt;&gt;button251.Name" xml:space="preserve">
+    <value>button251</value>
+  </data>
+  <data name="&gt;&gt;button256.ZOrder" xml:space="preserve">
+    <value>71</value>
+  </data>
+  <data name="&gt;&gt;button233.Parent" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <data name="&gt;&gt;button246.ZOrder" xml:space="preserve">
+    <value>61</value>
+  </data>
+  <data name="label213.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;button259.ZOrder" xml:space="preserve">
+    <value>74</value>
+  </data>
+  <data name="&gt;&gt;button254.Parent" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <data name="&gt;&gt;button207.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="label213.Text" xml:space="preserve">
+    <value>DMM</value>
+  </data>
+  <data name="&gt;&gt;label205.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;$this.Type" xml:space="preserve">
+    <value>System.Windows.Forms.UserControl, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="button243.Size" type="System.Drawing.Size, System.Drawing">
+    <value>42, 22</value>
+  </data>
+  <data name="&gt;&gt;button260.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="button237.Text" xml:space="preserve">
+    <value>SW33</value>
+  </data>
+  <data name="&gt;&gt;button227.ZOrder" xml:space="preserve">
+    <value>42</value>
+  </data>
+  <data name="&gt;&gt;button219.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="button247.Location" type="System.Drawing.Point, System.Drawing">
+    <value>245, 138</value>
+  </data>
+  <data name="button217.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="&gt;&gt;button263.Parent" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <data name="label203.TabIndex" type="System.Int32, mscorlib">
+    <value>1</value>
+  </data>
+  <data name="&gt;&gt;label211.Name" xml:space="preserve">
+    <value>label211</value>
+  </data>
+  <data name="label215.Location" type="System.Drawing.Point, System.Drawing">
+    <value>10, 303</value>
+  </data>
+  <data name="&gt;&gt;label203.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="label222.TabIndex" type="System.Int32, mscorlib">
+    <value>1</value>
+  </data>
+  <data name="&gt;&gt;button246.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="label220.Font" type="System.Drawing.Font, System.Drawing">
+    <value>宋体, 9pt, style=Bold</value>
+  </data>
+  <data name="button212.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="label209.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="button247.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="button250.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="button234.Text" xml:space="preserve">
+    <value>SW36</value>
+  </data>
+  <data name="&gt;&gt;button206.Name" xml:space="preserve">
+    <value>button206</value>
+  </data>
+  <data name="&gt;&gt;button258.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="button232.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="button242.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="&gt;&gt;label217.ZOrder" xml:space="preserve">
+    <value>14</value>
+  </data>
+  <data name="&gt;&gt;label210.Name" xml:space="preserve">
+    <value>label210</value>
+  </data>
+  <data name="&gt;&gt;button225.ZOrder" xml:space="preserve">
+    <value>40</value>
+  </data>
+  <data name="button214.Location" type="System.Drawing.Point, System.Drawing">
+    <value>196, 298</value>
+  </data>
+  <data name="&gt;&gt;label209.Parent" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <data name="&gt;&gt;button226.Name" xml:space="preserve">
+    <value>button226</value>
+  </data>
+  <data name="button216.Location" type="System.Drawing.Point, System.Drawing">
+    <value>98, 298</value>
+  </data>
+  <data name="&gt;&gt;label220.ZOrder" xml:space="preserve">
+    <value>17</value>
+  </data>
+  <data name="button235.Text" xml:space="preserve">
+    <value>SW35</value>
+  </data>
+  <data name="button241.Size" type="System.Drawing.Size, System.Drawing">
+    <value>42, 22</value>
+  </data>
+  <data name="&gt;&gt;button243.Parent" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <data name="groupBox35.Location" type="System.Drawing.Point, System.Drawing">
+    <value>0, 0</value>
+  </data>
+  <data name="button230.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="&gt;&gt;button218.Parent" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <data name="&gt;&gt;button230.Parent" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <data name="label208.Location" type="System.Drawing.Point, System.Drawing">
+    <value>44, 22</value>
+  </data>
+  <data name="&gt;&gt;label216.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="button229.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="&gt;&gt;button229.Parent" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <data name="&gt;&gt;button262.Name" xml:space="preserve">
+    <value>button262</value>
+  </data>
+  <data name="button226.Text" xml:space="preserve">
+    <value>SW44</value>
+  </data>
+  <data name="&gt;&gt;button269.Name" xml:space="preserve">
+    <value>button269</value>
+  </data>
+  <data name="&gt;&gt;groupBox35.ZOrder" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="label206.Location" type="System.Drawing.Point, System.Drawing">
+    <value>152, 22</value>
+  </data>
+  <data name="&gt;&gt;button267.ZOrder" xml:space="preserve">
+    <value>82</value>
+  </data>
+  <data name="button238.Size" type="System.Drawing.Size, System.Drawing">
+    <value>42, 22</value>
+  </data>
+  <data name="&gt;&gt;button230.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;button247.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="label212.TabIndex" type="System.Int32, mscorlib">
+    <value>1</value>
+  </data>
+  <data name="&gt;&gt;button260.Parent" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <data name="label221.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="label217.TabIndex" type="System.Int32, mscorlib">
+    <value>1</value>
+  </data>
+  <data name="button233.Text" xml:space="preserve">
+    <value>SW37</value>
+  </data>
+  <data name="&gt;&gt;label203.Parent" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <data name="&gt;&gt;button227.Parent" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <data name="&gt;&gt;button262.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;button209.Parent" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <data name="button239.Size" type="System.Drawing.Size, System.Drawing">
+    <value>42, 22</value>
+  </data>
+  <data name="button221.Location" type="System.Drawing.Point, System.Drawing">
+    <value>147, 378</value>
+  </data>
+  <data name="button251.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="&gt;&gt;button254.ZOrder" xml:space="preserve">
+    <value>69</value>
+  </data>
+  <data name="label219.Font" type="System.Drawing.Font, System.Drawing">
+    <value>宋体, 9pt, style=Bold</value>
+  </data>
+  <data name="&gt;&gt;button240.Parent" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <data name="button230.Text" xml:space="preserve">
+    <value>SW40</value>
+  </data>
+  <data name="&gt;&gt;button226.ZOrder" xml:space="preserve">
+    <value>41</value>
+  </data>
+  <data name="&gt;&gt;button235.Parent" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <data name="button249.Size" type="System.Drawing.Size, System.Drawing">
+    <value>42, 22</value>
+  </data>
+  <data name="&gt;&gt;button248.ZOrder" xml:space="preserve">
+    <value>63</value>
+  </data>
+  <data name="&gt;&gt;label221.Name" xml:space="preserve">
+    <value>label221</value>
+  </data>
+  <data name="&gt;&gt;button266.Name" xml:space="preserve">
+    <value>button266</value>
+  </data>
+  <data name="&gt;&gt;button225.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;button207.Parent" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <data name="button231.Text" xml:space="preserve">
+    <value>SW39</value>
+  </data>
+  <data name="label209.Location" type="System.Drawing.Point, System.Drawing">
+    <value>294, 362</value>
+  </data>
+  <data name="&gt;&gt;button239.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;button257.Name" xml:space="preserve">
+    <value>button257</value>
+  </data>
+  <data name="button218.Size" type="System.Drawing.Size, System.Drawing">
+    <value>42, 22</value>
+  </data>
+  <data name="&gt;&gt;label212.ZOrder" xml:space="preserve">
+    <value>9</value>
+  </data>
+  <data name="button242.Size" type="System.Drawing.Size, System.Drawing">
+    <value>42, 22</value>
+  </data>
+  <data name="&gt;&gt;label220.Name" xml:space="preserve">
+    <value>label220</value>
+  </data>
+  <data name="label211.Size" type="System.Drawing.Size, System.Drawing">
+    <value>33, 12</value>
+  </data>
+  <data name="button228.Text" xml:space="preserve">
+    <value>SW42</value>
+  </data>
+  <data name="label207.TabIndex" type="System.Int32, mscorlib">
+    <value>1</value>
+  </data>
+  <data name="&gt;&gt;button222.Name" xml:space="preserve">
+    <value>button222</value>
+  </data>
+  <data name="button234.Size" type="System.Drawing.Size, System.Drawing">
+    <value>42, 22</value>
+  </data>
+  <data name="&gt;&gt;button245.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;label219.ZOrder" xml:space="preserve">
+    <value>16</value>
+  </data>
+  <data name="button242.Location" type="System.Drawing.Point, System.Drawing">
+    <value>196, 170</value>
+  </data>
+  <data name="button239.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="button250.Location" type="System.Drawing.Point, System.Drawing">
+    <value>98, 138</value>
+  </data>
+  <data name="&gt;&gt;button224.Parent" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <data name="button263.Location" type="System.Drawing.Point, System.Drawing">
+    <value>49, 74</value>
+  </data>
+  <data name="button263.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="button219.Size" type="System.Drawing.Size, System.Drawing">
+    <value>42, 22</value>
+  </data>
+  <data name="&gt;&gt;button231.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="button229.Text" xml:space="preserve">
+    <value>SW41</value>
+  </data>
+  <data name="button245.Location" type="System.Drawing.Point, System.Drawing">
+    <value>49, 170</value>
+  </data>
+  <data name="&gt;&gt;button231.Name" xml:space="preserve">
+    <value>button231</value>
+  </data>
+  <data name="button238.Location" type="System.Drawing.Point, System.Drawing">
+    <value>98, 202</value>
+  </data>
+  <data name="label205.Location" type="System.Drawing.Point, System.Drawing">
+    <value>201, 22</value>
+  </data>
+  <data name="button215.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="button216.Size" type="System.Drawing.Size, System.Drawing">
+    <value>42, 22</value>
+  </data>
+  <data name="label220.Location" type="System.Drawing.Point, System.Drawing">
+    <value>17, 143</value>
+  </data>
+  <data name="button239.Location" type="System.Drawing.Point, System.Drawing">
+    <value>49, 202</value>
+  </data>
+  <data name="button268.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="&gt;&gt;button235.Name" xml:space="preserve">
+    <value>button235</value>
+  </data>
+  <data name="&gt;&gt;button266.ZOrder" xml:space="preserve">
+    <value>81</value>
+  </data>
+  <data name="label212.Size" type="System.Drawing.Size, System.Drawing">
+    <value>33, 12</value>
+  </data>
+  <data name="label220.Size" type="System.Drawing.Size, System.Drawing">
+    <value>26, 12</value>
+  </data>
+  <data name="button245.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="&gt;&gt;label209.Name" xml:space="preserve">
+    <value>label209</value>
+  </data>
+  <data name="button217.Size" type="System.Drawing.Size, System.Drawing">
+    <value>42, 22</value>
+  </data>
+  <data name="&gt;&gt;button251.Parent" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <data name="label204.Size" type="System.Drawing.Size, System.Drawing">
+    <value>38, 12</value>
+  </data>
+  <data name="&gt;&gt;button232.ZOrder" xml:space="preserve">
+    <value>47</value>
+  </data>
+  <data name="&gt;&gt;button226.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="button256.Text" xml:space="preserve">
+    <value>SW14</value>
+  </data>
+  <data name="&gt;&gt;label208.ZOrder" xml:space="preserve">
+    <value>5</value>
+  </data>
+  <data name="&gt;&gt;label219.Name" xml:space="preserve">
+    <value>label219</value>
+  </data>
+  <data name="&gt;&gt;button238.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;label208.Name" xml:space="preserve">
+    <value>label208</value>
+  </data>
+  <data name="label203.Location" type="System.Drawing.Point, System.Drawing">
+    <value>296, 22</value>
+  </data>
+  <data name="button214.Size" type="System.Drawing.Size, System.Drawing">
+    <value>42, 22</value>
+  </data>
+  <data name="label216.Font" type="System.Drawing.Font, System.Drawing">
+    <value>宋体, 9pt, style=Bold</value>
+  </data>
+  <data name="button233.Size" type="System.Drawing.Size, System.Drawing">
+    <value>42, 22</value>
+  </data>
+  <data name="&gt;&gt;label212.Name" xml:space="preserve">
+    <value>label212</value>
+  </data>
+  <data name="groupBox35.TabIndex" type="System.Int32, mscorlib">
+    <value>2</value>
+  </data>
+  <data name="label216.TabIndex" type="System.Int32, mscorlib">
+    <value>1</value>
+  </data>
+  <data name="label213.Size" type="System.Drawing.Size, System.Drawing">
+    <value>26, 12</value>
+  </data>
+  <data name="button224.Text" xml:space="preserve">
+    <value>SW46</value>
+  </data>
+  <data name="button227.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="label219.Location" type="System.Drawing.Point, System.Drawing">
+    <value>10, 175</value>
+  </data>
+  <data name="button232.Text" xml:space="preserve">
+    <value>SW38</value>
+  </data>
+  <data name="&gt;&gt;button220.Name" xml:space="preserve">
+    <value>button220</value>
+  </data>
+  <data name="&gt;&gt;button255.Parent" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <data name="&gt;&gt;button208.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="label204.Text" xml:space="preserve">
+    <value>备份1</value>
+  </data>
+  <data name="button222.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="button264.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="&gt;&gt;button265.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="button230.Size" type="System.Drawing.Size, System.Drawing">
+    <value>42, 22</value>
+  </data>
+  <data name="label208.Size" type="System.Drawing.Size, System.Drawing">
+    <value>52, 12</value>
+  </data>
+  <data name="&gt;&gt;button228.ZOrder" xml:space="preserve">
+    <value>43</value>
+  </data>
+  <data name="&gt;&gt;button269.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;button241.ZOrder" xml:space="preserve">
+    <value>56</value>
+  </data>
+  <data name="&gt;&gt;label219.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;label205.ZOrder" xml:space="preserve">
+    <value>2</value>
+  </data>
+  <data name="label222.Location" type="System.Drawing.Point, System.Drawing">
+    <value>10, 79</value>
+  </data>
+  <data name="button254.Location" type="System.Drawing.Point, System.Drawing">
+    <value>196, 106</value>
+  </data>
+  <data name="label214.TabIndex" type="System.Int32, mscorlib">
+    <value>1</value>
+  </data>
+  <data name="&gt;&gt;button210.ZOrder" xml:space="preserve">
+    <value>25</value>
+  </data>
+  <data name="button256.Location" type="System.Drawing.Point, System.Drawing">
+    <value>98, 106</value>
+  </data>
+  <data name="label223.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="button231.Size" type="System.Drawing.Size, System.Drawing">
+    <value>42, 22</value>
+  </data>
+  <data name="&gt;&gt;button253.Parent" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <data name="&gt;&gt;button227.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="button208.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="button227.Size" type="System.Drawing.Size, System.Drawing">
+    <value>42, 22</value>
+  </data>
+  <data name="&gt;&gt;button261.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;button241.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;button214.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="button228.Size" type="System.Drawing.Size, System.Drawing">
+    <value>42, 22</value>
+  </data>
+  <data name="&gt;&gt;button241.Name" xml:space="preserve">
+    <value>button241</value>
+  </data>
+  <data name="label208.Text" xml:space="preserve">
+    <value>SMU负极</value>
+  </data>
+  <data name="$this.Size" type="System.Drawing.Size, System.Drawing">
+    <value>349, 409</value>
+  </data>
+  <data name="label206.TabIndex" type="System.Int32, mscorlib">
+    <value>1</value>
+  </data>
+  <data name="button213.Size" type="System.Drawing.Size, System.Drawing">
+    <value>42, 22</value>
+  </data>
+  <data name="&gt;&gt;button209.ZOrder" xml:space="preserve">
+    <value>24</value>
+  </data>
+  <data name="&gt;&gt;button219.Parent" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <data name="button254.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="&gt;&gt;button245.Name" xml:space="preserve">
+    <value>button245</value>
+  </data>
+  <data name="button223.Text" xml:space="preserve">
+    <value>SW47</value>
+  </data>
+  <data name="label205.Text" xml:space="preserve">
+    <value>SMU3</value>
+  </data>
+  <data name="&gt;&gt;label217.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;button251.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="button243.Text" xml:space="preserve">
+    <value>SW27</value>
+  </data>
+  <data name="&gt;&gt;button209.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;label214.Parent" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <data name="button256.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="button248.Size" type="System.Drawing.Size, System.Drawing">
+    <value>42, 22</value>
+  </data>
+  <data name="label208.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;label223.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="button220.Text" xml:space="preserve">
+    <value>SW50</value>
+  </data>
+  <data name="&gt;&gt;button268.ZOrder" xml:space="preserve">
+    <value>83</value>
+  </data>
+  <data name="button226.Size" type="System.Drawing.Size, System.Drawing">
+    <value>42, 22</value>
+  </data>
+  <data name="&gt;&gt;button237.ZOrder" xml:space="preserve">
+    <value>52</value>
+  </data>
+  <data name="label204.TabIndex" type="System.Int32, mscorlib">
+    <value>1</value>
+  </data>
+  <data name="&gt;&gt;button260.Name" xml:space="preserve">
+    <value>button260</value>
+  </data>
+  <data name="&gt;&gt;button266.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;button232.Parent" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <data name="button261.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="&gt;&gt;button248.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="button237.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="button268.Location" type="System.Drawing.Point, System.Drawing">
+    <value>98, 42</value>
+  </data>
+  <data name="&gt;&gt;button237.Name" xml:space="preserve">
+    <value>button237</value>
+  </data>
+  <data name="label211.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="button211.Size" type="System.Drawing.Size, System.Drawing">
+    <value>42, 22</value>
+  </data>
+  <data name="&gt;&gt;button250.Parent" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <data name="&gt;&gt;label222.Name" xml:space="preserve">
+    <value>label222</value>
+  </data>
+  <data name="button243.Location" type="System.Drawing.Point, System.Drawing">
+    <value>147, 170</value>
+  </data>
+  <data name="label222.Text" xml:space="preserve">
+    <value>DUT2</value>
+  </data>
+  <data name="&gt;&gt;label207.Parent" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <data name="&gt;&gt;label218.Name" xml:space="preserve">
+    <value>label218</value>
+  </data>
+  <data name="&gt;&gt;button218.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="button208.Size" type="System.Drawing.Size, System.Drawing">
+    <value>42, 22</value>
+  </data>
+  <data name="&gt;&gt;button262.Parent" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <data name="button213.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="&gt;&gt;button255.ZOrder" xml:space="preserve">
+    <value>70</value>
+  </data>
+  <data name="&gt;&gt;button207.Name" xml:space="preserve">
+    <value>button207</value>
+  </data>
+  <data name="&gt;&gt;button235.ZOrder" xml:space="preserve">
+    <value>50</value>
+  </data>
+  <data name="label214.Text" xml:space="preserve">
+    <value>DUT5</value>
+  </data>
+  <data name="button219.Location" type="System.Drawing.Point, System.Drawing">
+    <value>245, 378</value>
+  </data>
+  <data name="button224.Size" type="System.Drawing.Size, System.Drawing">
+    <value>42, 22</value>
+  </data>
+  <data name="button243.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="&gt;&gt;button249.ZOrder" xml:space="preserve">
+    <value>64</value>
+  </data>
+  <data name="&gt;&gt;button226.Parent" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <data name="&gt;&gt;button254.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="button258.Text" xml:space="preserve">
+    <value>SW12</value>
+  </data>
+  <data name="button232.Size" type="System.Drawing.Size, System.Drawing">
+    <value>42, 22</value>
+  </data>
+  <data name="&gt;&gt;button213.ZOrder" xml:space="preserve">
+    <value>28</value>
+  </data>
+  <data name="button209.Size" type="System.Drawing.Size, System.Drawing">
+    <value>42, 22</value>
+  </data>
+  <data name="button218.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="button218.Text" xml:space="preserve">
+    <value>SW52</value>
+  </data>
+  <data name="&gt;&gt;button221.ZOrder" xml:space="preserve">
+    <value>36</value>
+  </data>
+  <data name="&gt;&gt;label221.Parent" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <assembly alias="System.Windows.Forms" name="System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" />
+  <data name="groupBox35.Dock" type="System.Windows.Forms.DockStyle, System.Windows.Forms">
+    <value>Fill</value>
+  </data>
+  <data name="label205.Font" type="System.Drawing.Font, System.Drawing">
+    <value>宋体, 9pt, style=Bold</value>
+  </data>
+  <data name="&gt;&gt;button253.ZOrder" xml:space="preserve">
+    <value>68</value>
+  </data>
+  <data name="&gt;&gt;button242.Parent" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <data name="button248.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="button206.Size" type="System.Drawing.Size, System.Drawing">
+    <value>42, 22</value>
+  </data>
+  <data name="button259.Text" xml:space="preserve">
+    <value>SW11</value>
+  </data>
+  <data name="&gt;&gt;label216.ZOrder" xml:space="preserve">
+    <value>13</value>
+  </data>
+  <data name="&gt;&gt;button214.Parent" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <data name="label219.Size" type="System.Drawing.Size, System.Drawing">
+    <value>33, 12</value>
+  </data>
+  <data name="button219.Text" xml:space="preserve">
+    <value>SW51</value>
+  </data>
+  <data name="&gt;&gt;button222.Parent" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <data name="&gt;&gt;label210.ZOrder" xml:space="preserve">
+    <value>7</value>
+  </data>
+  <data name="button225.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="button207.Size" type="System.Drawing.Size, System.Drawing">
+    <value>42, 22</value>
+  </data>
+  <data name="button216.Text" xml:space="preserve">
+    <value>SW54</value>
+  </data>
+  <data name="button261.Location" type="System.Drawing.Point, System.Drawing">
+    <value>147, 74</value>
+  </data>
+  <data name="&gt;&gt;label209.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;label204.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="label222.Font" type="System.Drawing.Font, System.Drawing">
+    <value>宋体, 9pt, style=Bold</value>
+  </data>
+  <data name="&gt;&gt;button234.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="button257.Text" xml:space="preserve">
+    <value>SW13</value>
+  </data>
+  <data name="label214.Font" type="System.Drawing.Font, System.Drawing">
+    <value>宋体, 9pt, style=Bold</value>
+  </data>
+  <data name="button223.Size" type="System.Drawing.Size, System.Drawing">
+    <value>42, 22</value>
+  </data>
+  <data name="button217.Text" xml:space="preserve">
+    <value>SW53</value>
+  </data>
+  <data name="label210.Font" type="System.Drawing.Font, System.Drawing">
+    <value>宋体, 9pt, style=Bold</value>
+  </data>
+  <data name="&gt;&gt;button236.ZOrder" xml:space="preserve">
+    <value>51</value>
+  </data>
+  <data name="button224.Location" type="System.Drawing.Point, System.Drawing">
+    <value>196, 266</value>
+  </data>
+  <data name="&gt;&gt;button217.Name" xml:space="preserve">
+    <value>button217</value>
+  </data>
+  <data name="button212.Size" type="System.Drawing.Size, System.Drawing">
+    <value>42, 22</value>
+  </data>
+  <data name="&gt;&gt;button223.Parent" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <data name="button226.Location" type="System.Drawing.Point, System.Drawing">
+    <value>98, 266</value>
+  </data>
+  <data name="button222.Text" xml:space="preserve">
+    <value>SW48</value>
+  </data>
+  <data name="label221.TabIndex" type="System.Int32, mscorlib">
+    <value>1</value>
+  </data>
+  <data name="button254.Text" xml:space="preserve">
+    <value>SW16</value>
+  </data>
+  <data name="&gt;&gt;button261.ZOrder" xml:space="preserve">
+    <value>76</value>
+  </data>
+  <data name="&gt;&gt;button250.ZOrder" xml:space="preserve">
+    <value>65</value>
+  </data>
+  <data name="button220.Size" type="System.Drawing.Size, System.Drawing">
+    <value>42, 22</value>
+  </data>
+  <data name="button214.Text" xml:space="preserve">
+    <value>SW56</value>
+  </data>
+  <data name="button240.Size" type="System.Drawing.Size, System.Drawing">
+    <value>42, 22</value>
+  </data>
+  <data name="&gt;&gt;label220.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="label214.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="button235.Size" type="System.Drawing.Size, System.Drawing">
+    <value>42, 22</value>
+  </data>
+  <data name="button231.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="&gt;&gt;button244.ZOrder" xml:space="preserve">
+    <value>59</value>
+  </data>
+  <data name="label223.Font" type="System.Drawing.Font, System.Drawing">
+    <value>宋体, 9pt, style=Bold</value>
+  </data>
+  <data name="&gt;&gt;button267.Parent" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <data name="button252.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="&gt;&gt;button214.Name" xml:space="preserve">
+    <value>button214</value>
+  </data>
+  <data name="button255.Text" xml:space="preserve">
+    <value>SW15</value>
+  </data>
+  <data name="&gt;&gt;button221.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;label211.Parent" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <data name="&gt;&gt;button221.Name" xml:space="preserve">
+    <value>button221</value>
+  </data>
+  <data name="button215.Text" xml:space="preserve">
+    <value>SW55</value>
+  </data>
+  <data name="button221.Size" type="System.Drawing.Size, System.Drawing">
+    <value>42, 22</value>
+  </data>
+  <data name="label218.Location" type="System.Drawing.Point, System.Drawing">
+    <value>10, 207</value>
+  </data>
+  <data name="&gt;&gt;button218.Name" xml:space="preserve">
+    <value>button218</value>
+  </data>
+  <data name="&gt;&gt;label203.ZOrder" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="&gt;&gt;button225.Name" xml:space="preserve">
+    <value>button225</value>
+  </data>
+  <data name="&gt;&gt;button229.ZOrder" xml:space="preserve">
+    <value>44</value>
+  </data>
+  <data name="&gt;&gt;label211.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;label217.Name" xml:space="preserve">
+    <value>label217</value>
+  </data>
+  <data name="&gt;&gt;button265.Parent" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <data name="label205.Size" type="System.Drawing.Size, System.Drawing">
+    <value>33, 12</value>
+  </data>
+  <data name="button211.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="button232.Location" type="System.Drawing.Point, System.Drawing">
+    <value>98, 234</value>
+  </data>
+  <data name="&gt;&gt;button247.Parent" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <data name="&gt;&gt;button220.Parent" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <data name="button241.Location" type="System.Drawing.Point, System.Drawing">
+    <value>245, 170</value>
+  </data>
+  <data name="&gt;&gt;label208.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="label211.Location" type="System.Drawing.Point, System.Drawing">
+    <value>200, 362</value>
+  </data>
+  <data name="label211.TabIndex" type="System.Int32, mscorlib">
+    <value>1</value>
+  </data>
+  <data name="button235.Location" type="System.Drawing.Point, System.Drawing">
+    <value>245, 202</value>
+  </data>
+  <data name="button253.Text" xml:space="preserve">
+    <value>SW17</value>
+  </data>
+  <data name="&gt;&gt;button228.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="button262.Text" xml:space="preserve">
+    <value>SW8</value>
+  </data>
+  <data name="button213.Text" xml:space="preserve">
+    <value>SW57</value>
+  </data>
+  <data name="label209.Font" type="System.Drawing.Font, System.Drawing">
+    <value>宋体, 9pt, style=Bold</value>
+  </data>
+  <data name="button217.Location" type="System.Drawing.Point, System.Drawing">
+    <value>49, 298</value>
+  </data>
+  <data name="&gt;&gt;label218.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;button245.Parent" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <data name="button250.Text" xml:space="preserve">
+    <value>SW20</value>
+  </data>
+  <data name="&gt;&gt;button217.ZOrder" xml:space="preserve">
+    <value>32</value>
+  </data>
+  <data name="button210.Text" xml:space="preserve">
+    <value>SW60</value>
+  </data>
+  <data name="&gt;&gt;label212.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="label223.Location" type="System.Drawing.Point, System.Drawing">
+    <value>10, 47</value>
+  </data>
+  <data name="label222.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;button236.Parent" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <data name="&gt;&gt;button254.Name" xml:space="preserve">
+    <value>button254</value>
+  </data>
+  <data name="&gt;&gt;button213.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;label218.Parent" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <data name="button251.Text" xml:space="preserve">
+    <value>SW19</value>
+  </data>
+  <data name="&gt;&gt;button213.Name" xml:space="preserve">
+    <value>button213</value>
+  </data>
+  <data name="&gt;&gt;button261.Name" xml:space="preserve">
+    <value>button261</value>
+  </data>
+  <data name="&gt;&gt;button217.Parent" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <data name="label219.Text" xml:space="preserve">
+    <value>TO2-</value>
+  </data>
+  <data name="&gt;&gt;button269.ZOrder" xml:space="preserve">
+    <value>84</value>
+  </data>
+  <data name="button211.Text" xml:space="preserve">
+    <value>SW59</value>
+  </data>
+  <data name="button258.Location" type="System.Drawing.Point, System.Drawing">
+    <value>294, 74</value>
+  </data>
+  <data name="&gt;&gt;button238.ZOrder" xml:space="preserve">
+    <value>53</value>
+  </data>
+  <data name="&gt;&gt;button258.Name" xml:space="preserve">
+    <value>button258</value>
+  </data>
+  <data name="label218.Font" type="System.Drawing.Font, System.Drawing">
+    <value>宋体, 9pt, style=Bold</value>
+  </data>
+  <data name="&gt;&gt;button223.ZOrder" xml:space="preserve">
+    <value>38</value>
+  </data>
+  <data name="button223.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="&gt;&gt;button265.Name" xml:space="preserve">
+    <value>button265</value>
+  </data>
+  <data name="button248.Text" xml:space="preserve">
+    <value>SW22</value>
+  </data>
+  <data name="button222.Size" type="System.Drawing.Size, System.Drawing">
+    <value>42, 22</value>
+  </data>
+  <data name="&gt;&gt;button266.Parent" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <data name="button208.Text" xml:space="preserve">
+    <value>SW62</value>
+  </data>
+  <data name="&gt;&gt;label215.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="button265.Text" xml:space="preserve">
+    <value>SW5</value>
+  </data>
+  <data name="&gt;&gt;button255.Name" xml:space="preserve">
+    <value>button255</value>
+  </data>
+  <data name="button222.Location" type="System.Drawing.Point, System.Drawing">
+    <value>294, 266</value>
+  </data>
+  <data name="button259.Location" type="System.Drawing.Point, System.Drawing">
+    <value>245, 74</value>
+  </data>
+  <data name="&gt;&gt;label214.ZOrder" xml:space="preserve">
+    <value>11</value>
+  </data>
+  <data name="&gt;&gt;label207.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;button224.ZOrder" xml:space="preserve">
+    <value>39</value>
+  </data>
+  <data name="groupBox35.Text" xml:space="preserve">
+    <value>矩阵开关设置</value>
+  </data>
+  <data name="&gt;&gt;label221.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="button228.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="button249.Text" xml:space="preserve">
+    <value>SW21</value>
+  </data>
+  <data name="button266.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="button209.Text" xml:space="preserve">
+    <value>SW61</value>
+  </data>
+  <data name="&gt;&gt;button228.Parent" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <data name="label215.Font" type="System.Drawing.Font, System.Drawing">
+    <value>宋体, 9pt, style=Bold</value>
+  </data>
+  <data name="label213.Font" type="System.Drawing.Font, System.Drawing">
+    <value>宋体, 9pt, style=Bold</value>
+  </data>
+  <data name="&gt;&gt;button247.Name" xml:space="preserve">
+    <value>button247</value>
+  </data>
+  <data name="label210.Size" type="System.Drawing.Size, System.Drawing">
+    <value>33, 12</value>
+  </data>
+  <data name="&gt;&gt;button252.Parent" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <data name="button246.Text" xml:space="preserve">
+    <value>SW24</value>
+  </data>
+  <data name="&gt;&gt;label206.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;button246.Parent" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <data name="button206.Location" type="System.Drawing.Point, System.Drawing">
+    <value>294, 330</value>
+  </data>
+  <data name="&gt;&gt;groupBox35.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="label218.Size" type="System.Drawing.Size, System.Drawing">
+    <value>33, 12</value>
+  </data>
+  <data name="&gt;&gt;button210.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="button206.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="&gt;&gt;button227.Name" xml:space="preserve">
+    <value>button227</value>
+  </data>
+  <data name="button247.Text" xml:space="preserve">
+    <value>SW23</value>
+  </data>
+  <data name="label215.Size" type="System.Drawing.Size, System.Drawing">
+    <value>33, 12</value>
+  </data>
+  <data name="&gt;&gt;button268.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="button207.Text" xml:space="preserve">
+    <value>SW63</value>
+  </data>
+  <data name="label206.Size" type="System.Drawing.Size, System.Drawing">
+    <value>33, 12</value>
+  </data>
+  <data name="&gt;&gt;label210.Parent" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <data name="&gt;&gt;label210.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;button253.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;label222.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;button253.Name" xml:space="preserve">
+    <value>button253</value>
+  </data>
+  <data name="label215.TabIndex" type="System.Int32, mscorlib">
+    <value>1</value>
+  </data>
+  <data name="button244.Text" xml:space="preserve">
+    <value>SW26</value>
+  </data>
+  <data name="label203.Size" type="System.Drawing.Size, System.Drawing">
+    <value>38, 12</value>
+  </data>
+  <data name="button252.Text" xml:space="preserve">
+    <value>SW18</value>
+  </data>
+  <data name="label206.Text" xml:space="preserve">
+    <value>SMU2</value>
+  </data>
+  <data name="&gt;&gt;button264.ZOrder" xml:space="preserve">
+    <value>79</value>
+  </data>
+  <data name="button266.Location" type="System.Drawing.Point, System.Drawing">
+    <value>196, 42</value>
+  </data>
+  <data name="&gt;&gt;button249.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="button212.Text" xml:space="preserve">
+    <value>SW58</value>
+  </data>
+  <data name="&gt;&gt;button213.Parent" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <data name="&gt;&gt;button244.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="button233.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="button245.Text" xml:space="preserve">
+    <value>SW25</value>
+  </data>
+  <data name="button212.Location" type="System.Drawing.Point, System.Drawing">
+    <value>294, 298</value>
+  </data>
+  <data name="label207.Size" type="System.Drawing.Size, System.Drawing">
+    <value>33, 12</value>
+  </data>
+  <data name="button233.Location" type="System.Drawing.Point, System.Drawing">
+    <value>49, 234</value>
+  </data>
+  <data name="&gt;&gt;label221.ZOrder" xml:space="preserve">
+    <value>18</value>
+  </data>
+  <data name="&gt;&gt;button238.Parent" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <data name="button265.Location" type="System.Drawing.Point, System.Drawing">
+    <value>245, 42</value>
+  </data>
+  <data name="button215.Location" type="System.Drawing.Point, System.Drawing">
+    <value>147, 298</value>
+  </data>
+  <data name="button238.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="&gt;&gt;button231.ZOrder" xml:space="preserve">
+    <value>46</value>
+  </data>
+  <data name="label214.Size" type="System.Drawing.Size, System.Drawing">
+    <value>33, 12</value>
+  </data>
+  <data name="label219.TabIndex" type="System.Int32, mscorlib">
+    <value>1</value>
+  </data>
+  <data name="button206.Text" xml:space="preserve">
+    <value>SW64</value>
+  </data>
+  <data name="label207.Text" xml:space="preserve">
+    <value>SMU1</value>
+  </data>
+  <data name="button214.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="&gt;&gt;button216.ZOrder" xml:space="preserve">
+    <value>31</value>
+  </data>
+  <data name="&gt;&gt;button245.ZOrder" xml:space="preserve">
+    <value>60</value>
+  </data>
+  <data name="&gt;&gt;button212.ZOrder" xml:space="preserve">
+    <value>27</value>
+  </data>
+  <data name="&gt;&gt;button250.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="label205.TabIndex" type="System.Int32, mscorlib">
+    <value>1</value>
+  </data>
+  <data name="&gt;&gt;button212.Name" xml:space="preserve">
+    <value>button212</value>
+  </data>
+  <data name="&gt;&gt;button219.ZOrder" xml:space="preserve">
+    <value>34</value>
+  </data>
+  <data name="button244.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="&gt;&gt;button212.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;button219.Name" xml:space="preserve">
+    <value>button219</value>
+  </data>
+  <data name="&gt;&gt;button267.Name" xml:space="preserve">
+    <value>button267</value>
+  </data>
+  <data name="button216.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="&gt;&gt;button252.ZOrder" xml:space="preserve">
+    <value>67</value>
+  </data>
+  <data name="&gt;&gt;button257.Parent" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <data name="&gt;&gt;label207.ZOrder" xml:space="preserve">
+    <value>4</value>
+  </data>
+  <data name="&gt;&gt;button210.Parent" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <data name="button246.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="button221.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="&gt;&gt;button243.ZOrder" xml:space="preserve">
+    <value>58</value>
+  </data>
+  <data name="button235.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="button240.Text" xml:space="preserve">
+    <value>SW30</value>
+  </data>
+  <data name="&gt;&gt;button248.Parent" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <data name="button259.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="button236.Size" type="System.Drawing.Size, System.Drawing">
+    <value>42, 22</value>
+  </data>
+  <data name="button229.Size" type="System.Drawing.Size, System.Drawing">
+    <value>42, 22</value>
+  </data>
+  <data name="button257.Location" type="System.Drawing.Point, System.Drawing">
+    <value>49, 106</value>
+  </data>
+  <data name="&gt;&gt;label205.Name" xml:space="preserve">
+    <value>label205</value>
+  </data>
+  <data name="label210.Location" type="System.Drawing.Point, System.Drawing">
+    <value>247, 362</value>
+  </data>
+  <data name="&gt;&gt;groupBox35.Type" xml:space="preserve">
+    <value>System.Windows.Forms.GroupBox, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="button229.Location" type="System.Drawing.Point, System.Drawing">
+    <value>245, 234</value>
+  </data>
+  <data name="&gt;&gt;button238.Name" xml:space="preserve">
+    <value>button238</value>
+  </data>
+  <data name="&gt;&gt;button252.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="button241.Text" xml:space="preserve">
+    <value>SW29</value>
+  </data>
+  <data name="button220.Location" type="System.Drawing.Point, System.Drawing">
+    <value>196, 378</value>
+  </data>
+  <data name="button268.Size" type="System.Drawing.Size, System.Drawing">
+    <value>42, 22</value>
+  </data>
+  <data name="button241.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="&gt;&gt;label215.Name" xml:space="preserve">
+    <value>label215</value>
+  </data>
+  <data name="label220.Text" xml:space="preserve">
+    <value>GND</value>
+  </data>
+  <data name="&gt;&gt;label204.Name" xml:space="preserve">
+    <value>label204</value>
+  </data>
+  <data name="label216.Text" xml:space="preserve">
+    <value>TO1+</value>
+  </data>
+  <data name="&gt;&gt;button216.Name" xml:space="preserve">
+    <value>button216</value>
+  </data>
+  <data name="label220.TabIndex" type="System.Int32, mscorlib">
+    <value>1</value>
+  </data>
+  <data name="&gt;&gt;label223.Parent" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <data name="button215.Size" type="System.Drawing.Size, System.Drawing">
+    <value>42, 22</value>
+  </data>
+  <data name="&gt;&gt;button208.Name" xml:space="preserve">
+    <value>button208</value>
+  </data>
+  <data name="&gt;&gt;label207.Name" xml:space="preserve">
+    <value>label207</value>
+  </data>
+  <data name="label204.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="label212.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="button269.Size" type="System.Drawing.Size, System.Drawing">
+    <value>42, 22</value>
+  </data>
+  <data name="&gt;&gt;label214.Name" xml:space="preserve">
+    <value>label214</value>
+  </data>
+  <data name="label204.Location" type="System.Drawing.Point, System.Drawing">
+    <value>247, 22</value>
+  </data>
+  <data name="label210.TabIndex" type="System.Int32, mscorlib">
+    <value>1</value>
+  </data>
+  <data name="&gt;&gt;button252.Name" xml:space="preserve">
+    <value>button252</value>
+  </data>
+  <data name="&gt;&gt;button240.ZOrder" xml:space="preserve">
+    <value>55</value>
+  </data>
+  <data name="&gt;&gt;button259.Name" xml:space="preserve">
+    <value>button259</value>
+  </data>
+  <data name="&gt;&gt;label223.ZOrder" xml:space="preserve">
+    <value>20</value>
+  </data>
+  <data name="button266.Size" type="System.Drawing.Size, System.Drawing">
+    <value>42, 22</value>
+  </data>
+  <data name="&gt;&gt;button239.ZOrder" xml:space="preserve">
+    <value>54</value>
+  </data>
+  <data name="label219.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;button231.Parent" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <data name="label217.Text" xml:space="preserve">
+    <value>TO1-</value>
+  </data>
+  <data name="label210.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="button262.Location" type="System.Drawing.Point, System.Drawing">
+    <value>98, 74</value>
+  </data>
+  <data name="button267.Size" type="System.Drawing.Size, System.Drawing">
+    <value>42, 22</value>
+  </data>
+  <data name="&gt;&gt;label213.Parent" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <data name="button267.Location" type="System.Drawing.Point, System.Drawing">
+    <value>147, 42</value>
+  </data>
+  <data name="button260.Size" type="System.Drawing.Size, System.Drawing">
+    <value>42, 22</value>
+  </data>
+  <data name="label212.Location" type="System.Drawing.Point, System.Drawing">
+    <value>153, 362</value>
+  </data>
+  <data name="label221.Text" xml:space="preserve">
+    <value>DUT3</value>
+  </data>
+  <data name="&gt;&gt;label218.ZOrder" xml:space="preserve">
+    <value>15</value>
+  </data>
+  <data name="&gt;&gt;button233.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="button244.Location" type="System.Drawing.Point, System.Drawing">
+    <value>98, 170</value>
+  </data>
+  <data name="&gt;&gt;button256.Parent" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <data name="label212.Font" type="System.Drawing.Font, System.Drawing">
+    <value>宋体, 9pt, style=Bold</value>
+  </data>
+  <data name="button246.Location" type="System.Drawing.Point, System.Drawing">
+    <value>294, 138</value>
+  </data>
+  <data name="&gt;&gt;button257.ZOrder" xml:space="preserve">
+    <value>72</value>
+  </data>
+  <data name="label204.Font" type="System.Drawing.Font, System.Drawing">
+    <value>宋体, 9pt, style=Bold</value>
+  </data>
+  <data name="groupBox35.Size" type="System.Drawing.Size, System.Drawing">
+    <value>349, 409</value>
+  </data>
+  <data name="label209.Text" xml:space="preserve">
+    <value>PD4+</value>
+  </data>
+  <data name="&gt;&gt;label215.ZOrder" xml:space="preserve">
+    <value>12</value>
+  </data>
+  <data name="&gt;&gt;button234.Name" xml:space="preserve">
+    <value>button234</value>
+  </data>
+  <data name="button264.Size" type="System.Drawing.Size, System.Drawing">
+    <value>42, 22</value>
+  </data>
+  <data name="&gt;&gt;label209.ZOrder" xml:space="preserve">
+    <value>6</value>
+  </data>
+  <data name="&gt;&gt;button244.Name" xml:space="preserve">
+    <value>button244</value>
+  </data>
+  <data name="button213.Location" type="System.Drawing.Point, System.Drawing">
+    <value>245, 298</value>
+  </data>
+  <data name="&gt;&gt;button215.ZOrder" xml:space="preserve">
+    <value>30</value>
+  </data>
+  <data name="&gt;&gt;button224.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;label222.Parent" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <data name="button242.Text" xml:space="preserve">
+    <value>SW28</value>
+  </data>
+  <data name="&gt;&gt;button256.Name" xml:space="preserve">
+    <value>button256</value>
+  </data>
+  <data name="&gt;&gt;button215.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="button231.Location" type="System.Drawing.Point, System.Drawing">
+    <value>147, 234</value>
+  </data>
+  <data name="&gt;&gt;button248.Name" xml:space="preserve">
+    <value>button248</value>
+  </data>
+  <data name="button265.Size" type="System.Drawing.Size, System.Drawing">
+    <value>42, 22</value>
+  </data>
+  <data name="label217.Font" type="System.Drawing.Font, System.Drawing">
+    <value>宋体, 9pt, style=Bold</value>
+  </data>
+  <data name="label221.Font" type="System.Drawing.Font, System.Drawing">
+    <value>宋体, 9pt, style=Bold</value>
+  </data>
+  <data name="&gt;&gt;button241.Parent" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <data name="label221.Location" type="System.Drawing.Point, System.Drawing">
+    <value>10, 111</value>
+  </data>
+  <data name="&gt;&gt;label204.Parent" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <data name="label214.Location" type="System.Drawing.Point, System.Drawing">
+    <value>10, 335</value>
+  </data>
+  <data name="&gt;&gt;button267.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;button259.Parent" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <data name="label207.Location" type="System.Drawing.Point, System.Drawing">
+    <value>103, 22</value>
+  </data>
+  <data name="button252.Location" type="System.Drawing.Point, System.Drawing">
+    <value>294, 106</value>
+  </data>
+  <data name="&gt;&gt;button211.Parent" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <data name="&gt;&gt;button265.ZOrder" xml:space="preserve">
+    <value>80</value>
+  </data>
+  <data name="button227.Text" xml:space="preserve">
+    <value>SW43</value>
+  </data>
+  <data name="&gt;&gt;button234.ZOrder" xml:space="preserve">
+    <value>49</value>
+  </data>
+  <data name="button251.Location" type="System.Drawing.Point, System.Drawing">
+    <value>49, 138</value>
+  </data>
+  <data name="label216.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="button257.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="button263.Size" type="System.Drawing.Size, System.Drawing">
+    <value>42, 22</value>
+  </data>
+  <data name="button255.Location" type="System.Drawing.Point, System.Drawing">
+    <value>147, 106</value>
+  </data>
+  <data name="&gt;&gt;label214.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="button225.Size" type="System.Drawing.Size, System.Drawing">
+    <value>42, 22</value>
+  </data>
+  <data name="button227.Location" type="System.Drawing.Point, System.Drawing">
+    <value>49, 266</value>
+  </data>
+  <data name="&gt;&gt;button225.Parent" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <data name="button224.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="&gt;&gt;button239.Parent" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <data name="&gt;&gt;button233.Name" xml:space="preserve">
+    <value>button233</value>
+  </data>
+  <data name="button209.Location" type="System.Drawing.Point, System.Drawing">
+    <value>147, 330</value>
+  </data>
+  <data name="&gt;&gt;button228.Name" xml:space="preserve">
+    <value>button228</value>
+  </data>
+  <data name="&gt;&gt;button263.ZOrder" xml:space="preserve">
+    <value>78</value>
+  </data>
+  <data name="button226.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="&gt;&gt;button243.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;button216.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="button210.Size" type="System.Drawing.Size, System.Drawing">
+    <value>42, 22</value>
+  </data>
+  <data name="button218.Location" type="System.Drawing.Point, System.Drawing">
+    <value>294, 378</value>
+  </data>
+  <data name="&gt;&gt;groupBox35.Name" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <data name="&gt;&gt;label215.Parent" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <data name="&gt;&gt;button269.Parent" xml:space="preserve">
+    <value>groupBox35</value>
+  </data>
+  <data name="&gt;&gt;button255.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="button261.Size" type="System.Drawing.Size, System.Drawing">
+    <value>42, 22</value>
+  </data>
+  <data name="button247.Size" type="System.Drawing.Size, System.Drawing">
+    <value>42, 22</value>
+  </data>
+  <data name="button208.Location" type="System.Drawing.Point, System.Drawing">
+    <value>196, 330</value>
+  </data>
+  <data name="&gt;&gt;button220.ZOrder" xml:space="preserve">
+    <value>35</value>
+  </data>
+  <data name="label217.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;label206.Name" xml:space="preserve">
+    <value>label206</value>
+  </data>
+  <metadata name="$this.Localizable" type="System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089">
+    <value>True</value>
+  </metadata>
+  <metadata name="$this.Language" type="System.Globalization.CultureInfo, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089">
+    <value>en</value>
+  </metadata>
+</root>

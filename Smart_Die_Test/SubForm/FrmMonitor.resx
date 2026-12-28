@@ -1,0 +1,3330 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="&gt;&gt;lbTool2Time.ZOrder" xml:space="preserve">
+    <value>16</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H30.Parent" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <assembly alias="System.Drawing" name="System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a" />
+  <data name="nud_ToolACurrentCount.Location" type="System.Drawing.Point, System.Drawing">
+    <value>270, 50</value>
+  </data>
+  <data name="button13.Size" type="System.Drawing.Size, System.Drawing">
+    <value>75, 23</value>
+  </data>
+  <data name="label210.Size" type="System.Drawing.Size, System.Drawing">
+    <value>88, 18</value>
+  </data>
+  <data name="button16.Location" type="System.Drawing.Point, System.Drawing">
+    <value>361, 102</value>
+  </data>
+  <data name="lbAllTestReslutRightAContuineNG.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Arial, 12pt</value>
+  </data>
+  <data name="button2.Text" xml:space="preserve">
+    <value>置零</value>
+  </data>
+  <data name="label206.Size" type="System.Drawing.Size, System.Drawing">
+    <value>72, 18</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V35.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_V, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="nud_ToolBCount.Location" type="System.Drawing.Point, System.Drawing">
+    <value>165, 117</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V37.Parent" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <data name="numericUpDown9.Location" type="System.Drawing.Point, System.Drawing">
+    <value>270, 315</value>
+  </data>
+  <assembly alias="mscorlib" name="mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" />
+  <data name="ucSplitLine_V35.TabIndex" type="System.Int32, mscorlib">
+    <value>252</value>
+  </data>
+  <data name="button4.TabIndex" type="System.Int32, mscorlib">
+    <value>235</value>
+  </data>
+  <data name="ucSplitLine_H38.Size" type="System.Drawing.Size, System.Drawing">
+    <value>445, 1</value>
+  </data>
+  <data name="&gt;&gt;label208.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="ucSplitLine_H44.TabIndex" type="System.Int32, mscorlib">
+    <value>275</value>
+  </data>
+  <data name="ucSplitLine_H33.TabIndex" type="System.Int32, mscorlib">
+    <value>246</value>
+  </data>
+  <data name="&gt;&gt;lbUnLoadScrewTime.Parent" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <data name="nud_PinACurrentCount.TabIndex" type="System.Int32, mscorlib">
+    <value>221</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H47.Name" xml:space="preserve">
+    <value>ucSplitLine_H47</value>
+  </data>
+  <data name="&gt;&gt;lbPinBTime.Name" xml:space="preserve">
+    <value>lbPinBTime</value>
+  </data>
+  <data name="&gt;&gt;nud_LRCurrentCount.ZOrder" xml:space="preserve">
+    <value>55</value>
+  </data>
+  <data name="label203.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;lbRRTime.Parent" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <data name="lbPinBTime.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleCenter</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V39.ZOrder" xml:space="preserve">
+    <value>23</value>
+  </data>
+  <data name="nud_ToolACount.Location" type="System.Drawing.Point, System.Drawing">
+    <value>165, 50</value>
+  </data>
+  <data name="&gt;&gt;button23.Parent" xml:space="preserve">
+    <value>tabPage9</value>
+  </data>
+  <data name="&gt;&gt;button3.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="label107.TabIndex" type="System.Int32, mscorlib">
+    <value>270</value>
+  </data>
+  <data name="lbBlueTime.Size" type="System.Drawing.Size, System.Drawing">
+    <value>88, 26</value>
+  </data>
+  <data name="&gt;&gt;tabPage12.Parent" xml:space="preserve">
+    <value>tabControl4</value>
+  </data>
+  <data name="ucSplitLine_V51.Size" type="System.Drawing.Size, System.Drawing">
+    <value>1, 116</value>
+  </data>
+  <data name="&gt;&gt;label212.Name" xml:space="preserve">
+    <value>label212</value>
+  </data>
+  <data name="label3.Text" xml:space="preserve">
+    <value>下料螺丝批次数</value>
+  </data>
+  <data name="nud_BluePinCurrentCount.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Arial, 12pt</value>
+  </data>
+  <data name="button16.Text" xml:space="preserve">
+    <value>清零</value>
+  </data>
+  <data name="button14.Size" type="System.Drawing.Size, System.Drawing">
+    <value>75, 23</value>
+  </data>
+  <data name="ucSplitLine_H31.Size" type="System.Drawing.Size, System.Drawing">
+    <value>445, 1</value>
+  </data>
+  <data name="label212.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="label204.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="nud_RRCurrentCount.TabIndex" type="System.Int32, mscorlib">
+    <value>223</value>
+  </data>
+  <data name="label87.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;button15.Name" xml:space="preserve">
+    <value>button15</value>
+  </data>
+  <data name="lbUnLoadScrewTime.TabIndex" type="System.Int32, mscorlib">
+    <value>282</value>
+  </data>
+  <data name="&gt;&gt;label107.Name" xml:space="preserve">
+    <value>label107</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H49.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_H, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="tabPage4.Location" type="System.Drawing.Point, System.Drawing">
+    <value>4, 22</value>
+  </data>
+  <data name="ucSplitLine_V43.TabIndex" type="System.Int32, mscorlib">
+    <value>275</value>
+  </data>
+  <data name="label208.Size" type="System.Drawing.Size, System.Drawing">
+    <value>56, 18</value>
+  </data>
+  <data name="&gt;&gt;button2.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;label79.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="ucSplitLine_V36.Location" type="System.Drawing.Point, System.Drawing">
+    <value>260, 15</value>
+  </data>
+  <data name="&gt;&gt;lbAllTestReslutRightAContuineNG.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="label87.Text" xml:space="preserve">
+    <value>项目</value>
+  </data>
+  <data name="label79.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleCenter</value>
+  </data>
+  <data name="button9.Location" type="System.Drawing.Point, System.Drawing">
+    <value>375, 151</value>
+  </data>
+  <data name="&gt;&gt;nud_LoadScrewCurrentCount.Name" xml:space="preserve">
+    <value>nud_LoadScrewCurrentCount</value>
+  </data>
+  <data name="nud_ToolCCurrentCount.TabIndex" type="System.Int32, mscorlib">
+    <value>220</value>
+  </data>
+  <data name="&gt;&gt;label209.Parent" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <data name="label87.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Arial, 12pt</value>
+  </data>
+  <data name="label107.Size" type="System.Drawing.Size, System.Drawing">
+    <value>40, 18</value>
+  </data>
+  <data name="&gt;&gt;nud_LRCount.Type" xml:space="preserve">
+    <value>System.Windows.Forms.NumericUpDown, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="ucSplitLine_H44.Size" type="System.Drawing.Size, System.Drawing">
+    <value>410, 1</value>
+  </data>
+  <data name="label203.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleCenter</value>
+  </data>
+  <data name="nudLCleanCurCount.TabIndex" type="System.Int32, mscorlib">
+    <value>262</value>
+  </data>
+  <data name="&gt;&gt;label2.Name" xml:space="preserve">
+    <value>label2</value>
+  </data>
+  <data name="nud_LoadScrewCount.TabIndex" type="System.Int32, mscorlib">
+    <value>277</value>
+  </data>
+  <data name="&gt;&gt;lbUnLoadScrewTime.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="lbTool2Time.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleCenter</value>
+  </data>
+  <data name="ucSplitLine_V51.TabIndex" type="System.Int32, mscorlib">
+    <value>281</value>
+  </data>
+  <assembly alias="System.Windows.Forms" name="System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" />
+  <data name="nud_ToolBCount.TextAlign" type="System.Windows.Forms.HorizontalAlignment, System.Windows.Forms">
+    <value>Center</value>
+  </data>
+  <data name="label206.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleCenter</value>
+  </data>
+  <data name="ucSplitLine_H39.Location" type="System.Drawing.Point, System.Drawing">
+    <value>10, 343</value>
+  </data>
+  <data name="label207.Location" type="System.Drawing.Point, System.Drawing">
+    <value>65, 189</value>
+  </data>
+  <data name="nudRCleanCount.Location" type="System.Drawing.Point, System.Drawing">
+    <value>168, 58</value>
+  </data>
+  <data name="lbStageTime.Location" type="System.Drawing.Point, System.Drawing">
+    <value>270, 315</value>
+  </data>
+  <data name="&gt;&gt;label109.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="nud_PinACurrentCount.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Arial, 12pt</value>
+  </data>
+  <data name="ucSplitLine_V46.TabIndex" type="System.Int32, mscorlib">
+    <value>272</value>
+  </data>
+  <data name="button8.TabIndex" type="System.Int32, mscorlib">
+    <value>5</value>
+  </data>
+  <data name="ucSplitLine_V45.Location" type="System.Drawing.Point, System.Drawing">
+    <value>263, 23</value>
+  </data>
+  <data name="label2.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Arial, 12pt</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V48.Parent" xml:space="preserve">
+    <value>tabPage12</value>
+  </data>
+  <data name="&gt;&gt;nudRCleanCurCount.Parent" xml:space="preserve">
+    <value>tabPage9</value>
+  </data>
+  <data name="&gt;&gt;nud_PinACount.Type" xml:space="preserve">
+    <value>System.Windows.Forms.NumericUpDown, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="button15.Size" type="System.Drawing.Size, System.Drawing">
+    <value>75, 23</value>
+  </data>
+  <data name="&gt;&gt;label203.Name" xml:space="preserve">
+    <value>label203</value>
+  </data>
+  <data name="label85.Location" type="System.Drawing.Point, System.Drawing">
+    <value>173, 30</value>
+  </data>
+  <data name="label2.Size" type="System.Drawing.Size, System.Drawing">
+    <value>120, 18</value>
+  </data>
+  <data name="&gt;&gt;button4.Parent" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <data name="nud_LRCurrentCount.Enabled" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="nud_ToolACount.TabIndex" type="System.Int32, mscorlib">
+    <value>226</value>
+  </data>
+  <data name="ucSplitLine_V48.Size" type="System.Drawing.Size, System.Drawing">
+    <value>1, 116</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H32.Name" xml:space="preserve">
+    <value>ucSplitLine_H32</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H50.Parent" xml:space="preserve">
+    <value>tabPage9</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V37.Name" xml:space="preserve">
+    <value>ucSplitLine_V37</value>
+  </data>
+  <data name="&gt;&gt;nud_ToolACount.Name" xml:space="preserve">
+    <value>nud_ToolACount</value>
+  </data>
+  <data name="lbBlueTime.Text" xml:space="preserve">
+    <value>00：00：00</value>
+  </data>
+  <data name="&gt;&gt;$this.Type" xml:space="preserve">
+    <value>WeifenLuo.WinFormsUI.Docking.DockContent, WeifenLuo.WinFormsUI.Docking, Version=1.0.0.0, Culture=neutral, PublicKeyToken=5cded1a1a0a7b481</value>
+  </data>
+  <data name="button24.TabIndex" type="System.Int32, mscorlib">
+    <value>266</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V48.ZOrder" xml:space="preserve">
+    <value>3</value>
+  </data>
+  <data name="button12.Size" type="System.Drawing.Size, System.Drawing">
+    <value>75, 23</value>
+  </data>
+  <data name="&gt;&gt;nud_LoadScrewCurrentCount.Parent" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V45.Parent" xml:space="preserve">
+    <value>tabPage9</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H39.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_H, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;button2.Name" xml:space="preserve">
+    <value>button2</value>
+  </data>
+  <data name="&gt;&gt;label212.Parent" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <data name="&gt;&gt;nud_UnLoadScrewCount.Type" xml:space="preserve">
+    <value>System.Windows.Forms.NumericUpDown, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;lbTool3Time.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="ucSplitLine_V35.Location" type="System.Drawing.Point, System.Drawing">
+    <value>154, 14</value>
+  </data>
+  <data name="&gt;&gt;label210.ZOrder" xml:space="preserve">
+    <value>71</value>
+  </data>
+  <data name="nud_ToolACount.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Arial, 12pt</value>
+  </data>
+  <data name="label89.Text" xml:space="preserve">
+    <value>右工位-测试连续NG个数:</value>
+  </data>
+  <data name="&gt;&gt;nud_ToolCCurrentCount.Parent" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H38.Parent" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <data name="lbAllTestReslutRightAContuineNG.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="ucSplitLine_V42.Location" type="System.Drawing.Point, System.Drawing">
+    <value>14, 23</value>
+  </data>
+  <data name="&gt;&gt;label11.Name" xml:space="preserve">
+    <value>label11</value>
+  </data>
+  <data name="ucSplitLine_H50.TabIndex" type="System.Int32, mscorlib">
+    <value>268</value>
+  </data>
+  <data name="label83.TabIndex" type="System.Int32, mscorlib">
+    <value>263</value>
+  </data>
+  <data name="label101.TabIndex" type="System.Int32, mscorlib">
+    <value>257</value>
+  </data>
+  <data name="button3.TabIndex" type="System.Int32, mscorlib">
+    <value>234</value>
+  </data>
+  <data name="label203.Size" type="System.Drawing.Size, System.Drawing">
+    <value>72, 18</value>
+  </data>
+  <data name="nud_RRCount.Location" type="System.Drawing.Point, System.Drawing">
+    <value>165, 250</value>
+  </data>
+  <data name="&gt;&gt;button16.Name" xml:space="preserve">
+    <value>button16</value>
+  </data>
+  <data name="lbTool3Time.Size" type="System.Drawing.Size, System.Drawing">
+    <value>88, 26</value>
+  </data>
+  <data name="&gt;&gt;lbAllTestReslutRightAContuineNG.ZOrder" xml:space="preserve">
+    <value>15</value>
+  </data>
+  <data name="&gt;&gt;button23.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="label89.TabIndex" type="System.Int32, mscorlib">
+    <value>3</value>
+  </data>
+  <data name="&gt;&gt;nud_PinBCount.Type" xml:space="preserve">
+    <value>System.Windows.Forms.NumericUpDown, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="button9.Text" xml:space="preserve">
+    <value>置零</value>
+  </data>
+  <data name="lbUnLoadScrewTime.Text" xml:space="preserve">
+    <value>00：00：00</value>
+  </data>
+  <data name="ucSplitLine_H35.Size" type="System.Drawing.Size, System.Drawing">
+    <value>445, 1</value>
+  </data>
+  <data name="button14.Text" xml:space="preserve">
+    <value>置零</value>
+  </data>
+  <data name="nud_PinACurrentCount.Location" type="System.Drawing.Point, System.Drawing">
+    <value>270, 184</value>
+  </data>
+  <data name="&gt;&gt;nud_LoadScrewCount.Parent" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <data name="ucSplitLine_H43.TabIndex" type="System.Int32, mscorlib">
+    <value>274</value>
+  </data>
+  <data name="lbAllTestReslutRightAContuineNG.Location" type="System.Drawing.Point, System.Drawing">
+    <value>287, 76</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H43.Name" xml:space="preserve">
+    <value>ucSplitLine_H43</value>
+  </data>
+  <data name="&gt;&gt;nud_BluePinCount.Name" xml:space="preserve">
+    <value>nud_BluePinCount</value>
+  </data>
+  <data name="nud_UnLoadScrewCurrentCount.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Arial, 12pt</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V43.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_V, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="ucSplitLine_H42.Location" type="System.Drawing.Point, System.Drawing">
+    <value>20, 129</value>
+  </data>
+  <data name="&gt;&gt;label87.Name" xml:space="preserve">
+    <value>label87</value>
+  </data>
+  <data name="&gt;&gt;label207.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;lbLRTime.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;nud_ToolBCount.Type" xml:space="preserve">
+    <value>System.Windows.Forms.NumericUpDown, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="nud_ToolACount.Enabled" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;nud_BluePinCurrentCount.Parent" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <data name="nudLCleanCurCount.TextAlign" type="System.Windows.Forms.HorizontalAlignment, System.Windows.Forms">
+    <value>Center</value>
+  </data>
+  <data name="numericUpDown9.Enabled" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;nud_StageUseCount.Parent" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <data name="ucSplitLine_H46.TabIndex" type="System.Int32, mscorlib">
+    <value>277</value>
+  </data>
+  <data name="ucSplitLine_V44.TabIndex" type="System.Int32, mscorlib">
+    <value>274</value>
+  </data>
+  <data name="&gt;&gt;lbLRTime.Name" xml:space="preserve">
+    <value>lbLRTime</value>
+  </data>
+  <data name="lbLoadScrewTime.Text" xml:space="preserve">
+    <value>00：00：00</value>
+  </data>
+  <data name="&gt;&gt;label210.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="label89.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;label210.Parent" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H50.ZOrder" xml:space="preserve">
+    <value>8</value>
+  </data>
+  <data name="nud_LoadScrewCurrentCount.Location" type="System.Drawing.Point, System.Drawing">
+    <value>270, 349</value>
+  </data>
+  <data name="&gt;&gt;label11.ZOrder" xml:space="preserve">
+    <value>19</value>
+  </data>
+  <data name="ucSplitLine_H47.Location" type="System.Drawing.Point, System.Drawing">
+    <value>14, 121</value>
+  </data>
+  <data name="&gt;&gt;label79.Name" xml:space="preserve">
+    <value>label79</value>
+  </data>
+  <data name="ucSplitLine_H37.Size" type="System.Drawing.Size, System.Drawing">
+    <value>445, 1</value>
+  </data>
+  <data name="ucSplitLine_H32.Location" type="System.Drawing.Point, System.Drawing">
+    <value>11, 113</value>
+  </data>
+  <data name="&gt;&gt;button5.ZOrder" xml:space="preserve">
+    <value>17</value>
+  </data>
+  <data name="tabPage12.Location" type="System.Drawing.Point, System.Drawing">
+    <value>4, 22</value>
+  </data>
+  <data name="&gt;&gt;button9.Name" xml:space="preserve">
+    <value>button9</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V39.Parent" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <data name="label107.Location" type="System.Drawing.Point, System.Drawing">
+    <value>144, 17</value>
+  </data>
+  <data name="&gt;&gt;nudLCleanCount.Name" xml:space="preserve">
+    <value>nudLCleanCount</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V51.Name" xml:space="preserve">
+    <value>ucSplitLine_V51</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H43.ZOrder" xml:space="preserve">
+    <value>7</value>
+  </data>
+  <data name="&gt;&gt;$this.Name" xml:space="preserve">
+    <value>FrmMonitor</value>
+  </data>
+  <data name="button11.Text" xml:space="preserve">
+    <value>置零</value>
+  </data>
+  <data name="&gt;&gt;nud_StageUseCount.ZOrder" xml:space="preserve">
+    <value>21</value>
+  </data>
+  <data name="nud_ToolCCurrentCount.Location" type="System.Drawing.Point, System.Drawing">
+    <value>270, 150</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H31.ZOrder" xml:space="preserve">
+    <value>35</value>
+  </data>
+  <data name="button2.Size" type="System.Drawing.Size, System.Drawing">
+    <value>75, 23</value>
+  </data>
+  <data name="label89.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Arial, 12pt</value>
+  </data>
+  <data name="nud_UnLoadScrewCount.Size" type="System.Drawing.Size, System.Drawing">
+    <value>88, 26</value>
+  </data>
+  <data name="&gt;&gt;button16.ZOrder" xml:space="preserve">
+    <value>11</value>
+  </data>
+  <data name="nud_ToolBCurrentCount.TabIndex" type="System.Int32, mscorlib">
+    <value>219</value>
+  </data>
+  <data name="button9.TabIndex" type="System.Int32, mscorlib">
+    <value>237</value>
+  </data>
+  <data name="numericUpDown9.TextAlign" type="System.Windows.Forms.HorizontalAlignment, System.Windows.Forms">
+    <value>Center</value>
+  </data>
+  <data name="lbBlueTime.Location" type="System.Drawing.Point, System.Drawing">
+    <value>270, 84</value>
+  </data>
+  <data name="ucSplitLine_H47.TabIndex" type="System.Int32, mscorlib">
+    <value>271</value>
+  </data>
+  <data name="nud_StageUseCount.Location" type="System.Drawing.Point, System.Drawing">
+    <value>165, 315</value>
+  </data>
+  <data name="&gt;&gt;lbAllTestReslutContuineNG.ZOrder" xml:space="preserve">
+    <value>18</value>
+  </data>
+  <data name="&gt;&gt;button12.Parent" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H49.Parent" xml:space="preserve">
+    <value>tabPage9</value>
+  </data>
+  <data name="ucSplitLine_H37.Location" type="System.Drawing.Point, System.Drawing">
+    <value>11, 278</value>
+  </data>
+  <data name="lbAllTestReslutContuineNG.Text" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V38.ZOrder" xml:space="preserve">
+    <value>24</value>
+  </data>
+  <data name="&gt;&gt;button24.Parent" xml:space="preserve">
+    <value>tabPage9</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H44.ZOrder" xml:space="preserve">
+    <value>6</value>
+  </data>
+  <data name="button7.Text" xml:space="preserve">
+    <value>置零</value>
+  </data>
+  <data name="nud_ToolBCount.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Arial, 12pt</value>
+  </data>
+  <data name="ucSplitLine_V46.Size" type="System.Drawing.Size, System.Drawing">
+    <value>1, 99</value>
+  </data>
+  <data name="&gt;&gt;nud_PinACurrentCount.Parent" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <data name="button3.Text" xml:space="preserve">
+    <value>置零</value>
+  </data>
+  <data name="label207.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Arial, 12pt</value>
+  </data>
+  <data name="button11.Size" type="System.Drawing.Size, System.Drawing">
+    <value>75, 23</value>
+  </data>
+  <data name="label71.Text" xml:space="preserve">
+    <value>当前值</value>
+  </data>
+  <data name="&gt;&gt;lbBlueTime.ZOrder" xml:space="preserve">
+    <value>17</value>
+  </data>
+  <data name="nud_PinBCount.Size" type="System.Drawing.Size, System.Drawing">
+    <value>88, 26</value>
+  </data>
+  <data name="label109.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="ucSplitLine_H43.Size" type="System.Drawing.Size, System.Drawing">
+    <value>410, 1</value>
+  </data>
+  <data name="&gt;&gt;lbStageTime.ZOrder" xml:space="preserve">
+    <value>10</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H43.Parent" xml:space="preserve">
+    <value>tabPage12</value>
+  </data>
+  <data name="&gt;&gt;nudLCleanCurCount.Name" xml:space="preserve">
+    <value>nudLCleanCurCount</value>
+  </data>
+  <data name="&gt;&gt;button7.Parent" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <data name="button9.Size" type="System.Drawing.Size, System.Drawing">
+    <value>75, 23</value>
+  </data>
+  <data name="&gt;&gt;lbLoadScrewTime.Parent" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <data name="&gt;&gt;nud_LRCount.ZOrder" xml:space="preserve">
+    <value>46</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H39.Name" xml:space="preserve">
+    <value>ucSplitLine_H39</value>
+  </data>
+  <data name="label109.Size" type="System.Drawing.Size, System.Drawing">
+    <value>72, 18</value>
+  </data>
+  <data name="&gt;&gt;lbUnLoadScrewTime.Name" xml:space="preserve">
+    <value>lbUnLoadScrewTime</value>
+  </data>
+  <data name="label101.Text" xml:space="preserve">
+    <value>右探针清洁次数</value>
+  </data>
+  <data name="ucSplitLine_H49.TabIndex" type="System.Int32, mscorlib">
+    <value>269</value>
+  </data>
+  <data name="nud_BluePinCurrentCount.TabIndex" type="System.Int32, mscorlib">
+    <value>218</value>
+  </data>
+  <data name="lbTool3Time.Location" type="System.Drawing.Point, System.Drawing">
+    <value>270, 150</value>
+  </data>
+  <data name="button2.TabIndex" type="System.Int32, mscorlib">
+    <value>280</value>
+  </data>
+  <data name="&gt;&gt;label204.Name" xml:space="preserve">
+    <value>label204</value>
+  </data>
+  <data name="&gt;&gt;nud_LRCurrentCount.Type" xml:space="preserve">
+    <value>System.Windows.Forms.NumericUpDown, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;tabPage9.Name" xml:space="preserve">
+    <value>tabPage9</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H1.ZOrder" xml:space="preserve">
+    <value>9</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H1.Name" xml:space="preserve">
+    <value>ucSplitLine_H1</value>
+  </data>
+  <data name="tabControl4.Size" type="System.Drawing.Size, System.Drawing">
+    <value>464, 472</value>
+  </data>
+  <data name="label209.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleCenter</value>
+  </data>
+  <data name="button12.Text" xml:space="preserve">
+    <value>置零</value>
+  </data>
+  <data name="label97.Size" type="System.Drawing.Size, System.Drawing">
+    <value>184, 18</value>
+  </data>
+  <data name="lbLRTime.Location" type="System.Drawing.Point, System.Drawing">
+    <value>270, 283</value>
+  </data>
+  <data name="&gt;&gt;nud_BluePinCount.Parent" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <data name="label85.Size" type="System.Drawing.Size, System.Drawing">
+    <value>72, 18</value>
+  </data>
+  <data name="&gt;&gt;nud_ToolACurrentCount.ZOrder" xml:space="preserve">
+    <value>60</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H29.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_H, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;label101.Name" xml:space="preserve">
+    <value>label101</value>
+  </data>
+  <data name="lbStageTime.Size" type="System.Drawing.Size, System.Drawing">
+    <value>88, 26</value>
+  </data>
+  <data name="&gt;&gt;label101.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="button5.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Arial, 12pt</value>
+  </data>
+  <data name="label207.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="tabPage4.Size" type="System.Drawing.Size, System.Drawing">
+    <value>456, 446</value>
+  </data>
+  <data name="label3.Location" type="System.Drawing.Point, System.Drawing">
+    <value>33, 395</value>
+  </data>
+  <data name="label71.Size" type="System.Drawing.Size, System.Drawing">
+    <value>56, 18</value>
+  </data>
+  <data name="&gt;&gt;tabControl4.ZOrder" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="label212.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleCenter</value>
+  </data>
+  <data name="label99.Location" type="System.Drawing.Point, System.Drawing">
+    <value>15, 96</value>
+  </data>
+  <data name="&gt;&gt;nud_RRCurrentCount.Type" xml:space="preserve">
+    <value>System.Windows.Forms.NumericUpDown, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="label83.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleCenter</value>
+  </data>
+  <data name="nud_RRCount.TabIndex" type="System.Int32, mscorlib">
+    <value>232</value>
+  </data>
+  <data name="&gt;&gt;label212.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="button13.Location" type="System.Drawing.Point, System.Drawing">
+    <value>375, 251</value>
+  </data>
+  <data name="&gt;&gt;button1.Parent" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <data name="&gt;&gt;nud_LoadScrewCurrentCount.ZOrder" xml:space="preserve">
+    <value>8</value>
+  </data>
+  <data name="ucSplitLine_V36.Size" type="System.Drawing.Size, System.Drawing">
+    <value>1, 409</value>
+  </data>
+  <data name="nud_StageUseCount.Enabled" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="nud_LRCount.Size" type="System.Drawing.Size, System.Drawing">
+    <value>88, 26</value>
+  </data>
+  <data name="button12.Location" type="System.Drawing.Point, System.Drawing">
+    <value>375, 218</value>
+  </data>
+  <data name="nud_LoadScrewCount.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Arial, 12pt</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H33.ZOrder" xml:space="preserve">
+    <value>33</value>
+  </data>
+  <data name="&gt;&gt;label205.ZOrder" xml:space="preserve">
+    <value>66</value>
+  </data>
+  <data name="&gt;&gt;nud_UnLoadScrewCurrentCount.Name" xml:space="preserve">
+    <value>nud_UnLoadScrewCurrentCount</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H48.Name" xml:space="preserve">
+    <value>ucSplitLine_H48</value>
+  </data>
+  <data name="button1.TabIndex" type="System.Int32, mscorlib">
+    <value>279</value>
+  </data>
+  <data name="&gt;&gt;lbAllTestReslutLeftAContuineNG.Name" xml:space="preserve">
+    <value>lbAllTestReslutLeftAContuineNG</value>
+  </data>
+  <data name="ucSplitLine_V51.Location" type="System.Drawing.Point, System.Drawing">
+    <value>430, 13</value>
+  </data>
+  <data name="&gt;&gt;lbTool2Time.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;label210.Name" xml:space="preserve">
+    <value>label210</value>
+  </data>
+  <data name="nud_LRCurrentCount.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Arial, 12pt</value>
+  </data>
+  <data name="nud_LRCount.Enabled" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;lbAllTestReslutRightAContuineNG.Parent" xml:space="preserve">
+    <value>tabPage12</value>
+  </data>
+  <data name="ucSplitLine_V45.TabIndex" type="System.Int32, mscorlib">
+    <value>273</value>
+  </data>
+  <data name="nud_UnLoadScrewCount.Location" type="System.Drawing.Point, System.Drawing">
+    <value>165, 391</value>
+  </data>
+  <data name="label101.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Arial, 12pt</value>
+  </data>
+  <data name="ucSplitLine_H44.Location" type="System.Drawing.Point, System.Drawing">
+    <value>20, 69</value>
+  </data>
+  <data name="lbBlueTime.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleCenter</value>
+  </data>
+  <data name="&gt;&gt;button9.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="nud_LRCount.TextAlign" type="System.Windows.Forms.HorizontalAlignment, System.Windows.Forms">
+    <value>Center</value>
+  </data>
+  <data name="&gt;&gt;lbUnLoadScrewTime.ZOrder" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="button13.TabIndex" type="System.Int32, mscorlib">
+    <value>240</value>
+  </data>
+  <data name="ucSplitLine_H1.TabIndex" type="System.Int32, mscorlib">
+    <value>271</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H34.ZOrder" xml:space="preserve">
+    <value>32</value>
+  </data>
+  <data name="nudRCleanCurCount.Size" type="System.Drawing.Size, System.Drawing">
+    <value>88, 26</value>
+  </data>
+  <data name="&gt;&gt;label99.ZOrder" xml:space="preserve">
+    <value>18</value>
+  </data>
+  <data name="&gt;&gt;label204.Parent" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <data name="&gt;&gt;button3.Name" xml:space="preserve">
+    <value>button3</value>
+  </data>
+  <data name="label99.Size" type="System.Drawing.Size, System.Drawing">
+    <value>120, 18</value>
+  </data>
+  <data name="&gt;&gt;label207.Parent" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <data name="nud_ToolCCount.Location" type="System.Drawing.Point, System.Drawing">
+    <value>165, 150</value>
+  </data>
+  <data name="&gt;&gt;nud_BluePinCount.Type" xml:space="preserve">
+    <value>System.Windows.Forms.NumericUpDown, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;numericUpDown9.Parent" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <data name="label209.Size" type="System.Drawing.Size, System.Drawing">
+    <value>88, 18</value>
+  </data>
+  <data name="button4.Location" type="System.Drawing.Point, System.Drawing">
+    <value>375, 85</value>
+  </data>
+  <data name="&gt;&gt;button3.Parent" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <data name="nudLCleanCount.Enabled" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;nud_PinACurrentCount.ZOrder" xml:space="preserve">
+    <value>58</value>
+  </data>
+  <data name="nud_RRCurrentCount.Enabled" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="nudLCleanCount.Location" type="System.Drawing.Point, System.Drawing">
+    <value>168, 92</value>
+  </data>
+  <data name="&gt;&gt;label2.ZOrder" xml:space="preserve">
+    <value>69</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H2.ZOrder" xml:space="preserve">
+    <value>6</value>
+  </data>
+  <data name="ucSplitLine_V48.Location" type="System.Drawing.Point, System.Drawing">
+    <value>20, 13</value>
+  </data>
+  <data name="&gt;&gt;nud_ToolBCurrentCount.Parent" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <data name="button24.Location" type="System.Drawing.Point, System.Drawing">
+    <value>378, 60</value>
+  </data>
+  <data name="ucSplitLine_H34.Location" type="System.Drawing.Point, System.Drawing">
+    <value>11, 179</value>
+  </data>
+  <data name="&gt;&gt;nud_ToolCCount.ZOrder" xml:space="preserve">
+    <value>50</value>
+  </data>
+  <data name="label79.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Arial, 12pt</value>
+  </data>
+  <data name="ucSplitLine_H48.Size" type="System.Drawing.Size, System.Drawing">
+    <value>448, 1</value>
+  </data>
+  <data name="label101.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleCenter</value>
+  </data>
+  <data name="&gt;&gt;button4.ZOrder" xml:space="preserve">
+    <value>44</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V35.Parent" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <data name="ucSplitLine_H42.TabIndex" type="System.Int32, mscorlib">
+    <value>273</value>
+  </data>
+  <data name="&gt;&gt;tabPage9.Parent" xml:space="preserve">
+    <value>tabControl4</value>
+  </data>
+  <data name="$this.AutoScaleDimensions" type="System.Drawing.SizeF, System.Drawing">
+    <value>6, 12</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H2.Name" xml:space="preserve">
+    <value>ucSplitLine_H2</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H39.ZOrder" xml:space="preserve">
+    <value>19</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V37.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_V, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;nud_LRCount.Parent" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <data name="&gt;&gt;button16.Parent" xml:space="preserve">
+    <value>tabPage12</value>
+  </data>
+  <data name="&gt;&gt;button7.ZOrder" xml:space="preserve">
+    <value>43</value>
+  </data>
+  <data name="label210.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lbAllTestReslutContuineNG.Location" type="System.Drawing.Point, System.Drawing">
+    <value>287, 46</value>
+  </data>
+  <data name="ucSplitLine_V37.Size" type="System.Drawing.Size, System.Drawing">
+    <value>1, 409</value>
+  </data>
+  <data name="numericUpDown9.Size" type="System.Drawing.Size, System.Drawing">
+    <value>88, 26</value>
+  </data>
+  <data name="lbTool2Time.Size" type="System.Drawing.Size, System.Drawing">
+    <value>88, 26</value>
+  </data>
+  <data name="nudLCleanCurCount.Enabled" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H42.Parent" xml:space="preserve">
+    <value>tabPage12</value>
+  </data>
+  <data name="&gt;&gt;nud_ToolACount.Parent" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <data name="label211.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleCenter</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V51.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_V, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="label71.TabIndex" type="System.Int32, mscorlib">
+    <value>225</value>
+  </data>
+  <data name="&gt;&gt;tabPage9.Type" xml:space="preserve">
+    <value>System.Windows.Forms.TabPage, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;lbPinBTime.ZOrder" xml:space="preserve">
+    <value>13</value>
+  </data>
+  <data name="nud_StageUseCount.TextAlign" type="System.Windows.Forms.HorizontalAlignment, System.Windows.Forms">
+    <value>Center</value>
+  </data>
+  <data name="&gt;&gt;lbTool2Time.Parent" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V49.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_V, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="lbTool2Time.TabIndex" type="System.Int32, mscorlib">
+    <value>264</value>
+  </data>
+  <data name="&gt;&gt;button12.ZOrder" xml:space="preserve">
+    <value>40</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H35.Name" xml:space="preserve">
+    <value>ucSplitLine_H35</value>
+  </data>
+  <data name="ucSplitLine_V44.Size" type="System.Drawing.Size, System.Drawing">
+    <value>1, 99</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V38.Name" xml:space="preserve">
+    <value>ucSplitLine_V38</value>
+  </data>
+  <data name="&gt;&gt;lbAllTestReslutContuineNG.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="button7.TabIndex" type="System.Int32, mscorlib">
+    <value>236</value>
+  </data>
+  <data name="&gt;&gt;label203.ZOrder" xml:space="preserve">
+    <value>65</value>
+  </data>
+  <data name="ucSplitLine_H33.Location" type="System.Drawing.Point, System.Drawing">
+    <value>11, 146</value>
+  </data>
+  <data name="ucSplitLine_V42.Size" type="System.Drawing.Size, System.Drawing">
+    <value>1, 99</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H37.Parent" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <data name="&gt;&gt;tabControl4.Type" xml:space="preserve">
+    <value>System.Windows.Forms.TabControl, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="nud_BluePinCurrentCount.Size" type="System.Drawing.Size, System.Drawing">
+    <value>88, 26</value>
+  </data>
+  <data name="&gt;&gt;nud_BluePinCount.ZOrder" xml:space="preserve">
+    <value>53</value>
+  </data>
+  <data name="lbTool1Time.Text" xml:space="preserve">
+    <value>00：00：00</value>
+  </data>
+  <data name="nudRCleanCount.TabIndex" type="System.Int32, mscorlib">
+    <value>264</value>
+  </data>
+  <data name="&gt;&gt;label205.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;nud_StageUseCount.Type" xml:space="preserve">
+    <value>System.Windows.Forms.NumericUpDown, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;label107.Parent" xml:space="preserve">
+    <value>tabPage12</value>
+  </data>
+  <data name="&gt;&gt;lbPinATime.ZOrder" xml:space="preserve">
+    <value>14</value>
+  </data>
+  <data name="lbTool3Time.TabIndex" type="System.Int32, mscorlib">
+    <value>265</value>
+  </data>
+  <data name="&gt;&gt;nudLCleanCurCount.ZOrder" xml:space="preserve">
+    <value>15</value>
+  </data>
+  <data name="&gt;&gt;nud_ToolCCount.Type" xml:space="preserve">
+    <value>System.Windows.Forms.NumericUpDown, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="nud_BluePinCount.Enabled" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;label208.Name" xml:space="preserve">
+    <value>label208</value>
+  </data>
+  <data name="button14.Location" type="System.Drawing.Point, System.Drawing">
+    <value>375, 284</value>
+  </data>
+  <data name="&gt;&gt;nud_RRCurrentCount.Name" xml:space="preserve">
+    <value>nud_RRCurrentCount</value>
+  </data>
+  <data name="&gt;&gt;nudLCleanCurCount.Type" xml:space="preserve">
+    <value>System.Windows.Forms.NumericUpDown, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;lbAllTestReslutRightAContuineNG.Name" xml:space="preserve">
+    <value>lbAllTestReslutRightAContuineNG</value>
+  </data>
+  <data name="label203.TabIndex" type="System.Int32, mscorlib">
+    <value>205</value>
+  </data>
+  <data name="&gt;&gt;lbTool1Time.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="nud_ToolACurrentCount.Enabled" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H36.ZOrder" xml:space="preserve">
+    <value>30</value>
+  </data>
+  <data name="&gt;&gt;button14.Name" xml:space="preserve">
+    <value>button14</value>
+  </data>
+  <data name="ucSplitLine_H45.TabIndex" type="System.Int32, mscorlib">
+    <value>276</value>
+  </data>
+  <data name="&gt;&gt;lbRRTime.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="lbLRTime.TabIndex" type="System.Int32, mscorlib">
+    <value>269</value>
+  </data>
+  <data name="&gt;&gt;nud_PinACurrentCount.Name" xml:space="preserve">
+    <value>nud_PinACurrentCount</value>
+  </data>
+  <data name="lbTool3Time.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleCenter</value>
+  </data>
+  <data name="nud_ToolCCurrentCount.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Arial, 12pt</value>
+  </data>
+  <data name="ucSplitLine_H48.TabIndex" type="System.Int32, mscorlib">
+    <value>270</value>
+  </data>
+  <data name="nud_LRCurrentCount.Location" type="System.Drawing.Point, System.Drawing">
+    <value>270, 283</value>
+  </data>
+  <data name="ucSplitLine_H32.Size" type="System.Drawing.Size, System.Drawing">
+    <value>445, 1</value>
+  </data>
+  <data name="lbLRTime.Text" xml:space="preserve">
+    <value>00：00：00</value>
+  </data>
+  <data name="nud_BluePinCount.Location" type="System.Drawing.Point, System.Drawing">
+    <value>165, 84</value>
+  </data>
+  <data name="&gt;&gt;nud_BluePinCurrentCount.Type" xml:space="preserve">
+    <value>System.Windows.Forms.NumericUpDown, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;nud_ToolACurrentCount.Parent" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <data name="&gt;&gt;button24.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="button13.Text" xml:space="preserve">
+    <value>置零</value>
+  </data>
+  <data name="button7.Location" type="System.Drawing.Point, System.Drawing">
+    <value>375, 118</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H44.Name" xml:space="preserve">
+    <value>ucSplitLine_H44</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V42.ZOrder" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="label211.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="lbBlueTime.TabIndex" type="System.Int32, mscorlib">
+    <value>263</value>
+  </data>
+  <data name="nud_ToolCCount.Size" type="System.Drawing.Size, System.Drawing">
+    <value>88, 26</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V45.Name" xml:space="preserve">
+    <value>ucSplitLine_V45</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V39.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_V, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;label206.ZOrder" xml:space="preserve">
+    <value>67</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V51.Parent" xml:space="preserve">
+    <value>tabPage12</value>
+  </data>
+  <data name="label206.Text" xml:space="preserve">
+    <value>中间吸嘴</value>
+  </data>
+  <data name="nud_PinACount.Enabled" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;button15.Parent" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <data name="&gt;&gt;nudRCleanCurCount.Name" xml:space="preserve">
+    <value>nudRCleanCurCount</value>
+  </data>
+  <data name="nud_ToolBCurrentCount.Size" type="System.Drawing.Size, System.Drawing">
+    <value>88, 26</value>
+  </data>
+  <data name="label79.Location" type="System.Drawing.Point, System.Drawing">
+    <value>73, 320</value>
+  </data>
+  <data name="&gt;&gt;label211.ZOrder" xml:space="preserve">
+    <value>64</value>
+  </data>
+  <data name="&gt;&gt;label211.Parent" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <data name="lbTool2Time.Location" type="System.Drawing.Point, System.Drawing">
+    <value>270, 117</value>
+  </data>
+  <data name="label208.Text" xml:space="preserve">
+    <value>左探针</value>
+  </data>
+  <data name="label207.Size" type="System.Drawing.Size, System.Drawing">
+    <value>56, 18</value>
+  </data>
+  <data name="nud_ToolBCurrentCount.Location" type="System.Drawing.Point, System.Drawing">
+    <value>270, 117</value>
+  </data>
+  <data name="ucSplitLine_V44.Location" type="System.Drawing.Point, System.Drawing">
+    <value>369, 23</value>
+  </data>
+  <data name="&gt;&gt;tabControl4.Parent" xml:space="preserve">
+    <value>$this</value>
+  </data>
+  <data name="ucSplitLine_V49.TabIndex" type="System.Int32, mscorlib">
+    <value>279</value>
+  </data>
+  <data name="nud_PinBCurrentCount.Size" type="System.Drawing.Size, System.Drawing">
+    <value>88, 26</value>
+  </data>
+  <data name="label109.Text" xml:space="preserve">
+    <value>当前个数</value>
+  </data>
+  <data name="&gt;&gt;nud_LRCount.Name" xml:space="preserve">
+    <value>nud_LRCount</value>
+  </data>
+  <data name="&gt;&gt;label97.Parent" xml:space="preserve">
+    <value>tabPage12</value>
+  </data>
+  <data name="&gt;&gt;label207.ZOrder" xml:space="preserve">
+    <value>74</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H48.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_H, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;label204.ZOrder" xml:space="preserve">
+    <value>75</value>
+  </data>
+  <data name="nud_PinACount.Location" type="System.Drawing.Point, System.Drawing">
+    <value>165, 184</value>
+  </data>
+  <data name="&gt;&gt;button1.Name" xml:space="preserve">
+    <value>button1</value>
+  </data>
+  <data name="label79.TabIndex" type="System.Int32, mscorlib">
+    <value>257</value>
+  </data>
+  <data name="label83.Size" type="System.Drawing.Size, System.Drawing">
+    <value>72, 18</value>
+  </data>
+  <data name="&gt;&gt;button13.ZOrder" xml:space="preserve">
+    <value>39</value>
+  </data>
+  <data name="ucSplitLine_H38.TabIndex" type="System.Int32, mscorlib">
+    <value>251</value>
+  </data>
+  <data name="lbTool1Time.TabIndex" type="System.Int32, mscorlib">
+    <value>262</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H30.Name" xml:space="preserve">
+    <value>ucSplitLine_H30</value>
+  </data>
+  <data name="label209.TabIndex" type="System.Int32, mscorlib">
+    <value>211</value>
+  </data>
+  <data name="label85.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;button13.Name" xml:space="preserve">
+    <value>button13</value>
+  </data>
+  <data name="button23.TabIndex" type="System.Int32, mscorlib">
+    <value>267</value>
+  </data>
+  <data name="nud_PinACurrentCount.Size" type="System.Drawing.Size, System.Drawing">
+    <value>88, 26</value>
+  </data>
+  <data name="nud_ToolACurrentCount.TabIndex" type="System.Int32, mscorlib">
+    <value>217</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H50.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_H, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="nud_ToolBCurrentCount.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Arial, 12pt</value>
+  </data>
+  <data name="button4.Text" xml:space="preserve">
+    <value>置零</value>
+  </data>
+  <data name="ucSplitLine_H46.Size" type="System.Drawing.Size, System.Drawing">
+    <value>410, 1</value>
+  </data>
+  <data name="label2.Text" xml:space="preserve">
+    <value>上料螺丝批次数</value>
+  </data>
+  <data name="nud_ToolACount.TextAlign" type="System.Windows.Forms.HorizontalAlignment, System.Windows.Forms">
+    <value>Center</value>
+  </data>
+  <data name="label205.TabIndex" type="System.Int32, mscorlib">
+    <value>199</value>
+  </data>
+  <data name="label206.TabIndex" type="System.Int32, mscorlib">
+    <value>203</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H45.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_H, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="lbPinATime.TabIndex" type="System.Int32, mscorlib">
+    <value>266</value>
+  </data>
+  <data name="label71.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;label87.Parent" xml:space="preserve">
+    <value>tabPage9</value>
+  </data>
+  <data name="numericUpDown9.TabIndex" type="System.Int32, mscorlib">
+    <value>258</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V48.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_V, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="nud_UnLoadScrewCurrentCount.TextAlign" type="System.Windows.Forms.HorizontalAlignment, System.Windows.Forms">
+    <value>Center</value>
+  </data>
+  <data name="&gt;&gt;nud_PinBCurrentCount.Type" xml:space="preserve">
+    <value>System.Windows.Forms.NumericUpDown, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="button2.Location" type="System.Drawing.Point, System.Drawing">
+    <value>375, 394</value>
+  </data>
+  <data name="lbPinBTime.Size" type="System.Drawing.Size, System.Drawing">
+    <value>88, 26</value>
+  </data>
+  <data name="&gt;&gt;button4.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H1.Parent" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <data name="nud_PinBCount.TabIndex" type="System.Int32, mscorlib">
+    <value>231</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V44.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_V, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="label204.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleCenter</value>
+  </data>
+  <data name="$this.ClientSize" type="System.Drawing.Size, System.Drawing">
+    <value>464, 472</value>
+  </data>
+  <data name="ucSplitLine_H29.TabIndex" type="System.Int32, mscorlib">
+    <value>242</value>
+  </data>
+  <data name="button15.Location" type="System.Drawing.Point, System.Drawing">
+    <value>375, 316</value>
+  </data>
+  <data name="nud_UnLoadScrewCount.TabIndex" type="System.Int32, mscorlib">
+    <value>278</value>
+  </data>
+  <data name="&gt;&gt;button9.Parent" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <data name="label206.Location" type="System.Drawing.Point, System.Drawing">
+    <value>57, 122</value>
+  </data>
+  <data name="nud_LRCurrentCount.TextAlign" type="System.Windows.Forms.HorizontalAlignment, System.Windows.Forms">
+    <value>Center</value>
+  </data>
+  <data name="nud_StageUseCount.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Arial, 12pt</value>
+  </data>
+  <data name="nud_RRCurrentCount.Size" type="System.Drawing.Size, System.Drawing">
+    <value>88, 26</value>
+  </data>
+  <data name="ucSplitLine_H45.Location" type="System.Drawing.Point, System.Drawing">
+    <value>20, 38</value>
+  </data>
+  <data name="label207.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleCenter</value>
+  </data>
+  <data name="ucSplitLine_H30.Location" type="System.Drawing.Point, System.Drawing">
+    <value>11, 47</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H31.Name" xml:space="preserve">
+    <value>ucSplitLine_H31</value>
+  </data>
+  <data name="&gt;&gt;button14.Parent" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <data name="ucSplitLine_H47.Size" type="System.Drawing.Size, System.Drawing">
+    <value>448, 1</value>
+  </data>
+  <data name="label107.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Arial, 12pt</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V44.Name" xml:space="preserve">
+    <value>ucSplitLine_V44</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V36.Name" xml:space="preserve">
+    <value>ucSplitLine_V36</value>
+  </data>
+  <data name="button5.Location" type="System.Drawing.Point, System.Drawing">
+    <value>361, 41</value>
+  </data>
+  <data name="nudRCleanCurCount.TabIndex" type="System.Int32, mscorlib">
+    <value>261</value>
+  </data>
+  <data name="nud_PinACount.Size" type="System.Drawing.Size, System.Drawing">
+    <value>88, 26</value>
+  </data>
+  <data name="&gt;&gt;nud_ToolBCount.ZOrder" xml:space="preserve">
+    <value>52</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H38.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_H, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="button23.Location" type="System.Drawing.Point, System.Drawing">
+    <value>378, 94</value>
+  </data>
+  <data name="&gt;&gt;nud_PinACount.ZOrder" xml:space="preserve">
+    <value>49</value>
+  </data>
+  <data name="label87.Location" type="System.Drawing.Point, System.Drawing">
+    <value>66, 30</value>
+  </data>
+  <data name="button11.Location" type="System.Drawing.Point, System.Drawing">
+    <value>375, 185</value>
+  </data>
+  <data name="&gt;&gt;label83.ZOrder" xml:space="preserve">
+    <value>13</value>
+  </data>
+  <data name="&gt;&gt;lbAllTestReslutContuineNG.Name" xml:space="preserve">
+    <value>lbAllTestReslutContuineNG</value>
+  </data>
+  <data name="&gt;&gt;lbStageTime.Parent" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <data name="label89.Size" type="System.Drawing.Size, System.Drawing">
+    <value>184, 18</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V46.Name" xml:space="preserve">
+    <value>ucSplitLine_V46</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V42.Parent" xml:space="preserve">
+    <value>tabPage9</value>
+  </data>
+  <data name="nud_PinACurrentCount.TextAlign" type="System.Windows.Forms.HorizontalAlignment, System.Windows.Forms">
+    <value>Center</value>
+  </data>
+  <data name="&gt;&gt;lbStageTime.Name" xml:space="preserve">
+    <value>lbStageTime</value>
+  </data>
+  <data name="label208.Location" type="System.Drawing.Point, System.Drawing">
+    <value>65, 222</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H48.Parent" xml:space="preserve">
+    <value>tabPage9</value>
+  </data>
+  <data name="ucSplitLine_H35.Location" type="System.Drawing.Point, System.Drawing">
+    <value>11, 212</value>
+  </data>
+  <data name="nud_UnLoadScrewCurrentCount.Enabled" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="label87.Size" type="System.Drawing.Size, System.Drawing">
+    <value>40, 18</value>
+  </data>
+  <data name="lbUnLoadScrewTime.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleCenter</value>
+  </data>
+  <data name="lbLRTime.Size" type="System.Drawing.Size, System.Drawing">
+    <value>88, 26</value>
+  </data>
+  <data name="nud_PinBCurrentCount.Enabled" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="ucSplitLine_H36.TabIndex" type="System.Int32, mscorlib">
+    <value>249</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H35.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_H, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H47.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_H, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;label71.ZOrder" xml:space="preserve">
+    <value>54</value>
+  </data>
+  <data name="ucSplitLine_V49.Location" type="System.Drawing.Point, System.Drawing">
+    <value>250, 13</value>
+  </data>
+  <data name="numericUpDown9.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Arial, 12pt</value>
+  </data>
+  <data name="label204.Text" xml:space="preserve">
+    <value>蓝膜顶针</value>
+  </data>
+  <data name="&gt;&gt;button7.Name" xml:space="preserve">
+    <value>button7</value>
+  </data>
+  <data name="lbAllTestReslutLeftAContuineNG.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Arial, 12pt</value>
+  </data>
+  <data name="&gt;&gt;button14.ZOrder" xml:space="preserve">
+    <value>38</value>
+  </data>
+  <data name="&gt;&gt;label99.Name" xml:space="preserve">
+    <value>label99</value>
+  </data>
+  <data name="ucSplitLine_H30.TabIndex" type="System.Int32, mscorlib">
+    <value>243</value>
+  </data>
+  <data name="ucSplitLine_H29.Location" type="System.Drawing.Point, System.Drawing">
+    <value>11, 14</value>
+  </data>
+  <data name="ucSplitLine_H30.Size" type="System.Drawing.Size, System.Drawing">
+    <value>445, 1</value>
+  </data>
+  <data name="label203.Text" xml:space="preserve">
+    <value>下料吸嘴</value>
+  </data>
+  <data name="&gt;&gt;label83.Name" xml:space="preserve">
+    <value>label83</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H2.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_H, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="lbTool2Time.Text" xml:space="preserve">
+    <value>00：00：00</value>
+  </data>
+  <data name="&gt;&gt;lbPinATime.Name" xml:space="preserve">
+    <value>lbPinATime</value>
+  </data>
+  <data name="nud_BluePinCount.TextAlign" type="System.Windows.Forms.HorizontalAlignment, System.Windows.Forms">
+    <value>Center</value>
+  </data>
+  <data name="&gt;&gt;nud_LoadScrewCount.Name" xml:space="preserve">
+    <value>nud_LoadScrewCount</value>
+  </data>
+  <data name="&gt;&gt;label205.Name" xml:space="preserve">
+    <value>label205</value>
+  </data>
+  <data name="&gt;&gt;nud_PinBCount.Parent" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <data name="lbPinATime.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleCenter</value>
+  </data>
+  <data name="&gt;&gt;label3.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;tabControl4.Name" xml:space="preserve">
+    <value>tabControl4</value>
+  </data>
+  <data name="lbTool1Time.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleCenter</value>
+  </data>
+  <data name="label212.Text" xml:space="preserve">
+    <value>设定值</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H46.Name" xml:space="preserve">
+    <value>ucSplitLine_H46</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V49.Name" xml:space="preserve">
+    <value>ucSplitLine_V49</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V43.Name" xml:space="preserve">
+    <value>ucSplitLine_V43</value>
+  </data>
+  <data name="tabPage4.Text" xml:space="preserve">
+    <value>硬件次数监控</value>
+  </data>
+  <data name="label3.Size" type="System.Drawing.Size, System.Drawing">
+    <value>120, 18</value>
+  </data>
+  <data name="ucSplitLine_V39.Location" type="System.Drawing.Point, System.Drawing">
+    <value>11, 15</value>
+  </data>
+  <data name="&gt;&gt;nud_UnLoadScrewCurrentCount.Type" xml:space="preserve">
+    <value>System.Windows.Forms.NumericUpDown, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="lbAllTestReslutLeftAContuineNG.Size" type="System.Drawing.Size, System.Drawing">
+    <value>17, 18</value>
+  </data>
+  <data name="label208.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleCenter</value>
+  </data>
+  <data name="&gt;&gt;label3.Parent" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <data name="&gt;&gt;button13.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H49.ZOrder" xml:space="preserve">
+    <value>7</value>
+  </data>
+  <data name="nud_UnLoadScrewCurrentCount.Location" type="System.Drawing.Point, System.Drawing">
+    <value>270, 389</value>
+  </data>
+  <data name="ucSplitLine_V46.Location" type="System.Drawing.Point, System.Drawing">
+    <value>157, 22</value>
+  </data>
+  <data name="lbAllTestReslutContuineNG.TabIndex" type="System.Int32, mscorlib">
+    <value>1</value>
+  </data>
+  <data name="&gt;&gt;label205.Parent" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <data name="lbUnLoadScrewTime.Location" type="System.Drawing.Point, System.Drawing">
+    <value>270, 389</value>
+  </data>
+  <data name="nud_LRCurrentCount.Size" type="System.Drawing.Size, System.Drawing">
+    <value>88, 26</value>
+  </data>
+  <data name="&gt;&gt;lbAllTestReslutLeftAContuineNG.Parent" xml:space="preserve">
+    <value>tabPage12</value>
+  </data>
+  <data name="&gt;&gt;label71.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="nud_BluePinCurrentCount.Location" type="System.Drawing.Point, System.Drawing">
+    <value>270, 84</value>
+  </data>
+  <data name="&gt;&gt;nud_LoadScrewCurrentCount.Type" xml:space="preserve">
+    <value>System.Windows.Forms.NumericUpDown, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="ucSplitLine_H39.Size" type="System.Drawing.Size, System.Drawing">
+    <value>445, 1</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V49.Parent" xml:space="preserve">
+    <value>tabPage12</value>
+  </data>
+  <data name="tabControl4.Dock" type="System.Windows.Forms.DockStyle, System.Windows.Forms">
+    <value>Fill</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V50.Name" xml:space="preserve">
+    <value>ucSplitLine_V50</value>
+  </data>
+  <data name="&gt;&gt;nud_RRCurrentCount.ZOrder" xml:space="preserve">
+    <value>56</value>
+  </data>
+  <data name="&gt;&gt;tabPage4.Parent" xml:space="preserve">
+    <value>tabControl4</value>
+  </data>
+  <data name="label205.Text" xml:space="preserve">
+    <value>上料吸嘴</value>
+  </data>
+  <data name="&gt;&gt;nud_LoadScrewCount.ZOrder" xml:space="preserve">
+    <value>5</value>
+  </data>
+  <data name="label205.Size" type="System.Drawing.Size, System.Drawing">
+    <value>72, 18</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V36.Parent" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <data name="label109.Location" type="System.Drawing.Point, System.Drawing">
+    <value>259, 17</value>
+  </data>
+  <data name="nud_LRCount.Location" type="System.Drawing.Point, System.Drawing">
+    <value>165, 283</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H34.Parent" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <data name="label209.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Arial, 12pt</value>
+  </data>
+  <data name="&gt;&gt;lbBlueTime.Name" xml:space="preserve">
+    <value>lbBlueTime</value>
+  </data>
+  <data name="&gt;&gt;lbTool3Time.ZOrder" xml:space="preserve">
+    <value>15</value>
+  </data>
+  <data name="lbAllTestReslutRightAContuineNG.Text" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="nud_RRCount.Enabled" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="nudRCleanCount.Size" type="System.Drawing.Size, System.Drawing">
+    <value>88, 26</value>
+  </data>
+  <data name="nud_PinACount.TextAlign" type="System.Windows.Forms.HorizontalAlignment, System.Windows.Forms">
+    <value>Center</value>
+  </data>
+  <data name="nud_RRCount.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Arial, 12pt</value>
+  </data>
+  <data name="&gt;&gt;label211.Name" xml:space="preserve">
+    <value>label211</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H1.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_H, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="label205.Location" type="System.Drawing.Point, System.Drawing">
+    <value>57, 55</value>
+  </data>
+  <data name="nud_BluePinCount.Size" type="System.Drawing.Size, System.Drawing">
+    <value>88, 26</value>
+  </data>
+  <data name="tabPage12.Text" xml:space="preserve">
+    <value>连续NG个数监控及处理</value>
+  </data>
+  <data name="&gt;&gt;numericUpDown9.Type" xml:space="preserve">
+    <value>System.Windows.Forms.NumericUpDown, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;nud_ToolBCount.Parent" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <data name="button23.Size" type="System.Drawing.Size, System.Drawing">
+    <value>75, 23</value>
+  </data>
+  <data name="&gt;&gt;tabPage4.Name" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <data name="nud_ToolCCount.TabIndex" type="System.Int32, mscorlib">
+    <value>229</value>
+  </data>
+  <data name="&gt;&gt;lbPinATime.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;button11.Name" xml:space="preserve">
+    <value>button11</value>
+  </data>
+  <data name="ucSplitLine_V35.Size" type="System.Drawing.Size, System.Drawing">
+    <value>1, 409</value>
+  </data>
+  <data name="nud_ToolCCurrentCount.Size" type="System.Drawing.Size, System.Drawing">
+    <value>88, 26</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H46.ZOrder" xml:space="preserve">
+    <value>4</value>
+  </data>
+  <data name="lbRRTime.Text" xml:space="preserve">
+    <value>00：00：00</value>
+  </data>
+  <data name="lbPinBTime.Location" type="System.Drawing.Point, System.Drawing">
+    <value>270, 217</value>
+  </data>
+  <data name="&gt;&gt;nud_StageUseCount.Name" xml:space="preserve">
+    <value>nud_StageUseCount</value>
+  </data>
+  <data name="&gt;&gt;lbPinBTime.Parent" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <data name="&gt;&gt;button23.Name" xml:space="preserve">
+    <value>button23</value>
+  </data>
+  <data name="&gt;&gt;nud_ToolACurrentCount.Name" xml:space="preserve">
+    <value>nud_ToolACurrentCount</value>
+  </data>
+  <data name="&gt;&gt;lbAllTestReslutLeftAContuineNG.ZOrder" xml:space="preserve">
+    <value>12</value>
+  </data>
+  <data name="&gt;&gt;label208.ZOrder" xml:space="preserve">
+    <value>73</value>
+  </data>
+  <data name="button23.Text" xml:space="preserve">
+    <value>置零</value>
+  </data>
+  <data name="ucSplitLine_H50.Location" type="System.Drawing.Point, System.Drawing">
+    <value>14, 22</value>
+  </data>
+  <data name="&gt;&gt;label79.Parent" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <data name="tabControl4.TabIndex" type="System.Int32, mscorlib">
+    <value>126</value>
+  </data>
+  <data name="ucSplitLine_H45.Size" type="System.Drawing.Size, System.Drawing">
+    <value>410, 1</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H33.Name" xml:space="preserve">
+    <value>ucSplitLine_H33</value>
+  </data>
+  <data name="&gt;&gt;button8.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;lbTool3Time.Name" xml:space="preserve">
+    <value>lbTool3Time</value>
+  </data>
+  <data name="lbLoadScrewTime.Location" type="System.Drawing.Point, System.Drawing">
+    <value>270, 349</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H36.Parent" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <data name="ucSplitLine_V50.Location" type="System.Drawing.Point, System.Drawing">
+    <value>350, 13</value>
+  </data>
+  <data name="nud_LoadScrewCount.Location" type="System.Drawing.Point, System.Drawing">
+    <value>165, 354</value>
+  </data>
+  <data name="&gt;&gt;lbLRTime.ZOrder" xml:space="preserve">
+    <value>11</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V35.ZOrder" xml:space="preserve">
+    <value>27</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V51.ZOrder" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="tabPage12.Padding" type="System.Windows.Forms.Padding, System.Windows.Forms">
+    <value>3, 3, 3, 3</value>
+  </data>
+  <data name="nud_ToolCCount.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Arial, 12pt</value>
+  </data>
+  <data name="label205.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="nud_LoadScrewCurrentCount.TabIndex" type="System.Int32, mscorlib">
+    <value>272</value>
+  </data>
+  <data name="&gt;&gt;nud_PinACurrentCount.Type" xml:space="preserve">
+    <value>System.Windows.Forms.NumericUpDown, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="lbPinATime.Text" xml:space="preserve">
+    <value>00：00：00</value>
+  </data>
+  <data name="&gt;&gt;nud_UnLoadScrewCurrentCount.Parent" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <data name="label209.Text" xml:space="preserve">
+    <value>右旋转平台</value>
+  </data>
+  <data name="nud_ToolBCurrentCount.Enabled" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;nud_PinACount.Name" xml:space="preserve">
+    <value>nud_PinACount</value>
+  </data>
+  <data name="&gt;&gt;lbBlueTime.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;button8.Name" xml:space="preserve">
+    <value>button8</value>
+  </data>
+  <data name="nud_PinBCurrentCount.TabIndex" type="System.Int32, mscorlib">
+    <value>222</value>
+  </data>
+  <data name="&gt;&gt;nud_UnLoadScrewCount.Name" xml:space="preserve">
+    <value>nud_UnLoadScrewCount</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H31.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_H, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H43.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_H, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;label101.ZOrder" xml:space="preserve">
+    <value>19</value>
+  </data>
+  <data name="lbTool3Time.Text" xml:space="preserve">
+    <value>00：00：00</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V48.Name" xml:space="preserve">
+    <value>ucSplitLine_V48</value>
+  </data>
+  <data name="&gt;&gt;label85.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="label204.Size" type="System.Drawing.Size, System.Drawing">
+    <value>72, 18</value>
+  </data>
+  <data name="&gt;&gt;lbLRTime.Parent" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <data name="label210.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleCenter</value>
+  </data>
+  <data name="ucSplitLine_V49.Size" type="System.Drawing.Size, System.Drawing">
+    <value>1, 116</value>
+  </data>
+  <data name="button1.Location" type="System.Drawing.Point, System.Drawing">
+    <value>375, 352</value>
+  </data>
+  <data name="lbTool1Time.Size" type="System.Drawing.Size, System.Drawing">
+    <value>88, 26</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H36.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_H, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="ucSplitLine_V48.TabIndex" type="System.Int32, mscorlib">
+    <value>278</value>
+  </data>
+  <data name="nud_LoadScrewCount.Enabled" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="tabPage9.Text" xml:space="preserve">
+    <value>清洁次数监控</value>
+  </data>
+  <data name="button1.Text" xml:space="preserve">
+    <value>置零</value>
+  </data>
+  <data name="&gt;&gt;button8.ZOrder" xml:space="preserve">
+    <value>14</value>
+  </data>
+  <data name="label97.TabIndex" type="System.Int32, mscorlib">
+    <value>9</value>
+  </data>
+  <data name="&gt;&gt;lbRRTime.ZOrder" xml:space="preserve">
+    <value>12</value>
+  </data>
+  <data name="label11.Text" xml:space="preserve">
+    <value>测试结果连续NG个数:</value>
+  </data>
+  <data name="label83.Location" type="System.Drawing.Point, System.Drawing">
+    <value>274, 30</value>
+  </data>
+  <data name="&gt;&gt;button13.Parent" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <data name="nud_LoadScrewCount.Size" type="System.Drawing.Size, System.Drawing">
+    <value>88, 26</value>
+  </data>
+  <data name="&gt;&gt;nud_ToolACount.ZOrder" xml:space="preserve">
+    <value>51</value>
+  </data>
+  <data name="nud_StageUseCount.Size" type="System.Drawing.Size, System.Drawing">
+    <value>88, 26</value>
+  </data>
+  <data name="nud_UnLoadScrewCount.Enabled" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="ucSplitLine_H36.Size" type="System.Drawing.Size, System.Drawing">
+    <value>445, 1</value>
+  </data>
+  <data name="label204.TabIndex" type="System.Int32, mscorlib">
+    <value>201</value>
+  </data>
+  <data name="nud_PinBCurrentCount.Location" type="System.Drawing.Point, System.Drawing">
+    <value>270, 217</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H42.Name" xml:space="preserve">
+    <value>ucSplitLine_H42</value>
+  </data>
+  <data name="label212.Location" type="System.Drawing.Point, System.Drawing">
+    <value>170, 22</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V42.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_V, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;button2.ZOrder" xml:space="preserve">
+    <value>2</value>
+  </data>
+  <data name="ucSplitLine_H31.Location" type="System.Drawing.Point, System.Drawing">
+    <value>11, 80</value>
+  </data>
+  <data name="nud_PinACurrentCount.Enabled" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="lbAllTestReslutContuineNG.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;nud_PinBCount.Name" xml:space="preserve">
+    <value>nud_PinBCount</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V44.Parent" xml:space="preserve">
+    <value>tabPage9</value>
+  </data>
+  <data name="&gt;&gt;label109.Parent" xml:space="preserve">
+    <value>tabPage12</value>
+  </data>
+  <data name="&gt;&gt;nud_UnLoadScrewCount.ZOrder" xml:space="preserve">
+    <value>4</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H45.ZOrder" xml:space="preserve">
+    <value>5</value>
+  </data>
+  <data name="ucSplitLine_H32.TabIndex" type="System.Int32, mscorlib">
+    <value>245</value>
+  </data>
+  <data name="lbAllTestReslutRightAContuineNG.Size" type="System.Drawing.Size, System.Drawing">
+    <value>17, 18</value>
+  </data>
+  <data name="button7.Size" type="System.Drawing.Size, System.Drawing">
+    <value>75, 23</value>
+  </data>
+  <data name="nud_PinBCount.Location" type="System.Drawing.Point, System.Drawing">
+    <value>165, 217</value>
+  </data>
+  <data name="&gt;&gt;label207.Name" xml:space="preserve">
+    <value>label207</value>
+  </data>
+  <data name="&gt;&gt;button8.Parent" xml:space="preserve">
+    <value>tabPage12</value>
+  </data>
+  <data name="&gt;&gt;button24.Name" xml:space="preserve">
+    <value>button24</value>
+  </data>
+  <data name="&gt;&gt;button12.Name" xml:space="preserve">
+    <value>button12</value>
+  </data>
+  <data name="&gt;&gt;nudLCleanCount.Parent" xml:space="preserve">
+    <value>tabPage9</value>
+  </data>
+  <data name="label79.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H29.Parent" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <data name="&gt;&gt;label79.ZOrder" xml:space="preserve">
+    <value>70</value>
+  </data>
+  <data name="label209.Location" type="System.Drawing.Point, System.Drawing">
+    <value>49, 255</value>
+  </data>
+  <data name="tabPage9.Padding" type="System.Windows.Forms.Padding, System.Windows.Forms">
+    <value>3, 3, 3, 3</value>
+  </data>
+  <data name="&gt;&gt;nud_RRCount.Parent" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <data name="button3.Location" type="System.Drawing.Point, System.Drawing">
+    <value>375, 51</value>
+  </data>
+  <data name="&gt;&gt;label2.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="label87.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleCenter</value>
+  </data>
+  <data name="tabControl4.Location" type="System.Drawing.Point, System.Drawing">
+    <value>0, 0</value>
+  </data>
+  <data name="&gt;&gt;label211.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H33.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_H, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;button5.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V44.ZOrder" xml:space="preserve">
+    <value>2</value>
+  </data>
+  <data name="label11.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;nud_ToolCCount.Parent" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <data name="&gt;&gt;label89.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;nud_UnLoadScrewCurrentCount.ZOrder" xml:space="preserve">
+    <value>1</value>
+  </data>
+  <data name="nud_RRCurrentCount.Location" type="System.Drawing.Point, System.Drawing">
+    <value>270, 250</value>
+  </data>
+  <data name="&gt;&gt;label203.Parent" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <data name="label97.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Arial, 12pt</value>
+  </data>
+  <data name="button4.Size" type="System.Drawing.Size, System.Drawing">
+    <value>75, 23</value>
+  </data>
+  <data name="nud_RRCurrentCount.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Arial, 12pt</value>
+  </data>
+  <data name="label107.Text" xml:space="preserve">
+    <value>项目</value>
+  </data>
+  <data name="ucSplitLine_V43.Location" type="System.Drawing.Point, System.Drawing">
+    <value>461, 23</value>
+  </data>
+  <data name="ucSplitLine_H48.Location" type="System.Drawing.Point, System.Drawing">
+    <value>14, 88</value>
+  </data>
+  <data name="nudRCleanCurCount.Location" type="System.Drawing.Point, System.Drawing">
+    <value>273, 58</value>
+  </data>
+  <data name="lbPinBTime.Text" xml:space="preserve">
+    <value>00：00：00</value>
+  </data>
+  <data name="button16.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Arial, 12pt</value>
+  </data>
+  <data name="&gt;&gt;label2.Parent" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H50.Name" xml:space="preserve">
+    <value>ucSplitLine_H50</value>
+  </data>
+  <data name="&gt;&gt;nud_ToolCCurrentCount.ZOrder" xml:space="preserve">
+    <value>59</value>
+  </data>
+  <data name="label11.Size" type="System.Drawing.Size, System.Drawing">
+    <value>163, 18</value>
+  </data>
+  <data name="&gt;&gt;lbLoadScrewTime.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="label101.Size" type="System.Drawing.Size, System.Drawing">
+    <value>120, 18</value>
+  </data>
+  <data name="label79.Text" xml:space="preserve">
+    <value>载台</value>
+  </data>
+  <data name="&gt;&gt;label107.ZOrder" xml:space="preserve">
+    <value>10</value>
+  </data>
+  <data name="label97.Text" xml:space="preserve">
+    <value>左工位-测试连续NG个数:</value>
+  </data>
+  <data name="label206.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Arial, 12pt</value>
+  </data>
+  <data name="nud_ToolACount.Size" type="System.Drawing.Size, System.Drawing">
+    <value>88, 26</value>
+  </data>
+  <data name="ucSplitLine_H50.Size" type="System.Drawing.Size, System.Drawing">
+    <value>448, 1</value>
+  </data>
+  <data name="nud_LRCurrentCount.TabIndex" type="System.Int32, mscorlib">
+    <value>224</value>
+  </data>
+  <data name="lbAllTestReslutLeftAContuineNG.TabIndex" type="System.Int32, mscorlib">
+    <value>10</value>
+  </data>
+  <data name="label85.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleCenter</value>
+  </data>
+  <data name="nudRCleanCurCount.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Arial, 12pt</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H29.ZOrder" xml:space="preserve">
+    <value>37</value>
+  </data>
+  <data name="ucSplitLine_H35.TabIndex" type="System.Int32, mscorlib">
+    <value>248</value>
+  </data>
+  <data name="label208.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Arial, 12pt</value>
+  </data>
+  <data name="nudRCleanCount.Enabled" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="button1.Size" type="System.Drawing.Size, System.Drawing">
+    <value>75, 23</value>
+  </data>
+  <data name="&gt;&gt;lbBlueTime.Parent" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <data name="&gt;&gt;lbStageTime.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V38.Parent" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <data name="&gt;&gt;label71.Parent" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <data name="ucSplitLine_V50.Size" type="System.Drawing.Size, System.Drawing">
+    <value>1, 116</value>
+  </data>
+  <data name="label2.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H42.ZOrder" xml:space="preserve">
+    <value>8</value>
+  </data>
+  <data name="label99.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleCenter</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H47.Parent" xml:space="preserve">
+    <value>tabPage9</value>
+  </data>
+  <data name="&gt;&gt;nud_ToolBCurrentCount.ZOrder" xml:space="preserve">
+    <value>61</value>
+  </data>
+  <data name="&gt;&gt;lbAllTestReslutContuineNG.Parent" xml:space="preserve">
+    <value>tabPage12</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H30.ZOrder" xml:space="preserve">
+    <value>36</value>
+  </data>
+  <data name="nud_BluePinCount.TabIndex" type="System.Int32, mscorlib">
+    <value>227</value>
+  </data>
+  <data name="lbUnLoadScrewTime.Size" type="System.Drawing.Size, System.Drawing">
+    <value>88, 26</value>
+  </data>
+  <data name="label212.Size" type="System.Drawing.Size, System.Drawing">
+    <value>56, 18</value>
+  </data>
+  <data name="ucSplitLine_V37.Location" type="System.Drawing.Point, System.Drawing">
+    <value>366, 15</value>
+  </data>
+  <data name="nud_ToolCCount.Enabled" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="label11.TabIndex" type="System.Int32, mscorlib">
+    <value>0</value>
+  </data>
+  <data name="lbPinATime.Location" type="System.Drawing.Point, System.Drawing">
+    <value>270, 184</value>
+  </data>
+  <data name="nud_LoadScrewCurrentCount.Enabled" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;nudRCleanCount.Type" xml:space="preserve">
+    <value>System.Windows.Forms.NumericUpDown, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;label87.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;tabPage9.ZOrder" xml:space="preserve">
+    <value>1</value>
+  </data>
+  <data name="&gt;&gt;button4.Name" xml:space="preserve">
+    <value>button4</value>
+  </data>
+  <data name="&gt;&gt;label11.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H47.ZOrder" xml:space="preserve">
+    <value>5</value>
+  </data>
+  <data name="tabPage12.TabIndex" type="System.Int32, mscorlib">
+    <value>5</value>
+  </data>
+  <data name="label85.Text" xml:space="preserve">
+    <value>设定次数</value>
+  </data>
+  <data name="tabPage9.Location" type="System.Drawing.Point, System.Drawing">
+    <value>4, 22</value>
+  </data>
+  <data name="&gt;&gt;button11.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H35.ZOrder" xml:space="preserve">
+    <value>31</value>
+  </data>
+  <data name="&gt;&gt;nud_RRCount.Type" xml:space="preserve">
+    <value>System.Windows.Forms.NumericUpDown, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="lbTool1Time.Location" type="System.Drawing.Point, System.Drawing">
+    <value>270, 50</value>
+  </data>
+  <data name="&gt;&gt;tabPage12.ZOrder" xml:space="preserve">
+    <value>2</value>
+  </data>
+  <data name="lbRRTime.Location" type="System.Drawing.Point, System.Drawing">
+    <value>270, 250</value>
+  </data>
+  <data name="&gt;&gt;nud_BluePinCurrentCount.Name" xml:space="preserve">
+    <value>nud_BluePinCurrentCount</value>
+  </data>
+  <data name="button15.TabIndex" type="System.Int32, mscorlib">
+    <value>260</value>
+  </data>
+  <data name="label79.Size" type="System.Drawing.Size, System.Drawing">
+    <value>40, 18</value>
+  </data>
+  <data name="button5.Text" xml:space="preserve">
+    <value>清零</value>
+  </data>
+  <data name="label208.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="label211.TabIndex" type="System.Int32, mscorlib">
+    <value>215</value>
+  </data>
+  <data name="label212.TabIndex" type="System.Int32, mscorlib">
+    <value>216</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H35.Parent" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <data name="&gt;&gt;label85.Name" xml:space="preserve">
+    <value>label85</value>
+  </data>
+  <data name="label211.Location" type="System.Drawing.Point, System.Drawing">
+    <value>63, 22</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V37.ZOrder" xml:space="preserve">
+    <value>25</value>
+  </data>
+  <data name="button5.TabIndex" type="System.Int32, mscorlib">
+    <value>2</value>
+  </data>
+  <data name="&gt;&gt;lbLoadScrewTime.ZOrder" xml:space="preserve">
+    <value>7</value>
+  </data>
+  <data name="&gt;&gt;label109.ZOrder" xml:space="preserve">
+    <value>9</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H45.Parent" xml:space="preserve">
+    <value>tabPage12</value>
+  </data>
+  <data name="&gt;&gt;lbTool2Time.Name" xml:space="preserve">
+    <value>lbTool2Time</value>
+  </data>
+  <data name="&gt;&gt;label89.Name" xml:space="preserve">
+    <value>label89</value>
+  </data>
+  <data name="&gt;&gt;nud_BluePinCurrentCount.ZOrder" xml:space="preserve">
+    <value>62</value>
+  </data>
+  <data name="label211.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Arial, 12pt</value>
+  </data>
+  <data name="nud_LoadScrewCurrentCount.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Arial, 12pt</value>
+  </data>
+  <data name="&gt;&gt;label3.Name" xml:space="preserve">
+    <value>label3</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H2.Parent" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V46.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_V, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="ucSplitLine_H34.Size" type="System.Drawing.Size, System.Drawing">
+    <value>445, 1</value>
+  </data>
+  <data name="&gt;&gt;button7.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H49.Name" xml:space="preserve">
+    <value>ucSplitLine_H49</value>
+  </data>
+  <data name="tabPage9.Size" type="System.Drawing.Size, System.Drawing">
+    <value>456, 446</value>
+  </data>
+  <data name="nud_ToolBCount.TabIndex" type="System.Int32, mscorlib">
+    <value>228</value>
+  </data>
+  <data name="&gt;&gt;nud_ToolBCurrentCount.Type" xml:space="preserve">
+    <value>System.Windows.Forms.NumericUpDown, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;nud_ToolBCount.Name" xml:space="preserve">
+    <value>nud_ToolBCount</value>
+  </data>
+  <data name="label99.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="ucSplitLine_H29.Size" type="System.Drawing.Size, System.Drawing">
+    <value>445, 1</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V50.ZOrder" xml:space="preserve">
+    <value>1</value>
+  </data>
+  <data name="&gt;&gt;label206.Parent" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <data name="nudLCleanCount.TabIndex" type="System.Int32, mscorlib">
+    <value>265</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H48.ZOrder" xml:space="preserve">
+    <value>6</value>
+  </data>
+  <data name="button24.Size" type="System.Drawing.Size, System.Drawing">
+    <value>75, 23</value>
+  </data>
+  <data name="ucSplitLine_V45.Size" type="System.Drawing.Size, System.Drawing">
+    <value>1, 99</value>
+  </data>
+  <data name="nud_LRCount.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Arial, 12pt</value>
+  </data>
+  <data name="label205.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Arial, 12pt</value>
+  </data>
+  <data name="label97.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;lbTool3Time.Parent" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <data name="&gt;&gt;nudLCleanCount.Type" xml:space="preserve">
+    <value>System.Windows.Forms.NumericUpDown, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="ucSplitLine_V50.TabIndex" type="System.Int32, mscorlib">
+    <value>280</value>
+  </data>
+  <data name="&gt;&gt;numericUpDown9.Name" xml:space="preserve">
+    <value>numericUpDown9</value>
+  </data>
+  <data name="nud_PinBCurrentCount.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Arial, 12pt</value>
+  </data>
+  <data name="lbLRTime.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleCenter</value>
+  </data>
+  <data name="ucSplitLine_H39.TabIndex" type="System.Int32, mscorlib">
+    <value>261</value>
+  </data>
+  <data name="&gt;&gt;lbAllTestReslutLeftAContuineNG.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="tabPage4.TabIndex" type="System.Int32, mscorlib">
+    <value>3</value>
+  </data>
+  <data name="&gt;&gt;button14.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="label71.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleCenter</value>
+  </data>
+  <data name="&gt;&gt;lbTool1Time.Name" xml:space="preserve">
+    <value>lbTool1Time</value>
+  </data>
+  <data name="nud_ToolBCount.Enabled" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H33.Parent" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <data name="nud_PinACount.TabIndex" type="System.Int32, mscorlib">
+    <value>230</value>
+  </data>
+  <data name="label109.TabIndex" type="System.Int32, mscorlib">
+    <value>271</value>
+  </data>
+  <data name="&gt;&gt;nud_PinBCurrentCount.ZOrder" xml:space="preserve">
+    <value>57</value>
+  </data>
+  <data name="button11.TabIndex" type="System.Int32, mscorlib">
+    <value>238</value>
+  </data>
+  <data name="&gt;&gt;button1.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;button9.ZOrder" xml:space="preserve">
+    <value>42</value>
+  </data>
+  <data name="ucSplitLine_V38.Size" type="System.Drawing.Size, System.Drawing">
+    <value>1, 328</value>
+  </data>
+  <data name="label99.TabIndex" type="System.Int32, mscorlib">
+    <value>258</value>
+  </data>
+  <data name="ucSplitLine_V42.TabIndex" type="System.Int32, mscorlib">
+    <value>276</value>
+  </data>
+  <data name="label97.Location" type="System.Drawing.Point, System.Drawing">
+    <value>59, 107</value>
+  </data>
+  <data name="$this.Text" xml:space="preserve">
+    <value>FrmMonitor</value>
+  </data>
+  <data name="nud_LoadScrewCurrentCount.Size" type="System.Drawing.Size, System.Drawing">
+    <value>88, 26</value>
+  </data>
+  <data name="nud_LoadScrewCurrentCount.TextAlign" type="System.Windows.Forms.HorizontalAlignment, System.Windows.Forms">
+    <value>Center</value>
+  </data>
+  <data name="nudLCleanCount.TextAlign" type="System.Windows.Forms.HorizontalAlignment, System.Windows.Forms">
+    <value>Center</value>
+  </data>
+  <data name="ucSplitLine_H1.Location" type="System.Drawing.Point, System.Drawing">
+    <value>10, 384</value>
+  </data>
+  <data name="&gt;&gt;tabPage12.Name" xml:space="preserve">
+    <value>tabPage12</value>
+  </data>
+  <data name="ucSplitLine_V39.Size" type="System.Drawing.Size, System.Drawing">
+    <value>1, 410</value>
+  </data>
+  <data name="button24.Text" xml:space="preserve">
+    <value>置零</value>
+  </data>
+  <data name="&gt;&gt;button2.Parent" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H44.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_H, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="label99.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Arial, 12pt</value>
+  </data>
+  <data name="nud_ToolBCurrentCount.TextAlign" type="System.Windows.Forms.HorizontalAlignment, System.Windows.Forms">
+    <value>Center</value>
+  </data>
+  <data name="label85.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Arial, 12pt</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H32.ZOrder" xml:space="preserve">
+    <value>34</value>
+  </data>
+  <data name="label211.Text" xml:space="preserve">
+    <value>项目</value>
+  </data>
+  <data name="label101.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;nudLCleanCurCount.Parent" xml:space="preserve">
+    <value>tabPage9</value>
+  </data>
+  <data name="ucSplitLine_V36.TabIndex" type="System.Int32, mscorlib">
+    <value>253</value>
+  </data>
+  <data name="&gt;&gt;label208.Parent" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <data name="ucSplitLine_V38.TabIndex" type="System.Int32, mscorlib">
+    <value>255</value>
+  </data>
+  <data name="nud_LRCount.TabIndex" type="System.Int32, mscorlib">
+    <value>233</value>
+  </data>
+  <data name="nudRCleanCount.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Arial, 12pt</value>
+  </data>
+  <data name="&gt;&gt;label89.ZOrder" xml:space="preserve">
+    <value>16</value>
+  </data>
+  <data name="lbAllTestReslutLeftAContuineNG.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;lbTool1Time.Parent" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <data name="label209.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;nud_ToolCCurrentCount.Name" xml:space="preserve">
+    <value>nud_ToolCCurrentCount</value>
+  </data>
+  <data name="label204.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Arial, 12pt</value>
+  </data>
+  <data name="label89.Location" type="System.Drawing.Point, System.Drawing">
+    <value>59, 76</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V36.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_V, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;nud_RRCount.Name" xml:space="preserve">
+    <value>nud_RRCount</value>
+  </data>
+  <data name="tabPage12.Size" type="System.Drawing.Size, System.Drawing">
+    <value>456, 446</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H31.Parent" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <data name="&gt;&gt;label209.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="lbAllTestReslutLeftAContuineNG.Text" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="lbLoadScrewTime.Size" type="System.Drawing.Size, System.Drawing">
+    <value>88, 26</value>
+  </data>
+  <data name="nud_StageUseCount.TabIndex" type="System.Int32, mscorlib">
+    <value>259</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H37.ZOrder" xml:space="preserve">
+    <value>29</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H38.Name" xml:space="preserve">
+    <value>ucSplitLine_H38</value>
+  </data>
+  <data name="label71.Location" type="System.Drawing.Point, System.Drawing">
+    <value>276, 22</value>
+  </data>
+  <data name="&gt;&gt;tabPage4.ZOrder" xml:space="preserve">
+    <value>0</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V46.ZOrder" xml:space="preserve">
+    <value>4</value>
+  </data>
+  <data name="lbRRTime.Size" type="System.Drawing.Size, System.Drawing">
+    <value>88, 26</value>
+  </data>
+  <data name="&gt;&gt;lbTool1Time.ZOrder" xml:space="preserve">
+    <value>18</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V50.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_V, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;label97.ZOrder" xml:space="preserve">
+    <value>13</value>
+  </data>
+  <data name="&gt;&gt;nud_PinACount.Parent" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <data name="button8.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Arial, 12pt</value>
+  </data>
+  <data name="&gt;&gt;label209.Name" xml:space="preserve">
+    <value>label209</value>
+  </data>
+  <data name="button3.Size" type="System.Drawing.Size, System.Drawing">
+    <value>75, 23</value>
+  </data>
+  <data name="&gt;&gt;label99.Parent" xml:space="preserve">
+    <value>tabPage9</value>
+  </data>
+  <data name="ucSplitLine_H49.Size" type="System.Drawing.Size, System.Drawing">
+    <value>448, 1</value>
+  </data>
+  <data name="ucSplitLine_H1.Size" type="System.Drawing.Size, System.Drawing">
+    <value>445, 1</value>
+  </data>
+  <data name="label2.TabIndex" type="System.Int32, mscorlib">
+    <value>275</value>
+  </data>
+  <data name="&gt;&gt;label204.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="tabPage9.TabIndex" type="System.Int32, mscorlib">
+    <value>4</value>
+  </data>
+  <data name="&gt;&gt;button12.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H34.Name" xml:space="preserve">
+    <value>ucSplitLine_H34</value>
+  </data>
+  <data name="lbStageTime.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleCenter</value>
+  </data>
+  <data name="&gt;&gt;nudRCleanCurCount.Type" xml:space="preserve">
+    <value>System.Windows.Forms.NumericUpDown, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;button1.ZOrder" xml:space="preserve">
+    <value>3</value>
+  </data>
+  <data name="nudLCleanCurCount.Location" type="System.Drawing.Point, System.Drawing">
+    <value>273, 92</value>
+  </data>
+  <data name="nudRCleanCurCount.TextAlign" type="System.Windows.Forms.HorizontalAlignment, System.Windows.Forms">
+    <value>Center</value>
+  </data>
+  <data name="ucSplitLine_V38.Location" type="System.Drawing.Point, System.Drawing">
+    <value>456, 15</value>
+  </data>
+  <data name="lbLoadScrewTime.TabIndex" type="System.Int32, mscorlib">
+    <value>273</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V35.Name" xml:space="preserve">
+    <value>ucSplitLine_V35</value>
+  </data>
+  <data name="&gt;&gt;nud_LRCurrentCount.Name" xml:space="preserve">
+    <value>nud_LRCurrentCount</value>
+  </data>
+  <data name="nud_ToolCCurrentCount.TextAlign" type="System.Windows.Forms.HorizontalAlignment, System.Windows.Forms">
+    <value>Center</value>
+  </data>
+  <data name="&gt;&gt;label83.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;button15.ZOrder" xml:space="preserve">
+    <value>20</value>
+  </data>
+  <data name="&gt;&gt;nud_PinBCurrentCount.Name" xml:space="preserve">
+    <value>nud_PinBCurrentCount</value>
+  </data>
+  <data name="&gt;&gt;label85.Parent" xml:space="preserve">
+    <value>tabPage9</value>
+  </data>
+  <data name="nud_RRCount.Size" type="System.Drawing.Size, System.Drawing">
+    <value>88, 26</value>
+  </data>
+  <data name="nud_ToolBCount.Size" type="System.Drawing.Size, System.Drawing">
+    <value>88, 26</value>
+  </data>
+  <data name="nud_UnLoadScrewCurrentCount.Size" type="System.Drawing.Size, System.Drawing">
+    <value>88, 26</value>
+  </data>
+  <data name="label206.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="nud_BluePinCount.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Arial, 12pt</value>
+  </data>
+  <data name="&gt;&gt;lbPinBTime.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="label2.Location" type="System.Drawing.Point, System.Drawing">
+    <value>33, 354</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H38.ZOrder" xml:space="preserve">
+    <value>28</value>
+  </data>
+  <data name="nud_BluePinCurrentCount.Enabled" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;label85.ZOrder" xml:space="preserve">
+    <value>16</value>
+  </data>
+  <data name="&gt;&gt;nud_RRCurrentCount.Parent" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <data name="nud_RRCount.TextAlign" type="System.Windows.Forms.HorizontalAlignment, System.Windows.Forms">
+    <value>Center</value>
+  </data>
+  <data name="lbAllTestReslutLeftAContuineNG.Location" type="System.Drawing.Point, System.Drawing">
+    <value>287, 107</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H34.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_H, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H46.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_H, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="ucSplitLine_H31.TabIndex" type="System.Int32, mscorlib">
+    <value>244</value>
+  </data>
+  <data name="lbAllTestReslutRightAContuineNG.TabIndex" type="System.Int32, mscorlib">
+    <value>4</value>
+  </data>
+  <data name="&gt;&gt;nudRCleanCurCount.ZOrder" xml:space="preserve">
+    <value>14</value>
+  </data>
+  <data name="nud_ToolCCurrentCount.Enabled" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="nud_ToolACurrentCount.TextAlign" type="System.Windows.Forms.HorizontalAlignment, System.Windows.Forms">
+    <value>Center</value>
+  </data>
+  <data name="&gt;&gt;nud_ToolACount.Type" xml:space="preserve">
+    <value>System.Windows.Forms.NumericUpDown, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;label97.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;button11.Parent" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <data name="ucSplitLine_H37.TabIndex" type="System.Int32, mscorlib">
+    <value>250</value>
+  </data>
+  <data name="nud_PinBCurrentCount.TextAlign" type="System.Windows.Forms.HorizontalAlignment, System.Windows.Forms">
+    <value>Center</value>
+  </data>
+  <data name="button16.Size" type="System.Drawing.Size, System.Drawing">
+    <value>55, 28</value>
+  </data>
+  <data name="lbAllTestReslutContuineNG.Size" type="System.Drawing.Size, System.Drawing">
+    <value>17, 18</value>
+  </data>
+  <data name="&gt;&gt;label83.Parent" xml:space="preserve">
+    <value>tabPage9</value>
+  </data>
+  <data name="label210.Text" xml:space="preserve">
+    <value>左旋转平台</value>
+  </data>
+  <data name="&gt;&gt;label209.ZOrder" xml:space="preserve">
+    <value>72</value>
+  </data>
+  <data name="ucSplitLine_V43.Size" type="System.Drawing.Size, System.Drawing">
+    <value>1, 99</value>
+  </data>
+  <data name="&gt;&gt;tabPage12.Type" xml:space="preserve">
+    <value>System.Windows.Forms.TabPage, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="ucSplitLine_H43.Location" type="System.Drawing.Point, System.Drawing">
+    <value>20, 100</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V45.ZOrder" xml:space="preserve">
+    <value>3</value>
+  </data>
+  <data name="button8.Location" type="System.Drawing.Point, System.Drawing">
+    <value>361, 71</value>
+  </data>
+  <data name="label11.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Arial, 12pt</value>
+  </data>
+  <data name="nud_PinACount.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Arial, 12pt</value>
+  </data>
+  <data name="&gt;&gt;nud_ToolACurrentCount.Type" xml:space="preserve">
+    <value>System.Windows.Forms.NumericUpDown, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;button16.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H32.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_H, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;label97.Name" xml:space="preserve">
+    <value>label97</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H45.Name" xml:space="preserve">
+    <value>ucSplitLine_H45</value>
+  </data>
+  <data name="label71.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Arial, 12pt</value>
+  </data>
+  <data name="label85.TabIndex" type="System.Int32, mscorlib">
+    <value>260</value>
+  </data>
+  <data name="label3.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H46.Parent" xml:space="preserve">
+    <value>tabPage12</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V42.Name" xml:space="preserve">
+    <value>ucSplitLine_V42</value>
+  </data>
+  <data name="&gt;&gt;label89.Parent" xml:space="preserve">
+    <value>tabPage12</value>
+  </data>
+  <data name="ucSplitLine_H38.Location" type="System.Drawing.Point, System.Drawing">
+    <value>11, 311</value>
+  </data>
+  <data name="nudRCleanCount.TextAlign" type="System.Windows.Forms.HorizontalAlignment, System.Windows.Forms">
+    <value>Center</value>
+  </data>
+  <data name="&gt;&gt;nud_LoadScrewCount.Type" xml:space="preserve">
+    <value>System.Windows.Forms.NumericUpDown, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;nudRCleanCount.ZOrder" xml:space="preserve">
+    <value>11</value>
+  </data>
+  <data name="&gt;&gt;label87.ZOrder" xml:space="preserve">
+    <value>17</value>
+  </data>
+  <data name="ucSplitLine_H36.Location" type="System.Drawing.Point, System.Drawing">
+    <value>11, 245</value>
+  </data>
+  <data name="&gt;&gt;lbLoadScrewTime.Name" xml:space="preserve">
+    <value>lbLoadScrewTime</value>
+  </data>
+  <data name="&gt;&gt;label99.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="label101.Location" type="System.Drawing.Point, System.Drawing">
+    <value>15, 62</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V38.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_V, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="ucSplitLine_H34.TabIndex" type="System.Int32, mscorlib">
+    <value>247</value>
+  </data>
+  <data name="&gt;&gt;button5.Parent" xml:space="preserve">
+    <value>tabPage12</value>
+  </data>
+  <data name="&gt;&gt;numericUpDown9.ZOrder" xml:space="preserve">
+    <value>22</value>
+  </data>
+  <data name="&gt;&gt;lbPinATime.Parent" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V43.ZOrder" xml:space="preserve">
+    <value>1</value>
+  </data>
+  <data name="&gt;&gt;button23.ZOrder" xml:space="preserve">
+    <value>9</value>
+  </data>
+  <data name="&gt;&gt;nud_PinBCurrentCount.Parent" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <data name="label212.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Arial, 12pt</value>
+  </data>
+  <data name="nud_ToolCCount.TextAlign" type="System.Windows.Forms.HorizontalAlignment, System.Windows.Forms">
+    <value>Center</value>
+  </data>
+  <data name="lbRRTime.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleCenter</value>
+  </data>
+  <data name="button12.TabIndex" type="System.Int32, mscorlib">
+    <value>239</value>
+  </data>
+  <data name="ucSplitLine_H33.Size" type="System.Drawing.Size, System.Drawing">
+    <value>445, 1</value>
+  </data>
+  <data name="label83.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="&gt;&gt;nud_LRCurrentCount.Parent" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <data name="label207.Text" xml:space="preserve">
+    <value>右探针</value>
+  </data>
+  <data name="label208.TabIndex" type="System.Int32, mscorlib">
+    <value>209</value>
+  </data>
+  <data name="label210.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Arial, 12pt</value>
+  </data>
+  <data name="&gt;&gt;nudRCleanCount.Parent" xml:space="preserve">
+    <value>tabPage9</value>
+  </data>
+  <data name="&gt;&gt;nud_ToolBCurrentCount.Name" xml:space="preserve">
+    <value>nud_ToolBCurrentCount</value>
+  </data>
+  <data name="button8.Text" xml:space="preserve">
+    <value>清零</value>
+  </data>
+  <data name="&gt;&gt;label71.Name" xml:space="preserve">
+    <value>label71</value>
+  </data>
+  <data name="&gt;&gt;nud_ToolCCurrentCount.Type" xml:space="preserve">
+    <value>System.Windows.Forms.NumericUpDown, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;button5.Name" xml:space="preserve">
+    <value>button5</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V46.Parent" xml:space="preserve">
+    <value>tabPage9</value>
+  </data>
+  <data name="nudLCleanCurCount.Size" type="System.Drawing.Size, System.Drawing">
+    <value>88, 26</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V36.ZOrder" xml:space="preserve">
+    <value>26</value>
+  </data>
+  <data name="lbRRTime.TabIndex" type="System.Int32, mscorlib">
+    <value>268</value>
+  </data>
+  <data name="&gt;&gt;label11.Parent" xml:space="preserve">
+    <value>tabPage12</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H44.Parent" xml:space="preserve">
+    <value>tabPage12</value>
+  </data>
+  <data name="tabPage4.Padding" type="System.Windows.Forms.Padding, System.Windows.Forms">
+    <value>3, 3, 3, 3</value>
+  </data>
+  <data name="nudLCleanCurCount.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Arial, 12pt</value>
+  </data>
+  <data name="label207.TabIndex" type="System.Int32, mscorlib">
+    <value>207</value>
+  </data>
+  <data name="ucSplitLine_H49.Location" type="System.Drawing.Point, System.Drawing">
+    <value>14, 55</value>
+  </data>
+  <data name="lbStageTime.Text" xml:space="preserve">
+    <value>00：00：00</value>
+  </data>
+  <data name="&gt;&gt;label212.ZOrder" xml:space="preserve">
+    <value>63</value>
+  </data>
+  <data name="label204.Location" type="System.Drawing.Point, System.Drawing">
+    <value>57, 89</value>
+  </data>
+  <data name="label3.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Arial, 12pt</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V49.ZOrder" xml:space="preserve">
+    <value>2</value>
+  </data>
+  <data name="&gt;&gt;nud_PinBCount.ZOrder" xml:space="preserve">
+    <value>48</value>
+  </data>
+  <data name="nud_RRCurrentCount.TextAlign" type="System.Windows.Forms.HorizontalAlignment, System.Windows.Forms">
+    <value>Center</value>
+  </data>
+  <data name="button8.Size" type="System.Drawing.Size, System.Drawing">
+    <value>55, 28</value>
+  </data>
+  <data name="label83.Text" xml:space="preserve">
+    <value>当前次数</value>
+  </data>
+  <data name="&gt;&gt;tabPage4.Type" xml:space="preserve">
+    <value>System.Windows.Forms.TabPage, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="label83.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Arial, 12pt</value>
+  </data>
+  <data name="&gt;&gt;nudRCleanCount.Name" xml:space="preserve">
+    <value>nudRCleanCount</value>
+  </data>
+  <data name="&gt;&gt;nud_RRCount.ZOrder" xml:space="preserve">
+    <value>47</value>
+  </data>
+  <data name="ucSplitLine_V39.TabIndex" type="System.Int32, mscorlib">
+    <value>256</value>
+  </data>
+  <data name="label203.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Arial, 12pt</value>
+  </data>
+  <data name="&gt;&gt;nud_UnLoadScrewCount.Parent" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V43.Parent" xml:space="preserve">
+    <value>tabPage9</value>
+  </data>
+  <data name="&gt;&gt;button15.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Button, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V50.Parent" xml:space="preserve">
+    <value>tabPage12</value>
+  </data>
+  <data name="&gt;&gt;label206.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="label3.TabIndex" type="System.Int32, mscorlib">
+    <value>276</value>
+  </data>
+  <data name="&gt;&gt;label203.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="lbStageTime.TabIndex" type="System.Int32, mscorlib">
+    <value>270</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H37.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_H, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V45.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_V, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="ucSplitLine_H2.Size" type="System.Drawing.Size, System.Drawing">
+    <value>445, 1</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H39.Parent" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <data name="button16.TabIndex" type="System.Int32, mscorlib">
+    <value>11</value>
+  </data>
+  <data name="label211.Size" type="System.Drawing.Size, System.Drawing">
+    <value>40, 18</value>
+  </data>
+  <data name="nud_PinBCount.Enabled" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;label3.ZOrder" xml:space="preserve">
+    <value>68</value>
+  </data>
+  <data name="ucSplitLine_H2.Location" type="System.Drawing.Point, System.Drawing">
+    <value>10, 425</value>
+  </data>
+  <data name="label210.TabIndex" type="System.Int32, mscorlib">
+    <value>213</value>
+  </data>
+  <data name="&gt;&gt;label109.Name" xml:space="preserve">
+    <value>label109</value>
+  </data>
+  <data name="label210.Location" type="System.Drawing.Point, System.Drawing">
+    <value>49, 288</value>
+  </data>
+  <data name="&gt;&gt;label107.Type" xml:space="preserve">
+    <value>System.Windows.Forms.Label, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </data>
+  <data name="&gt;&gt;button11.ZOrder" xml:space="preserve">
+    <value>41</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H32.Parent" xml:space="preserve">
+    <value>tabPage4</value>
+  </data>
+  <data name="button14.TabIndex" type="System.Int32, mscorlib">
+    <value>241</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H29.Name" xml:space="preserve">
+    <value>ucSplitLine_H29</value>
+  </data>
+  <data name="label87.TabIndex" type="System.Int32, mscorlib">
+    <value>259</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H37.Name" xml:space="preserve">
+    <value>ucSplitLine_H37</value>
+  </data>
+  <data name="lbAllTestReslutContuineNG.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Arial, 12pt</value>
+  </data>
+  <data name="nud_PinBCount.TextAlign" type="System.Windows.Forms.HorizontalAlignment, System.Windows.Forms">
+    <value>Center</value>
+  </data>
+  <data name="nud_BluePinCurrentCount.TextAlign" type="System.Windows.Forms.HorizontalAlignment, System.Windows.Forms">
+    <value>Center</value>
+  </data>
+  <data name="label107.AutoSize" type="System.Boolean, mscorlib">
+    <value>True</value>
+  </data>
+  <data name="button5.Size" type="System.Drawing.Size, System.Drawing">
+    <value>55, 28</value>
+  </data>
+  <data name="ucSplitLine_H2.TabIndex" type="System.Int32, mscorlib">
+    <value>274</value>
+  </data>
+  <data name="lbPinBTime.TabIndex" type="System.Int32, mscorlib">
+    <value>267</value>
+  </data>
+  <data name="nud_PinBCount.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Arial, 12pt</value>
+  </data>
+  <data name="label11.Location" type="System.Drawing.Point, System.Drawing">
+    <value>80, 46</value>
+  </data>
+  <data name="nud_UnLoadScrewCurrentCount.TabIndex" type="System.Int32, mscorlib">
+    <value>281</value>
+  </data>
+  <data name="nudLCleanCount.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Arial, 12pt</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H36.Name" xml:space="preserve">
+    <value>ucSplitLine_H36</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_V39.Name" xml:space="preserve">
+    <value>ucSplitLine_V39</value>
+  </data>
+  <data name="ucSplitLine_H42.Size" type="System.Drawing.Size, System.Drawing">
+    <value>410, 1</value>
+  </data>
+  <data name="nud_UnLoadScrewCount.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Arial, 12pt</value>
+  </data>
+  <data name="&gt;&gt;nudLCleanCount.ZOrder" xml:space="preserve">
+    <value>12</value>
+  </data>
+  <data name="ucSplitLine_V37.TabIndex" type="System.Int32, mscorlib">
+    <value>254</value>
+  </data>
+  <data name="button15.Text" xml:space="preserve">
+    <value>置零</value>
+  </data>
+  <data name="&gt;&gt;lbRRTime.Name" xml:space="preserve">
+    <value>lbRRTime</value>
+  </data>
+  <data name="nud_ToolACurrentCount.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Arial, 12pt</value>
+  </data>
+  <data name="nud_ToolACurrentCount.Size" type="System.Drawing.Size, System.Drawing">
+    <value>88, 26</value>
+  </data>
+  <data name="nudRCleanCurCount.Enabled" type="System.Boolean, mscorlib">
+    <value>False</value>
+  </data>
+  <data name="&gt;&gt;label206.Name" xml:space="preserve">
+    <value>label206</value>
+  </data>
+  <data name="label203.Location" type="System.Drawing.Point, System.Drawing">
+    <value>57, 155</value>
+  </data>
+  <data name="lbLoadScrewTime.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleCenter</value>
+  </data>
+  <data name="nudLCleanCount.Size" type="System.Drawing.Size, System.Drawing">
+    <value>88, 26</value>
+  </data>
+  <data name="&gt;&gt;nud_ToolCCount.Name" xml:space="preserve">
+    <value>nud_ToolCCount</value>
+  </data>
+  <data name="ucSplitLine_H46.Location" type="System.Drawing.Point, System.Drawing">
+    <value>20, 13</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H30.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_H, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="&gt;&gt;ucSplitLine_H42.Type" xml:space="preserve">
+    <value>HZH_Controls.Controls.UCSplitLine_H, HZH_Controls, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null</value>
+  </data>
+  <data name="label205.TextAlign" type="System.Drawing.ContentAlignment, System.Drawing">
+    <value>MiddleCenter</value>
+  </data>
+  <data name="label109.Font" type="System.Drawing.Font, System.Drawing">
+    <value>Arial, 12pt</value>
+  </data>
+  <data name="lbPinATime.Size" type="System.Drawing.Size, System.Drawing">
+    <value>88, 26</value>
+  </data>
+  <data name="&gt;&gt;label101.Parent" xml:space="preserve">
+    <value>tabPage9</value>
+  </data>
+  <data name="label99.Text" xml:space="preserve">
+    <value>左探针清洁次数</value>
+  </data>
+  <data name="&gt;&gt;button3.ZOrder" xml:space="preserve">
+    <value>45</value>
+  </data>
+  <data name="&gt;&gt;button24.ZOrder" xml:space="preserve">
+    <value>10</value>
+  </data>
+  <metadata name="$this.Localizable" type="System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089">
+    <value>True</value>
+  </metadata>
+  <metadata name="$this.Language" type="System.Globalization.CultureInfo, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089">
+    <value>en</value>
+  </metadata>
+</root>
