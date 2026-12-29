@@ -1242,8 +1242,8 @@ namespace LightSceneOfflineRegression
             var freshSelection = new UnitUnloadTarget("BIN", "UP", "DOWN", 1, 2, 3, 4, 8, true);
             var fresh = new UnloadControlLease { ReservationId = Guid.NewGuid(), UnitTarget = freshSelection };
             fresh.Bind(part, 1, "SN", 2);
-            var snapshot = new UnloadSelectionSnapshot(part, 1, "SN", 2, destination, fresh.ReservationId, freshSelection, true);
-            Check(!Issue(fresh, stale, fresh.ReservationId) && Issue(fresh, snapshot, fresh.ReservationId) && commands == 1,
+            var freshSnapshot = new UnloadSelectionSnapshot(part, 1, "SN", 2, destination, fresh.ReservationId, freshSelection, true);
+            Check(!Issue(fresh, stale, fresh.ReservationId) && Issue(fresh, freshSnapshot, fresh.ReservationId) && commands == 1,
                 "only the new owner with a matching new revision can issue a command");
         }
 
