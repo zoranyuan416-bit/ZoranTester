@@ -106,18 +106,7 @@ namespace Smart_Die_Test.SubForm
         }
         public void RunUnLoadThread()
         {
-            while (GlobalTool.IsAutoRun)
-            {
-                //  if (AxisAlarm) return;
-                System.Threading.Thread.Sleep(10);
-                MainThreadManualResetEvent.WaitOne();
-                try
-                { WorkFlow.LeftTransportGantryRun(); }
-                catch (Exception exp)
-                {
-                    //  GlobalTool.LogView.LogInfor(exp.ToString(), Color.Red);
-                }
-            }
+            WorkFlow.RunAutomaticUnloadDispatcher(MainThreadManualResetEvent);
         }
         public void RunRightRotationThread()
         {
@@ -1581,6 +1570,11 @@ namespace Smart_Die_Test.SubForm
                     FrmStorage.Instance.sheetRank3.SetEnable(false);
                     FrmStorage.Instance.sheetRank4.SetEnable(false);
 
+                    if (!WorkFlow.TryClearPendingUnload(null, out string unloadResetReason))
+                    {
+                        MyMessageBox.Show(unloadResetReason);
+                        return;
+                    }
                     AbortAutoRunThread();
                     button1.PerformClick();
                     if (AxisAlarm == true)
@@ -1791,7 +1785,6 @@ namespace Smart_Die_Test.SubForm
                     WorkFlow.RightATestInfor.Clear();
                     WorkFlow.RightBTestInfor.Clear();
                     WorkFlow.LoadInfor.Clear();
-                    WorkFlow.UnLoadInfor.Clear();
                     WorkFlow.MidUnLoad_LoadInfor.Clear();
 
                     if (txtWaferNo.Text == "")
@@ -1986,6 +1979,11 @@ namespace Smart_Die_Test.SubForm
                     GlobalTool.OutsideAlarm = false;
 
                     WorkFlow.TotalDataDBSavePath = "";
+                    if (!WorkFlow.TryEnableAutomaticUnloadDispatch())
+                    {
+                        WorkFlow.ActionTriggerPause("下料状态未确认，禁止启动", "Cannot start with unresolved unload ownership");
+                        return;
+                    }
                     MainThreadManualResetEvent.Set();
                     GlobalTool.TecAutoRunWatchResetEvent_RS.Set();
                     GlobalTool.TecAutoRunWatchResetEvent_LS.Set();
@@ -2117,6 +2115,7 @@ namespace Smart_Die_Test.SubForm
                         GlobalTool.TecAutoRunWatchResetEvent_RS.Reset();
                         GlobalTool.TecAutoRunWatchResetEvent_LS.Reset();
 
+                        WorkFlow.PauseAutomaticUnloadDispatch();
                         MainThreadManualResetEvent.Reset();
                         GlobalTool.RunStatus = MachineRunStatu.Pause;
                         STD_IFrameWork.cFrameWork.SetTitleInfo(Properties.Settings.Default.DefaultLanguage == "" ? "设备暂停中.........": "The device is temporarily suspended", STD_IFrameWork.eTitleType.NoError);
@@ -2343,7 +2342,12 @@ namespace Smart_Die_Test.SubForm
                             GlobalTool.TecAutoRunWatchResetEvent_RS.Set();
                             GlobalTool.TecAutoRunWatchResetEvent_LS.Set();
 
-                            MainThreadManualResetEvent.Set();
+                             if (!WorkFlow.TryEnableAutomaticUnloadDispatch())
+                             {
+                                 WorkFlow.ActionTriggerPause("下料状态未确认，禁止恢复", "Cannot resume with unresolved unload ownership");
+                                 return;
+                             }
+                             MainThreadManualResetEvent.Set();
 
                             GlobalTool.RunStatus = MachineRunStatu.Running;
                             GlobalTool.OutsideAlarm = false;

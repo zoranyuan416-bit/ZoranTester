@@ -8,9 +8,11 @@ namespace Smart_Die_Test.Hardware.Composition
     {
         Empty,
         Reserved,
+        LocalizationUnconfirmed,
         PlacementPending,
         SlotUpdatePending,
         PostCapturePending,
+        PostCaptureUnconfirmed,
         FixtureServicePending,
         FixtureServiceRunning,
         ReadyToCommit,
@@ -26,11 +28,30 @@ namespace Smart_Die_Test.Hardware.Composition
         HeadMismatch,
         NoSlot,
         PrepareFailed,
+        LocalizationUnconfirmed,
         ResidualDetected,
         PostCaptureFailed,
+        PostCaptureUnconfirmed,
         FixtureServiceFailed,
+        FixtureServiceUnconfirmed,
+        CommitUnconfirmed,
         UnsafeToRetry,
         Stopped
+    }
+
+    // Refused is proof that no effect occurred. Submitted is not proof of a correlated result.
+    internal enum UnloadEvidence { Refused, Confirmed, Submitted, Unknown }
+
+    internal static class UnloadEvidenceRules
+    {
+        // The legacy bool does not distinguish a light-gate refusal from a failed/partial write.
+        internal static UnloadEvidence LegacyCameraSend(bool accepted) =>
+            accepted ? UnloadEvidence.Submitted : UnloadEvidence.Unknown;
+    }
+
+    internal static class UnloadCarrierMove
+    {
+        internal static bool Run(Func<bool> rotate, Func<bool> moveY, Func<bool> moveX) => rotate() && moveY() && moveX();
     }
 
     internal enum UnloadOutcomeStatus { Pending, Completed, Failed, Cancelled }
@@ -60,7 +81,7 @@ namespace Smart_Die_Test.Hardware.Composition
 
     internal sealed class UnloadControlLease
     {
-        public Guid OperationId { get; } = Guid.NewGuid();
+        public Guid OperationId { get; internal set; } = Guid.NewGuid();
         public string PartKey => SN;
         public int Index { get; private set; } = -1;
         public int SlotNo { get; private set; } = -1;
@@ -99,13 +120,62 @@ namespace Smart_Die_Test.Hardware.Composition
         private UnloadControlLease manual;
         private bool automatic;
         private bool manualRecovery;
+        private object dispatcher;
+        private readonly ManualResetEventSlim dispatcherExitReceipt = new ManualResetEventSlim(true);
+        private volatile bool dispatchEnabled;
+        internal bool DispatchEnabled => dispatchEnabled;
+        private volatile bool dispatcherStopRequested;
+        internal bool DispatcherStopRequested => dispatcherStopRequested;
+        private bool interrupted;
         internal bool IsOwned => automatic || manual != null; // Read under Sync.
+        internal bool OwnsManual(UnloadControlLease lease) => ReferenceEquals(manual, lease); // Read under Sync.
+        internal bool DispatcherExited => dispatcher == null && !interrupted; // Read under Sync.
 
-        internal bool TryEnterAutomatic()
+        internal bool TryRegisterDispatcher(object worker)
         {
             lock (Sync)
             {
-                if (IsOwned || manualRecovery) return false;
+                if (dispatcher != null || IsOwned || interrupted || manualRecovery || !dispatchEnabled) return false;
+                dispatcher = worker;
+                dispatcherExitReceipt.Reset();
+                return true;
+            }
+        }
+
+        internal bool TryEnableDispatch(Func<bool> safe)
+        {
+            lock (Sync)
+            {
+                if (interrupted || manual != null || manualRecovery || !safe()) return false;
+                if (dispatcher != null && dispatcherStopRequested) return false;
+                dispatcherStopRequested = false;
+                dispatchEnabled = true;
+                return true;
+            }
+        }
+
+        internal void PauseDispatch() { lock (Sync) dispatchEnabled = false; }
+        internal void StopDispatch() { lock (Sync) { dispatchEnabled = false; dispatcherStopRequested = true; } }
+        internal bool WaitForDispatcherExit(int milliseconds) => dispatcherExitReceipt.Wait(milliseconds);
+
+        internal void ExitDispatcher(object worker, bool cleanExit)
+        {
+            lock (Sync)
+            {
+                if (!ReferenceEquals(dispatcher, worker)) return;
+                if (!cleanExit) interrupted = true;
+                dispatchEnabled = false;
+                dispatcher = null;
+                if (cleanExit) dispatcherExitReceipt.Set();
+            }
+        }
+
+        internal bool TryEnterAutomatic(object worker = null)
+        {
+            lock (Sync)
+            {
+                if (IsOwned || manualRecovery || interrupted || (worker != null &&
+                    (!dispatchEnabled || !ReferenceEquals(dispatcher, worker)))) return false;
                 automatic = true;
                 return true;
             }
@@ -123,7 +193,7 @@ namespace Smart_Die_Test.Hardware.Composition
             {
                 lease = null;
                 reason = "Unload is already owned";
-                if (IsOwned) return false;
+                if (IsOwned || !DispatcherExited) return false;
                 reason = "Automatic work or unload axes are not confirmed stopped";
                 if (!quiescent()) return false;
                 reason = "Unload phase requires physical reconciliation";
@@ -182,12 +252,16 @@ namespace Smart_Die_Test.Hardware.Composition
         private TSlot slot;
         private int itemIndex;
         public UnloadStagePhase Phase { get; private set; }
+        internal UnloadEvidence? LastEvidence { get; private set; }
         internal bool IsReservedFor(TItem expected) => Phase == UnloadStagePhase.Empty || ReferenceEquals(item, expected);
         internal bool ReservedSlotMatches(TItem expected, Func<TSlot, bool> validate) =>
             Phase == UnloadStagePhase.Empty || (ReferenceEquals(item, expected) && validate(slot));
         internal bool ExpectsMaterialOnNozzle => Phase == UnloadStagePhase.Empty || Phase == UnloadStagePhase.Reserved;
         internal bool RequiresReconciliation => Phase == UnloadStagePhase.Halted || Phase == UnloadStagePhase.PlacementPending ||
-            Phase == UnloadStagePhase.SlotUpdatePending || Phase == UnloadStagePhase.FixtureServiceRunning || Phase == UnloadStagePhase.CommitPending;
+            Phase == UnloadStagePhase.SlotUpdatePending || Phase == UnloadStagePhase.FixtureServiceRunning || Phase == UnloadStagePhase.CommitPending ||
+            Phase == UnloadStagePhase.LocalizationUnconfirmed || Phase == UnloadStagePhase.PostCaptureUnconfirmed;
+
+        internal bool CanClear(Queue<TItem> queue) => Phase == UnloadStagePhase.Empty && queue.Count == 0;
 
         private void Begin(TItem head, int index, TSlot selected)
         {
@@ -195,6 +269,7 @@ namespace Smart_Die_Test.Hardware.Composition
             itemIndex = index;
             slot = selected;
             Phase = UnloadStagePhase.Reserved;
+            LastEvidence = null;
         }
 
         private bool IsSameHead(Queue<TItem> queue, Func<TItem, int> getIndex)
@@ -205,9 +280,10 @@ namespace Smart_Die_Test.Hardware.Composition
         // The station serializes calls. Reversible preparation can retry on the same slot;
         // once the release/commit callbacks have started, an exception is ambiguous and must not replay.
         public UnloadStageResult Advance(Queue<TItem> queue, Func<TItem, int> getIndex,
-            Func<TItem, TSlot> selectSlot, Func<TItem, TSlot, bool> prepare,
-            Func<TSlot, bool> releaseAndCheckResidual, Func<TItem, TSlot, bool> postCapture,
-            Action<TSlot> markOccupied, Func<TSlot, bool> serviceFixture, Action<TItem, TSlot> commit,
+            Func<TItem, TSlot> selectSlot, Func<TItem, TSlot, UnloadEvidence> prepare,
+            Func<TSlot, bool> releaseAndCheckResidual, Func<TItem, TSlot, UnloadEvidence> postCapture,
+            Action<TSlot> markOccupied, Func<TSlot, bool> serviceRequired, Func<TSlot, UnloadEvidence> serviceFixture,
+            Func<TItem, TSlot, UnloadEvidence> commit,
             Func<bool> stopRequested = null, Action<UnloadStagePhase> phaseChanged = null)
         {
             if (RequiresReconciliation) return UnloadStageResult.UnsafeToRetry;
@@ -229,7 +305,20 @@ namespace Smart_Die_Test.Hardware.Composition
             if (Phase == UnloadStagePhase.Reserved)
             {
                 if (stopRequested?.Invoke() == true) return UnloadStageResult.Stopped;
-                if (!prepare(item, slot)) return UnloadStageResult.PrepareFailed;
+                Phase = UnloadStagePhase.LocalizationUnconfirmed;
+                phaseChanged?.Invoke(Phase);
+                LastEvidence = UnloadEvidence.Unknown;
+                var localization = prepare(item, slot);
+                LastEvidence = localization;
+                if (localization == UnloadEvidence.Refused)
+                {
+                    Phase = UnloadStagePhase.Reserved;
+                    phaseChanged?.Invoke(Phase);
+                    return UnloadStageResult.PrepareFailed;
+                }
+                if (localization != UnloadEvidence.Confirmed) return UnloadStageResult.LocalizationUnconfirmed;
+                Phase = UnloadStagePhase.Reserved;
+                phaseChanged?.Invoke(Phase);
                 if (!IsSameHead(queue, getIndex)) return UnloadStageResult.HeadMismatch;
                 if (stopRequested?.Invoke() == true) return UnloadStageResult.Stopped;
                 Phase = UnloadStagePhase.PlacementPending;
@@ -244,16 +333,7 @@ namespace Smart_Die_Test.Hardware.Composition
                 Phase = UnloadStagePhase.SlotUpdatePending;
                 phaseChanged?.Invoke(Phase);
                 markOccupied(slot);
-                Phase = UnloadStagePhase.PostCapturePending;
-                phaseChanged?.Invoke(Phase);
-            }
-
-            if (!IsSameHead(queue, getIndex)) return UnloadStageResult.HeadMismatch;
-            if (Phase == UnloadStagePhase.PostCapturePending)
-            {
-                if (stopRequested?.Invoke() == true) return UnloadStageResult.Stopped;
-                if (!postCapture(item, slot)) return UnloadStageResult.PostCaptureFailed;
-                Phase = UnloadStagePhase.FixtureServicePending;
+                Phase = serviceRequired(slot) ? UnloadStagePhase.FixtureServicePending : UnloadStagePhase.PostCapturePending;
                 phaseChanged?.Invoke(Phase);
             }
 
@@ -263,12 +343,35 @@ namespace Smart_Die_Test.Hardware.Composition
                 if (stopRequested?.Invoke() == true) return UnloadStageResult.Stopped;
                 Phase = UnloadStagePhase.FixtureServiceRunning;
                 phaseChanged?.Invoke(Phase);
-                if (!serviceFixture(slot))
+                LastEvidence = UnloadEvidence.Unknown;
+                var fixture = serviceFixture(slot);
+                LastEvidence = fixture;
+                if (fixture == UnloadEvidence.Refused)
                 {
                     Phase = UnloadStagePhase.FixtureServicePending;
                     phaseChanged?.Invoke(Phase);
                     return UnloadStageResult.FixtureServiceFailed;
                 }
+                if (fixture != UnloadEvidence.Confirmed) return UnloadStageResult.FixtureServiceUnconfirmed;
+                Phase = UnloadStagePhase.PostCapturePending;
+                phaseChanged?.Invoke(Phase);
+            }
+            if (!IsSameHead(queue, getIndex)) return UnloadStageResult.HeadMismatch;
+            if (Phase == UnloadStagePhase.PostCapturePending)
+            {
+                if (stopRequested?.Invoke() == true) return UnloadStageResult.Stopped;
+                Phase = UnloadStagePhase.PostCaptureUnconfirmed;
+                phaseChanged?.Invoke(Phase);
+                LastEvidence = UnloadEvidence.Unknown;
+                var capture = postCapture(item, slot);
+                LastEvidence = capture;
+                if (capture == UnloadEvidence.Refused)
+                {
+                    Phase = UnloadStagePhase.PostCapturePending;
+                    phaseChanged?.Invoke(Phase);
+                    return UnloadStageResult.PostCaptureFailed;
+                }
+                if (capture != UnloadEvidence.Confirmed) return UnloadStageResult.PostCaptureUnconfirmed;
                 Phase = UnloadStagePhase.ReadyToCommit;
                 phaseChanged?.Invoke(Phase);
             }
@@ -277,7 +380,9 @@ namespace Smart_Die_Test.Hardware.Composition
 
             Phase = UnloadStagePhase.CommitPending;
             phaseChanged?.Invoke(Phase);
-            commit(item, slot);
+            LastEvidence = UnloadEvidence.Unknown;
+            LastEvidence = commit(item, slot);
+            if (LastEvidence != UnloadEvidence.Confirmed) return UnloadStageResult.CommitUnconfirmed;
             if (!IsSameHead(queue, getIndex)) return UnloadStageResult.HeadMismatch;
             queue.Dequeue();
             item = null;

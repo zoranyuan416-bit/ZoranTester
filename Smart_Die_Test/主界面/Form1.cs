@@ -2613,18 +2613,7 @@ namespace Smart_Die_Test
 
         public void RunUnLoadThread()
         {
-            while (GlobalTool.IsAutoRun)
-            {
-                //  if (AxisAlarm) return;
-                System.Threading.Thread.Sleep(10);
-                MainThreadManualResetEvent.WaitOne();
-                try
-                { WorkFlow.LeftTransportGantryRun(); }
-                catch (Exception exp)
-                {
-                    //  GlobalTool.LogView.LogInfor(exp.ToString(), Color.Red);
-                }
-            }
+            WorkFlow.RunAutomaticUnloadDispatcher(MainThreadManualResetEvent);
         }
         public void RunRightRotationThread()
         {
@@ -2807,8 +2796,10 @@ namespace Smart_Die_Test
 
         System.Diagnostics.Stopwatch Stopwatch = new System.Diagnostics.Stopwatch();
 
-        private void btnEMS_Click(object sender, EventArgs e)
+        private bool waitingForUnloadStop;
+        private async void btnEMS_Click(object sender, EventArgs e)
         {
+            if (waitingForUnloadStop) return;
             GlobalTool.LogView.LogInfor($"清料按钮按下 starfID:{FrmMain.Instance.txtOpID.Text}, WafferSN:{FrmMain.Instance.txtWaferNo.Text}, LotSN:{FrmMain.Instance.txtLotNo.Text}, TypeSN:{FrmMain.Instance.txt_WO.Text}, testPlan:{FrmMain.Instance.cbbTestPlanProductList.Text}, product:{FrmMain.Instance.cbbProductList.Text}, 用户:{STD_IFrameWork.cFrameWork.UserInforData.User} ！", $"Clear button click WafferSN:{FrmMain.Instance.txtWaferNo.Text}, LotSN:{FrmMain.Instance.txtLotNo.Text}, TypeSN:{FrmMain.Instance.txt_WO.Text}, User:{STD_IFrameWork.cFrameWork.UserInforData.User}, testPlan:{FrmMain.Instance.cbbTestPlanProductList.Text}, product:{FrmMain.Instance.cbbProductList.Text} ！", Color.Black);
 
             if (IsFromClosingStop == false)
@@ -2830,7 +2821,18 @@ namespace Smart_Die_Test
 
                 }
             }
-            if (IsFromClosingStop == false)
+            WorkFlow.StopAutomaticUnloadDispatch();
+            bool closingStop = IsFromClosingStop;
+            if (!closingStop)
+            {
+                waitingForUnloadStop = true;
+                try { await Task.Run(() => WorkFlow.WaitForAutomaticUnloadExit(1000)); }
+                finally { waitingForUnloadStop = false; }
+            }
+            bool unloadCanFinalize = WorkFlow.TryClearPendingUnload(null, out string unloadStopReason);
+            if (!unloadCanFinalize)
+                GlobalTool.LogView.LogInfor(unloadStopReason, unloadStopReason, Color.Red);
+            if (IsFromClosingStop == false && unloadCanFinalize)
             {
                 if (GlobalTool.IsJudgkillCurrentProduct == true)
                 {
@@ -2883,13 +2885,18 @@ namespace Smart_Die_Test
                     GlobalTool.IsJudgkillCurrentProduct = false;
                 }
             }
-            AbortAutoRunThread();
+            AbortAutoRunThread(leaveUnloadToExit: !closingStop);
             IsFromClosingStop = false;
             GlobalTool.IsAutoRun = false;
             GC.Collect();
             FrmMain.Instance.numericUpDown3.Value = (decimal)WorkFlow.IDIndex;
-            GlobalTool.LogView.LogInfor("设备已经退出自动流程！", "The device has exited the automatic process！", Color.Red);
-            STD_IFrameWork.cFrameWork.SetTitleInfo(Properties.Settings.Default.DefaultLanguage == "" ? "设备已经退出自动流程.........": "The device has exited the automatic process！", STD_IFrameWork.eTitleType.Completed);
+            if (unloadCanFinalize)
+            {
+                GlobalTool.LogView.LogInfor("设备已经退出自动流程！", "The device has exited the automatic process！", Color.Red);
+                STD_IFrameWork.cFrameWork.SetTitleInfo(Properties.Settings.Default.DefaultLanguage == "" ? "设备已经退出自动流程.........": "The device has exited the automatic process！", STD_IFrameWork.eTitleType.Completed);
+            }
+            else
+                STD_IFrameWork.cFrameWork.SetTitleInfo(unloadStopReason, STD_IFrameWork.eTitleType.AlrmError);
             GlobalTool.RunStatus = MachineRunStatu.Stop;
             WorkFlow.IsNeedClear = false;
             FrmMain.Instance.btnStart.BackColor = Color.Green;
@@ -2903,7 +2910,7 @@ namespace Smart_Die_Test
             GlobalTool.SetOutPut(OutPutNameType.Thimble_Cylinder, false);
            
         }
-        private void AbortAutoRunThread()
+        private void AbortAutoRunThread(bool leaveUnloadToExit = false)
         {
 
             //GlobalTool.AbortTecAutoRunWatch();
@@ -2943,7 +2950,7 @@ namespace Smart_Die_Test
             catch { }
             try
             {
-                if (GlobalTool.UnLoadLeftGantry != null)
+                if (!leaveUnloadToExit && GlobalTool.UnLoadLeftGantry != null)
                 {
                     GlobalTool.UnLoadLeftGantry.Abort();
                     GlobalTool.UnLoadLeftGantry.DisableComObjectEagerCleanup();
