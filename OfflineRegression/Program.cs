@@ -168,7 +168,9 @@ namespace LightSceneOfflineRegression
             FixtureSafetyRequiresMatchingOwnerAndConfirmedPosition();
             SelectionRevocationWinsWithoutUiNotification();
             PickupSegmentsAndVacuumHandoffRequireFreshEvidence();
+            PostPickupDepartureStopsOnRevocationOrFailure();
             BatchInitializationMustConfirmEachStepBeforePublishing();
+            BatchReuseRequiresDurableProof();
             ControlledIoUsesFixedChannelsAndPolarity();
             ControlledIoRejectsPreflightChangesWithoutWriting();
             ControlledIoSerializesCompetitionAndRetainsUnknown();
@@ -1290,6 +1292,55 @@ namespace LightSceneOfflineRegression
             Check(Run(false, true, true) == UnloadPickupFailure.None && calls.SequenceEqual(new[]
                 { "approach", "contact", "cup-on", "cup-held", "carrier-off", "carrier-air", "publish" }),
                 "confirmed cup hold precedes carrier release and air; the verified transfer publishes once");
+        }
+
+        private static void PostPickupDepartureStopsOnRevocationOrFailure()
+        {
+            foreach (var failure in new[] { "pause", "A-B-A", "X rejects", "X not at target", "revoked before theta", "theta rejects", "theta not at target", "none" })
+            {
+                var calls = new List<string>();
+                var lease = new UnloadControlLease { ReservationId = Guid.NewGuid(), UnitTarget = new UnitUnloadTarget("BIN", "UP", "DOWN", 1, 2, 3, 4, 7, true) };
+                bool active = failure != "pause";
+                bool StillOwns() => active && !lease.StopRequested && !lease.SelectionInvalidated;
+                void Revoke() => lease.TryInvalidateSelection(lease.OperationId, lease.ReservationId, 7, 9);
+                if (failure == "A-B-A") Revoke(); // Restoring A does not restore revision 7.
+                bool Issue(string axis, bool accepted)
+                {
+                    if (!StillOwns() || !lease.TryAdmitMotion()) return false;
+                    try { calls.Add(axis); return accepted; }
+                    finally { lease.FinishMotion(); }
+                }
+                bool outcome = UnloadPickupDeparture.Run(() => Issue("X", failure != "X rejects"), () =>
+                {
+                    if (failure == "revoked before theta") Revoke();
+                    return failure != "X not at target";
+                }, () => Issue("theta", failure != "theta rejects"), () => failure != "theta not at target");
+                int expected = failure == "pause" || failure == "A-B-A" ? 0 :
+                    failure == "X rejects" || failure == "X not at target" || failure == "revoked before theta" ? 1 : 2;
+                Check(outcome == (failure == "none") && calls.SequenceEqual(new[] { "X", "theta" }.Take(expected)),
+                    "post-lift X/theta no later command or retry: " + failure);
+            }
+        }
+
+        private static void BatchReuseRequiresDurableProof()
+        {
+            foreach (var state in new[] { "one-byte file", "missing structure", "wrong batch", "no or duplicate receipt", "initialization missing", "truncated rows", "complete" })
+            {
+                var sim = new SimulatedUnload { NeedsService = false };
+                int publications = 0, writes = 0;
+                var result = sim.Run(writer: _ => UnloadBatchWrite.Run(() => true, () =>
+                {
+                    if (!UnloadBatchProof.CanUse(state != "one-byte file" && state != "missing structure", state != "wrong batch",
+                        state != "no or duplicate receipt", state == "truncated rows" ? 1 : 2, 3, state != "initialization missing", 2, 3))
+                        return UnloadEvidence.Unknown;
+                    publications++;
+                    return UnloadEvidence.Confirmed;
+                }, () => { writes++; return UnloadEvidence.Confirmed; }));
+                bool complete = state == "complete";
+                Check(result == (complete ? UnloadStageResult.Completed : UnloadStageResult.CommitUnconfirmed) &&
+                    publications == (complete ? 1 : 0) && writes == (complete ? 1 : 0) &&
+                    ReferenceEquals(sim.Queue.Peek(), complete ? sim.Second : sim.First), "batch proof gates publication, insert and dequeue: " + state);
+            }
         }
 
         private static void OfflineIsExplicit()

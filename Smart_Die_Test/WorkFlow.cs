@@ -4485,10 +4485,110 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
             command.Parameters.Add("@SystemFileStarTime", OleDbType.Char, 50).Value = GlobalTool.SystemFileStarTime;
         }
 
-        private static bool BatchPathReadable(string path)
+        private const string BatchProofTable = "[UnloadInitializationReceipt]";
+
+        private static OleDbConnection OpenUnloadMdb(string path, bool readOnly)
         {
-            using (var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
-                return file.Length > 0 && file.ReadByte() >= 0;
+            var settings = new OleDbConnectionStringBuilder { Provider = "Microsoft.Jet.OLEDB.4.0", DataSource = path };
+            if (readOnly) settings["Mode"] = "Read";
+            return new OleDbConnection(settings.ConnectionString);
+        }
+
+        private static int ReadUnloadRowCount(OleDbConnection db, string table)
+        {
+            using (var cmd = new OleDbCommand("SELECT COUNT(*) FROM " + table, db)) return Convert.ToInt32(cmd.ExecuteScalar());
+        }
+
+        private static bool ReadUnloadMdbSchema(OleDbConnection db)
+        {
+            // Use the columns the production writers actually address, not a file-header or extension heuristic.
+            foreach (var sql in new[] {
+                "SELECT [测试数据],[序列号],[开始时间],[Lot],[Wafer],[Type] FROM [生产数据] WHERE 1=0",
+                "SELECT [LayOutCfg],[RelativeCorre],[收纳配置],[CurrentPlanCfg],[RankCfg] FROM [Others] WHERE 1=0",
+                "SELECT [ID],[锁定] FROM [RankSetting] WHERE 1=0" })
+                using (var cmd = new OleDbCommand(sql, db))
+                using (var schema = cmd.ExecuteReader(CommandBehavior.SchemaOnly))
+                    if (schema == null || schema.FieldCount == 0) return false;
+            using (var cmd = new OleDbCommand("SELECT * FROM [TestCal] WHERE 1=0", db))
+            using (var schema = cmd.ExecuteReader(CommandBehavior.SchemaOnly))
+                return schema != null && schema.FieldCount >= 4;
+        }
+
+        private static bool ReadUnloadOtherParameters(OleDbConnection db)
+        {
+            using (var cmd = new OleDbCommand("SELECT [LayOutCfg],[RelativeCorre],[收纳配置],[CurrentPlanCfg],[RankCfg] FROM [Others]", db))
+            using (var rows = cmd.ExecuteReader())
+            {
+                if (!rows.Read()) return false;
+                for (int i = 0; i < rows.FieldCount; i++)
+                    if (!(rows.GetValue(i) is byte[] payload) || payload.Length == 0) return false;
+                return !rows.Read();
+            }
+        }
+
+        private static bool IsUnloadMdbTemplate(string path)
+        {
+            using (var db = OpenUnloadMdb(path, readOnly: true))
+            {
+                db.Open();
+                return ReadUnloadMdbSchema(db) && ReadUnloadRowCount(db, "[生产数据]") == 0 &&
+                    ReadUnloadRowCount(db, "[TestCal]") == 0 && ReadUnloadRowCount(db, "[RankSetting]") == 0 &&
+                    ReadUnloadRowCount(db, "[Others]") == 0;
+            }
+        }
+
+        private static bool HasUnloadBatchProof(string path, int index)
+        {
+            using (var db = OpenUnloadMdb(path, readOnly: true))
+            {
+                db.Open();
+                if (!ReadUnloadMdbSchema(db)) return false;
+                int testRows = ReadUnloadRowCount(db, "[TestCal]"), rankRows = ReadUnloadRowCount(db, "[RankSetting]");
+                bool validParameters = ReadUnloadOtherParameters(db);
+                using (var cmd = new OleDbCommand("SELECT [ProofVersion],[Wafer],[TypeString],[LotNo],[SystemFileStarTime],[FileIndex],[FileName],[TestRows],[RankRows] FROM " + BatchProofTable, db))
+                using (var rows = cmd.ExecuteReader())
+                {
+                    if (!rows.Read()) return false;
+                    bool matchingBatch = rows.GetInt32(0) == 1 && rows.GetString(1) == GlobalTool.Wafer && rows.GetString(2) == GlobalTool.TypeString &&
+                        rows.GetString(3) == GlobalTool.LotNo && rows.GetString(4) == GlobalTool.SystemFileStarTime && rows.GetInt32(5) == index &&
+                        rows.GetString(6) == Path.GetFileName(path);
+                    int recordedTest = rows.GetInt32(7), recordedRank = rows.GetInt32(8);
+                    return UnloadBatchProof.CanUse(true, matchingBatch, !rows.Read(), testRows, rankRows, validParameters, recordedTest, recordedRank);
+                }
+            }
+        }
+
+        // Only the last initialization step can issue this durable record. An empty/partial
+        // marker, or a legacy MDB with no marker, cannot authorize directory or part writes.
+        private static ProductionLogWriteResult WriteUnloadBatchProof(string path, int index, Func<bool> mayContinue)
+        {
+            using (var db = OpenUnloadMdb(path, readOnly: false))
+            {
+                db.Open();
+                if (!ReadUnloadMdbSchema(db) || !ReadUnloadOtherParameters(db)) return ProductionLogWriteResult.Unknown;
+                int tests = ReadUnloadRowCount(db, "[TestCal]"), ranks = ReadUnloadRowCount(db, "[RankSetting]");
+                int expectedTests = GlobalTool.CurrentTestPlanParameter.TestItemList.Count(row => row.Split(',').Length > 3);
+                int expectedRanks = GlobalTool.AllRankTable.Rows.Count;
+                if (tests <= 0 || ranks <= 0 || tests != expectedTests || ranks != expectedRanks || !mayContinue()) return ProductionLogWriteResult.Unknown;
+                using (var create = new OleDbCommand("CREATE TABLE " + BatchProofTable + " ([ProofVersion] LONG NOT NULL, [Wafer] TEXT(250) NOT NULL, " +
+                    "[TypeString] TEXT(250) NOT NULL, [LotNo] TEXT(250) NOT NULL, [SystemFileStarTime] TEXT(50) NOT NULL, " +
+                    "[FileIndex] LONG NOT NULL, [FileName] TEXT(250) NOT NULL, [TestRows] LONG NOT NULL, [RankRows] LONG NOT NULL)", db))
+                    create.ExecuteNonQuery();
+                if (!mayContinue()) return ProductionLogWriteResult.Unknown;
+                using (var tx = db.BeginTransaction())
+                using (var insert = new OleDbCommand("INSERT INTO " + BatchProofTable + " ([ProofVersion],[Wafer],[TypeString],[LotNo],[SystemFileStarTime],[FileIndex],[FileName],[TestRows],[RankRows]) VALUES(?,?,?,?,?,?,?,?,?)", db, tx))
+                {
+                    insert.Parameters.Add("@ProofVersion", OleDbType.Integer).Value = 1;
+                    AddUnloadLotKey(insert);
+                    insert.Parameters.Add("@FileIndex", OleDbType.Integer).Value = index;
+                    insert.Parameters.Add("@FileName", OleDbType.Char, 250).Value = Path.GetFileName(path);
+                    insert.Parameters.Add("@TestRows", OleDbType.Integer).Value = tests;
+                    insert.Parameters.Add("@RankRows", OleDbType.Integer).Value = ranks;
+                    var receipt = new ProductionLogWriteReceipt();
+                    receipt.Execute(insert.ExecuteNonQuery, tx.Commit, tx.Rollback);
+                    return receipt.Result;
+                }
+            }
         }
 
         private static UnloadEvidence VerifyUnloadBatch(QueuedUnloadSlot slot, Func<bool> accountingStillMatches)
@@ -4528,7 +4628,7 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
                     if (!first)
                     {
                         string oldPath = Path.Combine(mainPath, oldName);
-                        if (!File.Exists(oldPath) || !BatchPathReadable(oldPath)) return UnloadEvidence.Unknown;
+                        if (!File.Exists(oldPath) || !HasUnloadBatchProof(oldPath, index) || !MayContinue()) return UnloadEvidence.Unknown;
                         if (new FileInfo(oldPath).Length <= 1.8 * 1024 * 1024)
                         {
                             TotalDataDBSavePath = oldPath;
@@ -4551,18 +4651,19 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
                         {
                             case UnloadBatchInitStep.Template:
                                 const string template = "C:\\LIV\\Config\\TestData.mdb";
-                                if (!File.Exists(template) || !BatchPathReadable(template)) return ProductionLogWriteResult.NotWritten;
+                                if (!File.Exists(template) || !IsUnloadMdbTemplate(template)) return ProductionLogWriteResult.NotWritten;
                                 if (File.Exists(nextPath)) return ProductionLogWriteResult.Unknown;
                                 long length = new FileInfo(template).Length;
                                 Directory.CreateDirectory(mainPath);
                                 File.Copy(template, nextPath, false);
-                                return new FileInfo(nextPath).Length == length && BatchPathReadable(nextPath)
+                                return new FileInfo(nextPath).Length == length && IsUnloadMdbTemplate(nextPath)
                                     ? ProductionLogWriteResult.Confirmed : ProductionLogWriteResult.Unknown;
                             case UnloadBatchInitStep.TestCal: return GlobalTool.InsertProductionTestCalChecked(nextPath);
                             case UnloadBatchInitStep.OtherParameters: return GlobalTool.InsertProductionOthersParameterChecked(nextPath);
                             case UnloadBatchInitStep.RankSettings: return GlobalTool.UpdateRankSettingToMdbChecked(GlobalTool.AllRankTable, nextPath);
                             case UnloadBatchInitStep.PathReady:
-                                return BatchPathReadable(nextPath) ? ProductionLogWriteResult.Confirmed : ProductionLogWriteResult.Unknown;
+                                return WriteUnloadBatchProof(nextPath, nextIndex, MayContinue) == ProductionLogWriteResult.Confirmed &&
+                                    HasUnloadBatchProof(nextPath, nextIndex) ? ProductionLogWriteResult.Confirmed : ProductionLogWriteResult.Unknown;
                             default: return ProductionLogWriteResult.Unknown;
                         }
                     });
@@ -4600,7 +4701,7 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
                                 return insert.ExecuteNonQuery();
                             }
                         }), transaction.Commit, transaction.Rollback);
-                    if (receipt.Result != ProductionLogWriteResult.Confirmed || !MayContinue() || !BatchPathReadable(nextPath)) return UnloadEvidence.Unknown;
+                    if (receipt.Result != ProductionLogWriteResult.Confirmed || !MayContinue() || !HasUnloadBatchProof(nextPath, nextIndex)) return UnloadEvidence.Unknown;
                     return initialization.TryPublish(receipt.Result, path =>
                     {
                         TotalDataDBSavePath = path;
@@ -4620,7 +4721,9 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
                     () => MayContinue() ? VerifyUnloadBatch(slot, accountingStillMatches) : UnloadEvidence.Unknown, () =>
                 {
                     if (!MayContinue()) return UnloadEvidence.Unknown;
-                    var write = GlobalTool.InsertPreparedProductionLogChecked(item, TotalDataDBSavePath, payload, notifyAlarm);
+                    string verifiedPath = TotalDataDBSavePath;
+                    if (!HasUnloadBatchProof(verifiedPath, MdbFileIndex) || !MayContinue()) return UnloadEvidence.Unknown;
+                    var write = GlobalTool.InsertPreparedProductionLogChecked(item, verifiedPath, payload, notifyAlarm);
                     if (write == ProductionLogWriteResult.Confirmed) return UnloadEvidence.Confirmed;
                     return write == ProductionLogWriteResult.NotWritten ? UnloadEvidence.Refused : UnloadEvidence.Unknown;
                 });
@@ -5099,7 +5202,8 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
                             {
                                 if (!UnloadMayContinue() || !PickupIdentityMatches() ||
                                     !snapshot.Matches(pickupClaim, sourcePart, sourcePart.Index, sourcePart.SN, sourcePart.SlotNo,
-                                        bound, bound?.ReservationId ?? Guid.Empty) || !interlock() || !pickupClaim.TryAdmitMotion()) return false;
+                                        bound, bound?.ReservationId ?? Guid.Empty) || !interlock() || !UnloadMayContinue() ||
+                                    !PickupIdentityMatches() || !pickupClaim.TryAdmitMotion()) return false;
                                 try { return command(); }
                                 finally { pickupClaim.FinishMotion(); }
                             }
@@ -5267,18 +5371,46 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
                         }
                         EndTimeCT = timeGetTime().ToString();
                         FrmMain.Instance.ucCTAnalysis1.UpdateWorkTime(CTAnalysisStep.LeftGantryToSafeHeightInPick, StartTimeCT, EndTimeCT);
-                        GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Carry_X3), GlobalTool.SysIni.ToolCInDownCameraCenterPostition.X3, 1, false);
-                        //增加旋转
-                        if (GlobalTool.ProductIni.LeftAngleOffsetBeforeTest != 0)
-                            GlobalTool.AxisContorl.MoveRel(GlobalTool.GetAxisIdByAxisName(AxisNameType.Tool_C_θ), -1 * GlobalTool.ProductIni.LeftAngleOffsetBeforeTest, 1, true);
+                        double cameraX = GlobalTool.SysIni.ToolCInDownCameraCenterPostition.X3;
+                        double angleOffset = GlobalTool.ProductIni.LeftAngleOffsetBeforeTest;
+                        double targetTheta = 0;
+                        int carryAxis = GlobalTool.GetAxisIdByAxisName(AxisNameType.Carry_X3);
+                        int thetaAxis = GlobalTool.GetAxisIdByAxisName(AxisNameType.Tool_C_θ);
+                        bool AtDeparture(double x) => UnloadPickupAxisAt(AxisNameType.Tool_C_Z, pickupSafeZ) &&
+                            UnloadPickupAxisAt(AxisNameType.Carry_X3, x) && VerifiedHandoff() &&
+                            ReadQueuedUnloadInput(InPutNameType.下料锁螺丝气缸上位) && !ReadQueuedUnloadInput(InPutNameType.下料锁螺丝气缸下位);
+                        try
+                        {
+                            if (!UnloadPickupDeparture.Run(
+                                () => AuthorizePickup(() => carryAxis >= 0 && UnloadFeedbackPreflight.ValidPosition(true, cameraX) &&
+                                        UnloadFeedbackPreflight.ValidPosition(true, angleOffset) && AtDeparture(PickPos),
+                                    () => GlobalTool.AxisContorl.MoveAbs(carryAxis, cameraX, 1, false)),
+                                () => WaitUnloadPickupAxis(pickupClaim, AxisNameType.Carry_X3, cameraX),
+                                angleOffset == 0 ? (Func<bool>)null : () => AuthorizePickup(() =>
+                                {
+                                    if (thetaAxis < 0 || !AtDeparture(cameraX) ||
+                                        !TryReadReadyFixtureAxis(AxisNameType.Tool_C_θ, out double actualTheta)) return false;
+                                    targetTheta = actualTheta - angleOffset;
+                                    return UnloadFeedbackPreflight.ValidPosition(true, targetTheta);
+                                }, () => GlobalTool.AxisContorl.MoveAbs(thetaAxis, targetTheta, 1, false)),
+                                () => WaitUnloadPickupAxis(pickupClaim, AxisNameType.Tool_C_θ, targetTheta)))
+                            {
+                                PauseQueuedUnload("取料后横移或旋转未确认，保留吸持及原记录", "Post-pick X or theta unconfirmed; retain hold and source record");
+                                return;
+                            }
+                        }
+                        catch (Exception ex)
+                        {
+                            PauseQueuedUnload(ex.Message, ex.Message);
+                            return;
+                        }
 
                         string transferError = null;
                         try
                         {
                             if (!WaitUnloadPickupAxis(pickupClaim, AxisNameType.Tool_C_Z, pickupSafeZ) ||
-                                !AuthorizePickup(() => ReadQueuedUnloadNozzleSensor() && VerifyUnloadOutput(OutPutNameType.Tool_C_Vaccuum, true) &&
-                                    VerifyUnloadOutput(OutPutNameType.Materiel_B_Vaccuum_1, false) &&
-                                    VerifyUnloadOutput(OutPutNameType.Meteriel_B_Air_1, false), () =>
+                                !AuthorizePickup(() => AtDeparture(cameraX) && (angleOffset == 0 ||
+                                    UnloadPickupAxisAt(AxisNameType.Tool_C_θ, targetTheta)), () =>
                                 {
                                     verifiedUnloadPick = sourcePart;
                                     verifiedUnloadPickLease = pickupClaim;

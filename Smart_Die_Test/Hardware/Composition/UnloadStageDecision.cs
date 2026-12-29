@@ -394,6 +394,21 @@ namespace Smart_Die_Test.Hardware.Composition
         }
     }
 
+    internal sealed class UnloadBatchProof
+    {
+        internal static bool CanUse(bool readableSchema, bool matchingBatch, bool singleCompletionRecord,
+            int actualTestRows, int actualRankRows, bool validOtherParameters, int recordedTestRows, int recordedRankRows) =>
+            readableSchema && matchingBatch && singleCompletionRecord && validOtherParameters &&
+            actualTestRows > 0 && actualRankRows > 0 && actualTestRows == recordedTestRows && actualRankRows == recordedRankRows;
+    }
+
+    internal static class UnloadPickupDeparture
+    {
+        // Each issue delegate must revalidate ownership and actual position.
+        internal static bool Run(Func<bool> issueX, Func<bool> confirmX, Func<bool> issueTheta, Func<bool> confirmTheta) =>
+            issueX() && confirmX() && (issueTheta == null || issueTheta() && confirmTheta());
+    }
+
     internal static class UnloadPositionReceipt
     {
         internal static bool Matches(Guid requestId, Guid resultId, string operation, string resultOperation,
