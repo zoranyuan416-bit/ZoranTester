@@ -2128,8 +2128,16 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
             GlobalTool.LoadCameraStatus = LoadStationStatus.拍照调整物料;
             GlobalTool.LoadCameraInformation.IsRecvieData = false;
 
-            GlobalTool.OpenLight(LightControllerName.蓝魔条形光源, GlobalTool.ProductIni.PreLoadCameraBuleRingLightValue);
-            GlobalTool.OpenLight(LightControllerName.上料相机点光源, GlobalTool.ProductIni.SecondLocationLightValue);
+            if (!GlobalTool.OpenLightScene("LoadLocation",
+                new GlobalTool.LightSceneSetting(LightControllerName.蓝魔条形光源, GlobalTool.ProductIni.PreLoadCameraBuleRingLightValue),
+                new GlobalTool.LightSceneSetting(LightControllerName.上料相机点光源, GlobalTool.ProductIni.SecondLocationLightValue)))
+            {
+                GlobalTool.LoadCameraStatus = LoadStationStatus.定位失败;
+                LocationEvent.Set();
+                if (TriggerPause != null)
+                    TriggerPause("上料相机光源未就绪，禁止拍照", "Load camera light is not ready");
+                return;
+            }
 
             try
             {
@@ -2380,24 +2388,29 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
         #region 下料流程
 
         public static bool GoToNgBox = false;
-        public static void SetUnLoadCamera(bool isOK = true)
+        public static bool SetUnLoadCamera(bool isOK = true)
         {
+            bool lightReady;
             if (isOK)
             {
                 switch (GlobalTool.ProductIni.unLoadLoactionType)
                 {
                     case UnLoadLoactionType.Fishbone:
                         {
-                            GlobalTool.OpenLight(LightControllerName.下料相机点光源, GlobalTool.ProductIni.UnLoadCameraLightValue);
-                            GlobalTool.OpenLight(LightControllerName.收纳光源, GlobalTool.ProductIni.UnLoadCameraRingLightValue);
+                            lightReady = GlobalTool.OpenLightScene("UnLoadCamera-Fishbone",
+                                new GlobalTool.LightSceneSetting(LightControllerName.下料相机点光源, GlobalTool.ProductIni.UnLoadCameraLightValue),
+                                new GlobalTool.LightSceneSetting(LightControllerName.收纳光源, GlobalTool.ProductIni.UnLoadCameraRingLightValue));
+                            if (!lightReady) return false;
                             GlobalTool.ParmeterSever.Write(CameraType.UnLoadCamera.ToString() + "," + GlobalTool.ProductIni.UnLoadCameraExpTime);
                             GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_Z), GlobalTool.UnLoadFishBoneParam.SnapCameraZPos);
                         }
                         break;
                     case UnLoadLoactionType.Waffle_Pack:
                         {
-                            GlobalTool.OpenLight(LightControllerName.下料相机点光源, GlobalTool.ProductIni.UnLoadCameraLightValue_WafflePack);
-                            GlobalTool.OpenLight(LightControllerName.收纳光源, GlobalTool.ProductIni.UnLoadCameraRingLightValue_WafflePack);
+                            lightReady = GlobalTool.OpenLightScene("UnLoadCamera-WafflePack",
+                                new GlobalTool.LightSceneSetting(LightControllerName.下料相机点光源, GlobalTool.ProductIni.UnLoadCameraLightValue_WafflePack),
+                                new GlobalTool.LightSceneSetting(LightControllerName.收纳光源, GlobalTool.ProductIni.UnLoadCameraRingLightValue_WafflePack));
+                            if (!lightReady) return false;
                             GlobalTool.ParmeterSever.Write(CameraType.UnLoadCamera.ToString() + "," + GlobalTool.ProductIni.UnLoadCameraExpTime_WafflePack);
                             GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_Z), GlobalTool.ProductIni.SnapCameraZPos_WafflePack);
                         }
@@ -2406,20 +2419,25 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
             }
             else // NG料放到华夫盒
             {
-                GlobalTool.OpenLight(LightControllerName.下料相机点光源, GlobalTool.ProductIni.UnLoadCameraLightValue_WafflePack);
-                GlobalTool.OpenLight(LightControllerName.收纳光源, GlobalTool.ProductIni.UnLoadCameraRingLightValue_WafflePack);
+                lightReady = GlobalTool.OpenLightScene("UnLoadCamera-NG",
+                    new GlobalTool.LightSceneSetting(LightControllerName.下料相机点光源, GlobalTool.ProductIni.UnLoadCameraLightValue_WafflePack),
+                    new GlobalTool.LightSceneSetting(LightControllerName.收纳光源, GlobalTool.ProductIni.UnLoadCameraRingLightValue_WafflePack));
+                if (!lightReady) return false;
                 GlobalTool.ParmeterSever.Write(CameraType.UnLoadCamera.ToString() + "," + GlobalTool.ProductIni.UnLoadCameraExpTime_WafflePack);
                 GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_Z), GlobalTool.ProductIni.SnapCameraZPos_WafflePack);
             }
-
+            return true;
         }
-        public static void SetLoadCamera()
+        public static bool SetLoadCamera()
         {
             LoadCameraWorkPosition();
             //GlobalTool.LensControl.ActionAutoZoom(GlobalTool.ProductIni.CameraMagnification);
-            GlobalTool.OpenLight(LightControllerName.上料相机点光源, GlobalTool.ProductIni.SecondLocationLightValue);
-            GlobalTool.OpenLight(LightControllerName.蓝魔条形光源, GlobalTool.ProductIni.PreLoadCameraBuleRingLightValue);
+            if (!GlobalTool.OpenLightScene("LoadCamera",
+                new GlobalTool.LightSceneSetting(LightControllerName.上料相机点光源, GlobalTool.ProductIni.SecondLocationLightValue),
+                new GlobalTool.LightSceneSetting(LightControllerName.蓝魔条形光源, GlobalTool.ProductIni.PreLoadCameraBuleRingLightValue)))
+                return false;
             GlobalTool.ParmeterSever.Write(CameraType.LoadCamera.ToString() + "," + GlobalTool.ProductIni.PreLoadCameraExpTime);
+            return true;
         }
         public static bool UnLoadStageMove(ref string UnLoadFixtureIndex, ref string UnLoadRowIndex, ref string UnLoadColIndex, ref string UnLoadSlotName, cPartInformation Tmp, string Judg)
         {
@@ -2446,7 +2464,8 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
                                 UnLoadCurrentLoadFixtureDieInfor.RowIndex = UnLoadFixtrueRow;//Brain 20240102
                                 UnLoadCurrentLoadFixtureDieInfor.ColIndex = UnLoadFixtrueCol;//Brain 20240102
                                 UnLoadCurrentLoadFixtureDieInfor.FishBoneBarcode = TmpFixture.FishBoneBarcode;
-                                WorkFlow.SetUnLoadCamera();
+                                if (!WorkFlow.SetUnLoadCamera())
+                                    return false;
 
                                 WorkFlow.UnloadToRotateSafe(TmpFixture.DiePosθ);
                                 GlobalTool.LogView.LogInfor($"旋转轴运动记录：{AxisNameType.UnLoad_θ} 移动到 { TmpFixture.DiePosθ}",
@@ -2576,7 +2595,8 @@ $"Rotate Axis Record：{AxisNameType.UnLoad_θ} move to { TmpFixture.DiePosθ}",
                                 UnLoadCurrentLoadFixtureDieInfor.RowIndex = UnLoadFixtrueRow;//Brain 20240102
                                 UnLoadCurrentLoadFixtureDieInfor.ColIndex = UnLoadFixtrueCol;//Brain 20240102
                                 UnLoadCurrentLoadFixtureDieInfor.FishBoneBarcode = "";
-                                WorkFlow.SetUnLoadCamera();
+                                if (!WorkFlow.SetUnLoadCamera())
+                                    return false;
 
                                 WorkFlow.UnloadToRotateSafe(fixtureDieInfor.DiePosθ);
                                 GlobalTool.LogView.LogInfor($"旋转轴运动记录：{AxisNameType.UnLoad_θ} 移动到 {fixtureDieInfor.DiePosθ}",
@@ -2697,7 +2717,8 @@ $"Rotate Axis Record：{AxisNameType.UnLoad_θ} move to {fixtureDieInfor.DiePos�
                         UnLoadCurrentLoadFixtureDieInfor.RowIndex = UnLoadFixtrueRow;//Brain 20240102
                         UnLoadCurrentLoadFixtureDieInfor.ColIndex = UnLoadFixtrueCol;//Brain 20240102
                         UnLoadCurrentLoadFixtureDieInfor.FishBoneBarcode = "";
-                        WorkFlow.SetUnLoadCamera(false);
+                        if (!WorkFlow.SetUnLoadCamera(false))
+                            return false;
                       
                         WorkFlow.UnloadToRotateSafe(fixtureDieInfor.DiePosθ);
                         GlobalTool.LogView.LogInfor($"旋转轴运动记录：{AxisNameType.UnLoad_θ} 移动到 {fixtureDieInfor.DiePosθ}",
@@ -8838,18 +8859,19 @@ $"Rotate Axis Record：{AxisNameType.UnLoad_θ} move to {UnLoadStageT}", Color.B
         }
 
 
-        public static void LightValue()
+        public static bool LightValue()
         {
-            GlobalTool.OpenLight(LightControllerName.ORC相机点光源, GlobalTool.ProductIni.OCRStationLightValue);
-            GlobalTool.OpenLight(LightControllerName.左相机点光源, GlobalTool.ProductIni.LeftStationALightValue);
-            GlobalTool.OpenLight(LightControllerName.下相机环形光源, GlobalTool.ProductIni.DownCameraViewPartRingLightValue);
-            GlobalTool.OpenLight(LightControllerName.下相机点光源, GlobalTool.ProductIni.DownCameraViewPartSpotLightValue);
-            GlobalTool.OpenLight(LightControllerName.蓝膜辅助条形光源, GlobalTool.ProductIni.FristLocationLightValue);
-            GlobalTool.OpenLight(LightControllerName.上料相机点光源, GlobalTool.ProductIni.SecondLocationLightValue);
-            GlobalTool.OpenLight(LightControllerName.中下相机环形光源, GlobalTool.ProductIni.MidDownCameraRingLightValue);
-            GlobalTool.OpenLight(LightControllerName.中下相机点光源, GlobalTool.ProductIni.MidDownCameraSpotLightValue);
+            bool result = GlobalTool.OpenLightScene("AllCameraLights",
+                new GlobalTool.LightSceneSetting(LightControllerName.ORC相机点光源, GlobalTool.ProductIni.OCRStationLightValue),
+                new GlobalTool.LightSceneSetting(LightControllerName.左相机点光源, GlobalTool.ProductIni.LeftStationALightValue),
+                new GlobalTool.LightSceneSetting(LightControllerName.下相机环形光源, GlobalTool.ProductIni.DownCameraViewPartRingLightValue),
+                new GlobalTool.LightSceneSetting(LightControllerName.下相机点光源, GlobalTool.ProductIni.DownCameraViewPartSpotLightValue),
+                new GlobalTool.LightSceneSetting(LightControllerName.蓝膜辅助条形光源, GlobalTool.ProductIni.FristLocationLightValue),
+                new GlobalTool.LightSceneSetting(LightControllerName.上料相机点光源, GlobalTool.ProductIni.SecondLocationLightValue),
+                new GlobalTool.LightSceneSetting(LightControllerName.中下相机环形光源, GlobalTool.ProductIni.MidDownCameraRingLightValue),
+                new GlobalTool.LightSceneSetting(LightControllerName.中下相机点光源, GlobalTool.ProductIni.MidDownCameraSpotLightValue));
             System.Threading.Thread.Sleep(200);
-
+            return result;
         }
 
         public static bool RightSecondLocation()

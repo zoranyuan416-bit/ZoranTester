@@ -43,10 +43,24 @@ namespace Smart_Die_Test
                     return _serialPort.IsOpen;
                 }
             }
-            catch (Exception e)
+            catch (Exception)
             {
-                MessageBox.Show(e.Message.ToString());
                 return false;
+            }
+        }
+
+        public void CloseLightPort()
+        {
+            try
+            {
+                lock (_spObj)
+                {
+                    if (_serialPort.IsOpen)
+                        _serialPort.Close();
+                }
+            }
+            catch
+            {
             }
         }
         public void PortDataReceive(object sender, SerialDataReceivedEventArgs e)
@@ -118,67 +132,95 @@ namespace Smart_Die_Test
         }
         public bool CloseChannel(int Channel)
         {
-            string value_str = Convert.ToInt32(0).ToString("X");
-            if (value_str.Length == 1)
+            try
             {
-                value_str = "00" + value_str;
-            }
+                lock (_spObj)
+                {
+                    if (!_serialPort.IsOpen) return false;
+                    string value_str = Convert.ToInt32(0).ToString("X");
+                    if (value_str.Length == 1)
+                    {
+                        value_str = "00" + value_str;
+                    }
 
-            switch (value_str.Length)
-            {
-                case 1:
-                    value_str = "00" + value_str;
-                    break;
-                case 2:
-                    value_str = "0" + value_str;
-                    break;
-                default:
-                    break;
+                    switch (value_str.Length)
+                    {
+                        case 1:
+                            value_str = "00" + value_str;
+                            break;
+                        case 2:
+                            value_str = "0" + value_str;
+                            break;
+                        default:
+                            break;
+                    }
+                    string msg = "$3" + Channel + value_str;
+                    msg = msg + GetXorResualt(msg);
+                    _serialPort.Write(msg);
+                    return true;
+                }
             }
-            string msg = "$3" + Channel + value_str;
-            msg = msg + GetXorResualt(msg);
-            _serialPort.Write(msg);
-            return true;
+            catch
+            {
+                return false;
+            }
         }
 
         public bool OpenChannel(int Channel, int LightValue)
         {
-            string value_str = Convert.ToInt32(LightValue).ToString("X");
-            if (value_str.Length == 1)
+            try
             {
-                value_str = "00" + value_str;
-            }
+                lock (_spObj)
+                {
+                    if (!_serialPort.IsOpen) return false;
+                    string value_str = Convert.ToInt32(LightValue).ToString("X");
+                    if (value_str.Length == 1)
+                    {
+                        value_str = "00" + value_str;
+                    }
 
-            switch (value_str.Length)
-            {
-                case 1:
-                    value_str = "00" + value_str;
-                    break;
-                case 2:
-                    value_str = "0" + value_str;
-                    break;
-                default:
-                    break;
+                    switch (value_str.Length)
+                    {
+                        case 1:
+                            value_str = "00" + value_str;
+                            break;
+                        case 2:
+                            value_str = "0" + value_str;
+                            break;
+                        default:
+                            break;
+                    }
+                    string msg = "$3" + Channel + value_str;
+                    msg = msg + GetXorResualt(msg);
+                    _serialPort.Write(msg);
+                    return true;
+                }
             }
-            string msg = "$3" + Channel + value_str;
-            msg = msg + GetXorResualt(msg);
-            _serialPort.Write(msg);
-            return true;
+            catch
+            {
+                return false;
+            }
         }
 
         public bool ReadChannel(int Channel, ref double LightValue)
         {
             try
             {
-                string dataRec = "$4" + Channel + "000";
-                dataRec = dataRec + GetXorResualt(dataRec);
-                _serialPort.Write(dataRec);
-                Thread.Sleep(100);
-                dataRec = strRec.ToString();
-                dataRec = dataRec.Substring(3, 3);
-                int convertTodec = Convert.ToInt32(dataRec, 16);
-                LightValue=(double) convertTodec;
-                return true;
+                lock (_spObj)
+                {
+                    if (!_serialPort.IsOpen) return false;
+                    string dataRec = "$4" + Channel + "000";
+                    dataRec = dataRec + GetXorResualt(dataRec);
+                    strRec.Clear();
+                    _serialPort.Write(dataRec);
+                    Thread.Sleep(100);
+                    dataRec = strRec.ToString();
+                    if (dataRec.Length < 6) return false;
+                    dataRec = dataRec.Substring(3, 3);
+                    int convertTodec = Convert.ToInt32(dataRec, 16);
+                    LightValue = (double)convertTodec;
+                    return true;
+                }
             }
             catch (Exception)
             {

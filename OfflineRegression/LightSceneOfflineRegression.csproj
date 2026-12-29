@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="..\Smart_Die_Test\其他仪表通讯\ILightController.cs" Link="Production\ILightController.cs" />
+    <Compile Include="..\Smart_Die_Test\Hardware\Composition\LightSceneManager.cs" Link="Production\LightSceneManager.cs" />
+  </ItemGroup>
+</Project>

@@ -15,20 +15,49 @@ namespace Smart_Die_Test
         {
             try
             {
-                sp = new System.IO.Ports.SerialPort(Com, 9600, System.IO.Ports.Parity.None, 8, System.IO.Ports.StopBits.One);
-                sp.Open();
-                return true;
+                lock (SpObj)
+                {
+                    if (sp != null && sp.IsOpen)
+                        sp.Close();
+                    if (sp != null)
+                        sp.Dispose();
+                    sp = new System.IO.Ports.SerialPort(Com, 9600, System.IO.Ports.Parity.None, 8, System.IO.Ports.StopBits.One);
+                    sp.Open();
+                    return sp.IsOpen;
+                }
             }
             catch
             { }
             return false;
         }
+
+        public void CloseLightPort()
+        {
+            try
+            {
+                lock (SpObj)
+                {
+                    if (sp != null && sp.IsOpen)
+                        sp.Close();
+                    if (sp != null)
+                    {
+                        sp.Dispose();
+                        sp = null;
+                    }
+                }
+            }
+            catch
+            {
+            }
+        }
+
         public bool OpenChannel(int Channel, int LightValue)
         {
             try
             {
                 lock (SpObj)
                 {
+                    if (sp == null || !sp.IsOpen) return false;
                     string cmd = "#3" + Channel.ToString() + Convert.ToString(LightValue, 16).PadLeft(3, '0').ToUpper();
                     List<byte> Cmd1 = new List<byte>();
                     for (int i = 0; i < cmd.Length; i++)
@@ -58,38 +87,54 @@ namespace Smart_Die_Test
         }
         public bool CloseChannel(int Channel)
         {
-            lock (SpObj)
+            try
             {
-                List<byte> Cmd1 = new List<byte>();
-                string cmd = string.Format("#2{0}029", new object[] { Channel.ToString() });
-                for (int i = 0; i < cmd.Length; i++)
+                lock (SpObj)
                 {
-                    Cmd1.Add((byte)Asc(cmd.Substring(i, 1)));
+                    if (sp == null || !sp.IsOpen) return false;
+                    List<byte> Cmd1 = new List<byte>();
+                    string cmd = string.Format("#2{0}029", new object[] { Channel.ToString() });
+                    for (int i = 0; i < cmd.Length; i++)
+                    {
+                        Cmd1.Add((byte)Asc(cmd.Substring(i, 1)));
+                    }
+                    string CheckSum = GetBCCXorCode(Cmd1.ToArray());
+                    sp.Write(cmd + CheckSum);
+                    System.Threading.Thread.Sleep(10);
                 }
-                string CheckSum = GetBCCXorCode(Cmd1.ToArray());
-                sp.Write(cmd + CheckSum);
-                DateTime StartNow = DateTime.Now;
-                System.Threading.Thread.Sleep(10);
+                return true;
             }
-            return true;
+            catch
+            {
+                return false;
+            }
         }
         public bool ReadChannel(int Channel, ref double LightValue)
         {
-            lock (SpObj)
+            try
             {
-                string Cmd = "#4" + Channel.ToString();
-                string ConnCmd = Cmd + "000";
-                List<byte> Cmd1 = new List<byte>();
-                for (int i = 0; i < ConnCmd.Length; i++)
+                lock (SpObj)
                 {
-                    Cmd1.Add((byte)Asc(ConnCmd.Substring(i, 1)));
+                    if (sp == null || !sp.IsOpen) return false;
+                    string Cmd = "#4" + Channel.ToString();
+                    string ConnCmd = Cmd + "000";
+                    List<byte> Cmd1 = new List<byte>();
+                    for (int i = 0; i < ConnCmd.Length; i++)
+                    {
+                        Cmd1.Add((byte)Asc(ConnCmd.Substring(i, 1)));
+                    }
+                    string CheckSum = GetBCCXorCode(Cmd1.ToArray());
+                    sp.Write(ConnCmd + CheckSum);
+                    System.Threading.Thread.Sleep(10);
                 }
-                string CheckSum = GetBCCXorCode(Cmd1.ToArray());
-                sp.Write(ConnCmd + CheckSum);
-                DateTime StartNow = DateTime.Now;
-                System.Threading.Thread.Sleep(10);
+                // This protocol implementation has no response parser.  A
+                // command write is not a measured brightness value.
+                return false;
             }
-            return true;
+            catch
+            {
+                return false;
+            }
         }
         /// <summary>
         /// BCC和校验代码返回16进制

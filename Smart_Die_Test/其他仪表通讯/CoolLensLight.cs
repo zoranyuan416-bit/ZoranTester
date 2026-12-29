@@ -85,6 +85,7 @@ namespace Smart_Die_Test
                 lock (_spObj)
                 {
                     StringBuilder sb = new StringBuilder();
+                    if (!_serialPort.IsOpen) return false;
                     sb.Append(StartStr);
                     sb.Append((int)cmd);
                     sb.Append(channel);
@@ -166,7 +167,9 @@ namespace Smart_Die_Test
 
         public bool ReadChannel(int Channel, ref double LightValue)
         {
-            return true;
+            // CoolLens has no response parser in this driver.  A successful
+            // write must not be reported as a measured brightness value.
+            return false;
         }
     }
 }

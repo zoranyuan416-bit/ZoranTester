@@ -924,6 +924,9 @@ namespace Smart_Die_Test
         public static System.IO.Ports.SerialPort HighLightSwitchHandle = new System.IO.Ports.SerialPort();
 
         public static Dictionary<string, ILightController> LightControl = new Dictionary<string, ILightController>();
+        public static Hardware.Composition.LightSceneManager LightScenes =
+            new Hardware.Composition.LightSceneManager(definition =>
+                Hardware.Composition.LightControllerFactory.CreateManaged(definition.Protocol));
         public static cMovetemControl LensControl = new cMovetemControl();
 
         public static Dictionary<DATAStation, IOSA> OSADriver = new Dictionary<DATAStation, IOSA>();
@@ -4149,55 +4152,32 @@ namespace Smart_Die_Test
 
             #region Initial Light Control
             STD_IFrameWork.cFrameWork.SetInitializationPanelMessage("Initial Light Control");
-            for (int i = 0; i < EquipSetting.LightControllerConfiguration.Count; i++)
+            var lightControllerDefinitions = EquipSetting.LightControllerConfiguration.Select(configuration =>
+                new Hardware.Composition.LightControllerDefinition
+                {
+                    Name = configuration.LightControllerName,
+                    Address = configuration.ControllerAdrr,
+                    Protocol = ToLightControllerProtocol(configuration.LightControllerType)
+                }).ToList();
+            var lightChannelMappings = EquipSetting.CameraLightConfiguration.Select(configuration =>
+                new Hardware.Composition.LightChannelMapping
+                {
+                    CameraName = configuration.CameraName.ToString(),
+                    ControllerName = configuration.LightControllerName,
+                    Channel = configuration.Channel
+                }).ToList();
+            IList<Hardware.Composition.LightControllerInitializationFailure> lightFailures =
+                LightScenes.Initialize(lightControllerDefinitions, lightChannelMappings, IsOffLine);
+            LightControl.Clear();
+            foreach (KeyValuePair<string, ILightController> connectedController in LightScenes.GetConnectedControllers())
+                LightControl[connectedController.Key] = connectedController.Value;
+            foreach (Hardware.Composition.LightControllerInitializationFailure failure in lightFailures)
             {
-                if (GlobalTool.IsOffLine) continue;
-                // Keep the two configuration reads separate and in their original branch order.
-                cLightController mvotem;
-                CoolLensLight coolLens;
-                if (Hardware.Composition.LightControllerFactory.TryCreateMvotem(EquipSetting.LightControllerConfiguration[i].LightControllerType, out mvotem))
-                {
-                    if (mvotem.Initial(EquipSetting.LightControllerConfiguration[i].ControllerAdrr) == true)
-                        LightControl.Add(EquipSetting.LightControllerConfiguration[i].LightControllerName, mvotem);
-                    else
-                    {
-                        enMsg = string.Format("Init light controller failed，name:{0}", new object[] { EquipSetting.LightControllerConfiguration[i].LightControllerName });
-                        msg = string.Format("光源控制器初始化失败，控制器名称为:{0}", new object[] { EquipSetting.LightControllerConfiguration[i].LightControllerName });
-                        STD_IFrameWork.异常信息.Instance.ShowMsgInfor(enMsg);
-                        STD_IFrameWork.异常信息.Instance.ShowPannel();
-                        LogView.LogInfor(string.Format("光源控制器初始化失败，控制器名称为:{0}", new object[] { EquipSetting.LightControllerConfiguration[i].LightControllerName }),
-                            string.Format("The initialization of the light source controller failed, and the controller name is:{0}", new object[] { EquipSetting.LightControllerConfiguration[i].LightControllerName }), Color.Red);
-                    }
-                }
-                else if (Hardware.Composition.LightControllerFactory.TryCreateCoolLens(EquipSetting.LightControllerConfiguration[i].LightControllerType, out coolLens))
-                {
-                    if (coolLens.OpenLightPort(EquipSetting.LightControllerConfiguration[i].ControllerAdrr) == true)
-                        LightControl.Add(EquipSetting.LightControllerConfiguration[i].LightControllerName, coolLens);
-                    else
-                    {
-                        enMsg = string.Format("Init light controller failed，name:{0}", new object[] { EquipSetting.LightControllerConfiguration[i].LightControllerName });
-                        msg = string.Format("光源控制器初始化失败，控制器名称为:{0}", new object[] { EquipSetting.LightControllerConfiguration[i].LightControllerName });
-                        STD_IFrameWork.异常信息.Instance.ShowMsgInfor(enMsg);
-                        STD_IFrameWork.异常信息.Instance.ShowPannel();
-                        LogView.LogInfor(string.Format("光源控制器初始化失败，控制器名称为:{0}", new object[] { EquipSetting.LightControllerConfiguration[i].LightControllerName }),
-                            string.Format("The initialization of the light source controller failed, and the controller name is:{0}", new object[] { EquipSetting.LightControllerConfiguration[i].LightControllerName }), Color.Red);
-                    }
-                }
-                else
-                {
-                    JIALILightControl tmp = Hardware.Composition.LightControllerFactory.CreateFallback();
-                    if (tmp.OpenLightPort(EquipSetting.LightControllerConfiguration[i].ControllerAdrr) == true)
-                        LightControl.Add(EquipSetting.LightControllerConfiguration[i].LightControllerName, tmp);
-                    else
-                    {
-                        enMsg = string.Format("Init light controller failed，name:{0}", new object[] { EquipSetting.LightControllerConfiguration[i].LightControllerName });
-                        msg = string.Format("光源控制器初始化失败，控制器名称为:{0}", new object[] { EquipSetting.LightControllerConfiguration[i].LightControllerName });
-                        STD_IFrameWork.异常信息.Instance.ShowMsgInfor(enMsg);
-                        STD_IFrameWork.异常信息.Instance.ShowPannel();
-                        LogView.LogInfor(string.Format("光源控制器初始化失败，控制器名称为:{0}", new object[] { EquipSetting.LightControllerConfiguration[i].LightControllerName }),
-                            string.Format("The initialization of the light source controller failed, and the controller name is:{0}", new object[] { EquipSetting.LightControllerConfiguration[i].LightControllerName }), Color.Red);
-                    }
-                }
+                enMsg = string.Format("Init light controller failed，name:{0}", failure.Name);
+                msg = string.Format("光源控制器初始化失败，控制器名称为:{0}", failure.Name);
+                STD_IFrameWork.异常信息.Instance.ShowMsgInfor(enMsg);
+                STD_IFrameWork.异常信息.Instance.ShowPannel();
+                LogView.LogInfor(msg, "The initialization of the light source controller failed, and the controller name is:" + failure.Name, Color.Red);
             }
             STD_IFrameWork.cFrameWork.SetInitializationPanelMessage("Over Initial Light Control");
             #endregion
@@ -11915,34 +11895,58 @@ namespace Smart_Die_Test
         #endregion
 
         #region Light Operation
+        private static Hardware.Composition.LightControllerProtocol ToLightControllerProtocol(eLightType type)
+        {
+            switch (type)
+            {
+                case eLightType.Mvotem:
+                    return Hardware.Composition.LightControllerProtocol.Mvotem;
+                case eLightType.CoolLens:
+                    return Hardware.Composition.LightControllerProtocol.CoolLens;
+                default:
+                    return Hardware.Composition.LightControllerProtocol.Jiali;
+            }
+        }
+
+        public sealed class LightSceneSetting
+        {
+            public LightSceneSetting(LightControllerName lightName, int lightValue)
+            {
+                LightName = lightName;
+                LightValue = lightValue;
+            }
+
+            public LightControllerName LightName { get; private set; }
+            public int LightValue { get; private set; }
+        }
+
+        public static bool OpenLightScene(string sceneName, params LightSceneSetting[] settings)
+        {
+            if (settings == null || settings.Length == 0) return false;
+            var requests = settings.Select(setting =>
+                new Hardware.Composition.LightSceneRequest(setting.LightName.ToString(), setting.LightValue)).ToList();
+            Hardware.Composition.LightSceneOperation operation = LightScenes.TryOpenScene(sceneName, requests);
+            return operation.Succeeded;
+        }
+
         public static bool OpenLight(LightControllerName LightName, int LightValue)
         {
-            if (GlobalTool.IsOffLine) return false;
-            CameraLightConfig tmp = EquipSetting.CameraLightConfiguration.Find(e => e.CameraName == LightName);
-            if (tmp != null)
-                return LightControl[tmp.LightControllerName].OpenChannel(tmp.Channel, LightValue);
-            return false;
-
+            return LightScenes.OpenLegacy(LightName.ToString(), LightValue);
         }
         public static bool CloseLight(LightControllerName LightName)
         {
-            if (GlobalTool.IsOffLine) return false;
-            CameraLightConfig tmp = EquipSetting.CameraLightConfiguration.Find(e => e.CameraName == LightName);
-            if (tmp != null)
-                return LightControl[tmp.LightControllerName].CloseChannel(tmp.Channel);
-            return false;
+            return LightScenes.CloseCamera(LightName.ToString());
         }
         public static int ReadLightValue(LightControllerName LightName)
         {
-            if (GlobalTool.IsOffLine) return 0;
-            CameraLightConfig tmp = EquipSetting.CameraLightConfiguration.Find(e => e.CameraName == LightName);
-            if (tmp != null)
-            {
-                double refvalue = 0;
-                LightControl[tmp.LightControllerName].ReadChannel(tmp.Channel, ref refvalue);
-                return Convert.ToInt16(refvalue);
-            }
-            return 0;
+            Hardware.Composition.LightReadResult result = LightScenes.ReadCamera(LightName.ToString());
+            return result.Succeeded ? Convert.ToInt16(result.Value) : 0;
+        }
+
+        public static void ShutdownLightControl()
+        {
+            LightScenes.Shutdown();
+            LightControl.Clear();
         }
         #endregion
 

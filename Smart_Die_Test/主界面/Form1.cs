@@ -3053,6 +3053,7 @@ namespace Smart_Die_Test
             { }
             IsFromClosingStop = true;
             btnEMS.PerformClick();
+            GlobalTool.ShutdownLightControl();
 
             try
             {
