@@ -57,9 +57,6 @@ parts = [
     re.search(r'^        public enum eMeasFishBoneHeightType\n        \{.*?^        \}', fixture, re.M | re.S)[0],
     '} partial class Rig { internal double ' + ','.join(sorted(set(re.findall(r'\bGlobalTool\.(?:Load|UnLoad)FishBoneParam\.(Laser\w+|\w+ScrewPos)\b', fixture)))) + '; } }'
 ]
-# Only the offline fixture simulates a known upstream state for the prior positive tests.
-parts = [part.replace('private static string CheckManualClearUpstream()', 'private static string ProductionUnverifiedUpstream()')
-         for part in parts]
 
 vs = Path(os.environ['ProgramFiles']) / 'Microsoft Visual Studio'
 compiler = next(vs.glob('*/*/MSBuild/Current/Bin/Roslyn/csc.exe'))
@@ -68,10 +65,10 @@ with tempfile.TemporaryDirectory(dir=temp / 'opencode' if (temp / 'opencode').is
     root = Path(tmp)
     (root / 'Production.cs').write_text('\n'.join(parts), encoding='utf-8-sig')
     (root / 'UnloadStageDecision.cs').write_bytes(subprocess.check_output([
-        'git', 'show', '58ef01e24514ea451d3778d0bf1d1975b8e9239e:Smart_Die_Test/Hardware/Composition/UnloadStageDecision.cs',
+        'git', 'show', '342b1b48a41a3991ccddd5fc453bdf2c70738af3:Smart_Die_Test/Hardware/Composition/UnloadStageDecision.cs',
     ], cwd=tests.parent))
     (root / 'UnloadVisionGate.cs').write_bytes(subprocess.check_output([
-        'git', 'show', '83446b38505cf0831f3de9195281d697af08ef9a:Smart_Die_Test/Hardware/Composition/UnloadVisionGate.cs',
+        'git', 'show', '0382200b63ec700c69d2604368a8f6ca2004a5b2:Smart_Die_Test/Hardware/Composition/UnloadVisionGate.cs',
     ], cwd=tests.parent))
     subprocess.run([
         compiler, '/nologo', '/langversion:7.3', '/codepage:65001', '/out:ManualGuards.exe',

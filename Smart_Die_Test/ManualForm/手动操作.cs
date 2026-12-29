@@ -8670,35 +8670,38 @@ namespace Smart_Die_Test
                     return;
                 }
                 var expected = WorkFlow.GetManualClearCandidate();
-                if (!WorkFlow.TryAcquireManualClear(expected, out lease, out message)) return;
-                InvalidateManualUnloadLocation();
-                CancelManualScan();
-                Enabled = false;
                 if (expected == null)
                 {
-                    // 没有原始记录，或其他位置有料但无法核对本次转运，不得启动盲取。
-                    if (!GlobalTool.LeftRoationFront.IsInCurrentStation || WorkFlow.LeftATestInfor.Count != 1)
+                    expected = WorkFlow.GetManualClearLeftCandidate();
+                    if (expected == null || string.IsNullOrWhiteSpace(expected.SN))
                     {
                         message = "未确认左载台在途物料，请保留物料并人工核对；不会执行盲取。";
                         return;
                     }
-                    expected = WorkFlow.LeftATestInfor.Peek();
+                    if (!WorkFlow.TryBindManualClearCandidate(expected, null, out lease, out message)) return;
                 }
-                else if (lease.Stage != UnloadStagePhase.Reserved && lease.Stage != UnloadStagePhase.PostCapturePending)
+                else
                 {
-                    message = "在途阶段或预留槽位无法确认，请保留物料并人工核对。";
-                    return;
+                    if (!WorkFlow.TryAcquireManualClear(expected, out lease, out message)) return;
+                    if (lease.Stage != UnloadStagePhase.Reserved && lease.Stage != UnloadStagePhase.PostCapturePending)
+                    {
+                        message = "在途阶段或预留槽位无法确认，请保留物料并人工核对。";
+                        return;
+                    }
                 }
-                if (expected == null || string.IsNullOrWhiteSpace(expected.SN))
+                if (lease == null || !lease.Matches(expected, expected.Index, expected.SN, expected.SlotNo) ||
+                    lease.ReservationId == Guid.Empty || string.IsNullOrWhiteSpace(lease.PartKey))
                 {
                     message = "无可信的在途物料标识，请保留物料并人工核对。";
                     return;
                 }
+                InvalidateManualUnloadLocation();
+                CancelManualScan();
+                Enabled = false;
 
                 // 逾时只发出停止请求；等待真实任务退出，不能早退或解释为成功。
                 stop.CancelAfter(TimeSpan.FromSeconds(60));
-                var work = Task.Run(() => ExecuteManualClearAsync(lease, expected, stop.Token));
-                message = await work;
+                message = await ExecuteManualClearAsync(lease, expected, stop.Token);
                 completed = message == null && !stop.IsCancellationRequested;
                 if (stop.IsCancellationRequested)
                     message = "清料已超时或取消，保留当前物料，禁止自动重放。";
@@ -8713,7 +8716,7 @@ namespace Smart_Die_Test
                 stop.Dispose();
                 bool released = lease == null || WorkFlow.TryReleaseManualClear(lease);
                 if (released) Interlocked.Exchange(ref manualClearInProgress, 0);
-                else message = "清料所有权未安全解除，禁止再取或清队，请人工核对。";
+                else message = "清料所有权未安全解除，禁止再取或清队，请人工核对。" + (message ?? "");
                 if (!IsDisposed)
                 {
                     Enabled = wasEnabled && released;
@@ -8721,7 +8724,7 @@ namespace Smart_Die_Test
                     if (released && completed)
                         MyMessageBox.Show("本次确认的物料已完成下料。其余位置请核对后另行处理。");
                     else if (!string.IsNullOrWhiteSpace(message))
-                        MyMessageBox.Show(message);
+                        MyMessageBox.Show("清料未完成，请保留物料并核对。" + message);
                 }
             }
         }
@@ -8731,19 +8734,8 @@ namespace Smart_Die_Test
             if (stop.IsCancellationRequested) return "清料已取消。";
             if (lease.CanPick)
             {
-                string upstream = CheckManualClearUpstream();
-                if (upstream != null) return upstream;
-                using (stop.Register(lease.RequestStop))
-                {
-                    if (!GlobalTool.EQGoToSafePostion() || !GlobalTool.GetEQAxisSafe() || stop.IsCancellationRequested)
-                        return "清料安全位未确认。";
-                    WorkFlow.CarrierGoTestPos(DATAStation.LeftStage);
-                    if (stop.IsCancellationRequested || !WorkFlow.LeftLastLocation() || stop.IsCancellationRequested)
-                        return "清料定位失败或取消，请保留当前物料。";
-                    WorkFlow.CarrierBackToLoadPosOnlyY(DATAStation.LeftStage);
-                    if (stop.IsCancellationRequested || !WorkFlow.TryPickManualClear(lease, expected))
-                        return "清料实际取料未确认，请保留当前物料。";
-                }
+                string pickupError = await Task.Run(() => PrepareAndPickManualClear(lease, expected, stop));
+                if (pickupError != null) return pickupError;
             }
 
             var operation = lease.OperationId;
@@ -8759,10 +8751,24 @@ namespace Smart_Die_Test
             return null;
         }
 
-        private static string CheckManualClearUpstream()
+        private static string PrepareAndPickManualClear(UnloadControlLease lease, cPartInformation expected, CancellationToken stop)
         {
-            // 此版本没有同一租约下的上游三态读取；旧读取接口会将读取失败当成无料。
-            return "清料未完成：上料吸嘴 A、中转吸嘴 B 和右载台的占用尚未确认。未执行新取料，请保留物料并人工核对。";
+            using (stop.Register(lease.RequestStop))
+            {
+                if (stop.IsCancellationRequested) return "清料已取消。";
+                if (!WorkFlow.TryCheckUpstreamIdleForManualClear(lease, out _, out string reason)) return reason;
+                if (!GlobalTool.EQGoToSafePostion() || !GlobalTool.GetEQAxisSafe() || stop.IsCancellationRequested)
+                    return "清料安全位未确认。";
+                if (!WorkFlow.TryCheckUpstreamIdleForManualClear(lease, out _, out reason)) return reason;
+                WorkFlow.CarrierGoTestPos(DATAStation.LeftStage);
+                if (stop.IsCancellationRequested || !WorkFlow.LeftLastLocation() || stop.IsCancellationRequested)
+                    return "清料定位失败或取消，请保留当前物料。";
+                if (!WorkFlow.TryCheckUpstreamIdleForManualClear(lease, out _, out reason)) return reason;
+                WorkFlow.CarrierBackToLoadPosOnlyY(DATAStation.LeftStage);
+                if (stop.IsCancellationRequested || !WorkFlow.TryPickManualClear(lease, expected))
+                    return "清料实际取料未确认，请保留当前物料。";
+                return null;
+            }
         }
 
         #endregion
