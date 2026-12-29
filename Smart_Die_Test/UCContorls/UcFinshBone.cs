@@ -150,10 +150,11 @@ $"SetFishBoneStatus：SetFishBoneStatus异常{ex.ToString()}", Color.Red);
         }
 
         #region 0.读码器
-        private Smart_Die_Test.Hardware.Composition.LightSceneLease _barcodeLightLease;
+        private IDisposable _barcodeLightLease;
 
-        private bool BeginBarcodeLightScene()
+        private bool BeginBarcodeLightScene(out IDisposable lease)
         {
+            lease = null;
             if (GlobalTool.IsOffLine) return true;
             LightControllerName[] lights = FishBoneFunType == eFishBoneFunType.Load
                 ? new[] { LightControllerName.上料相机点光源, LightControllerName.蓝魔条形光源 }
@@ -162,77 +163,86 @@ $"SetFishBoneStatus：SetFishBoneStatus异常{ex.ToString()}", Color.Red);
                 new Smart_Die_Test.Hardware.Composition.LightSceneRequest(light.ToString(), 0)).ToList();
             Smart_Die_Test.Hardware.Composition.LightSceneOperation operation =
                 GlobalTool.LightScenes.TryOpenScene("BarcodeTemporaryOff-" + FishBoneFunType, requests);
-            if (!operation.Succeeded) return false;
-            _barcodeLightLease = operation.Lease;
+            if (!operation.Succeeded || operation.Lease == null) return false;
+            lease = operation.Lease;
             return true;
-        }
-
-        private void EndBarcodeLightScene()
-        {
-            if (_barcodeLightLease == null) return;
-            _barcodeLightLease.Dispose();
-            _barcodeLightLease = null;
         }
 
         public bool GoToScanBarcodePos()
         {
+            if (!GlobalTool.EquipSetting.EnableScanFun || !GetFishBoneEnable()) return true;
+            if (_barcodeLightLease != null) return false;
+            return GoToScanBarcodePos(out _barcodeLightLease);
+        }
+
+        // 分步手动扫码由调用者保管本次租约，不能覆盖或归还自动流程的租约。
+        internal bool GoToScanBarcodePos(out IDisposable lease)
+        {
+            lease = null;
+            if (!GlobalTool.EquipSetting.EnableScanFun || !GetFishBoneEnable()) return false;
+            IDisposable borrowed;
+            if (!BeginBarcodeLightScene(out borrowed)) return false;
+            try
+            {
+                if (!MoveToScanBarcodePos()) return false;
+                lease = borrowed;
+                borrowed = null;
+                return true;
+            }
+            finally
+            {
+                borrowed?.Dispose();
+            }
+        }
+
+        private static bool WaitForBarcodeAxes(AxisNameType x, AxisNameType y, AxisNameType z)
+        {
+            var wait = Stopwatch.StartNew();
+            while (wait.ElapsedMilliseconds < 30000)
+            {
+                bool xDone = false, yDone = false, zDone = false;
+                if (!GlobalTool.AxisContorl.MotionReady(GlobalTool.GetAxisIdByAxisName(x), ref xDone) ||
+                    !GlobalTool.AxisContorl.MotionReady(GlobalTool.GetAxisIdByAxisName(y), ref yDone) ||
+                    !GlobalTool.AxisContorl.MotionReady(GlobalTool.GetAxisIdByAxisName(z), ref zDone)) return false;
+                if (xDone && yDone && zDone) return true;
+                Thread.Sleep(10);
+            }
+            return false;
+        }
+
+        private bool MoveToScanBarcodePos()
+        {
             string StartTimeCT = timeGetTime().ToString();
-            if (GlobalTool.EquipSetting.EnableScanFun == false) return true;
-            if (!GetFishBoneEnable()) return true;
             int FixtureIndex = FishBoneIndex;
             switch (FishBoneFunType)
             {
                 case eFishBoneFunType.Load:
                     {
-                        if (!BeginBarcodeLightScene()) return false;
-                        WorkFlow. LoadToRotateSafe(GlobalTool.LoadFishBoneParam.LoadθScanBarcodePos);//add_by_yxg_20250606：增加上料旋转安全X位置
+                        WorkFlow.LoadToRotateSafe(GlobalTool.LoadFishBoneParam.LoadθScanBarcodePos);//add_by_yxg_20250606：增加上料旋转安全X位置
                         GlobalTool.LogView.LogInfor($"旋转轴运动记录：{AxisNameType.BlueTape_θ} 移动到 {GlobalTool.LoadFishBoneParam.LoadθScanBarcodePos}", $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {GlobalTool.LoadFishBoneParam.LoadθScanBarcodePos}",Color.Black);
-                        GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.BlueTape_θ), GlobalTool.LoadFishBoneParam.LoadθScanBarcodePos, 1, true);
-                        GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Load_X), GlobalTool.LoadFishBoneParam.LoadXScanBarcodePos, 1, false);
-                        GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Load_Y), GlobalTool.LoadFishBoneParam.LoadYScanBarcodePos - GlobalTool.LoadFishBoneParam.FixtureLoadSpacing * FixtureIndex, 1, false);
-                        GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Material_Z), GlobalTool.LoadFishBoneParam.LoadZScanBarcodePos, 1, false);
-                        while (true)
-                        {
-                            bool MotionDone1 = false;
-                            bool MotionDone2 = false;
-                            bool MotionDone3 = false;
-                            GlobalTool.AxisContorl.MotionReady(GlobalTool.GetAxisIdByAxisName(AxisNameType.Load_X), ref MotionDone1);
-                            GlobalTool.AxisContorl.MotionReady(GlobalTool.GetAxisIdByAxisName(AxisNameType.Load_Y), ref MotionDone2);
-                            GlobalTool.AxisContorl.MotionReady(GlobalTool.GetAxisIdByAxisName(AxisNameType.Material_Z), ref MotionDone3);
-                            if (MotionDone1 & MotionDone2 & MotionDone3)
-                            {
-                                GlobalTool.LogView.LogInfor($"上料区到达夹具 {FixtureIndex + 1} 扫码位置 ！", $"Load Scaner Move to Fixture {FixtureIndex + 1} Pos！", System.Drawing.Color.Black);
-                                break;
-                            }
-                        }
+                        if (!GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.BlueTape_θ), GlobalTool.LoadFishBoneParam.LoadθScanBarcodePos, 1, true) ||
+                            !GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Load_X), GlobalTool.LoadFishBoneParam.LoadXScanBarcodePos, 1, false) ||
+                            !GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Load_Y), GlobalTool.LoadFishBoneParam.LoadYScanBarcodePos - GlobalTool.LoadFishBoneParam.FixtureLoadSpacing * FixtureIndex, 1, false) ||
+                            !GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Material_Z), GlobalTool.LoadFishBoneParam.LoadZScanBarcodePos, 1, false) ||
+                            !WaitForBarcodeAxes(AxisNameType.Load_X, AxisNameType.Load_Y, AxisNameType.Material_Z)) return false;
+                        GlobalTool.LogView.LogInfor($"上料区到达夹具 {FixtureIndex + 1} 扫码位置 ！", $"Load Scaner Move to Fixture {FixtureIndex + 1} Pos！", Color.Black);
                         break;
                     }
                 case eFishBoneFunType.UnLoad:
                     {
-                        if (!BeginBarcodeLightScene()) return false;
                         WorkFlow.UnloadToRotateSafe(GlobalTool.UnLoadFishBoneParam.UnLoadθScanBarcodePos);
                         GlobalTool.LogView.LogInfor($"旋转轴运动记录：{AxisNameType.UnLoad_θ} 移动到 {GlobalTool.UnLoadFishBoneParam.UnLoadθScanBarcodePos}",
                             $"Rotate Axis Record：{AxisNameType.UnLoad_θ} move to {GlobalTool.UnLoadFishBoneParam.UnLoadθScanBarcodePos}", Color.Black);
-                        GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_θ), GlobalTool.UnLoadFishBoneParam.UnLoadθScanBarcodePos, 1, true);
-                        GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_X), GlobalTool.UnLoadFishBoneParam.UnLoadXScanBarcodePos, 1, false);
-                        GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_Y), GlobalTool.UnLoadFishBoneParam.UnLoadYScanBarcodePos - GlobalTool.UnLoadFishBoneParam.FixtureUnLoadSpacing * FixtureIndex, 1, false);
-                        GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_Z), GlobalTool.UnLoadFishBoneParam.UnLoadZScanBarcodePos, 1, false);
-                        while (true)
-                        {
-                            bool MotionDone1 = false;
-                            bool MotionDone2 = false;
-                            bool MotionDone3 = false;
-                            GlobalTool.AxisContorl.MotionReady(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_X), ref MotionDone1);
-                            GlobalTool.AxisContorl.MotionReady(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_Y), ref MotionDone2);
-                            GlobalTool.AxisContorl.MotionReady(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_Z), ref MotionDone3);
-                            if (MotionDone1 & MotionDone2 & MotionDone3)
-                            {
-                                GlobalTool.LogView.LogInfor($"下料区到达夹具 {FixtureIndex + 1} 扫码位置 ！", $"UnLoad Scaner Move to Fixture {FixtureIndex + 1} Pos！", System.Drawing.Color.Black);
-                                break;
-                            }
-                        }
+                        if (!GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_θ), GlobalTool.UnLoadFishBoneParam.UnLoadθScanBarcodePos, 1, true) ||
+                            !GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_X), GlobalTool.UnLoadFishBoneParam.UnLoadXScanBarcodePos, 1, false) ||
+                            !GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_Y), GlobalTool.UnLoadFishBoneParam.UnLoadYScanBarcodePos - GlobalTool.UnLoadFishBoneParam.FixtureUnLoadSpacing * FixtureIndex, 1, false) ||
+                            !GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_Z), GlobalTool.UnLoadFishBoneParam.UnLoadZScanBarcodePos, 1, false) ||
+                            !WaitForBarcodeAxes(AxisNameType.UnLoad_X, AxisNameType.UnLoad_Y, AxisNameType.UnLoad_Z)) return false;
+                        GlobalTool.LogView.LogInfor($"下料区到达夹具 {FixtureIndex + 1} 扫码位置 ！", $"UnLoad Scaner Move to Fixture {FixtureIndex + 1} Pos！", Color.Black);
                         break;
                     }
+                default:
+                    return false;
             }
             string EndTimeCT = timeGetTime().ToString();
             try
@@ -289,22 +299,40 @@ $"SetFishBoneStatus：SetFishBoneStatus异常{ex.ToString()}", Color.Red);
             { }
             return true;
         }
-        public bool  ScanFishBoneBarcode()
+        internal string ReadBarcode()
+        {
+            Honywell reader = FishBoneFunType == eFishBoneFunType.Load ? GlobalTool.LoadHonyWellHandler : GlobalTool.UnLoadHonyWellHandler;
+            if (reader == null) return null;
+            try
+            {
+                string code = reader.StartRead(FishBoneFunType == eFishBoneFunType.Load ? "LX_LOAD" : "LX_UNLOAD");
+                Thread.Sleep(1000);
+                return code;
+            }
+            finally
+            {
+                reader.StopRead();
+            }
+        }
+
+        public bool ScanFishBoneBarcode()
         {
             string StartTimeCT = timeGetTime().ToString();
-            if (!GetFishBoneEnable()) return true;
-            bool lret = true;
-            Honywell tmp = FishBoneFunType == eFishBoneFunType.Load ? GlobalTool.LoadHonyWellHandler : GlobalTool.UnLoadHonyWellHandler;
-            string ReadSN = string.Empty;
-            ReadSN = tmp.StartRead(FishBoneFunType == eFishBoneFunType.Load ? "LX_LOAD" : "LX_UNLOAD");
-            System.Threading.Thread.Sleep(1000);
-            tmp.StopRead();
-            EndBarcodeLightScene();
+            string ReadSN;
+            try
+            {
+                if (!GetFishBoneEnable()) return true;
+                ReadSN = ReadBarcode() ?? string.Empty;
+            }
+            finally
+            {
+                Interlocked.Exchange(ref _barcodeLightLease, null)?.Dispose();
+            }
             GlobalTool.LogView.LogInfor($"Station={FishBoneFunType} FixtureIndex={FishBoneIndex+1} ReadSN={ReadSN}", 
                 $"StationIndex={FishBoneFunType} FixtureIndex={FishBoneIndex+1} ReadSN={ReadSN}", Color.Black);
             GlobalTool.LogView.LogInfor($"{FishBoneFunType}  夹具 FixtureIndex={FishBoneIndex + 1} 读取条码为 {ReadSN} ！",
                $"{FishBoneFunType}  夹具 FixtureIndex={FishBoneIndex + 1} 读取条码为 {ReadSN} ！", System.Drawing.Color.Black);
-            lret = string.IsNullOrWhiteSpace(ReadSN.Trim().Replace("\n", "").Replace("\r", "").Replace("\r\n", "")) || ReadSN.Contains("NoRead");
+            bool lret = string.IsNullOrWhiteSpace(ReadSN) || ReadSN.Contains("NoRead");
             FishBoneBarcode = ReadSN;
 
             ////16槽和10槽  防呆判断。

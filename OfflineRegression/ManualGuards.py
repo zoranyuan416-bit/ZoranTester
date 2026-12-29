@@ -1,0 +1,58 @@
+"""Run with `python OfflineRegression/ManualGuards.py` (Windows, VS Roslyn).
+
+Compile the actual event handlers and their helpers, without constructing a form,
+loading the machine application, or linking any device DLLs.
+"""
+import os
+from pathlib import Path
+import re
+import subprocess
+import tempfile
+
+
+tests = Path(__file__).resolve().parent
+app = tests.parent / 'Smart_Die_Test'
+manual = (app / 'ManualForm/手动操作.cs').read_text(encoding='utf-8-sig')
+fixture = (app / 'UCContorls/UcFinshBone.cs').read_text(encoding='utf-8-sig')
+
+
+def method(source, name):
+    # A member starts and ends at indentation 8 in these two partial classes.
+    hits = re.findall(r'^        (?:public|internal|private) [^\n]*?\b' + re.escape(name) +
+                      r'\([^\n]*\)\n        \{\n.*?^        \}', source, re.M | re.S)
+    if len(hits) != 1:
+        raise ValueError('Expected one production method: ' + name)
+    return hits[0]
+
+
+def section(source, start, stop):
+    begin = source.index('        ' + start)
+    return source[begin:source.index('        ' + stop, begin)]
+
+
+parts = [
+    'using System; using System.Drawing; using System.Linq; using System.Threading;',
+    'namespace Smart_Die_Test { partial class 手动操作 {',
+    *(method(manual, name) for name in (
+        'button130_Click', 'TryLocateManualUnload', 'button134_Click', 'MoveManualUnloadStage',
+        'button203_Click', 'button198_Click', 'button50_Click', '手动操作_Deactivate',
+        'nud_UnLoadTypeNo_ValueChanged')),
+    section(manual, 'private UcFinshBone pendingScanFixture;', 'private void button172_Click('),
+    '} partial class UcFinshBone {',
+    section(fixture, 'private IDisposable _barcodeLightLease;', 'public bool ScanFishBoneBarcode('),
+    method(fixture, 'GetFishBoneEnable'),
+    '} }'
+]
+
+vs = Path(os.environ['ProgramFiles']) / 'Microsoft Visual Studio'
+compiler = next(vs.glob('*/*/MSBuild/Current/Bin/Roslyn/csc.exe'))
+temp = Path(tempfile.gettempdir())
+with tempfile.TemporaryDirectory(dir=temp / 'opencode' if (temp / 'opencode').is_dir() else temp) as tmp:
+    root = Path(tmp)
+    (root / 'Production.cs').write_text('\n'.join(parts), encoding='utf-8-sig')
+    subprocess.run([
+        compiler, '/nologo', '/langversion:7.3', '/codepage:65001', '/out:ManualGuards.exe',
+        '/r:System.Drawing.dll', 'Production.cs', tests / 'ManualGuards.cs',
+        app / '其他仪表通讯/ILightController.cs', app / 'Hardware/Composition/LightSceneManager.cs',
+    ], cwd=root, env=dict(os.environ, LIB=''), check=True)
+    subprocess.run([root / 'ManualGuards.exe'], cwd=root, timeout=30, check=True)
