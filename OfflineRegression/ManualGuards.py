@@ -15,6 +15,7 @@ tests = Path(__file__).resolve().parent
 app = tests.parent / 'Smart_Die_Test'
 manual = (app / 'ManualForm/手动操作.cs').read_text(encoding='utf-8-sig')
 fixture = (app / 'UCContorls/UcFinshBone.cs').read_text(encoding='utf-8-sig')
+unit = (app / 'ManualForm/单元操作.cs').read_text(encoding='utf-8-sig')
 designer = (app / 'ManualForm/手动操作.Designer.cs').read_text(encoding='utf-8-sig')
 if 'this.btn_Left_NozzleToPutZPos.Click += new System.EventHandler(this.btn_Left_NozzleToPutZPos_Click);' not in designer:
     raise ValueError('Update the regression to extract the Designer-bound standalone Z handler')
@@ -53,12 +54,18 @@ parts = [
     method(manual, 'button149_Click').split('            return;\n', 1)[0] + '        }',
     section(manual, 'private UcFinshBone pendingScanFixture;', 'private void button172_Click('),
     section(manual, 'private static int manualClearInProgress;', '#endregion'),
+    '} partial class 单元操作 {', method(unit, 'button3_Click'),
     '} partial class UcFinshBone {',
     section(fixture, 'private IDisposable _barcodeLightLease;', 'public bool ScanFishBoneBarcode('),
-    *(method(fixture, name) for name in ('GetFishBoneEnable', 'SetFishBoneStatus', 'ScrewWorkTighten', 'WaitForTightening')),
+    *(method(fixture, name) for name in ('GetFishBoneEnable', 'SetFishBoneStatus', 'ScrewWorkTighten', 'WaitForTightening',
+        'WaitForScrewIdle', 'ReadScrewInput', 'GoToScrewWorkPos', 'MoveLaserToBase', 'MoveLaserToLeft', 'MoveLaserToRight', 'ExecuteLaser', 'IsValidHeight')),
     re.search(r'^        public enum eScrewType\n        \{.*?^        \}', fixture, re.M | re.S)[0],
-    '} }'
+    re.search(r'^        public enum eMeasFishBoneHeightType\n        \{.*?^        \}', fixture, re.M | re.S)[0],
+    '} partial class Rig { internal double ' + ','.join(sorted(set(re.findall(r'\bGlobalTool\.(?:Load|UnLoad)FishBoneParam\.(Laser\w+|\w+ScrewPos)\b', fixture)))) + '; } }'
 ]
+# Only the offline fixture simulates a known upstream state for the prior positive tests.
+parts = [part.replace('private static string CheckManualClearUpstream()', 'private static string ProductionUnverifiedUpstream()')
+         for part in parts]
 
 vs = Path(os.environ['ProgramFiles']) / 'Microsoft Visual Studio'
 compiler = next(vs.glob('*/*/MSBuild/Current/Bin/Roslyn/csc.exe'))

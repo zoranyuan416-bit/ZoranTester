@@ -8052,16 +8052,18 @@ namespace Smart_Die_Test
                 MyMessageBox.Show("输入错误");
                 return;
             }
-            FrmFixtureInfo.Instance.LoadFishBoneInfor[WorkFlow.CurrentLoadNo - 1].GoToScrewWorkPos();
-            if (sender.Equals(button_ScrewLoose))
+            var fixture = FrmFixtureInfo.Instance.LoadFishBoneInfor[WorkFlow.CurrentLoadNo - 1];
+            try
             {
-                FrmFixtureInfo.Instance.LoadFishBoneInfor[WorkFlow.CurrentLoadNo - 1].ScrewWorkUnscrew();
+                if (!fixture.GoToScrewWorkPos()) { MyMessageBox.Show("螺丝批到位未确认，操作已停止。"); return; }
+                if (sender.Equals(button_ScrewLoose) && !fixture.ScrewWorkUnscrew() ||
+                    sender.Equals(button_ScrewTight) && !fixture.ScrewWorkTighten())
+                    MyMessageBox.Show("螺丝批操作未确认，请人工核对。");
             }
-            else if (sender.Equals(button_ScrewTight))
+            finally
             {
-                FrmFixtureInfo.Instance.LoadFishBoneInfor[WorkFlow.CurrentLoadNo - 1].ScrewWorkTighten();
+                (sender as Control).Enabled = true;
             }
-           (sender as Control).Enabled = true;
 
         }
 
@@ -8082,8 +8084,9 @@ namespace Smart_Die_Test
                 MyMessageBox.Show("输入错误");
                 return;
             }
-            FrmFixtureInfo.Instance.UnLoadFishBoneInfor[VehicleIndex - 1].GoToScrewWorkPos();
-            FrmFixtureInfo.Instance.UnLoadFishBoneInfor[VehicleIndex - 1].ScrewWorkUnscrew();
+            var fixture = FrmFixtureInfo.Instance.UnLoadFishBoneInfor[VehicleIndex - 1];
+            if (!fixture.GoToScrewWorkPos() || !fixture.ScrewWorkUnscrew())
+                MyMessageBox.Show("螺丝批到位或松螺丝未确认，请人工核对。");
         }
 
         /// <summary>
@@ -8103,8 +8106,9 @@ namespace Smart_Die_Test
                 MyMessageBox.Show("输入错误");
                 return;
             }
-            FrmFixtureInfo.Instance.UnLoadFishBoneInfor[VehicleIndex - 1].GoToScrewWorkPos();
-            FrmFixtureInfo.Instance.UnLoadFishBoneInfor[VehicleIndex - 1].ScrewWorkTighten();
+            var fixture = FrmFixtureInfo.Instance.UnLoadFishBoneInfor[VehicleIndex - 1];
+            if (!fixture.GoToScrewWorkPos() || !fixture.ScrewWorkTighten())
+                MyMessageBox.Show("螺丝批到位或紧固未确认，请人工核对。");
         }
 
         private void nud_UnLoadRow_ValueChanged(object sender, EventArgs e)
@@ -8304,8 +8308,16 @@ namespace Smart_Die_Test
                         {
                             if (FrmFixtureInfo.Instance.LoadFishBoneInfor[i].GetFishBoneEnable())
                             {
-                                FrmFixtureInfo.Instance.LoadFishBoneInfor[i].GoToScrewWorkPos();
-                                FrmFixtureInfo.Instance.LoadFishBoneInfor[i].ScrewWorkUnscrew();
+                                var fixture = FrmFixtureInfo.Instance.LoadFishBoneInfor[i];
+                                if (!fixture.GoToScrewWorkPos() || !fixture.ScrewWorkUnscrew())
+                                {
+                                    Invoke(new Action(() =>
+                                    {
+                                        btn.Enabled = true;
+                                        MyMessageBox.Show("螺丝批到位或操作未确认，验证已停止，请人工核对。");
+                                    }));
+                                    return;
+                                }
                             }
                         }
 
@@ -8313,8 +8325,16 @@ namespace Smart_Die_Test
                         {
                             if (FrmFixtureInfo.Instance.LoadFishBoneInfor[i].GetFishBoneEnable())
                             {
-                                FrmFixtureInfo.Instance.LoadFishBoneInfor[i].GoToScrewWorkPos();
-                                FrmFixtureInfo.Instance.LoadFishBoneInfor[i].ScrewWorkTighten();
+                                var fixture = FrmFixtureInfo.Instance.LoadFishBoneInfor[i];
+                                if (!fixture.GoToScrewWorkPos() || !fixture.ScrewWorkTighten())
+                                {
+                                    Invoke(new Action(() =>
+                                    {
+                                        btn.Enabled = true;
+                                        MyMessageBox.Show("螺丝批到位或操作未确认，验证已停止，请人工核对。");
+                                    }));
+                                    return;
+                                }
                             }
                         }
                         GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Load_X), GlobalTool.SysIni.BlueTapLoadX, 1, false);
@@ -8499,16 +8519,32 @@ namespace Smart_Die_Test
                         {
                             if (FrmFixtureInfo.Instance.UnLoadFishBoneInfor[i].GetFishBoneEnable())
                             {
-                                FrmFixtureInfo.Instance.UnLoadFishBoneInfor[i].GoToScrewWorkPos();
-                                FrmFixtureInfo.Instance.UnLoadFishBoneInfor[i].ScrewWorkUnscrew();
+                                var fixture = FrmFixtureInfo.Instance.UnLoadFishBoneInfor[i];
+                                if (!fixture.GoToScrewWorkPos() || !fixture.ScrewWorkUnscrew())
+                                {
+                                    Invoke(new Action(() =>
+                                    {
+                                        btn.Enabled = true;
+                                        MyMessageBox.Show("螺丝批到位或操作未确认，验证已停止，请人工核对。");
+                                    }));
+                                    return;
+                                }
                             }
                         }
                         for (int i = 0; i < FrmFixtureInfo.Instance.UnLoadFishBoneInfor.Count; i++)
                         {
                             if (FrmFixtureInfo.Instance.UnLoadFishBoneInfor[i].GetFishBoneEnable())
                             {
-                                FrmFixtureInfo.Instance.UnLoadFishBoneInfor[i].GoToScrewWorkPos();
-                                FrmFixtureInfo.Instance.UnLoadFishBoneInfor[i].ScrewWorkTighten();
+                                var fixture = FrmFixtureInfo.Instance.UnLoadFishBoneInfor[i];
+                                if (!fixture.GoToScrewWorkPos() || !fixture.ScrewWorkTighten())
+                                {
+                                    Invoke(new Action(() =>
+                                    {
+                                        btn.Enabled = true;
+                                        MyMessageBox.Show("螺丝批到位或操作未确认，验证已停止，请人工核对。");
+                                    }));
+                                    return;
+                                }
                             }
                         }
                         GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_X), GlobalTool.SysIni.UnLoadInitialX, 1, false);
@@ -8695,6 +8731,8 @@ namespace Smart_Die_Test
             if (stop.IsCancellationRequested) return "清料已取消。";
             if (lease.CanPick)
             {
+                string upstream = CheckManualClearUpstream();
+                if (upstream != null) return upstream;
                 using (stop.Register(lease.RequestStop))
                 {
                     if (!GlobalTool.EQGoToSafePostion() || !GlobalTool.GetEQAxisSafe() || stop.IsCancellationRequested)
@@ -8719,6 +8757,12 @@ namespace Smart_Die_Test
                 !lease.Matches(expected, expected.Index, expected.SN, expected.SlotNo))
                 return "本次同一物料下料结果未确认。" + (outcome?.Reason ?? "");
             return null;
+        }
+
+        private static string CheckManualClearUpstream()
+        {
+            // 此版本没有同一租约下的上游三态读取；旧读取接口会将读取失败当成无料。
+            return "清料未完成：上料吸嘴 A、中转吸嘴 B 和右载台的占用尚未确认。未执行新取料，请保留物料并人工核对。";
         }
 
         #endregion

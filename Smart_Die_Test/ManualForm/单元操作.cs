@@ -364,65 +364,15 @@ namespace Smart_Die_Test
 
         private void button3_Click(object sender, EventArgs e)
         {
-            if (!GlobalTool.GetEQAxisSafe()) return;
-            if (GlobalTool.IsLoadProductConfig == false)
+            if (!GlobalTool.IsLoadProductConfig)
             {
                 MyMessageBox.Show("请选择产品后操作！");
                 return;
-            }        
-            if (GlobalTool.ProductIni.unLoadLoactionType == UnLoadLoactionType.Fishbone)
-            {
-
-                //for (int i = 0; i < GlobalTool.FixtureLoadDataList.Count; i++)
-                //    GlobalTool.FixtureLoadDataList[i].IsAllVisionOver = false;
-                WorkFlow.SaveEvent.Set();
-                GlobalTool.EQGoToSafePostion();
-                GlobalTool.UnLoadLeftGantryStatus = TransportStationStatus.移动轴去取料;
-                System.Threading.Thread task = new System.Threading.Thread(new System.Threading.ThreadStart(WorkFlow.LeftTransportGantryRun));
-                task.IsBackground = true;
-                task.Start();
-                while (true)
-                {
-                    Application.DoEvents();
-                    if (task.ThreadState == System.Threading.ThreadState.Stopped)
-                        break;
-                }
-                GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Carry_X3), GlobalTool.SysIni.ToolCInDownCameraCenterPostition.X3, 1, true);
-                GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Tool_C_Z), GlobalTool.SysIni.ToolCInDownCameraCenterPostition.Z3, 1, true);
-
-                if (MyMessageBox.Show("是否继续？", "", MessageBoxButtons.OKCancel) == DialogResult.OK)
-                {
-                    WorkFlow.IsUnLoadReslutByPass = false;
-                    WorkFlow.UnLoadInfor.Enqueue(new cPartInformation());
-                    WorkFlow.UnLoadInfor.Peek().RightTestReslut = eTestReslut.Pass;
-                    WorkFlow.UnLoadInfor.Peek().LeftTestReslut = eTestReslut.Pass;
-                    GlobalTool.UnLoadLeftGantryStatus = TransportStationStatus.移动轴去放料;
-                    WorkFlow.UnLoadInfor.Clear();
-                    WorkFlow.UnLoadInfor.Enqueue(new cPartInformation());
-                    WorkFlow.UnLoadInfor.Peek().RightTestReslut = eTestReslut.Pass;
-                    WorkFlow.UnLoadInfor.Peek().LeftTestReslut = eTestReslut.Pass;
-                    WorkFlow.UnLoadInfor.Peek().LeftRank = comboBox1.Text;
-                    WorkFlow.UnLoadInfor.Peek().RightRank = comboBox1.Text;
-                    //for (int i = 0; i < Enum.GetNames(typeof(SheetAreaName)).Length; i++)
-                    //{
-                    //    WorkFlow.FinPlaceIndex[(SheetAreaName)Enum.Parse(typeof(SheetAreaName),Enum.GetNames(typeof(SheetAreaName))[i])] = 0;
-                    //}
-                    FixtureUnLoadType fixtype = GlobalTool.ProductIni.fixtureUnLoadType;
-                    GlobalTool.ProductIni.fixtureUnLoadType = FixtureUnLoadType.Mixed_Placement;
-                    System.Threading.Thread task1 = new System.Threading.Thread(new System.Threading.ThreadStart(WorkFlow.LeftTransportGantryRun));
-                    task1.IsBackground = true;
-                    task1.Start();
-                    while (true)
-                    {
-                        Application.DoEvents();
-                        if (task1.ThreadState == System.Threading.ThreadState.Stopped)
-                            break;
-                    }
-                    GlobalTool.ProductIni.fixtureUnLoadType = fixtype;
-                    WorkFlow.IsUnLoadReslutByPass = false;
-                }
-                (sender as Control).Enabled = true;
             }
+            if (GlobalTool.ProductIni.unLoadLoactionType != UnLoadLoactionType.Fishbone) return;
+
+            // 保留原 Rank 选择；没有可原子绑定真实左载台物料和该目标的入口时，不允许任何准备或写入。
+            MyMessageBox.Show($"单元下料未执行（所选等级：{comboBox1.Text}）：未确认原片及目标槽位，禁止取料和改写记录。请保留物料并人工核对。");
         }
 
         /// <summary>

@@ -195,7 +195,7 @@ $"SetFishBoneStatus：SetFishBoneStatus异常{ex.ToString()}", Color.Red);
             }
         }
 
-        private static bool WaitForBarcodeAxes(AxisNameType x, AxisNameType y, AxisNameType z)
+        private static bool WaitForFixtureAxes(AxisNameType x, AxisNameType y, AxisNameType z)
         {
             var wait = Stopwatch.StartNew();
             while (wait.ElapsedMilliseconds < 30000)
@@ -224,7 +224,7 @@ $"SetFishBoneStatus：SetFishBoneStatus异常{ex.ToString()}", Color.Red);
                             !GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Load_X), GlobalTool.LoadFishBoneParam.LoadXScanBarcodePos, 1, false) ||
                             !GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Load_Y), GlobalTool.LoadFishBoneParam.LoadYScanBarcodePos - GlobalTool.LoadFishBoneParam.FixtureLoadSpacing * FixtureIndex, 1, false) ||
                             !GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Material_Z), GlobalTool.LoadFishBoneParam.LoadZScanBarcodePos, 1, false) ||
-                            !WaitForBarcodeAxes(AxisNameType.Load_X, AxisNameType.Load_Y, AxisNameType.Material_Z)) return false;
+                            !WaitForFixtureAxes(AxisNameType.Load_X, AxisNameType.Load_Y, AxisNameType.Material_Z)) return false;
                         GlobalTool.LogView.LogInfor($"上料区到达夹具 {FixtureIndex + 1} 扫码位置 ！", $"Load Scaner Move to Fixture {FixtureIndex + 1} Pos！", Color.Black);
                         break;
                     }
@@ -237,7 +237,7 @@ $"SetFishBoneStatus：SetFishBoneStatus异常{ex.ToString()}", Color.Red);
                             !GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_X), GlobalTool.UnLoadFishBoneParam.UnLoadXScanBarcodePos, 1, false) ||
                             !GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_Y), GlobalTool.UnLoadFishBoneParam.UnLoadYScanBarcodePos - GlobalTool.UnLoadFishBoneParam.FixtureUnLoadSpacing * FixtureIndex, 1, false) ||
                             !GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_Z), GlobalTool.UnLoadFishBoneParam.UnLoadZScanBarcodePos, 1, false) ||
-                            !WaitForBarcodeAxes(AxisNameType.UnLoad_X, AxisNameType.UnLoad_Y, AxisNameType.UnLoad_Z)) return false;
+                            !WaitForFixtureAxes(AxisNameType.UnLoad_X, AxisNameType.UnLoad_Y, AxisNameType.UnLoad_Z)) return false;
                         GlobalTool.LogView.LogInfor($"下料区到达夹具 {FixtureIndex + 1} 扫码位置 ！", $"UnLoad Scaner Move to Fixture {FixtureIndex + 1} Pos！", Color.Black);
                         break;
                     }
@@ -441,7 +441,7 @@ $"SetFishBoneStatus：SetFishBoneStatus异常{ex.ToString()}", Color.Red);
             string StartTimeCT = timeGetTime().ToString();
             if (!GlobalTool.EquipSetting.EnableSrcew)
                 return true;
-            if (!GetFishBoneEnable()) return true;
+            if (!GetFishBoneEnable()) return false;
             try
             {
                 int FixtureIndex = FishBoneIndex;
@@ -456,28 +456,15 @@ $"SetFishBoneStatus：SetFishBoneStatus异常{ex.ToString()}", Color.Red);
                                 return false;
                             }
 
-                            GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Tool_A_Z), GlobalTool.SysIni.CarryZ1SafePostition, 1, true);
+                            if (!GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Tool_A_Z), GlobalTool.SysIni.CarryZ1SafePostition, 1, true)) return false;
                             WorkFlow.LoadToRotateSafe(GlobalTool.LoadFishBoneParam.LoadθScrewPos);//add_by_yxg_20250606：增加上料旋转安全X位置
                             GlobalTool.LogView.LogInfor($"旋转轴运动记录：{AxisNameType.BlueTape_θ} 移动到 {GlobalTool.LoadFishBoneParam.LoadθScrewPos}", $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {GlobalTool.LoadFishBoneParam.LoadθScrewPos}", Color.Black);
-                            GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.BlueTape_θ), GlobalTool.LoadFishBoneParam.LoadθScrewPos, 1, true);
-                            GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Load_X), GlobalTool.LoadFishBoneParam.LoadXScrewPos, 1, false);
-                            GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Load_Y), GlobalTool.LoadFishBoneParam.LoadYScrewPos - GlobalTool.LoadFishBoneParam.FixtureLoadSpacing * FixtureIndex, 1, false);
-                            GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Carry_X1), GlobalTool.LoadFishBoneParam.CarryXScrewPos, 1, false);
+                            if (!GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.BlueTape_θ), GlobalTool.LoadFishBoneParam.LoadθScrewPos, 1, true)) return false;
+                            if (!GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Load_X), GlobalTool.LoadFishBoneParam.LoadXScrewPos, 1, false)) return false;
+                            if (!GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Load_Y), GlobalTool.LoadFishBoneParam.LoadYScrewPos - GlobalTool.LoadFishBoneParam.FixtureLoadSpacing * FixtureIndex, 1, false)) return false;
+                            if (!GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Carry_X1), GlobalTool.LoadFishBoneParam.CarryXScrewPos, 1, false)) return false;
 
-                            while (true)
-                            {
-                                bool MotionDone1 = false;
-                                bool MotionDone2 = false;
-                                bool MotionDone3 = false;
-                                GlobalTool.AxisContorl.MotionReady(GlobalTool.GetAxisIdByAxisName(AxisNameType.Load_X), ref MotionDone1);
-                                GlobalTool.AxisContorl.MotionReady(GlobalTool.GetAxisIdByAxisName(AxisNameType.Load_Y), ref MotionDone2);
-                                GlobalTool.AxisContorl.MotionReady(GlobalTool.GetAxisIdByAxisName(AxisNameType.Carry_X1), ref MotionDone3);
-                                if (MotionDone1 & MotionDone2 & MotionDone3)
-                                {
-                                    GlobalTool.LogView.LogInfor($"上料区到达夹具 {FixtureIndex + 1} 螺丝位置 ！", $"Load Screw Move to Fixture {FixtureIndex + 1} Pos！", System.Drawing.Color.Black);
-                                    break;
-                                }
-                            }
+                            if (!WaitForFixtureAxes(AxisNameType.Load_X, AxisNameType.Load_Y, AxisNameType.Carry_X1)) return false;
                             break;
                         }
                     case eFishBoneFunType.UnLoad:
@@ -490,30 +477,18 @@ $"SetFishBoneStatus：SetFishBoneStatus异常{ex.ToString()}", Color.Red);
                                 return false;
                             }
 
-                            GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Tool_C_Z), GlobalTool.SysIni.CarryZ3SafePostition, 1, true);
+                            if (!GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Tool_C_Z), GlobalTool.SysIni.CarryZ3SafePostition, 1, true)) return false;
                             GlobalTool.LogView.LogInfor($"旋转轴运动记录：{AxisNameType.UnLoad_θ} 移动到 {GlobalTool.UnLoadFishBoneParam.UnLoadθScrewPos}",
     $"Rotate Axis Record：{AxisNameType.UnLoad_θ} move to {GlobalTool.UnLoadFishBoneParam.UnLoadθScrewPos}", Color.Black);
-                            GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_θ), GlobalTool.UnLoadFishBoneParam.UnLoadθScrewPos, 1, true);
-                            GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_X), GlobalTool.UnLoadFishBoneParam.UnLoadXScrewPos, 1, false);
-                            GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_Y), GlobalTool.UnLoadFishBoneParam.UnLoadYScrewPos - GlobalTool.UnLoadFishBoneParam.FixtureUnLoadSpacing * FixtureIndex, 1, false);
-                            GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Carry_X3), GlobalTool.UnLoadFishBoneParam.CarryX3ScrewPos, 1, false);
+                            if (!GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_θ), GlobalTool.UnLoadFishBoneParam.UnLoadθScrewPos, 1, true)) return false;
+                            if (!GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_X), GlobalTool.UnLoadFishBoneParam.UnLoadXScrewPos, 1, false)) return false;
+                            if (!GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_Y), GlobalTool.UnLoadFishBoneParam.UnLoadYScrewPos - GlobalTool.UnLoadFishBoneParam.FixtureUnLoadSpacing * FixtureIndex, 1, false)) return false;
+                            if (!GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Carry_X3), GlobalTool.UnLoadFishBoneParam.CarryX3ScrewPos, 1, false)) return false;
 
-                            while (true)
-                            {
-                                bool MotionDone1 = false;
-                                bool MotionDone2 = false;
-                                bool MotionDone3 = false;
-                                GlobalTool.AxisContorl.MotionReady(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_X), ref MotionDone1);
-                                GlobalTool.AxisContorl.MotionReady(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_Y), ref MotionDone2);
-                                GlobalTool.AxisContorl.MotionReady(GlobalTool.GetAxisIdByAxisName(AxisNameType.Carry_X3), ref MotionDone3);
-                                if (MotionDone1 & MotionDone2 & MotionDone3)
-                                {
-                                    GlobalTool.LogView.LogInfor($"下料区到达夹具 {FixtureIndex + 1} 螺丝位置 ！", $"UnLoad Screw Move to Fixture {FixtureIndex + 1} Pos！", System.Drawing.Color.Black);
-                                    break;
-                                }
-                            }
+                            if (!WaitForFixtureAxes(AxisNameType.UnLoad_X, AxisNameType.UnLoad_Y, AxisNameType.Carry_X3)) return false;
                             break;
                         }
+                    default: return false;
                 }
                 string EndTimeCT = timeGetTime().ToString();
                 try
@@ -569,8 +544,11 @@ $"SetFishBoneStatus：SetFishBoneStatus异常{ex.ToString()}", Color.Red);
                 catch
                 { }
             }
-            catch
-            { }
+            catch (Exception ex)
+            {
+                GlobalTool.LogView.LogInfor(ex.ToString(), ex.ToString(), Color.Red);
+                return false;
+            }
             return true;
         }
         /// <summary>
@@ -818,11 +796,23 @@ $"SetFishBoneStatus：SetFishBoneStatus异常{ex.ToString()}", Color.Red);
             bool tighten1 = true;
             bool tighten2 = true;
 
-            switckOK1 = tmp1.SwitchTask(taskId);
-            switckOK2 = tmp2.SwitchTask(taskId);
-            tighten1=tmp1.Tighten();
-            tighten2=tmp2.Tighten();
-            if (switckOK1==false|| switckOK2 == false || tighten1 == false || tighten2 == false )
+            bool load = FishBoneFunType == eFishBoneFunType.Load;
+            var firstBusy = load ? InPutNameType.上料锁螺丝右电机1BUSY : InPutNameType.下料锁螺丝右电机3BUSY;
+            var secondBusy = load ? InPutNameType.上料锁螺丝左电机2BUSY : InPutNameType.下料锁螺丝左电机4BUSY;
+            var firstOk = load ? InPutNameType.上料锁螺丝右电机1OK : InPutNameType.下料锁螺丝右电机3OK;
+            var secondOk = load ? InPutNameType.上料锁螺丝左电机2OK : InPutNameType.下料锁螺丝左电机4OK;
+            bool initiallyIdle = ReadScrewInput(firstBusy) == false && ReadScrewInput(secondBusy) == false;
+            if (initiallyIdle)
+            {
+                switckOK1 = tmp1.SwitchTask(taskId);
+                switckOK2 = tmp2.SwitchTask(taskId);
+                if (switckOK1 && switckOK2)
+                {
+                    tighten1 = tmp1.Tighten();
+                    tighten2 = tmp2.Tighten();
+                }
+            }
+            if (!initiallyIdle || !switckOK1 || !switckOK2 || !tighten1 || !tighten2)
             {
                 if (FishBoneFunType == eFishBoneFunType.Load)
                 {
@@ -844,6 +834,9 @@ $"SetFishBoneStatus：SetFishBoneStatus异常{ex.ToString()}", Color.Red);
     $"ScrewWorkTighten SwitchTask or Tighten execute error switckOK1={switckOK1} switckOK2={switckOK2} tighten1={tighten1} tighten2={tighten2}", Color.Red);
                 return false;
             }
+            // 只有观察到本次命令后的 BUSY 且旧 OK 已清除，才接受后续完成。
+            bool firstStarted = ReadScrewInput(firstBusy) == true && ReadScrewInput(firstOk) == false;
+            bool secondStarted = ReadScrewInput(secondBusy) == true && ReadScrewInput(secondOk) == false;
             if (FishBoneFunType == eFishBoneFunType.Load)
             {
                 GlobalTool.SetOutPut(OutPutNameType.右平台除尘电磁阀, false);
@@ -854,7 +847,7 @@ $"SetFishBoneStatus：SetFishBoneStatus异常{ex.ToString()}", Color.Red);
             }
             Thread.Sleep(500);
 
-            bool lret = WaitForTightening();
+            bool lret = WaitForTightening() && firstStarted && secondStarted;
             bool upState =  FishBoneFunType == eFishBoneFunType.Load ? GlobalTool.LoadScrewHandlerUp() : GlobalTool.UnLoadScrewHandlerUp();
 
             if (upState== false)
@@ -937,14 +930,53 @@ $"SetFishBoneStatus：SetFishBoneStatus异常{ex.ToString()}", Color.Red);
             Thread.Sleep(100);
             if (load) GlobalTool.HardWareCount.LoadSrewCount++;
             else GlobalTool.HardWareCount.UnLoadSrewCount++;
-            bool first = GlobalTool.WaitInputDone(load ? InPutNameType.上料锁螺丝右电机1BUSY : InPutNameType.下料锁螺丝右电机3BUSY);
-            bool second = GlobalTool.WaitInputDone(load ? InPutNameType.上料锁螺丝左电机2BUSY : InPutNameType.下料锁螺丝左电机4BUSY);
+            bool first = WaitForScrewIdle(load ? InPutNameType.上料锁螺丝右电机1BUSY : InPutNameType.下料锁螺丝右电机3BUSY);
+            bool second = WaitForScrewIdle(load ? InPutNameType.上料锁螺丝左电机2BUSY : InPutNameType.下料锁螺丝左电机4BUSY);
             Thread.Sleep(100);
-            bool firstOk = GlobalTool.ReadInPutStatus(load ? InPutNameType.上料锁螺丝右电机1OK : InPutNameType.下料锁螺丝右电机3OK);
-            bool secondOk = GlobalTool.ReadInPutStatus(load ? InPutNameType.上料锁螺丝左电机2OK : InPutNameType.下料锁螺丝左电机4OK);
+            bool firstOk = ReadScrewInput(load ? InPutNameType.上料锁螺丝右电机1OK : InPutNameType.下料锁螺丝右电机3OK) == true;
+            bool secondOk = ReadScrewInput(load ? InPutNameType.上料锁螺丝左电机2OK : InPutNameType.下料锁螺丝左电机4OK) == true;
             GlobalTool.LogView.LogInfor($"Fixture tightening BUSY cleared: {first}/{second}, OK: {firstOk}/{secondOk}",
                 $"Fixture tightening BUSY cleared: {first}/{second}, OK: {firstOk}/{secondOk}", Color.Black);
             return first && second && firstOk && secondOk;
+        }
+
+        private static bool WaitForScrewIdle(InPutNameType sensor)
+        {
+            var wait = Stopwatch.StartNew();
+            while (wait.ElapsedMilliseconds < 60000)
+            {
+                Thread.Sleep(100);
+                bool? busy = ReadScrewInput(sensor);
+                if (busy != true) return busy == false;
+            }
+            return false;
+        }
+
+        private static bool? ReadScrewInput(InPutNameType sensor)
+        {
+            try
+            {
+                var input = GlobalTool.EquipSetting.InPutList.Find(entry => entry.DiName == sensor);
+                if (input == null) return null;
+                if (input.CanNode > 0)
+                {
+                    ushort state = 0;
+                    if (CanIO.nmc_read_inbit((ushort)input.CardNo, (ushort)input.CanNode, (ushort)input.InPutNo, ref state) == 0 && state <= 1)
+                        return state == 1;
+                }
+                else if (input.InPutNo > 15)
+                {
+                    short state = CanIO.dmc_read_inbit_append((ushort)input.CardNo, (ushort)input.InPutNo);
+                    if (state == 0 || state == 1) return state == 1;
+                }
+                else
+                {
+                    bool state = false;
+                    if (GlobalTool.AxisContorl.GetIOValue(input.CardNo, input.InPutNo, ref state)) return state;
+                }
+            }
+            catch (Exception ex) { GlobalTool.LogView.LogInfor(ex.ToString(), ex.ToString(), Color.Red); }
+            return null;
         }
         /// <summary>
         /// 预紧螺丝
@@ -993,34 +1025,25 @@ $"SetFishBoneStatus：SetFishBoneStatus异常{ex.ToString()}", Color.Red);
             var axis_θ = FishBoneFunType == eFishBoneFunType.Load ? AxisNameType.BlueTape_θ : AxisNameType.UnLoad_θ;
             try
             {
-                GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(axis_x), x, 1, false);
-                GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(axis_y), y, 1, false);
+                if (!GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(axis_x), x, 1, false)) return double.NaN;
+                if (!GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(axis_y), y, 1, false)) return double.NaN;
                 GlobalTool.LogView.LogInfor($"旋转轴运动记录：{axis_θ} 移动到 {θ}",
                     $"Rotate Axis Record：{axis_θ} move to {θ}", Color.Black);
-                GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(axis_θ), θ, 1, false);
+                if (!GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(axis_θ), θ, 1, false)) return double.NaN;
 
                 HLG2 hl = FishBoneFunType == eFishBoneFunType.Load ? GlobalTool.EquipSetting.HLG_LoadSensor : GlobalTool.EquipSetting.HLG_UnloadSensor;
-                bool MotionDown_x = false;
-                bool MotionDown_y = false;
-                bool MotionDown_θ = false;
-                while (true)
-                {
-                    GlobalTool.AxisContorl.MotionReady(GlobalTool.GetAxisIdByAxisName(axis_x), ref MotionDown_x);
-                    GlobalTool.AxisContorl.MotionReady(GlobalTool.GetAxisIdByAxisName(axis_y), ref MotionDown_y);
-                    GlobalTool.AxisContorl.MotionReady(GlobalTool.GetAxisIdByAxisName(axis_θ), ref MotionDown_θ);
-                    if (MotionDown_x && MotionDown_y && MotionDown_θ)
-                        break;
-                }
+                if (!WaitForFixtureAxes(axis_x, axis_y, axis_θ)) return double.NaN;
 
                 Thread.Sleep(300);
-                hl.MeasureHigh();
+                if (!IsValidHeight(hl.MeasureHigh())) return double.NaN;
                 Thread.Sleep(300);
-                return hl.MeasureHigh();
+                double height = hl.MeasureHigh();
+                return IsValidHeight(height) ? height : double.NaN;
             }
             catch (Exception ex)
             {
                 GlobalTool.LogView.LogInfor($"{ex.Message}", $"{ex.Message}", System.Drawing.Color.Red);
-                return 0;
+                return double.NaN;
             }
         }
         public double MoveLaserToLeft()
@@ -1034,33 +1057,24 @@ $"SetFishBoneStatus：SetFishBoneStatus异常{ex.ToString()}", Color.Red);
             var axis_θ = FishBoneFunType == eFishBoneFunType.Load ? AxisNameType.BlueTape_θ : AxisNameType.UnLoad_θ;
             try
             {
-                GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(axis_x), x, 1, false);
-                GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(axis_y), y, 1, false);
+                if (!GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(axis_x), x, 1, false)) return double.NaN;
+                if (!GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(axis_y), y, 1, false)) return double.NaN;
                 GlobalTool.LogView.LogInfor($"旋转轴运动记录：{axis_θ} 移动到 {θ}",
     $"Rotate Axis Record：{axis_θ} move to {θ}", Color.Black);
-                GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(axis_θ), θ, 1, false);
+                if (!GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(axis_θ), θ, 1, false)) return double.NaN;
 
                 HLG2 hl = FishBoneFunType == eFishBoneFunType.Load ? GlobalTool.EquipSetting.HLG_LoadSensor : GlobalTool.EquipSetting.HLG_UnloadSensor;
-                bool MotionDown_x = false;
-                bool MotionDown_y = false;
-                bool MotionDown_θ = false;
-                while (true)
-                {
-                    GlobalTool.AxisContorl.MotionReady(GlobalTool.GetAxisIdByAxisName(axis_x), ref MotionDown_x);
-                    GlobalTool.AxisContorl.MotionReady(GlobalTool.GetAxisIdByAxisName(axis_y), ref MotionDown_y);
-                    GlobalTool.AxisContorl.MotionReady(GlobalTool.GetAxisIdByAxisName(axis_θ), ref MotionDown_θ);
-                    if (MotionDown_x && MotionDown_y && MotionDown_θ)
-                        break;
-                }
+                if (!WaitForFixtureAxes(axis_x, axis_y, axis_θ)) return double.NaN;
                 Thread.Sleep(300);
-                hl.MeasureHigh();
+                if (!IsValidHeight(hl.MeasureHigh())) return double.NaN;
                 Thread.Sleep(300);
-                return hl.MeasureHigh();
+                double height = hl.MeasureHigh();
+                return IsValidHeight(height) ? height : double.NaN;
             }
             catch (Exception ex)
             {
                 GlobalTool.LogView.LogInfor($"{ex.Message}", $"{ex.Message}", System.Drawing.Color.Red);
-                return 0;
+                return double.NaN;
             }
         }
         public double MoveLaserToRight()
@@ -1074,33 +1088,24 @@ $"SetFishBoneStatus：SetFishBoneStatus异常{ex.ToString()}", Color.Red);
             var axis_θ = FishBoneFunType == eFishBoneFunType.Load ? AxisNameType.BlueTape_θ : AxisNameType.UnLoad_θ;
             try
             {
-                GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(axis_x), x, 1, false);
-                GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(axis_y), y, 1, false);
+                if (!GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(axis_x), x, 1, false)) return double.NaN;
+                if (!GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(axis_y), y, 1, false)) return double.NaN;
                 GlobalTool.LogView.LogInfor($"旋转轴运动记录：{axis_θ} 移动到 {θ}",
     $"Rotate Axis Record：{axis_θ} move to {θ}", Color.Black);
-                GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(axis_θ), θ, 1, false);
+                if (!GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(axis_θ), θ, 1, false)) return double.NaN;
 
                 HLG2 hl = FishBoneFunType == eFishBoneFunType.Load ? GlobalTool.EquipSetting.HLG_LoadSensor : GlobalTool.EquipSetting.HLG_UnloadSensor;
-                bool MotionDown_x = false;
-                bool MotionDown_y = false;
-                bool MotionDown_θ = false;
-                while (true)
-                {
-                    GlobalTool.AxisContorl.MotionReady(GlobalTool.GetAxisIdByAxisName(axis_x), ref MotionDown_x);
-                    GlobalTool.AxisContorl.MotionReady(GlobalTool.GetAxisIdByAxisName(axis_y), ref MotionDown_y);
-                    GlobalTool.AxisContorl.MotionReady(GlobalTool.GetAxisIdByAxisName(axis_θ), ref MotionDown_θ);
-                    if (MotionDown_x && MotionDown_y && MotionDown_θ)
-                        break;
-                }
+                if (!WaitForFixtureAxes(axis_x, axis_y, axis_θ)) return double.NaN;
                 Thread.Sleep(300);
-                hl.MeasureHigh();
+                if (!IsValidHeight(hl.MeasureHigh())) return double.NaN;
                 Thread.Sleep(300);
-                return hl.MeasureHigh();
+                double height = hl.MeasureHigh();
+                return IsValidHeight(height) ? height : double.NaN;
             }
             catch (Exception ex)
             {
                 GlobalTool.LogView.LogInfor($"{ex.Message}", $"{ex.Message}", System.Drawing.Color.Red);
-                return 0;
+                return double.NaN;
             }
         }
 
@@ -1112,27 +1117,28 @@ $"SetFishBoneStatus：SetFishBoneStatus异常{ex.ToString()}", Color.Red);
         public bool ExecuteLaser(eMeasFishBoneHeightType MeasFishBoneHeightType)
         {
             string StartTimeCT = timeGetTime().ToString();
-            //未启用返回true
-            if (!GlobalTool.EquipSetting.HLG_UnloadSensor.Enable)
+            var sensor = FishBoneFunType == eFishBoneFunType.Load ? GlobalTool.EquipSetting.HLG_LoadSensor : GlobalTool.EquipSetting.HLG_UnloadSensor;
+            if (sensor == null || !GetFishBoneEnable()) return false;
+            // 测高明确未配置时保留原旁路。
+            if (!sensor.Enable)
                 return true;          
-            if (!GetFishBoneEnable()) return true;
             switch (MeasFishBoneHeightType)
             {
                 case eMeasFishBoneHeightType.BeforeUnScrewMeas:
                     {
-                        if (!GlobalTool.EquipSetting.HLG_UnloadSensor.PreUnscrewEnable)
+                        if (!sensor.PreUnscrewEnable)
                             return true;
                         break;
                     }
                 case eMeasFishBoneHeightType.AfterUnScrewMeas:
                     {
-                        if (!GlobalTool.EquipSetting.HLG_UnloadSensor.UnscrewEnable)
+                        if (!sensor.UnscrewEnable)
                             return true;
                         break;
                     }
                 case eMeasFishBoneHeightType.TightScrewMeas:
                     {
-                        if (!GlobalTool.EquipSetting.HLG_UnloadSensor.TightEnable)
+                        if (!sensor.TightEnable)
                             return true;
                         break;
                     }
@@ -1144,10 +1150,13 @@ $"SetFishBoneStatus：SetFishBoneStatus异常{ex.ToString()}", Color.Red);
             {
                 //2.左螺丝测量
                 double hightLeftScrew = MoveLaserToLeft();
+                if (!IsValidHeight(hightLeftScrew)) return false;
                 //3.右螺丝测量
                 double hightRightScrew = MoveLaserToRight();
+                if (!IsValidHeight(hightRightScrew)) return false;
                 //1.基准面测量
                 double hightBase = MoveLaserToBase();
+                if (!IsValidHeight(hightBase)) return false;
                 //计算
                 double deltaHightLeft = hightBase - hightLeftScrew;
                 double deltaHightRight = hightBase - hightRightScrew;
@@ -1208,7 +1217,7 @@ $"After tight screw {FishBoneBarcode} fishBone measure:left:{FishBoneHeight_L}ri
                             break;
                         }
                     default:
-                        return true;
+                        return false;
                 }
                 string EndTimeCT = timeGetTime().ToString();
                 try
@@ -1265,7 +1274,9 @@ $"After tight screw {FishBoneBarcode} fishBone measure:left:{FishBoneHeight_L}ri
                 catch
                 { }
            
-                if (deltaHightLeft > upper || deltaHightRight < lower)
+                if (!IsValidHeight(deltaHightLeft) || !IsValidHeight(deltaHightRight) ||
+                    !IsValidHeight(upper) || !IsValidHeight(lower) || lower > upper ||
+                    deltaHightLeft > upper || deltaHightRight < lower)
                 {
                     switch (MeasFishBoneHeightType)
                     {
@@ -1301,13 +1312,17 @@ $"After tight screw {FishBoneBarcode} fishBone measure:left:{FishBoneHeight_L}ri
             }
             catch (Exception ex)
             {
-
+                GlobalTool.LogView.LogInfor(ex.ToString(), ex.ToString(), Color.Red);
+                return false;
             }
-            //
-            return true;
 
         }
 
+
+        private static bool IsValidHeight(double value)
+        {
+            return value != -9999 && !double.IsNaN(value) && !double.IsInfinity(value);
+        }
 
         #endregion
 
