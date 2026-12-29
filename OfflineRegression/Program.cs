@@ -153,6 +153,7 @@ namespace LightSceneOfflineRegression
             ManualClearTimeoutDoesNotHandOverRunningUnload();
             UnloadUnknownEvidenceRetainsWork();
             UnloadDispatcherPauseAndRestartAreGuarded();
+            UnloadWriterRequiresOneAffectedRow();
             OfflineIsExplicit();
             Console.WriteLine("Light scene offline regression passed: " + _passed + " checks");
             return SharedLightFaultRegression.RunAll();
@@ -635,6 +636,26 @@ namespace LightSceneOfflineRegression
             catch (InvalidOperationException) { }
             Check(commit.Run() == UnloadStageResult.UnsafeToRetry && commit.Calls.Count == 7 && commit.Queue.Count == 2 &&
                 commit.Slots[0].Occupied, "an ambiguous commit is not attempted a second time and cannot dequeue another chip");
+        }
+
+        private static void UnloadWriterRequiresOneAffectedRow()
+        {
+            var receipt = new ProductionLogWriteReceipt();
+            Check(receipt.Result == ProductionLogWriteResult.NotWritten, "failure before SQL dispatch is definitely not written");
+            try { receipt.Execute(() => throw new InvalidOperationException("connection interrupted during INSERT")); }
+            catch (InvalidOperationException) { }
+            Check(receipt.Result == ProductionLogWriteResult.Unknown, "provider exception after dispatch is not a no-write receipt");
+            foreach (int rows in new[] { -1, 0, 2 })
+            {
+                receipt.Execute(() => rows);
+                Check(receipt.Result == ProductionLogWriteResult.Unknown, "an atypical affected-row result cannot confirm the write");
+            }
+            receipt.Execute(() => 1);
+            Check(receipt.Result == ProductionLogWriteResult.Confirmed, "one affected row from the original INSERT confirms the write");
+            var noWrite = new SimulatedUnload { CommitEvidence = UnloadEvidence.Refused };
+            Check(noWrite.Run() == UnloadStageResult.CommitUnconfirmed && noWrite.Run() == UnloadStageResult.UnsafeToRetry &&
+                noWrite.Queue.Peek() == noWrite.First && noWrite.Calls.Count(call => call.StartsWith("commit:")) == 1,
+                "even a definite no-write is latched without a second placement, write or dequeue");
         }
 
         private static void OfflineIsExplicit()

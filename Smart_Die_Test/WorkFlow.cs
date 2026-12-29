@@ -3314,7 +3314,10 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
 
                 try
                 {
-                    GlobalTool.InsertProductionLog(item, TotalDataDBSavePath);
+                    var write = GlobalTool.InsertProductionLogChecked(item, TotalDataDBSavePath);
+                    // A definite no-write is still latched at CommitPending; it is not retried automatically.
+                    if (write == ProductionLogWriteResult.Confirmed) return UnloadEvidence.Confirmed;
+                    return write == ProductionLogWriteResult.NotWritten ? UnloadEvidence.Refused : UnloadEvidence.Unknown;
                 }
                 catch (Exception expp)
                 {
@@ -3331,8 +3334,7 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
                 GlobalTool.LogView.LogInfor("数据记入汇总缓存失败" + exp.ToString(), "Data entry into the summary cache failed" + exp.ToString(), Color.Red);
                 ActionTriggerPause("数据记入汇总缓存失败" + exp.ToString(), "Failed to write data to summary cache"); // TODO:ZXF
             }
-            // The legacy writer catches insert errors and exposes no durable receipt. Never retry this attempt automatically.
-            return UnloadEvidence.Unknown;
+            return UnloadEvidence.Refused;
         }
 
         private static void UpdatePlacedUnloadStatistics(cPartInformation item)

@@ -42,6 +42,20 @@ namespace Smart_Die_Test.Hardware.Composition
     // Refused is proof that no effect occurred. Submitted is not proof of a correlated result.
     internal enum UnloadEvidence { Refused, Confirmed, Submitted, Unknown }
 
+    internal enum ProductionLogWriteResult { NotWritten, Confirmed, Unknown }
+
+    internal sealed class ProductionLogWriteReceipt
+    {
+        internal ProductionLogWriteResult Result { get; private set; } = ProductionLogWriteResult.NotWritten;
+
+        internal void Execute(Func<int> write)
+        {
+            // Once the provider is invoked, even an exception can mean a write that committed.
+            Result = ProductionLogWriteResult.Unknown;
+            if (write() == 1) Result = ProductionLogWriteResult.Confirmed;
+        }
+    }
+
     internal static class UnloadEvidenceRules
     {
         // The legacy bool does not distinguish a light-gate refusal from a failed/partial write.
