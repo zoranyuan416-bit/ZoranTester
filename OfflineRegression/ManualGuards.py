@@ -35,8 +35,11 @@ parts = [
     'namespace Smart_Die_Test { partial class 手动操作 {',
     *(method(manual, name) for name in (
         'button130_Click', 'TryLocateManualUnload', 'button134_Click', 'MoveManualUnloadStage',
+        'GetManualUnloadLocation', 'GetManualUnloadSlot', 'button197_Click',
         'button203_Click', 'button198_Click', 'button50_Click', '手动操作_Deactivate',
         'nud_UnLoadTypeNo_ValueChanged')),
+    section(manual, 'private sealed class ManualUnloadLocation', 'private bool TryLocateManualUnload('),
+    method(manual, 'button149_Click').split('            return;\n', 1)[0] + '        }',
     section(manual, 'private UcFinshBone pendingScanFixture;', 'private void button172_Click('),
     '} partial class UcFinshBone {',
     section(fixture, 'private IDisposable _barcodeLightLease;', 'public bool ScanFishBoneBarcode('),

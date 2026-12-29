@@ -42,6 +42,7 @@ namespace Smart_Die_Test
             InitializeComponent();
             button197.Enabled = false;
             nud_FixtureNo.ValueChanged += delegate { CancelManualScan(); };
+            nud_UnLoadCol.ValueChanged += delegate { InvalidateManualUnloadLocation(); };
             VisibleChanged += delegate { if (!Visible) CancelManualScan(); };
             Disposed += delegate { CancelManualScan(); };
         }
@@ -1518,6 +1519,7 @@ namespace Smart_Die_Test
         {
             IssTOP = true;
             CancelManualScan();
+            InvalidateManualUnloadLocation();
         }
 
         #region 刷新坐标
@@ -1708,6 +1710,7 @@ namespace Smart_Die_Test
         private void 手动操作_FormClosing(object sender, FormClosingEventArgs e)
         {
             CancelManualScan();
+            InvalidateManualUnloadLocation();
             IsStopRefresh = false;
             timer1.Enabled = false;
             _instance = null;
@@ -7284,30 +7287,74 @@ namespace Smart_Die_Test
         /// <param name="e"></param>
         private void button130_Click(object sender, EventArgs e)
         {
-            button197.Enabled = false;
+            InvalidateManualUnloadLocation();
             if (GlobalTool.IsLoadProductConfig == false)
             {
                 MyMessageBox.Show("请选择产品后操作！");
                 return;
             }
-            bool isNg = radioButtonNG.Checked;
-            var destination = isNg ? UnLoadLoactionType.Waffle_Pack : GlobalTool.ProductIni.unLoadLoactionType;
-            button197.Enabled = TryLocateManualUnload(isNg, destination);
+            var location = GetManualUnloadLocation();
+            if (location != null && TryLocateManualUnload(location))
+            {
+                manualUnloadLocation = location;
+                button197.Enabled = true;
+            }
         }
 
-        private bool TryLocateManualUnload(bool isNg, UnLoadLoactionType destination)
+        private sealed class ManualUnloadLocation
+        {
+            internal int Revision, Fixture, Row, Column;
+            internal bool IsNg;
+            internal UnLoadLoactionType Destination;
+            internal FixtureDieInfor Slot;
+            internal double DieX, DieY, DieAngle, Height, CorrectedX, CorrectedY, CorrectedAngle;
+        }
+
+        private int manualUnloadRevision;
+        private ManualUnloadLocation manualUnloadLocation;
+
+        private void InvalidateManualUnloadLocation()
+        {
+            manualUnloadRevision++;
+            manualUnloadLocation = null;
+            button197.Enabled = false;
+        }
+
+        private bool IsCurrentManualUnloadLocation(ManualUnloadLocation location, bool checkPosition)
+        {
+            if (location == null || location.Revision != manualUnloadRevision || !GlobalTool.IsLoadProductConfig ||
+                radioButtonNG.Checked != location.IsNg || radioButtonOK.Checked == location.IsNg ||
+                location.Fixture != (int)nud_UnLoadTypeNo.Value || location.Row != (int)nud_UnLoadRow.Value ||
+                location.Column != (int)nud_UnLoadCol.Value ||
+                location.Destination != (location.IsNg ? UnLoadLoactionType.Waffle_Pack : GlobalTool.ProductIni.unLoadLoactionType)) return false;
+            var slot = GetManualUnloadSlot(location);
+            if (!ReferenceEquals(slot, location.Slot) || slot.DiePosX != location.DieX || slot.DiePosY != location.DieY ||
+                slot.DiePosθ != location.DieAngle || slot.HieghtZ != location.Height) return false;
+            if (!checkPosition) return true;
+            double x = 0, y = 0, angle = 0;
+            return ReadManualUnloadPosition(ref x, ref y, ref angle) && x == location.CorrectedX &&
+                y == location.CorrectedY && angle == location.CorrectedAngle;
+        }
+
+        private static bool ReadManualUnloadPosition(ref double x, ref double y, ref double angle)
+        {
+            return GlobalTool.AxisContorl.GetCommandPos(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_X), ref x) &&
+                GlobalTool.AxisContorl.GetCommandPos(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_Y), ref y) &&
+                GlobalTool.AxisContorl.GetCommandPos(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_θ), ref angle);
+        }
+
+        private bool TryLocateManualUnload(ManualUnloadLocation location)
         {
             try
             {
-                if (radioButtonNG.Checked != isNg || radioButtonOK.Checked == isNg ||
-                    (destination != UnLoadLoactionType.Fishbone && destination != UnLoadLoactionType.Waffle_Pack) ||
-                    !WorkFlow.SetUnLoadCamera(!isNg)) return false;
+                if (!IsCurrentManualUnloadLocation(location, false) || !WorkFlow.SetUnLoadCamera(!location.IsNg) ||
+                    !IsCurrentManualUnloadLocation(location, false)) return false;
 
                 // 手动选择的实际落点决定本次光源及指令，不能沿用自动流程的 GoToNgBox。
                 var camera = GlobalTool.UnLoadCameraInformation;
                 camera.IsRecvieData = false;
                 camera.IsVisionReslut = false;
-                if (!GlobalTool.UnloadInspect(destination)) return false;
+                if (!GlobalTool.UnloadInspect(location.Destination)) return false;
                 var wait = Stopwatch.StartNew();
                 while (!camera.IsRecvieData)
                 {
@@ -7325,12 +7372,14 @@ namespace Smart_Die_Test
                 }
                 camera.IsVisionReslut = false;
                 double x = -camera.OffSetX, y = -camera.OffSetY;
-                if (double.IsNaN(x) || double.IsInfinity(x) || double.IsNaN(y) || double.IsInfinity(y) ||
+                if (!IsCurrentManualUnloadLocation(location, false) ||
+                    double.IsNaN(x) || double.IsInfinity(x) || double.IsNaN(y) || double.IsInfinity(y) ||
                     !GlobalTool.AxisContorl.MoveRel(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_X), x, 1, true) ||
                     !GlobalTool.AxisContorl.MoveRel(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_Y), y, 1, true))
                     return false;
                 GlobalTool.LogView.LogInfor($"{x}  {y}", $"{x}  {y}", Color.Black);
-                return true;
+                return ReadManualUnloadPosition(ref location.CorrectedX, ref location.CorrectedY, ref location.CorrectedAngle) &&
+                    IsCurrentManualUnloadLocation(location, true);
             }
             catch (Exception ex)
             {
@@ -7346,7 +7395,7 @@ namespace Smart_Die_Test
         /// <param name="e"></param>
         private void button128_Click(object sender, EventArgs e)
         {
-            button197.Enabled = false;
+            InvalidateManualUnloadLocation();
             if (GlobalTool.IsLoadProductConfig == false)
             {
                 MyMessageBox.Show("请选择产品后操作！");
@@ -7427,7 +7476,7 @@ namespace Smart_Die_Test
         /// <param name="e"></param>
         private void button134_Click(object sender, EventArgs e)
         {
-            button197.Enabled = false;
+            InvalidateManualUnloadLocation();
             if (GlobalTool.IsLoadProductConfig == false)
             {
                 MyMessageBox.Show("请选择产品后操作！");
@@ -7435,54 +7484,69 @@ namespace Smart_Die_Test
             }
             if (GlobalTool.EQGoToSafePostion() == false) return;
             if (!GlobalTool.GetEQAxisSafe()) return;
-            int VehicleIndex = (int)nud_UnLoadTypeNo.Value;
-            int CurRow = (int)nud_UnLoadRow.Value;
-            int CurCol = (int)nud_UnLoadCol.Value;
-            bool isNg = radioButtonNG.Checked;
-            if (radioButtonOK.Checked == isNg) return;
-            var destination = isNg ? UnLoadLoactionType.Waffle_Pack : GlobalTool.ProductIni.unLoadLoactionType;
-            FixtureDieInfor target;
-            if (destination == UnLoadLoactionType.Fishbone)
-            {
-                if (CurRow > 2 || CurCol > CurRow * GlobalTool.UnLoadFishBoneParam.FixtureSlotCount)
-                {
-                    MyMessageBox.Show("请输入正确夹具行列！");
-                    return;
-                }
-                target = FrmFixtureInfo.Instance.UnLoadFishBoneInfor.ElementAtOrDefault(VehicleIndex - 1)?
-                    .FishBoneInfor.fixtureDieInfors.Find(t => t.RowIndex == CurRow - 1 && t.ColIndex == CurCol - 1);
-            }
-            else if (destination == UnLoadLoactionType.Waffle_Pack)
-            {
-                var packs = isNg ? FrmFixtureInfo.Instance.UnLoadWafflePack_NG : FrmFixtureInfo.Instance.UnLoadWafflePackInfor;
-                target = packs.ElementAtOrDefault(VehicleIndex - 1)?
-                    .fixtureDieInfors.Find(t => t.RowIndex == CurRow - 1 && t.ColIndex == CurCol - 1);
-            }
-            else return;
-            if (target == null)
+            var location = GetManualUnloadLocation();
+            if (location == null)
             {
                 MyMessageBox.Show("请输入正确夹具行列！");
                 return;
             }
 
-            WorkFlow.UnloadToRotateSafe(target.DiePosθ);
-            if (!MoveManualUnloadStage(target)) return;
+            WorkFlow.UnloadToRotateSafe(location.DieAngle);
+            if (!IsCurrentManualUnloadLocation(location, false) || !MoveManualUnloadStage(location.Slot)) return;
 
             if (MyMessageBox.Show("下料载台已到视觉位置，是否到放料位置？", "提示", MessageBoxButtons.YesNo) != DialogResult.Yes) return;
-            if (!MoveManualUnloadStage(target) || !TryLocateManualUnload(isNg, destination)) return;
+            if (!IsCurrentManualUnloadLocation(location, false) || !MoveManualUnloadStage(location.Slot) || !TryLocateManualUnload(location)) return;
 
             // 下料吸嘴确认到位后才允许降 Z。
             if (!GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Carry_X3),
                 WorkFlow.GetUnLoadNoolzeXOffset() + GlobalTool.SysIni.ToolCPlaceOffset + GlobalTool.ProductIni.ToolCPlaceOffset, 1, true)) return;
 
             if (MyMessageBox.Show("是否将产品放到下料载台？", "提示", MessageBoxButtons.YesNo) != DialogResult.Yes) return;
-            if (radioButtonNG.Checked != isNg || radioButtonOK.Checked == isNg || !GlobalTool.GetEQAxisSafe()) return;
+            if (!GlobalTool.GetEQAxisSafe() || !IsCurrentManualUnloadLocation(location, true)) return;
             int z = GlobalTool.GetAxisIdByAxisName(AxisNameType.Tool_C_Z);
-            if (!GlobalTool.AxisContorl.MoveAbs(z, target.HieghtZ - GlobalTool.SysIni.ToolCSoftLanding.Soft_Landing_Dis, 1, true)) return;
-            if (!GlobalTool.AxisContorl.MoveAbs(z, target.HieghtZ, GlobalTool.SysIni.ToolCSoftLanding.Soft_LandingFullSpeed, true, GlobalTool.SysIni.ToolCSoftLanding.Soft_LandingStartSpeed)) return;
+            if (!GlobalTool.AxisContorl.MoveAbs(z, location.Height - GlobalTool.SysIni.ToolCSoftLanding.Soft_Landing_Dis, 1, true)) return;
+            if (!IsCurrentManualUnloadLocation(location, true) ||
+                !GlobalTool.AxisContorl.MoveAbs(z, location.Height, GlobalTool.SysIni.ToolCSoftLanding.Soft_LandingFullSpeed, true, GlobalTool.SysIni.ToolCSoftLanding.Soft_LandingStartSpeed)) return;
 
             if (MyMessageBox.Show("是否Z回到安全位置？", "提示", MessageBoxButtons.YesNo) != DialogResult.Yes) return;
             GlobalTool.AxisContorl.MoveAbs(z, GlobalTool.SysIni.CarryZ3SafePostition, 1, false);
+        }
+
+        private ManualUnloadLocation GetManualUnloadLocation()
+        {
+            bool isNg = radioButtonNG.Checked;
+            if (radioButtonOK.Checked == isNg) return null;
+            var location = new ManualUnloadLocation
+            {
+                Revision = manualUnloadRevision, IsNg = isNg,
+                Fixture = (int)nud_UnLoadTypeNo.Value, Row = (int)nud_UnLoadRow.Value, Column = (int)nud_UnLoadCol.Value,
+                Destination = isNg ? UnLoadLoactionType.Waffle_Pack : GlobalTool.ProductIni.unLoadLoactionType
+            };
+            var slot = GetManualUnloadSlot(location);
+            if (slot == null) return null;
+            location.Slot = slot;
+            location.DieX = slot.DiePosX;
+            location.DieY = slot.DiePosY;
+            location.DieAngle = slot.DiePosθ;
+            location.Height = slot.HieghtZ;
+            return location;
+        }
+
+        private static FixtureDieInfor GetManualUnloadSlot(ManualUnloadLocation location)
+        {
+            if (location.Fixture < 1 || location.Row < 1 || location.Column < 1) return null;
+            var info = FrmFixtureInfo.Instance;
+            if (location.Destination == UnLoadLoactionType.Fishbone)
+            {
+                int columns = GlobalTool.UnLoadFishBoneParam.FixtureSlotCount;
+                if (location.Row > 2 || location.Column <= (location.Row - 1) * columns || location.Column > location.Row * columns) return null;
+                return info.UnLoadFishBoneInfor.ElementAtOrDefault(location.Fixture - 1)?
+                    .FishBoneInfor.fixtureDieInfors.Find(t => t.RowIndex == location.Row - 1 && t.ColIndex == location.Column - 1);
+            }
+            if (location.Destination != UnLoadLoactionType.Waffle_Pack) return null;
+            var packs = location.IsNg ? info.UnLoadWafflePack_NG : info.UnLoadWafflePackInfor;
+            return packs.ElementAtOrDefault(location.Fixture - 1)?
+                .fixtureDieInfors.Find(t => t.RowIndex == location.Row - 1 && t.ColIndex == location.Column - 1);
         }
 
         private static bool MoveManualUnloadStage(FixtureDieInfor target)
@@ -7772,25 +7836,19 @@ namespace Smart_Die_Test
         /// <param name="e"></param>
         private void button197_Click(object sender, EventArgs e)
         {
-            // button149 也会直接调用此处理器，不能绕过本次定位授权。
-            if (!button197.Enabled) return;
+            // button149 也会直接调用此处理器；定位凭据限同一槽位和同一次操作。
+            var location = manualUnloadLocation;
+            manualUnloadLocation = null;
             button197.Enabled = false;
-            if (GlobalTool.IsLoadProductConfig == false)
-            {
-                MyMessageBox.Show("请选择产品后操作！");
-                return;
-            }
-            if (radioButtonNG.Checked)
-            {
-                WorkFlow.GoToNgBox = true;
-            }
-            else
-            {
-                WorkFlow.GoToNgBox = false;
-            }
+            if (!IsCurrentManualUnloadLocation(location, true)) return;
             if (GlobalTool.EQGoToSafePostion() == false) return;
             if (!GlobalTool.GetEQAxisSafe()) return;
+            if (!IsCurrentManualUnloadLocation(location, true)) return;
 
+            WorkFlow.GoToNgBox = location.IsNg;
+            WorkFlow.UnLoadStageX = location.CorrectedX;
+            WorkFlow.UnLoadStageY = location.CorrectedY;
+            WorkFlow.UnLoadStageH = location.Height;
             GlobalTool.UnLoadLeftGantryStatus = TransportStationStatus.手动去放料;
           
             System.Threading.Thread task = new System.Threading.Thread(new System.Threading.ThreadStart(WorkFlow.LeftTransportGantryRun));
@@ -7799,7 +7857,7 @@ namespace Smart_Die_Test
             while (true)
             {
                 Application.DoEvents();
-                if (task.ThreadState == System.Threading.ThreadState.Stopped)
+                if (!task.IsAlive)
                     break;
             }
         }
@@ -7971,6 +8029,7 @@ namespace Smart_Die_Test
 
         private void nud_UnLoadRow_ValueChanged(object sender, EventArgs e)
         {
+            InvalidateManualUnloadLocation();
             if (GlobalTool.ProductIni.unLoadLoactionType == UnLoadLoactionType.Fishbone && radioButtonOK.Checked)
             {
                 nud_UnLoadCol.Maximum = nud_UnLoadRow.Value * GlobalTool.UnLoadFishBoneParam.FixtureSlotCount;
@@ -7980,6 +8039,7 @@ namespace Smart_Die_Test
 
         private void nud_UnLoadTypeNo_ValueChanged(object sender, EventArgs e)
         {
+            InvalidateManualUnloadLocation();
             CancelManualScan();
             //GlobalTool.UnLoadFixtrueInfor[Convert.ToInt32(nud_UnLoadTypeNo.Value) - 1].IsAllVisionOver = false;
         }
@@ -8442,7 +8502,7 @@ namespace Smart_Die_Test
         /// <param name="e"></param>
         private void radioButtonOK_CheckedChanged(object sender, EventArgs e)
         {
-            button197.Enabled = false;
+            InvalidateManualUnloadLocation();
             if (GlobalTool.ProductIni.unLoadLoactionType == UnLoadLoactionType.Fishbone)
             {
                 nud_UnLoadTypeNo.Maximum = 3;
@@ -8464,7 +8524,7 @@ namespace Smart_Die_Test
         /// <param name="e"></param>
         private void radioButtonNG_CheckedChanged(object sender, EventArgs e)
         {
-            button197.Enabled = false;
+            InvalidateManualUnloadLocation();
             nud_UnLoadTypeNo.Maximum = 2;
             nud_UnLoadRow.Maximum = 6;
             nud_UnLoadCol.Maximum = 6;
