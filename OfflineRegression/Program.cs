@@ -145,6 +145,17 @@ namespace LightSceneOfflineRegression
             PersistentSceneDoesNotAccumulateHolds();
             ShutdownBlocksNewCaptureAfterCurrentGate();
             UnloadStageDecisionProductionPath();
+            UnloadPreCaptureRefusalRetainsHeadAndSlot();
+            UnloadPostCaptureAndFixtureFailureResumeByPhase();
+            UnloadRejectsReplacedQueueHead();
+            UnloadAmbiguousCallbacksAreNotReplayed();
+            ManualClearLeaseRejectsBusyAndUnverifiedIdle();
+            ManualClearTimeoutDoesNotHandOverRunningUnload();
+            UnloadUnknownEvidenceRetainsWork();
+            UnloadDispatcherPauseAndRestartAreGuarded();
+            UnloadWriterRequiresOneAffectedRow();
+            UnloadDescentUsesLiveOwnerAndFrozenDestination();
+            UnloadFixtureDisableDoesNotClearObligation();
             OfflineIsExplicit();
             Console.WriteLine("Light scene offline regression passed: " + _passed + " checks");
             return SharedLightFaultRegression.RunAll() | UnloadVisionRegression.RunAll();
@@ -346,21 +357,385 @@ namespace LightSceneOfflineRegression
                 "shutdown blocks new captures after the current gate");
         }
 
+        private sealed class UnloadPart
+        {
+            internal readonly int Index;
+            internal string SN => "SN-" + Index;
+            internal int SlotNo => Index - 100;
+            internal UnloadPart(int index) { Index = index; }
+        }
+
+        private sealed class UnloadSlot
+        {
+            internal readonly int Column;
+            internal bool Occupied;
+            internal UnloadSlot(int column) { Column = column; }
+        }
+
+        private sealed class SimulatedUnload
+        {
+            internal readonly UnloadPart First = new UnloadPart(101);
+            internal readonly UnloadPart Second = new UnloadPart(102);
+            internal readonly UnloadSlot[] Slots = { new UnloadSlot(4), new UnloadSlot(5) };
+            internal readonly Queue<UnloadPart> Queue = new Queue<UnloadPart>();
+            internal readonly List<string> Calls = new List<string>();
+            internal readonly UnloadStageDecision<UnloadPart, UnloadSlot> Decision = new UnloadStageDecision<UnloadPart, UnloadSlot>();
+            internal bool RejectPreCapture, RejectPostCapture, Residual, FailFixture, ThrowOnRelease, ThrowOnCommit;
+            internal bool NeedsService = true;
+            internal UnloadEvidence PreEvidence = UnloadEvidence.Confirmed, PostEvidence = UnloadEvidence.Confirmed,
+                FixtureEvidence = UnloadEvidence.Confirmed, CommitEvidence = UnloadEvidence.Confirmed;
+
+            internal SimulatedUnload()
+            {
+                Queue.Enqueue(First);
+                Queue.Enqueue(Second);
+            }
+
+            internal UnloadStageResult Run(Func<bool> stop = null, Action beforeRelease = null,
+                Func<UnloadPart, bool> identity = null, Action beforeCommit = null)
+            {
+                return Decision.Advance(Queue, item => item.Index,
+                    item =>
+                    {
+                        var slot = Slots.FirstOrDefault(candidate => !candidate.Occupied);
+                        Calls.Add($"select:{item.Index}:{slot?.Column}");
+                        return slot;
+                    },
+                    (item, slot) =>
+                    {
+                        Calls.Add($"prepare:{item.Index}:{slot.Column}:{Decision.Phase}");
+                        return RejectPreCapture ? UnloadEvidence.Refused : PreEvidence;
+                    },
+                    slot =>
+                    {
+                        Calls.Add($"release:{slot.Column}:{Decision.Phase}");
+                        beforeRelease?.Invoke();
+                        if (ThrowOnRelease) throw new InvalidOperationException("vacuum sensor unavailable");
+                        return Residual;
+                    },
+                    (item, slot) =>
+                    {
+                        Calls.Add($"capture:{item.Index}:{slot.Column}");
+                        return RejectPostCapture ? UnloadEvidence.Refused : PostEvidence;
+                    },
+                    slot =>
+                    {
+                        Calls.Add($"occupy:{slot.Column}");
+                        slot.Occupied = true;
+                    },
+                    slot => NeedsService,
+                    slot =>
+                    {
+                        Calls.Add($"service:{slot.Column}");
+                        return FailFixture ? UnloadEvidence.Refused : FixtureEvidence;
+                    },
+                    (item, slot) =>
+                    {
+                        Calls.Add($"commit:{item.Index}:{slot.Column}");
+                        beforeCommit?.Invoke();
+                        if (ThrowOnCommit) throw new InvalidOperationException("writer failed after partial commit");
+                        return CommitEvidence;
+                    }, stop, currentIdentity: identity);
+            }
+        }
+
+        private static bool AcquireManual(UnloadControl owner, SimulatedUnload sim, UnloadPart expected,
+            bool stopped, bool nozzleHasPart, out UnloadControlLease lease, bool slotMatches = true)
+        {
+            return owner.TryAcquireManual(expected, sim.Queue, sim.Decision, () => stopped, () => nozzleHasPart,
+                () => false, (part, slot) => slotMatches, part => part.Index, part => part.SN, part => part.SlotNo, out lease, out _);
+        }
+
+        private static void ManualClearLeaseRejectsBusyAndUnverifiedIdle()
+        {
+            var owner = new UnloadControl();
+            var sim = new SimulatedUnload();
+            sim.Queue.Clear();
+            Check(owner.TryEnterAutomatic() && !AcquireManual(owner, sim, null, true, false, out _),
+                "manual clear cannot take an apparently idle station while automatic still owns it");
+            owner.ExitAutomatic();
+            Check(!AcquireManual(owner, sim, null, false, false, out _) && !AcquireManual(owner, sim, null, true, true, out _),
+                "no idle pick lease without stop confirmation or with unknown material on nozzle");
+            Check(AcquireManual(owner, sim, null, true, false, out var lease) && lease.CanPick && lease.ExpectedRef == null &&
+                lease.OperationId != Guid.Empty && !owner.TryEnterAutomatic(), "confirmed idle grants exclusive empty pick lease");
+            Check(owner.TryRelease(lease, () => true, () => false) && owner.TryEnterAutomatic(),
+                "verified unused idle lease releases automatic dispatch");
+            owner.ExitAutomatic();
+        }
+
+        private static void ManualClearTimeoutDoesNotHandOverRunningUnload()
+        {
+            var owner = new UnloadControl();
+            var sim = new SimulatedUnload { RejectPreCapture = true };
+            Check(owner.TryEnterAutomatic() && sim.Run() == UnloadStageResult.PrepareFailed, "automatic reserves the first part before handover");
+            owner.ExitAutomatic();
+            Check(!AcquireManual(owner, sim, new UnloadPart(101), true, true, out _) &&
+                !AcquireManual(owner, sim, sim.First, true, true, out _, slotMatches: false) &&
+                !AcquireManual(owner, sim, sim.Second, true, true, out _), "wrong object, changed slot and second part cannot take over");
+            Check(AcquireManual(owner, sim, sim.First, true, true, out var lease) &&
+                lease.Matches(sim.First, 101, "SN-101", 1) && !lease.Matches(sim.First, 101, "changed", 1) &&
+                !lease.Matches(sim.First, 101, "SN-101", 2) &&
+                lease.Stage == UnloadStagePhase.Reserved && owner.TryStart(lease, () => true), "exact part and slot start a manual resume");
+            sim.RejectPreCapture = false;
+            using (var entered = new ManualResetEventSlim())
+            using (var leave = new ManualResetEventSlim())
+            using (var timeout = new CancellationTokenSource())
+            using (timeout.Token.Register(lease.RequestStop))
+            {
+                var action = Task.Run(() =>
+                {
+                    try { return sim.Run(() => lease.StopRequested, () => { entered.Set(); leave.Wait(TimeSpan.FromSeconds(10)); }); }
+                    finally { owner.End(lease); }
+                });
+                try
+                {
+                    Check(entered.Wait(TimeSpan.FromSeconds(5)), "manual resumes original slot and enters physical release");
+                    timeout.Cancel();
+                    Check(!owner.TryRelease(lease, () => true, () => true) && !owner.TryStart(lease, () => true) &&
+                        !owner.TryEnterAutomatic() && !AcquireManual(owner, sim, sim.First, true, false, out _),
+                        "timeout cannot admit new automatic/manual work or release ownership while old action is running");
+                }
+                finally { leave.Set(); }
+                Check(action.GetAwaiter().GetResult() == UnloadStageResult.Stopped && sim.Slots[0].Occupied &&
+                    sim.Queue.Peek() == sim.First && sim.Decision.Phase == UnloadStagePhase.FixtureServicePending,
+                    "in-flight release settles but cancellation forbids next action or dequeue");
+            }
+            Check(!owner.TryRelease(lease, () => false, () => true) && owner.TryRelease(lease, () => true, () => true) &&
+                !owner.TryEnterAutomatic() && !AcquireManual(owner, sim, sim.Second, true, false, out _),
+                "stopped worker still requires quiescence; unfinished work stays pinned to the first part");
+            Check(AcquireManual(owner, sim, sim.First, true, false, out var recovery) && recovery.OperationId != lease.OperationId &&
+                !owner.TryStart(lease, () => true) && owner.TryStart(recovery, () => true), "only fresh owner resumes same physically placed part");
+            Check(sim.Run(() => recovery.StopRequested) == UnloadStageResult.Completed &&
+                sim.Calls.Count(call => call.StartsWith("release:")) == 1 && sim.Calls.Count(call => call.StartsWith("commit:")) == 1 &&
+                sim.Queue.Peek() == sim.Second, "after timeout resume captures and commits once without repeating release or dequeuing next part");
+            owner.End(recovery);
+        }
+
         private static void UnloadStageDecisionProductionPath()
         {
-            var decision = new UnloadStageDecision();
-            Check(decision.Begin(101, 2, 3, 4), "unload decision reserves one item and slot");
-            Check(decision.MarkAccounted() && decision.BeginPlacement(), "unload decision accounts once before placement");
-            Check(!decision.ConfirmPhysicalPlacement(true) && decision.Phase == UnloadStagePhase.Halted,
-                "residual material halts without marking placed");
-            Check(!decision.Begin(102, 2, 3, 5), "halted item cannot fall through to the next slot");
-            decision.Reset();
-            Check(decision.Begin(101, 2, 3, 4), "same item can be explicitly recovered after reset");
-            Check(decision.MarkAccounted() && decision.BeginPlacement() && decision.ConfirmPhysicalPlacement(false),
-                "confirmed physical placement is the only dequeue permission");
-            Check(decision.CanDequeue && decision.BeginPostCapture(), "placed item enters post-capture without re-placement");
-            decision.Fail();
-            Check(decision.Phase == UnloadStagePhase.Halted, "post-capture failure halts only unfinished post-processing");
+            var sim = new SimulatedUnload();
+            Check(sim.Run() == UnloadStageResult.Completed, "first unload completes from Empty");
+            Check(sim.Calls.SequenceEqual(new[] { "select:101:4", "prepare:101:4:LocalizationUnconfirmed", "release:4:PlacementPending",
+                "occupy:4", "service:4", "capture:101:4", "commit:101:4" }),
+                "first slot begins before camera/release and is accounted only after verified placement");
+            Check(sim.Queue.SequenceEqual(new[] { sim.Second }) && !sim.Slots[1].Occupied,
+                "first call dequeues only the first item even with a second item queued");
+            Check(sim.Run() == UnloadStageResult.Completed && sim.Queue.Count == 0 && sim.Slots[1].Occupied &&
+                sim.Calls.Last() == "commit:102:5", "second item takes the next available slot only after the first completes");
+            Check(sim.Run() == UnloadStageResult.EmptyQueue && sim.Calls.Count == 14, "empty queue cannot replay release or accounting");
+
+            var residual = new SimulatedUnload { Residual = true };
+            Check(residual.Run() == UnloadStageResult.ResidualDetected && residual.Decision.Phase == UnloadStagePhase.Halted,
+                "residual material halts without marking the slot placed");
+            residual.Residual = false;
+            Check(residual.Run() == UnloadStageResult.UnsafeToRetry && residual.Calls.Count == 3 &&
+                residual.Queue.SequenceEqual(new[] { residual.First, residual.Second }) && residual.Slots.All(slot => !slot.Occupied),
+                "resuming after residual cannot repeat placement, account, consume the slot, or process the second chip");
+        }
+
+        private static void UnloadPreCaptureRefusalRetainsHeadAndSlot()
+        {
+            var sim = new SimulatedUnload { RejectPreCapture = true };
+            Check(sim.Run() == UnloadStageResult.PrepareFailed && sim.Decision.Phase == UnloadStagePhase.Reserved &&
+                sim.Queue.SequenceEqual(new[] { sim.First, sim.Second }) && sim.Slots.All(slot => !slot.Occupied) &&
+                sim.Calls.SequenceEqual(new[] { "select:101:4", "prepare:101:4:LocalizationUnconfirmed" }),
+                "pre-place capture refusal retains head and reserved slot without release or accounting");
+            sim.RejectPreCapture = false;
+            Check(sim.Run() == UnloadStageResult.Completed && sim.Calls[2] == "prepare:101:4:LocalizationUnconfirmed" &&
+                sim.Calls.Count(call => call.StartsWith("select:")) == 1 && sim.Queue.Peek() == sim.Second,
+                "pre-place retry reuses the reserved slot and finishes the same part");
+        }
+
+        private static void UnloadPostCaptureAndFixtureFailureResumeByPhase()
+        {
+            var sim = new SimulatedUnload { RejectPostCapture = true, FailFixture = true };
+            Check(sim.Run() == UnloadStageResult.FixtureServiceFailed && sim.Decision.Phase == UnloadStagePhase.FixtureServicePending &&
+                sim.Queue.SequenceEqual(new[] { sim.First, sim.Second }) && sim.Slots[0].Occupied && sim.Calls.Count == 5,
+                "refused screw operation retains the occupied slot without triggering capture or commit");
+            sim.FailFixture = false;
+            Check(sim.Run() == UnloadStageResult.PostCaptureFailed && sim.Decision.Phase == UnloadStagePhase.PostCapturePending &&
+                sim.Calls.Skip(5).SequenceEqual(new[] { "service:4", "capture:101:4" }) && sim.Queue.Peek() == sim.First,
+                "the confirmed screw operation precedes post-capture");
+            Check(sim.Run() == UnloadStageResult.PostCaptureFailed && sim.Calls.Last() == "capture:101:4" && sim.Calls.Count == 8,
+                "capture refusal cannot repeat fixture work or placement");
+            sim.RejectPostCapture = false;
+            Check(sim.Run() == UnloadStageResult.Completed && sim.Calls.Skip(8).SequenceEqual(new[] { "capture:101:4", "commit:101:4" }) &&
+                sim.Queue.SequenceEqual(new[] { sim.Second }), "confirmed capture permits exactly one commit");
+            Check(sim.Run() == UnloadStageResult.Completed && sim.Calls.Last() == "commit:102:5" && sim.Queue.Count == 0,
+                "second chip still uses exactly the next slot after both retries");
+        }
+
+        private static void UnloadUnknownEvidenceRetainsWork()
+        {
+            var calls = new List<string>();
+            Check(UnloadCarrierMove.Run(() => { calls.Add("theta"); return true; }, () => { calls.Add("Y"); return true; },
+                () => { calls.Add("X"); return true; }) && calls.SequenceEqual(new[] { "theta", "Y", "X" }),
+                "production carrier commands move theta, Y, X in order");
+            foreach (bool accepted in new[] { true, false })
+            {
+                var pre = new SimulatedUnload { PreEvidence = UnloadEvidenceRules.LegacyCameraSend(accepted) };
+                Check(pre.Run() == UnloadStageResult.LocalizationUnconfirmed && pre.Calls.Count == 2 &&
+                    pre.Decision.LastEvidence == (accepted ? UnloadEvidence.Submitted : UnloadEvidence.Unknown) &&
+                    pre.Run() == UnloadStageResult.UnsafeToRetry && !pre.Decision.CanClear(pre.Queue) && pre.Queue.Peek() == pre.First,
+                    "unassociated or unknown localization cannot release, retry or clear the original slot");
+            }
+            var post = new SimulatedUnload { NeedsService = false, PostEvidence = UnloadEvidence.Submitted };
+            Check(post.Run() == UnloadStageResult.PostCaptureUnconfirmed && post.Run() == UnloadStageResult.UnsafeToRetry &&
+                post.Calls.Count == 5 && !post.Calls.Any(call => call.StartsWith("service:")) && post.Queue.Peek() == post.First,
+                "skipped fixture service and unassociated post shot perform no commit or retransmission");
+            var fixture = new SimulatedUnload { FixtureEvidence = UnloadEvidence.Unknown };
+            Check(fixture.Run() == UnloadStageResult.FixtureServiceUnconfirmed && fixture.Run() == UnloadStageResult.UnsafeToRetry &&
+                fixture.Calls.Last() == "service:4", "ambiguous fixture result keeps the step pinned and cannot capture or move again");
+            var commit = new SimulatedUnload { CommitEvidence = UnloadEvidence.Unknown };
+            Check(commit.Run() == UnloadStageResult.CommitUnconfirmed && !commit.Decision.CanClear(commit.Queue) &&
+                commit.Run() == UnloadStageResult.UnsafeToRetry && commit.Calls.Count == 7 && commit.Queue.Peek() == commit.First,
+                "a writer without a receipt is not replayed or acknowledged");
+        }
+
+        private static void UnloadDispatcherPauseAndRestartAreGuarded()
+        {
+            var owner = new UnloadControl();
+            var request = new object();
+            var sim = new SimulatedUnload();
+            sim.Queue.Clear();
+            Check(owner.TryEnableDispatch(() => true) && owner.TryRegisterDispatcher(request), "only enabled dispatcher registers");
+            owner.PauseDispatch(); // Worker already passed WaitOne, but has not entered the shared motion gate.
+            Check(!owner.TryEnterAutomatic(request) && !owner.WaitForDispatcherExit(0) &&
+                !AcquireManual(owner, sim, null, true, false, out _),
+                "paused dispatcher cannot act after WaitOne or hand over before exit receipt");
+            owner.StopDispatch();
+            Check(owner.DispatcherStopRequested && !owner.TryEnableDispatch(() => true),
+                "normal stop cannot be overwritten by resume before dispatcher exits");
+            owner.ExitDispatcher(request, true);
+            Check(owner.WaitForDispatcherExit(0) && AcquireManual(owner, sim, null, true, false, out _) && !owner.TryEnableDispatch(() => true),
+                "cooperative exit permits exclusive handover but blocks automatic restart");
+            var aborted = new UnloadControl();
+            Check(aborted.TryEnableDispatch(() => true) && aborted.TryRegisterDispatcher(request), "abort case starts registered worker");
+            aborted.ExitDispatcher(request, false);
+            Check(!aborted.WaitForDispatcherExit(0) && !AcquireManual(aborted, sim, null, true, false, out _) && !aborted.TryEnableDispatch(() => true),
+                "abort cannot be mistaken for safe exit or reset by restarting dispatch");
+        }
+
+        private static void UnloadRejectsReplacedQueueHead()
+        {
+            var sim = new SimulatedUnload { RejectPreCapture = true };
+            Check(sim.Run() == UnloadStageResult.PrepareFailed, "same-index replacement test reserves the original object");
+            sim.Queue.Clear();
+            sim.Queue.Enqueue(new UnloadPart(101));
+            sim.RejectPreCapture = false;
+            Check(sim.Run() == UnloadStageResult.HeadMismatch && sim.Calls.Count == 2 && !sim.Slots[0].Occupied,
+                "same-index replacement is not the reserved queue head and cannot release or account");
+        }
+
+        private static void UnloadAmbiguousCallbacksAreNotReplayed()
+        {
+            var release = new SimulatedUnload { ThrowOnRelease = true };
+            try { release.Run(); }
+            catch (InvalidOperationException) { }
+            Check(release.Run() == UnloadStageResult.UnsafeToRetry && release.Calls.Count == 3 && release.Queue.Count == 2,
+                "sensor failure after starting release cannot be mistaken for physical placement or replayed");
+
+            var commit = new SimulatedUnload { ThrowOnCommit = true };
+            try { commit.Run(); }
+            catch (InvalidOperationException) { }
+            Check(commit.Run() == UnloadStageResult.UnsafeToRetry && commit.Calls.Count == 7 && commit.Queue.Count == 2 &&
+                commit.Slots[0].Occupied, "an ambiguous commit is not attempted a second time and cannot dequeue another chip");
+        }
+
+        private static void UnloadWriterRequiresOneAffectedRow()
+        {
+            var receipt = new ProductionLogWriteReceipt();
+            Check(receipt.Result == ProductionLogWriteResult.NotWritten, "failure before SQL dispatch is definitely not written");
+            try { receipt.Execute(() => throw new InvalidOperationException("connection interrupted during INSERT")); }
+            catch (InvalidOperationException) { }
+            Check(receipt.Result == ProductionLogWriteResult.Unknown, "provider exception after dispatch is not a no-write receipt");
+            foreach (int rows in new[] { -1, 0, 2 })
+            {
+                receipt.Execute(() => rows);
+                Check(receipt.Result == ProductionLogWriteResult.Unknown, "an atypical affected-row result cannot confirm the write");
+            }
+            receipt.Execute(() => 1);
+            Check(receipt.Result == ProductionLogWriteResult.Confirmed, "one affected row from the original INSERT confirms the write");
+            var noWrite = new SimulatedUnload { CommitEvidence = UnloadEvidence.Refused };
+            Check(noWrite.Run() == UnloadStageResult.CommitUnconfirmed && noWrite.Run() == UnloadStageResult.UnsafeToRetry &&
+                noWrite.Queue.Peek() == noWrite.First && noWrite.Calls.Count(call => call.StartsWith("commit:")) == 1,
+                "even a definite no-write is latched without a second placement, write or dequeue");
+        }
+
+        private static void UnloadDescentUsesLiveOwnerAndFrozenDestination()
+        {
+            var part = new object();
+            var fixture = new object();
+            var die = new object();
+            var selection = new UnitUnloadTarget("Tray 2", "B", "C", 1, 2, 3, 16, 42, true);
+            var newSelection = new UnitUnloadTarget("Tray 2", "B", "C", 1, 2, 4, 17, 43, true);
+            var lease = new UnloadControlLease { UnitTarget = selection, ReservationId = Guid.NewGuid(), Stage = UnloadStagePhase.PlacementPending };
+            lease.Bind(part, 101, "original", 5);
+            var frozen = new UnloadMotionTarget(lease.ReservationId, fixture, die, 16, 42, 1, 2, 3, 4, 5, UnloadDescent.Deposit);
+            var guard = new UnloadDescentGuard();
+            Check(UnloadDestinationPolicy.TargetsNg(true, null, false) && !UnloadDestinationPolicy.TargetsNg(false, selection, true) &&
+                selection.UpperRank == "B" && selection.LowerRank == "C" && lease.SlotNo == 5 && frozen.UnLoadSlotNo == 16,
+                "clear goes to NG; unit preserves upper/lower ranks and separates source and destination slots");
+            Check(!selection.SameSelection(newSelection) && !UnloadDestinationPolicy.Accepts(selection, 1, 2, 3, 17, true),
+                "unit reselection or destination-slot mismatch is not the original reservation");
+            var issued = 0;
+            bool Move() { issued++; return true; }
+            bool Authorize(object head, string sn, bool enabled) => lease.CanExecute(head, 101, sn, 5,
+                UnloadStagePhase.PlacementPending, frozen.ReservationId, selection) &&
+                UnloadDestinationPolicy.Accepts(selection, 1, 2, 3, 16, enabled);
+            using (var dispatched = new ManualResetEventSlim())
+            using (var changed = new ManualResetEventSlim())
+            {
+                string liveSn = "original";
+                var queuedMove = Task.Run(() =>
+                {
+                    dispatched.Set();
+                    if (!changed.Wait(TimeSpan.FromSeconds(5))) return false;
+                    return guard.TryIssue(frozen, frozen, () => Authorize(part, liveSn, true), Move);
+                });
+                Check(dispatched.Wait(TimeSpan.FromSeconds(5)), "asynchronous unload arrived before execution");
+                liveSn = "changed same object";
+                changed.Set();
+                Check(!queuedMove.GetAwaiter().GetResult() && issued == 0, "mutating the original object's SN after dispatch cannot issue Z");
+            }
+            var replaced = new UnloadMotionTarget(lease.ReservationId, fixture, new object(), 17, 43, 1, 2, 3, 4, 5, UnloadDescent.Deposit);
+            Check(!guard.TryIssue(replaced, frozen, () => true, Move) &&
+                !guard.TryIssue(frozen, frozen, () => Authorize(part, "original", false), Move) && issued == 0,
+                "changed destination/revision and disabled checkbox with stale NeedTest issue zero Z commands");
+            Check(guard.TryIssue(frozen, frozen, () => Authorize(part, "original", true), Move) &&
+                !guard.TryIssue(frozen, frozen, () => true, Move) && issued == 1,
+                "valid frozen command may issue exactly once");
+            lease.RequestStop();
+            Check(!lease.TryAdmitMotion() && !Authorize(part, "original", true), "cancelled lease cannot admit a new descent");
+            var late = new SimulatedUnload { PreEvidence = UnloadEvidence.Submitted };
+            Check(late.Run() == UnloadStageResult.LocalizationUnconfirmed, "an outstanding unassociated image cannot produce a placement target");
+            late.PreEvidence = UnloadEvidence.Confirmed;
+            Check(late.Run() == UnloadStageResult.UnsafeToRetry && late.Calls.Count == 2 &&
+                !AcquireManual(new UnloadControl(), late, late.First, true, true, out _),
+                "late reply after timeout cannot reopen motion, commit, dequeue, or grant a new lease");
+            var stale = new SimulatedUnload();
+            bool sameIdentity = true;
+            Check(stale.Run(identity: _ => sameIdentity, beforeCommit: () => sameIdentity = false) == UnloadStageResult.HeadMismatch &&
+                stale.Decision.Phase == UnloadStagePhase.CommitPending && stale.Queue.Peek() == stale.First &&
+                stale.Run() == UnloadStageResult.UnsafeToRetry, "even a provider receipt cannot complete a changed part or replay its write");
+        }
+
+        private static void UnloadFixtureDisableDoesNotClearObligation()
+        {
+            var target = new object();
+            int calls = 0;
+            Check(UnloadFixtureObligation.Run<object>(null, _ => false, _ => { calls++; return true; }) == UnloadEvidence.Confirmed && calls == 0,
+                "a never-enabled fixture creates no operation");
+            var sim = new SimulatedUnload { FixtureEvidence = UnloadFixtureObligation.Run(target, _ => true, _ => { calls++; return false; }) };
+            Check(sim.Run() == UnloadStageResult.FixtureServiceUnconfirmed && sim.Queue.Peek() == sim.First && sim.Slots[0].Occupied,
+                "failed fixture retains the occupied slot and first item");
+            sim.FixtureEvidence = UnloadFixtureObligation.Run(target, _ => false, _ => { calls++; return true; });
+            Check(sim.FixtureEvidence == UnloadEvidence.Unknown && sim.Run() == UnloadStageResult.UnsafeToRetry && calls == 1 &&
+                sim.Calls.Last() == "service:4", "disabling the failed target cannot skip its obligation or replay fixture, capture, or commit");
+            Check(!UnloadFixtureObligation.VerifyFreshScrewResult(() => false, () => { calls++; return true; }, () => true) && calls == 1,
+                "stale OK or BUSY prevents sending another screw command");
+            Check(!UnloadFixtureObligation.VerifyFreshScrewResult(() => true, () => true, () => false),
+                "command return alone cannot confirm screw work without current OK and cylinder-up feedback");
         }
 
         private static void OfflineIsExplicit()

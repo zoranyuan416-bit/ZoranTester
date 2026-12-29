@@ -1,103 +1,536 @@
 using System;
+using System.Collections.Generic;
+using System.Threading;
 
 namespace Smart_Die_Test.Hardware.Composition
 {
-    public enum UnloadStagePhase
+    internal enum UnloadStagePhase
     {
         Empty,
         Reserved,
-        Accounted,
+        LocalizationUnconfirmed,
         PlacementPending,
-        Placed,
+        SlotUpdatePending,
         PostCapturePending,
-        Completed,
-        Halted
+        PostCaptureUnconfirmed,
+        FixtureServicePending,
+        FixtureServiceRunning,
+        ReadyToCommit,
+        CommitPending,
+        Halted,
+        Completed // Outcome snapshot; the reusable decision returns to Empty.
     }
 
-    /// <summary>
-    /// Small production stage guard for one in-flight item. It deliberately
-    /// does not infer a physical placement signal; callers must confirm it.
-    /// </summary>
-    public sealed class UnloadStageDecision
+    internal enum UnloadStageResult
     {
-        public int ItemIndex { get; private set; } = -1;
-        public int FixtureIndex { get; private set; } = -1;
-        public int Row { get; private set; } = -1;
-        public int Column { get; private set; } = -1;
-        public UnloadStagePhase Phase { get; private set; }
+        Completed,
+        EmptyQueue,
+        HeadMismatch,
+        NoSlot,
+        PrepareFailed,
+        LocalizationUnconfirmed,
+        ResidualDetected,
+        PostCaptureFailed,
+        PostCaptureUnconfirmed,
+        FixtureServiceFailed,
+        FixtureServiceUnconfirmed,
+        CommitUnconfirmed,
+        UnsafeToRetry,
+        Stopped
+    }
 
-        public bool Begin(int itemIndex, int fixtureIndex, int row, int column)
+    // Refused is proof that no effect occurred. Submitted is not proof of a correlated result.
+    internal enum UnloadEvidence { Refused, Confirmed, Submitted, Unknown }
+
+    internal enum ProductionLogWriteResult { NotWritten, Confirmed, Unknown }
+
+    internal sealed class ProductionLogWriteReceipt
+    {
+        internal ProductionLogWriteResult Result { get; private set; } = ProductionLogWriteResult.NotWritten;
+
+        internal void Execute(Func<int> write)
         {
-            if (Phase == UnloadStagePhase.Halted)
-                return false;
-            if (Phase != UnloadStagePhase.Empty && ItemIndex != itemIndex)
-                return false;
+            // Once the provider is invoked, even an exception can mean a write that committed.
+            Result = ProductionLogWriteResult.Unknown;
+            if (write() == 1) Result = ProductionLogWriteResult.Confirmed;
+        }
+    }
+
+    internal static class UnloadEvidenceRules
+    {
+        // The legacy bool does not distinguish a light-gate refusal from a failed/partial write.
+        internal static UnloadEvidence LegacyCameraSend(bool accepted) =>
+            accepted ? UnloadEvidence.Submitted : UnloadEvidence.Unknown;
+    }
+
+    internal static class UnloadCarrierMove
+    {
+        internal static bool Run(Func<bool> rotate, Func<bool> moveY, Func<bool> moveX) => rotate() && moveY() && moveX();
+    }
+
+    internal enum UnloadOutcomeStatus { Pending, Completed, Failed, Cancelled }
+
+    internal sealed class UnitUnloadTarget
+    {
+        public string StorageName { get; }
+        public string UpperRank { get; }
+        public string LowerRank { get; }
+        public int DestinationFixture { get; }
+        public int Row { get; }
+        public int Column { get; }
+        public int UnLoadSlotNo { get; }
+        public long SelectionRevision { get; }
+        public bool Enabled { get; }
+
+        internal UnitUnloadTarget(string storageName, string upperRank, string lowerRank, int fixture, int row, int column,
+            int unloadSlotNo, long selectionRevision, bool enabled)
+        {
+            StorageName = storageName; UpperRank = upperRank; LowerRank = lowerRank;
+            DestinationFixture = fixture; Row = row; Column = column; UnLoadSlotNo = unloadSlotNo;
+            SelectionRevision = selectionRevision; Enabled = enabled;
+        }
+
+        internal bool Valid => Enabled && SelectionRevision > 0 && DestinationFixture >= 0 && Row >= 0 && Column >= 0 &&
+            UnLoadSlotNo >= 0 && !string.IsNullOrWhiteSpace(StorageName) && !string.IsNullOrWhiteSpace(UpperRank) && !string.IsNullOrWhiteSpace(LowerRank);
+
+        internal bool SameSelection(UnitUnloadTarget other) => other != null && other.Valid && Valid &&
+            StorageName == other.StorageName && UpperRank == other.UpperRank && LowerRank == other.LowerRank &&
+            DestinationFixture == other.DestinationFixture && Row == other.Row && Column == other.Column &&
+            UnLoadSlotNo == other.UnLoadSlotNo && SelectionRevision == other.SelectionRevision;
+    }
+
+    internal static class UnloadDestinationPolicy
+    {
+        internal static bool TargetsNg(bool clear, UnitUnloadTarget unit, bool classifiedNg) => unit == null && (clear || classifiedNg);
+        internal static bool Accepts(UnitUnloadTarget target, int fixture, int row, int column, int slot, bool enabled) =>
+            target.Valid && enabled && target.DestinationFixture == fixture && target.Row == row &&
+            target.Column == column && target.UnLoadSlotNo == slot;
+    }
+
+    internal enum UnloadDescent { Approach, Deposit }
+
+    internal sealed class UnloadMotionTarget
+    {
+        public Guid ReservationId { get; }
+        public object DestinationFixture { get; }
+        public object DestinationSlot { get; }
+        public int UnLoadSlotNo { get; }
+        public long SelectionRevision { get; }
+        public double X { get; }
+        public double Y { get; }
+        public double Theta { get; }
+        public double CarryX { get; }
+        public double Z { get; }
+        public UnloadDescent Step { get; }
+
+        internal UnloadMotionTarget(Guid reservationId, object fixture, object slot, int unloadSlotNo, long revision,
+            double x, double y, double theta, double carryX, double z, UnloadDescent step)
+        {
+            ReservationId = reservationId; DestinationFixture = fixture; DestinationSlot = slot; UnLoadSlotNo = unloadSlotNo;
+            SelectionRevision = revision; X = x; Y = y; Theta = theta; CarryX = carryX; Z = z; Step = step;
+        }
+    }
+
+    internal sealed class UnloadDescentGuard
+    {
+        private bool approachIssued, depositIssued;
+
+        // Hardware adapters must serialize live selection edits and issue with this same owner boundary.
+        internal bool TryIssue(UnloadMotionTarget target, UnloadMotionTarget frozen, Func<bool> authorize, Func<bool> issue)
+        {
+            if (target == null || !ReferenceEquals(target, frozen) ||
+                (target.Step == UnloadDescent.Approach ? approachIssued : depositIssued) || !authorize()) return false;
+            // A driver refusal/exception is not proof that the command was never issued.
+            if (target.Step == UnloadDescent.Approach) approachIssued = true;
+            else depositIssued = true;
+            return issue();
+        }
+    }
+
+    internal static class UnloadFixtureObligation
+    {
+        internal static UnloadEvidence Run<T>(T target, Func<T, bool> available, Func<T, bool> verifiedAction) where T : class
+        {
+            if (target == null) return UnloadEvidence.Confirmed; // No enabled target was chosen for this operation.
+            return available(target) && verifiedAction(target) ? UnloadEvidence.Confirmed : UnloadEvidence.Unknown;
+        }
+
+        internal static bool VerifyFreshScrewResult(Func<bool> idleWithoutOldOk, Func<bool> run, Func<bool> currentOk) =>
+            idleWithoutOldOk() && run() && currentOk();
+    }
+
+    internal sealed class UnloadOutcome
+    {
+        public UnloadOutcomeStatus Status { get; }
+        public bool Completed => Status == UnloadOutcomeStatus.Completed;
+        public Guid OperationId { get; }
+        public string PartKey { get; }
+        public int Index { get; }
+        public int SlotNo { get; }
+        public UnloadStagePhase Stage { get; }
+        public string Reason { get; }
+
+        internal UnloadOutcome(UnloadControlLease lease, UnloadOutcomeStatus status, string reason)
+        {
+            Status = status;
+            OperationId = lease?.OperationId ?? Guid.Empty;
+            PartKey = lease?.PartKey;
+            Index = lease?.Index ?? -1;
+            SlotNo = lease?.SlotNo ?? -1;
+            Stage = lease?.Stage ?? UnloadStagePhase.Empty;
+            Reason = reason;
+        }
+    }
+
+    internal sealed class UnloadControlLease
+    {
+        public Guid OperationId { get; internal set; } = Guid.NewGuid();
+        public string PartKey => SN;
+        public int Index { get; private set; } = -1;
+        public int SlotNo { get; private set; } = -1;
+        public object ExpectedRef { get; private set; }
+        internal Guid ReservationId { get; set; }
+        internal UnitUnloadTarget UnitTarget { get; set; }
+        internal bool UseClearNgTarget { get; set; }
+        private volatile UnloadStagePhase stage;
+        public UnloadStagePhase Stage { get => stage; internal set => stage = value; }
+        private string SN;
+        private int stopRequested;
+        private int motionAdmission;
+        internal bool SelectionInvalidated { get; set; }
+        internal bool Running;
+        internal bool PickStarted;
+        internal bool RunStarted;
+        internal bool CanPick;
+        internal bool Completed;
+        internal bool StopRequested => Volatile.Read(ref stopRequested) != 0;
+
+        internal void RequestStop()
+        {
+            Interlocked.Exchange(ref stopRequested, 1);
+            Interlocked.CompareExchange(ref motionAdmission, 2, 0);
+        }
+
+        internal bool TryAdmitMotion() => !StopRequested && Interlocked.CompareExchange(ref motionAdmission, 1, 0) == 0;
+        internal void FinishMotion() => Interlocked.Exchange(ref motionAdmission, StopRequested ? 2 : 0);
+
+        internal void Bind(object item, int index, string sn, int slotNo)
+        {
+            ExpectedRef = item;
+            Index = index;
+            SN = sn;
+            SlotNo = slotNo;
+        }
+
+        internal bool Matches(object item, int index, string sn, int slotNo)
+        {
+            return ReferenceEquals(ExpectedRef, item) && Index == index && SN == sn && SlotNo == slotNo;
+        }
+
+        internal bool CanExecute(object item, int index, string sn, int slotNo, UnloadStagePhase phase, Guid reservationId,
+            UnitUnloadTarget target)
+        {
+            return !StopRequested && !SelectionInvalidated && Stage == phase && ReservationId == reservationId &&
+                Matches(item, index, sn, slotNo) && (target == null ? UnitTarget == null : target.SameSelection(UnitTarget));
+        }
+    }
+
+    // All transitions use short monitor sections; no monitor is held while an axis or Task runs.
+    internal sealed class UnloadControl
+    {
+        internal object Sync { get; } = new object();
+        private UnloadControlLease manual;
+        private bool automatic;
+        private bool manualRecovery;
+        private object dispatcher;
+        private readonly ManualResetEventSlim dispatcherExitReceipt = new ManualResetEventSlim(true);
+        private volatile bool dispatchEnabled;
+        internal bool DispatchEnabled => dispatchEnabled;
+        private volatile bool dispatcherStopRequested;
+        internal bool DispatcherStopRequested => dispatcherStopRequested;
+        private bool interrupted;
+        internal bool IsOwned => automatic || manual != null; // Read under Sync.
+        internal bool OwnsManual(UnloadControlLease lease) => ReferenceEquals(manual, lease); // Read under Sync.
+        internal bool DispatcherExited => dispatcher == null && !interrupted; // Read under Sync.
+
+        internal bool TryRegisterDispatcher(object worker)
+        {
+            lock (Sync)
+            {
+                if (dispatcher != null || IsOwned || interrupted || manualRecovery || !dispatchEnabled) return false;
+                dispatcher = worker;
+                dispatcherExitReceipt.Reset();
+                return true;
+            }
+        }
+
+        internal bool TryEnableDispatch(Func<bool> safe)
+        {
+            lock (Sync)
+            {
+                if (interrupted || manual != null || manualRecovery || !safe()) return false;
+                if (dispatcher != null && dispatcherStopRequested) return false;
+                dispatcherStopRequested = false;
+                dispatchEnabled = true;
+                return true;
+            }
+        }
+
+        internal void PauseDispatch() { lock (Sync) dispatchEnabled = false; }
+        internal void StopDispatch() { lock (Sync) { dispatchEnabled = false; dispatcherStopRequested = true; } }
+        internal bool WaitForDispatcherExit(int milliseconds) => dispatcherExitReceipt.Wait(milliseconds);
+
+        internal void ExitDispatcher(object worker, bool cleanExit)
+        {
+            lock (Sync)
+            {
+                if (!ReferenceEquals(dispatcher, worker)) return;
+                if (!cleanExit) interrupted = true;
+                dispatchEnabled = false;
+                dispatcher = null;
+                if (cleanExit) dispatcherExitReceipt.Set();
+            }
+        }
+
+        internal bool TryEnterAutomatic(object worker = null)
+        {
+            lock (Sync)
+            {
+                if (IsOwned || manualRecovery || interrupted || (worker != null &&
+                    (!dispatchEnabled || !ReferenceEquals(dispatcher, worker)))) return false;
+                automatic = true;
+                return true;
+            }
+        }
+
+        internal void ExitAutomatic() { lock (Sync) automatic = false; }
+
+        internal bool TryAcquireManual<TItem, TSlot>(TItem expected, Queue<TItem> queue,
+            UnloadStageDecision<TItem, TSlot> decision, Func<bool> quiescent, Func<bool> nozzleHasPart,
+            Func<bool> trackedNozzleHasPart, Func<TItem, TSlot, bool> slotMatches,
+            Func<TItem, int> index, Func<TItem, string> sn, Func<TItem, int> slotNo,
+            out UnloadControlLease lease, out string reason) where TItem : class where TSlot : class
+        {
+            lock (Sync)
+            {
+                lease = null;
+                reason = "Unload is already owned";
+                if (IsOwned || !DispatcherExited) return false;
+                reason = "Automatic work or unload axes are not confirmed stopped";
+                if (!quiescent()) return false;
+                reason = "Unload phase requires physical reconciliation";
+                if (decision.RequiresReconciliation) return false;
+                var candidate = new UnloadControlLease();
+                if (expected == null)
+                {
+                    reason = "An empty clear request cannot take over existing material";
+                    if (decision.Phase != UnloadStagePhase.Empty || queue.Count != 0 || nozzleHasPart() || trackedNozzleHasPart()) return false;
+                    candidate.CanPick = true;
+                }
+                else
+                {
+                    reason = "Requested part, reserved slot or nozzle state does not match";
+                    if (queue.Count == 0 || !ReferenceEquals(queue.Peek(), expected) ||
+                        !decision.ReservedSlotMatches(expected, slot => slotMatches(expected, slot)) ||
+                        nozzleHasPart() != decision.ExpectsMaterialOnNozzle) return false;
+                    candidate.Bind(expected, index(expected), sn(expected), slotNo(expected));
+                }
+                candidate.Stage = decision.Phase;
+                manual = lease = candidate;
+                reason = null;
+                return true;
+            }
+        }
+
+        internal bool TryStart(UnloadControlLease lease, Func<bool> validate)
+        {
+            lock (Sync)
+            {
+                if (lease == null || !ReferenceEquals(manual, lease) || lease.Running || lease.Completed ||
+                    lease.StopRequested || !validate()) return false;
+                lease.Running = true;
+                return true;
+            }
+        }
+
+        internal void End(UnloadControlLease lease) { lock (Sync) lease.Running = false; }
+
+        internal bool TryRelease(UnloadControlLease lease, Func<bool> quiescent, Func<bool> hasInFlight)
+        {
+            lock (Sync)
+            {
+                if (lease == null || !ReferenceEquals(manual, lease) || lease.Running || !quiescent()) return false;
+                manual = null;
+                manualRecovery = hasInFlight();
+                return true;
+            }
+        }
+    }
+
+    /// <summary>Executes one unload against the real FIFO; hardware is supplied by the caller.</summary>
+    internal sealed class UnloadStageDecision<TItem, TSlot> where TItem : class where TSlot : class
+    {
+        private TItem item;
+        private TSlot slot;
+        private int itemIndex;
+        private bool identityUnconfirmed;
+        public UnloadStagePhase Phase { get; private set; }
+        internal UnloadEvidence? LastEvidence { get; private set; }
+        internal bool IsReservedFor(TItem expected) => Phase == UnloadStagePhase.Empty || ReferenceEquals(item, expected);
+        internal bool ReservedSlotMatches(TItem expected, Func<TSlot, bool> validate) =>
+            Phase == UnloadStagePhase.Empty || (ReferenceEquals(item, expected) && validate(slot));
+        internal bool TryGetReservedSlot(TItem expected, out TSlot reserved)
+        {
+            reserved = ReferenceEquals(item, expected) ? slot : null;
+            return reserved != null;
+        }
+        internal bool TryReserve(Queue<TItem> queue, TItem expected, int index, TSlot selected)
+        {
+            if (Phase != UnloadStagePhase.Empty || selected == null || queue.Count == 0 || !ReferenceEquals(queue.Peek(), expected)) return false;
+            Begin(expected, index, selected);
+            return true;
+        }
+        internal bool ExpectsMaterialOnNozzle => Phase == UnloadStagePhase.Empty || Phase == UnloadStagePhase.Reserved;
+        internal bool RequiresReconciliation => identityUnconfirmed || Phase == UnloadStagePhase.Halted || Phase == UnloadStagePhase.PlacementPending ||
+            Phase == UnloadStagePhase.SlotUpdatePending || Phase == UnloadStagePhase.FixtureServiceRunning || Phase == UnloadStagePhase.CommitPending ||
+            Phase == UnloadStagePhase.LocalizationUnconfirmed || Phase == UnloadStagePhase.PostCaptureUnconfirmed;
+
+        internal bool CanClear(Queue<TItem> queue) => !identityUnconfirmed && Phase == UnloadStagePhase.Empty && queue.Count == 0;
+
+        private void Begin(TItem head, int index, TSlot selected)
+        {
+            item = head;
+            itemIndex = index;
+            slot = selected;
+            Phase = UnloadStagePhase.Reserved;
+            LastEvidence = null;
+        }
+
+        private bool IsSameHead(Queue<TItem> queue, Func<TItem, int> getIndex, Func<TItem, bool> currentIdentity)
+        {
+            return queue.Count != 0 && ReferenceEquals(queue.Peek(), item) && getIndex(item) == itemIndex &&
+                (currentIdentity == null || currentIdentity(item));
+        }
+
+        private UnloadStageResult IdentityMismatch()
+        {
+            identityUnconfirmed = true;
+            return UnloadStageResult.HeadMismatch;
+        }
+
+        // The station serializes calls. Reversible preparation can retry on the same slot;
+        // once the release/commit callbacks have started, an exception is ambiguous and must not replay.
+        public UnloadStageResult Advance(Queue<TItem> queue, Func<TItem, int> getIndex,
+            Func<TItem, TSlot> selectSlot, Func<TItem, TSlot, UnloadEvidence> prepare,
+            Func<TSlot, bool> releaseAndCheckResidual, Func<TItem, TSlot, UnloadEvidence> postCapture,
+            Action<TSlot> markOccupied, Func<TSlot, bool> serviceRequired, Func<TSlot, UnloadEvidence> serviceFixture,
+            Func<TItem, TSlot, UnloadEvidence> commit,
+            Func<bool> stopRequested = null, Action<UnloadStagePhase> phaseChanged = null, Func<TItem, bool> currentIdentity = null)
+        {
+            if (RequiresReconciliation) return UnloadStageResult.UnsafeToRetry;
+            if (stopRequested?.Invoke() == true) return UnloadStageResult.Stopped;
+
             if (Phase == UnloadStagePhase.Empty)
             {
-                ItemIndex = itemIndex;
-                FixtureIndex = fixtureIndex;
-                Row = row;
-                Column = column;
-                Phase = UnloadStagePhase.Reserved;
+                if (queue.Count == 0) return UnloadStageResult.EmptyQueue;
+                TItem head = queue.Peek();
+                int index = getIndex(head);
+                if (currentIdentity != null && !currentIdentity(head)) return IdentityMismatch();
+                TSlot selected = selectSlot(head);
+                if (selected == null) return UnloadStageResult.NoSlot;
+                Begin(head, index, selected);
+                phaseChanged?.Invoke(Phase);
             }
-            return true;
-        }
 
-        public bool MarkAccounted()
-        {
-            if (Phase != UnloadStagePhase.Reserved) return false;
-            Phase = UnloadStagePhase.Accounted;
-            return true;
-        }
+            if (!IsSameHead(queue, getIndex, currentIdentity)) return IdentityMismatch();
 
-        public bool BeginPlacement()
-        {
-            if (Phase != UnloadStagePhase.Accounted) return false;
-            Phase = UnloadStagePhase.PlacementPending;
-            return true;
-        }
-
-        public bool ConfirmPhysicalPlacement(bool residualDetected)
-        {
-            if (Phase != UnloadStagePhase.PlacementPending) return false;
-            if (residualDetected)
+            if (Phase == UnloadStagePhase.Reserved)
             {
-                Phase = UnloadStagePhase.Halted;
-                return false;
+                if (stopRequested?.Invoke() == true) return UnloadStageResult.Stopped;
+                Phase = UnloadStagePhase.LocalizationUnconfirmed;
+                phaseChanged?.Invoke(Phase);
+                LastEvidence = UnloadEvidence.Unknown;
+                var localization = prepare(item, slot);
+                LastEvidence = localization;
+                if (localization == UnloadEvidence.Refused)
+                {
+                    Phase = UnloadStagePhase.Reserved;
+                    phaseChanged?.Invoke(Phase);
+                    return UnloadStageResult.PrepareFailed;
+                }
+                if (localization != UnloadEvidence.Confirmed) return UnloadStageResult.LocalizationUnconfirmed;
+                Phase = UnloadStagePhase.Reserved;
+                phaseChanged?.Invoke(Phase);
+                if (!IsSameHead(queue, getIndex, currentIdentity)) return IdentityMismatch();
+                if (stopRequested?.Invoke() == true) return UnloadStageResult.Stopped;
+                Phase = UnloadStagePhase.PlacementPending;
+                phaseChanged?.Invoke(Phase);
+                if (releaseAndCheckResidual(slot))
+                {
+                    Phase = UnloadStagePhase.Halted;
+                    phaseChanged?.Invoke(Phase);
+                    return UnloadStageResult.ResidualDetected;
+                }
+                if (!IsSameHead(queue, getIndex, currentIdentity)) return IdentityMismatch();
+                Phase = UnloadStagePhase.SlotUpdatePending;
+                phaseChanged?.Invoke(Phase);
+                markOccupied(slot);
+                Phase = serviceRequired(slot) ? UnloadStagePhase.FixtureServicePending : UnloadStagePhase.PostCapturePending;
+                phaseChanged?.Invoke(Phase);
             }
-            Phase = UnloadStagePhase.Placed;
-            return true;
-        }
 
-        public bool CanDequeue { get { return Phase == UnloadStagePhase.Placed; } }
+            if (!IsSameHead(queue, getIndex, currentIdentity)) return IdentityMismatch();
+            if (Phase == UnloadStagePhase.FixtureServicePending)
+            {
+                if (stopRequested?.Invoke() == true) return UnloadStageResult.Stopped;
+                Phase = UnloadStagePhase.FixtureServiceRunning;
+                phaseChanged?.Invoke(Phase);
+                LastEvidence = UnloadEvidence.Unknown;
+                var fixture = serviceFixture(slot);
+                LastEvidence = fixture;
+                if (fixture == UnloadEvidence.Refused)
+                {
+                    Phase = UnloadStagePhase.FixtureServicePending;
+                    phaseChanged?.Invoke(Phase);
+                    return UnloadStageResult.FixtureServiceFailed;
+                }
+                if (fixture != UnloadEvidence.Confirmed) return UnloadStageResult.FixtureServiceUnconfirmed;
+                Phase = UnloadStagePhase.PostCapturePending;
+                phaseChanged?.Invoke(Phase);
+            }
+            if (!IsSameHead(queue, getIndex, currentIdentity)) return IdentityMismatch();
+            if (Phase == UnloadStagePhase.PostCapturePending)
+            {
+                if (stopRequested?.Invoke() == true) return UnloadStageResult.Stopped;
+                Phase = UnloadStagePhase.PostCaptureUnconfirmed;
+                phaseChanged?.Invoke(Phase);
+                LastEvidence = UnloadEvidence.Unknown;
+                var capture = postCapture(item, slot);
+                LastEvidence = capture;
+                if (capture == UnloadEvidence.Refused)
+                {
+                    Phase = UnloadStagePhase.PostCapturePending;
+                    phaseChanged?.Invoke(Phase);
+                    return UnloadStageResult.PostCaptureFailed;
+                }
+                if (capture != UnloadEvidence.Confirmed) return UnloadStageResult.PostCaptureUnconfirmed;
+                Phase = UnloadStagePhase.ReadyToCommit;
+                phaseChanged?.Invoke(Phase);
+            }
+            if (!IsSameHead(queue, getIndex, currentIdentity)) return IdentityMismatch();
+            if (stopRequested?.Invoke() == true) return UnloadStageResult.Stopped;
 
-        public bool BeginPostCapture()
-        {
-            if (Phase != UnloadStagePhase.Placed) return false;
-            Phase = UnloadStagePhase.PostCapturePending;
-            return true;
-        }
-
-        public bool CompletePostCapture()
-        {
-            if (Phase != UnloadStagePhase.PostCapturePending) return false;
-            Phase = UnloadStagePhase.Completed;
-            return true;
-        }
-
-        public void Fail()
-        {
-            if (Phase != UnloadStagePhase.Completed)
-                Phase = UnloadStagePhase.Halted;
-        }
-
-        public void Reset()
-        {
-            ItemIndex = -1;
-            FixtureIndex = -1;
-            Row = -1;
-            Column = -1;
+            Phase = UnloadStagePhase.CommitPending;
+            phaseChanged?.Invoke(Phase);
+            LastEvidence = UnloadEvidence.Unknown;
+            LastEvidence = commit(item, slot);
+            if (LastEvidence != UnloadEvidence.Confirmed) return UnloadStageResult.CommitUnconfirmed;
+            if (!IsSameHead(queue, getIndex, currentIdentity)) return IdentityMismatch();
+            queue.Dequeue();
+            item = null;
+            slot = null;
             Phase = UnloadStagePhase.Empty;
+            return UnloadStageResult.Completed;
         }
     }
 }

@@ -19,6 +19,7 @@ using Microsoft.VisualBasic;
 using NationalInstruments.Restricted;
 using Org.BouncyCastle.Asn1.IsisMtt.X509;
 using Smart_Die_Test.SubForm;
+using Smart_Die_Test.Hardware.Composition;
 using System.Diagnostics;
 using Newtonsoft.Json;
 using System.Runtime.InteropServices;
@@ -296,9 +297,10 @@ namespace Smart_Die_Test
         public static AutoResetEvent SaveEvent = new AutoResetEvent(false);
         public static int LoadLocationFailCount = 0;
         public static int LoadLocationNoChipCount = 0;
-        private static int UnLoadAccountingInFlightIndex = -1;
-        private static Smart_Die_Test.Hardware.Composition.UnloadStageDecision CurrentUnloadStage =
-            new Smart_Die_Test.Hardware.Composition.UnloadStageDecision();
+        private static readonly UnloadStageDecision<cPartInformation, QueuedUnloadSlot> CurrentUnloadStage =
+            new UnloadStageDecision<cPartInformation, QueuedUnloadSlot>();
+        private static readonly UnloadControl UnloadOwner = new UnloadControl();
+        private static readonly AsyncLocal<UnloadControlLease> ManualClearOwner = new AsyncLocal<UnloadControlLease>();
         static int TotoalCount = 0;
         public static int FinalPick = 0;
         public static Dictionary<SheetAreaName, int> FinPlaceIndex = new Dictionary<SheetAreaName, int>();
@@ -354,7 +356,30 @@ namespace Smart_Die_Test
         public static Queue<cPartInformation> RightBTestInfor = new Queue<cPartInformation>();
         public static Queue<cPartInformation> LeftATestInfor = new Queue<cPartInformation>();
         public static Queue<cPartInformation> LeftBTestInfor = new Queue<cPartInformation>();
-        public static Queue<cPartInformation> UnLoadInfor = new Queue<cPartInformation>();
+        private static readonly Queue<cPartInformation> QueuedUnloadParts = new Queue<cPartInformation>();
+        private static readonly Dictionary<cPartInformation, UnloadControlLease> QueuedUnloadOperations =
+            new Dictionary<cPartInformation, UnloadControlLease>();
+        private static Thread unloadActionThread;
+        private static cPartInformation verifiedUnloadPick;
+        private static volatile bool unloadPickupUnconfirmed;
+
+        // Legacy callers compile, but may no longer replace an actual nozzle record or synthesize a part.
+        public static readonly UnloadQueueAccess UnLoadInfor = new UnloadQueueAccess();
+        public sealed class UnloadQueueAccess
+        {
+            internal UnloadQueueAccess() { }
+            public int Count { get { lock (UnloadOwner.Sync) return QueuedUnloadParts.Count; } }
+            public void Clear()
+            {
+                lock (UnloadOwner.Sync)
+                {
+                    if (UnloadOwner.IsOwned || !CurrentUnloadStage.CanClear(QueuedUnloadParts))
+                        throw new InvalidOperationException("Cannot clear material owned by the unload workflow");
+                }
+            }
+            public void Enqueue(cPartInformation item) { throw new InvalidOperationException("Unload records must come from an actual pick"); }
+            public cPartInformation Peek() { throw new InvalidOperationException("Use the manual clear lease to access the unload head"); }
+        }
         public static Queue<cPartInformation> MidUnLoad_LoadInfor = new Queue<cPartInformation>();
         public static Queue<cPartInformation> TotalLoadInfor = new Queue<cPartInformation>();
         public static Queue<cPartInformation> DownCamUnloadInfor = new Queue<cPartInformation>();
@@ -1473,9 +1498,10 @@ namespace Smart_Die_Test
                     }
             }
         }
-        public static bool JudgAnyNeedLooseScrew(eFishBoneFunType FishBoneFunType, ref string ErrorMsg)
+        public static bool JudgAnyNeedLooseScrew(eFishBoneFunType FishBoneFunType, ref string ErrorMsg, bool finishAutoUnload = false,
+            Action<UcFinshBone, string> checkpoint = null)
         {
-            if (GlobalTool.IsAutoRun == false) return true;
+            if (!GlobalTool.IsAutoRun && !finishAutoUnload) return true;
             if (FishBoneFunType == eFishBoneFunType.Load)
             {
                 if (GlobalTool.ProductIni.loadLoactionType == LoadLoactionType.Waffle_Pack) return true;
@@ -1516,7 +1542,9 @@ namespace Smart_Die_Test
             {
                 var Tmp = (FishBoneFunType == eFishBoneFunType.Load) ? FrmFixtureInfo.Instance.LoadFishBoneInfor.First(t => t.GetFishBoneEnable() && t.ScrewType == UcFinshBone.eScrewType.Idle) : FrmFixtureInfo.Instance.UnLoadFishBoneInfor.First(t => t.GetFishBoneEnable() && t.ScrewType == UcFinshBone.eScrewType.Idle);
                 if (Tmp == null) return true;
+                checkpoint?.Invoke(Tmp, "fixture selected for loosening");
                 if (Tmp.GoToScanBarcodePos() == false) return false;
+                checkpoint?.Invoke(Tmp, "barcode position");
                 Thread.Sleep(50);
                 if (Tmp.ScanFishBoneBarcode()==false)
                 {
@@ -1529,6 +1557,7 @@ namespace Smart_Die_Test
                         ErrorMsg = $"{FishBoneFunType} Fishbone Barcode Abnormal"; return false;
                     }
                 }
+                checkpoint?.Invoke(Tmp, "barcode read");
                 
                 //如果启用盲选模式
                 if (GlobalTool.ProductIni.EnableFishboneUnspecified_Load&& FishBoneFunType == eFishBoneFunType.Load)
@@ -1541,15 +1570,20 @@ namespace Smart_Die_Test
                 }
                 //松螺丝前测高
                 if (Tmp.ExecuteLaser(UcFinshBone.eMeasFishBoneHeightType.BeforeUnScrewMeas) == false) { ErrorMsg = $"{FishBoneFunType} Fishbone Height Abnormal Before UnScrewMeas"; return false; }
+                checkpoint?.Invoke(Tmp, "height before loosening");
                 if (Tmp.GoToScrewWorkPos() == false) { ErrorMsg = $"{FishBoneFunType} Screwdriver Signal Abnormal"; return false; }
+                checkpoint?.Invoke(Tmp, "screw position");
                 if (Tmp.ScrewWorkUnscrew() == false) { ErrorMsg = $"{FishBoneFunType} Screwdriver Signal Abnormal for Unscrew"; return false; }
+                checkpoint?.Invoke(Tmp, "loosened");
                 //松螺丝后测高
                 if (Tmp.ExecuteLaser(UcFinshBone.eMeasFishBoneHeightType.AfterUnScrewMeas) == false) { ErrorMsg = $"{FishBoneFunType} Fishbone Height Abnormal After UnScrew Meas"; return false; }
+                checkpoint?.Invoke(Tmp, "height after loosening");
                 return true;
             }
             return true;
         }
-        public static bool RunJudgAnyFishBonesLoose(eFishBoneFunType FishBoneFunType, ref string ErrorMsg)
+        public static bool RunJudgAnyFishBonesLoose(eFishBoneFunType FishBoneFunType, ref string ErrorMsg, bool finishAutoUnload = false,
+            Action<UcFinshBone, string> checkpoint = null)
         {
             //Brain 20250706
             if (FishBoneFunType == eFishBoneFunType.Load)
@@ -1589,16 +1623,16 @@ namespace Smart_Die_Test
             GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(nozzle_z), safe_z);
             GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(nozzle_x), safe_x );
             //执行松螺丝判断
-            if (JudgAnyNeedLooseScrew(FishBoneFunType, ref ErrorMsg))
+            if (JudgAnyNeedLooseScrew(FishBoneFunType, ref ErrorMsg, finishAutoUnload, checkpoint))
             {
-                if (JudgAnyNeedTightScrew(FishBoneFunType, ref ErrorMsg) == false)
+                if (JudgAnyNeedTightScrew(FishBoneFunType, ref ErrorMsg, finishAutoUnload, checkpoint) == false)
                 {               
                     //吸嘴轴去安全位&载台复位
                     GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(nozzle_z), safe_z);
                     GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(nozzle_x), safe_x);
-                    if (TriggerPause != null)
+                    if (TriggerPause != null || FishBoneFunType == eFishBoneFunType.UnLoad)
                     {
-                        TriggerPause(ErrorMsg, ErrorMsg);
+                        TriggerPause?.Invoke(ErrorMsg, ErrorMsg);
                         return false;
                     }
                 }
@@ -1608,9 +1642,9 @@ namespace Smart_Die_Test
                 //吸嘴轴去安全位
                 GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(nozzle_z), safe_z);
                 GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(nozzle_x), safe_x);
-                if (TriggerPause != null)
+                if (TriggerPause != null || FishBoneFunType == eFishBoneFunType.UnLoad)
                 {
-                    TriggerPause(ErrorMsg, ErrorMsg);
+                    TriggerPause?.Invoke(ErrorMsg, ErrorMsg);
                     return false;
                 }
             }
@@ -1620,9 +1654,10 @@ namespace Smart_Die_Test
             return true;
         }
 
-        public static bool JudgAnyNeedTightScrew(eFishBoneFunType FishBoneFunType,ref string ErrorMsg)
+        public static bool JudgAnyNeedTightScrew(eFishBoneFunType FishBoneFunType,ref string ErrorMsg, bool finishAutoUnload = false,
+            Action<UcFinshBone, string> checkpoint = null)
         {
-            if (GlobalTool.IsAutoRun == false) return true;
+            if (!GlobalTool.IsAutoRun && !finishAutoUnload) return true;
             //Brain 20250706
             if (FishBoneFunType == eFishBoneFunType.Load)
             {
@@ -1673,9 +1708,13 @@ namespace Smart_Die_Test
                     UcFinshBone Tmp = null;
                     Tmp = (FishBoneFunType == eFishBoneFunType.Load) ? FrmFixtureInfo.Instance.LoadFishBoneInfor.First(t => t.GetFishBoneEnable() && t.GetFishBoneRemindCount() == 0 && t.ScrewType >= UcFinshBone.eScrewType.UnscrewOK) : FrmFixtureInfo.Instance.UnLoadFishBoneInfor.First(t => t.GetFishBoneEnable() && t.GetFishBoneRemindCount() == 0 && t.ScrewType >= UcFinshBone.eScrewType.UnscrewOK);
                     if (Tmp == null) return true;
+                    checkpoint?.Invoke(Tmp, "fixture selected for tightening");
                     if (Tmp.GoToScrewWorkPos() == false) { ErrorMsg = $"{FishBoneFunType} Screwdriver Signal Abnormal"; return false; }
+                    checkpoint?.Invoke(Tmp, "screw position");
                     if (Tmp.ScrewWorkTighten() == false) { ErrorMsg = $"{FishBoneFunType} Screwdriver Signal Abnormal for Tight "; return false; }
+                    checkpoint?.Invoke(Tmp, "tightened");
                     if (Tmp.ExecuteLaser(UcFinshBone.eMeasFishBoneHeightType.TightScrewMeas) == false) { ErrorMsg = $"{FishBoneFunType} Fishbone Height Abnormal After Tight Screw Meas"; return false; }
+                    checkpoint?.Invoke(Tmp, "height after tightening");
                     return true;
                 }
             }
@@ -1684,9 +1723,13 @@ namespace Smart_Die_Test
                 var tmp = (FishBoneFunType == eFishBoneFunType.Load) ? FrmFixtureInfo.Instance.LoadFishBoneInfor.FindAll(t => t.GetFishBoneEnable() && t.ScrewType >= UcFinshBone.eScrewType.UnscrewOK) : FrmFixtureInfo.Instance.UnLoadFishBoneInfor.FindAll(t => t.GetFishBoneEnable() && t.ScrewType >= UcFinshBone.eScrewType.UnscrewOK);
                 foreach (var item in tmp)
                 {
+                    checkpoint?.Invoke(item, "fixture selected for tightening");
                     if (item.GoToScrewWorkPos() == false) { ErrorMsg = $"{FishBoneFunType} Screwdriver Signal Abnormal"; return false; }
+                    checkpoint?.Invoke(item, "screw position");
                     if (item.ScrewWorkTighten() == false) { ErrorMsg = $"{FishBoneFunType} Screwdriver Signal Abnormal for Tight"; return false; }
+                    checkpoint?.Invoke(item, "tightened");
                     if (item.ExecuteLaser(UcFinshBone.eMeasFishBoneHeightType.TightScrewMeas) == false) { ErrorMsg = $"{FishBoneFunType} Fishbone Height Abnormal After Tight Screw Meas"; return false; }
+                    checkpoint?.Invoke(item, "height after tightening");
                 }
             }
 
@@ -2476,399 +2519,1240 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
                 new GlobalTool.LightSceneSetting(LightControllerName.上料相机点光源, GlobalTool.ProductIni.SecondLocationLightValue),
                 new GlobalTool.LightSceneSetting(LightControllerName.蓝魔条形光源, GlobalTool.ProductIni.PreLoadCameraBuleRingLightValue));
         }
-        public static bool UnLoadStageMove(ref string UnLoadFixtureIndex, ref string UnLoadRowIndex, ref string UnLoadColIndex, ref string UnLoadSlotName, cPartInformation Tmp, string Judg)
+        private sealed class QueuedUnloadSlot
         {
-        Repeat:
-            WorkFlow.UnLoadStageX = -9999;
-            WorkFlow.UnLoadStageY = -9999;
-            UnLoadCurrentLoadFixtureDieInfor = new FixtureDieInfor();
-            switch (GlobalTool.ProductIni.unLoadLoactionType)
+            public readonly int Fixture;
+            public readonly int Row;
+            public readonly int Column;
+            public readonly bool IsNg;
+            public readonly bool DryRun;
+            public readonly bool FinishAutoUnload;
+            public bool NeedsFixtureService;
+            public readonly UnLoadLoactionType RecipeLocation;
+            public readonly FixtureDieInfor Die;
+            public readonly object FixtureRef;
+            public readonly int DestinationSlotNo;
+            public readonly double DieX, DieY, DieTheta, Height;
+            public readonly Guid ReservationId = Guid.NewGuid();
+            public readonly UnitUnloadTarget UnitTarget;
+            public readonly UnloadDescentGuard Descent = new UnloadDescentGuard();
+            public UnloadMotionTarget Approach, Deposit;
+            public UnloadControlLease ExecutionLease;
+            public UcFinshBone ServiceFixture;
+            public UcFinshBone TightenFixture;
+            public string PendingFixtureStep;
+            private readonly int partIndex, partSlotNo;
+            private readonly string partSN;
+            public double PostX, PostY, PostAngle, NozzleAngle;
+            public bool HasNozzleAngle;
+            public int SlotNumber;
+            public string Barcode, HeightMeasurements;
+            public string LastFixtureStep;
+            public DateTime PlacedAt;
+
+            public QueuedUnloadSlot(cPartInformation item, int fixture, FixtureDieInfor die, bool isNg, object fixtureRef, UnitUnloadTarget unit)
             {
-                case UnLoadLoactionType.Fishbone:
-                    {
-                        bool DownAllow = false;
-                        for (int i = 0; i < FrmFixtureInfo.Instance.UnLoadFishBoneInfor.Count; i++)
-                        {
-                            if (FrmFixtureInfo.Instance.UnLoadFishBoneInfor[i].FishBoneInfor.FixtureEnableUse == false) continue;
-                            var TmpFixture = FrmFixtureInfo.Instance.UnLoadFishBoneInfor[i].FishBoneInfor.fixtureDieInfors.Find(e => e.NeedTest == true);
-                            if (TmpFixture != null)
-                            {
-                                UnLoadFixtrueIndex = i;
-                                UnLoadFixtrueRow = TmpFixture.RowIndex;
-                                UnLoadFixtrueCol = TmpFixture.ColIndex;
-                                UnLoadStageH = TmpFixture.HieghtZ;
-                                UnLoadCurrentLoadFixtureDieInfor.SlotNum = TmpFixture.SlotNum;//Brain 20240102
-                                UnLoadCurrentLoadFixtureDieInfor.RowIndex = UnLoadFixtrueRow;//Brain 20240102
-                                UnLoadCurrentLoadFixtureDieInfor.ColIndex = UnLoadFixtrueCol;//Brain 20240102
-                                UnLoadCurrentLoadFixtureDieInfor.FishBoneBarcode = TmpFixture.FishBoneBarcode;
-                                if (!WorkFlow.SetUnLoadCamera())
-                                    return false;
-
-                                WorkFlow.UnloadToRotateSafe(TmpFixture.DiePosθ);
-                                GlobalTool.LogView.LogInfor($"旋转轴运动记录：{AxisNameType.UnLoad_θ} 移动到 { TmpFixture.DiePosθ}",
-$"Rotate Axis Record：{AxisNameType.UnLoad_θ} move to { TmpFixture.DiePosθ}", Color.Black);
-                                GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_θ), TmpFixture.DiePosθ, 1, true);
-                                GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_X), TmpFixture.DiePosX, 1, false);
-                                GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_Y), TmpFixture.DiePosY, 1, false);
-
-                                while (true)
-                                {
-                                    bool bX = false, bY = false;
-                                    GlobalTool.AxisContorl.MotionReady(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_X), ref bX);
-                                    GlobalTool.AxisContorl.MotionReady(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_Y), ref bY);
-                                    if (bX && bY) break;
-
-                                    Thread.Sleep(100);
-                                }
-
-                                #region 下料相机识别
-
-                                 try
-                                 {
-                                     GlobalTool.UnLoadCameraInformation.IsRecvieData = false;
-                                     GlobalTool.UnLoadCameraInformation.IsVisionReslut = false;
-                                     if (!GlobalTool.UnloadInspect())
-                                     {
-                                         ActionTriggerPause("下料相机光源未就绪，禁止拍照", "Unload camera light is not ready");
-                                         return false;
-                                     }
-                                 }
-                                 catch
-                                 {
-                                     ActionTriggerPause("下料相机触发异常，禁止拍照", "Unload camera trigger failed");
-                                     return false;
-                                 }
-                                DateTime StartTime = DateTime.Now;
-                                while (true)
-                                {
-                                     if (DateTime.Now.Subtract(StartTime).TotalSeconds > 30)
-                                     {
-
-                                         GlobalTool.LogView.LogInfor("相机定位反馈超时！", "UnLoadUpCamera NoReply", System.Drawing.Color.Red);
-                                         ActionTriggerPause("下料相机反馈超时，禁止放料", "Unload camera timeout");
-                                         return false;
-
-                                    }
-                                    if (GlobalTool.UnLoadCameraInformation.IsRecvieData == true)
-                                        break;
-                                }
-                                if (GlobalTool.UnLoadCameraInformation.IsVisionReslut == true)
-                                {
-                                    GlobalTool.UnLoadCameraInformation.IsVisionReslut = false;
-                                    GlobalTool.AxisContorl.MoveRel(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_X), -1 * GlobalTool.UnLoadCameraInformation.OffSetX);
-                                    GlobalTool.AxisContorl.MoveRel(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_Y), -1 * GlobalTool.UnLoadCameraInformation.OffSetY);
-                                    GlobalTool.LogView.LogInfor(string.Format("{0}  {1}", new object[] { -1 * GlobalTool.LoadCameraInformation.OffSetX, -1 * GlobalTool.LoadCameraInformation.OffSetY }),
-                                        string.Format("{0}  {1}", new object[] { -1 * GlobalTool.LoadCameraInformation.OffSetX, -1 * GlobalTool.LoadCameraInformation.OffSetY }), System.Drawing.Color.Black);
-
-                                    FrmFixtureInfo.Instance.UnLoadFishBoneInfor[i].FishBoneInfor.UpDateDieStatusByRowCol(TmpFixture.RowIndex, TmpFixture.ColIndex, false, Color.Gray); // zxf 20241202
-                                    DownAllow = true;
-
-                                    GlobalTool.AxisContorl.GetCommandPos(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_X), ref WorkFlow.UnLoadStageX);
-                                    GlobalTool.AxisContorl.GetCommandPos(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_Y), ref WorkFlow.UnLoadStageY);
-                                    GlobalTool.AxisContorl.GetCommandPos(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_θ), ref WorkFlow.UnLoadStageT);
-
-                                    // 给下料载台进行补偿
-                                    if (UnLoadFixtrueCol <= GlobalTool.UnLoadFishBoneParam.FixtureSlotCount)
-                                    {
-                                        UnLoadStageX = UnLoadStageX + GlobalTool.ProductIni.UnloadCarrierOffsetX;
-                                        UnLoadStageY = UnLoadStageY + GlobalTool.ProductIni.UnloadCarrierOffsetY;
-                                    }
-                                    else
-                                    {
-                                        UnLoadStageX = UnLoadStageX + GlobalTool.ProductIni.UnloadCarrierOffsetX6_10;
-                                        UnLoadStageY = UnLoadStageY + GlobalTool.ProductIni.UnloadCarrierOffsetY6_10;
-                                    }
-                                }
-                                else
-                                {
-                                    try
-                                    {
-                                        FrmFixtureInfo.Instance.UnLoadFishBoneInfor [i].FishBoneInfor. UpDateDieStatusByRowCol(TmpFixture.RowIndex, TmpFixture.ColIndex, false, Color.Red); //Brain 20250415
-                                    }
-                                    catch
-                                    { }
-                                    ActionTriggerPause("下料相机视觉定位失败！", "Chip-Locate error[UnLoadUpCamera]");
-                                    return false;
-                                }
-
-                                #endregion
-
-                                break;
-                            }
-                            else
-                            {
-                                DownAllow = false;
-                            }
-                        }
-                        if (GlobalTool.IsDryRunMode && DownAllow == false)
-                        {
-                            for (int i = 0; i < FrmFixtureInfo.Instance.UnLoadFishBoneInfor.Count; i++)
-                            {
-                                if (FrmFixtureInfo.Instance.UnLoadFishBoneInfor[i].GetFishBoneEnable() == false) continue;
-                                for (int n = 0; n < FrmFixtureInfo.Instance.UnLoadFishBoneInfor[i].FishBoneInfor.fixtureDieInfors.Count; n++)
-                                {
-                                    FrmFixtureInfo.Instance.UnLoadFishBoneInfor[i].FishBoneInfor. fixtureDieInfors[n].NeedTest = true;
-                                }
-                            }
-                            goto Repeat;
-                        }
-
-
-                        if (DownAllow == false) return false;
-                        if (Judg != "NG") return false;
-                        return true;
-                        break;
-                    }
-                case UnLoadLoactionType.Waffle_Pack:
-                    {
-                        for (int i = 0; i < FrmFixtureInfo.Instance.UnLoadWafflePackInfor.Count; i++)
-                        {
-                            FixtureDieInfor fixtureDieInfor = FrmFixtureInfo.Instance.UnLoadWafflePackInfor[i].fixtureDieInfors.Find(x => x.NeedTest);
-                            if (fixtureDieInfor != null)
-                            {
-                                //GlobalTool.UnLoadWafflePackInfor[i].UpDateDieStatusByRowCol(fixtureDieInfor.RowIndex, fixtureDieInfor.ColIndex, false, Color.Gray, "");
-                                //UnLoadStageX = fixtureDieInfor.DiePosX;
-                                //UnLoadStageY = fixtureDieInfor.DiePosY;
-                                //UnLoadStageT = fixtureDieInfor.DiePosθ;
-                                //UnLoadStageH = fixtureDieInfor.HieghtZ;
-                                //GetUnLoadStageLocationOffset();
-
-                                UnLoadFixtrueIndex = i;
-                                UnLoadFixtrueRow = fixtureDieInfor.RowIndex;
-                                UnLoadFixtrueCol = fixtureDieInfor.ColIndex;
-                                UnLoadStageH = fixtureDieInfor.HieghtZ;
-
-                                UnLoadCurrentLoadFixtureDieInfor.SlotNum = fixtureDieInfor.SlotNum;//Brain 20240102
-                                UnLoadCurrentLoadFixtureDieInfor.RowIndex = UnLoadFixtrueRow;//Brain 20240102
-                                UnLoadCurrentLoadFixtureDieInfor.ColIndex = UnLoadFixtrueCol;//Brain 20240102
-                                UnLoadCurrentLoadFixtureDieInfor.FishBoneBarcode = "";
-                                if (!WorkFlow.SetUnLoadCamera())
-                                    return false;
-
-                                WorkFlow.UnloadToRotateSafe(fixtureDieInfor.DiePosθ);
-                                GlobalTool.LogView.LogInfor($"旋转轴运动记录：{AxisNameType.UnLoad_θ} 移动到 {fixtureDieInfor.DiePosθ}",
-$"Rotate Axis Record：{AxisNameType.UnLoad_θ} move to {fixtureDieInfor.DiePosθ}", Color.Black);
-                                GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_θ), fixtureDieInfor.DiePosθ, 1, true);
-                                GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_X), fixtureDieInfor.DiePosX, 1, false);
-                                GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_Y), fixtureDieInfor.DiePosY, 1, false);
-
-                                while (true)
-                                {
-                                    bool bX = false, bY = false;
-                                    GlobalTool.AxisContorl.MotionReady(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_X), ref bX);
-                                    GlobalTool.AxisContorl.MotionReady(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_Y), ref bY);
-                                    if (bX && bY) break;
-
-                                    Thread.Sleep(100);
-                                }
-
-                                #region 下料相机识别
-
-                                 try
-                                 {
-                                     GlobalTool.UnLoadCameraInformation.IsRecvieData = false;
-                                     GlobalTool.UnLoadCameraInformation.IsVisionReslut = false;
-                                     if (!GlobalTool.UnloadInspect())
-                                     {
-                                         ActionTriggerPause("下料相机光源未就绪，禁止拍照", "Unload camera light is not ready");
-                                         return false;
-                                     }
-                                 }
-                                 catch
-                                 {
-                                     ActionTriggerPause("下料相机触发异常，禁止拍照", "Unload camera trigger failed");
-                                     return false;
-                                 }
-                                DateTime StartTime = DateTime.Now;
-                                while (true)
-                                {
-                                     if (DateTime.Now.Subtract(StartTime).TotalSeconds > 30)
-                                     {
-
-                                         GlobalTool.LogView.LogInfor("相机定位反馈超时！", "UnLoadUpCamera NoReply", System.Drawing.Color.Red);
-                                         ActionTriggerPause("下料相机反馈超时，禁止放料", "Unload camera timeout");
-                                         return false;
-
-                                    }
-                                    if (GlobalTool.UnLoadCameraInformation.IsRecvieData == true)
-                                        break;
-                                }
-                                if (GlobalTool.UnLoadCameraInformation.IsVisionReslut == true)
-                                {
-                                    GlobalTool.UnLoadCameraInformation.IsVisionReslut = false;
-                                    GlobalTool.AxisContorl.MoveRel(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_X), -1 * GlobalTool.UnLoadCameraInformation.OffSetX);
-                                    GlobalTool.AxisContorl.MoveRel(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_Y), -1 * GlobalTool.UnLoadCameraInformation.OffSetY);
-                                    GlobalTool.LogView.LogInfor(string.Format("{0}  {1}", new object[] { -1 * GlobalTool.LoadCameraInformation.OffSetX, -1 * GlobalTool.LoadCameraInformation.OffSetY }),
-                                        string.Format("{0}  {1}", new object[] { -1 * GlobalTool.LoadCameraInformation.OffSetX, -1 * GlobalTool.LoadCameraInformation.OffSetY }), System.Drawing.Color.Black);
-
-                                    FrmFixtureInfo.Instance.UnLoadWafflePackInfor[i].UpDateDieStatusByRowCol(fixtureDieInfor.RowIndex, fixtureDieInfor.ColIndex, false, Color.Green, ""); // zxf 20241202
-
-                                    GlobalTool.AxisContorl.GetCommandPos(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_X), ref WorkFlow.UnLoadStageX);
-                                    GlobalTool.AxisContorl.GetCommandPos(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_Y), ref WorkFlow.UnLoadStageY);
-                                    GlobalTool.AxisContorl.GetCommandPos(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_θ), ref WorkFlow.UnLoadStageT);
-
-                                    // 给下料载台进行补偿
-                                    if (UnLoadFixtrueCol <= GlobalTool.UnLoadFishBoneParam.FixtureSlotCount)
-                                    {
-                                        UnLoadStageX = UnLoadStageX + GlobalTool.ProductIni.UnloadCarrierOffsetX;
-                                        UnLoadStageY = UnLoadStageY + GlobalTool.ProductIni.UnloadCarrierOffsetY;
-                                    }
-                                    else
-                                    {
-                                        UnLoadStageX = UnLoadStageX + GlobalTool.ProductIni.UnloadCarrierOffsetX6_10;
-                                        UnLoadStageY = UnLoadStageY + GlobalTool.ProductIni.UnloadCarrierOffsetY6_10;
-                                    }
-                                }
-                                else
-                                {
-                                    try
-                                    {
-                                        FrmFixtureInfo.Instance.UnLoadWafflePackInfor[i].UpDateDieStatusByRowCol(fixtureDieInfor.RowIndex, fixtureDieInfor.ColIndex, false, Color.Red, ""); //Brain 20250415
-                                    }
-                                    catch
-                                    { }
-                                    ActionTriggerPause("下料相机视觉定位失败！", "Chip-Locate error[UnLoadUpCamera]");
-                                    return false;
-                                }
-
-                                #endregion
-
-                                return true;
-                            }
-                        }
-                    }
-                    break;
+                Fixture = fixture;
+                Row = die.RowIndex;
+                Column = die.ColIndex;
+                Die = die;
+                FixtureRef = fixtureRef;
+                UnitTarget = unit;
+                DestinationSlotNo = die.SlotNum;
+                DieX = die.DiePosX; DieY = die.DiePosY; DieTheta = die.DiePosθ;
+                Height = unit == null && !isNg && GlobalTool.ProductIni.unLoadLoactionType == UnLoadLoactionType.Fishbone
+                    ? GlobalTool.SysIni.ToolCPlaceHight : die.HieghtZ;
+                IsNg = isNg;
+                DryRun = GlobalTool.IsDryRunMode;
+                FinishAutoUnload = GlobalTool.IsAutoRun;
+                RecipeLocation = GlobalTool.ProductIni.unLoadLoactionType;
+                partIndex = item.Index;
+                partSlotNo = item.SlotNo;
+                partSN = item.SN;
             }
 
+            public UnLoadLoactionType Location => IsNg ? UnLoadLoactionType.Waffle_Pack : RecipeLocation;
+            public bool Matches(cPartInformation item) => item.Index == partIndex && item.SlotNo == partSlotNo && item.SN == partSN;
+        }
+
+        private static List<FixtureDieInfor> GetQueuedUnloadSlots(bool isNg, UnLoadLoactionType location, int fixture)
+        {
+            var info = FrmFixtureInfo.Instance;
+            if (isNg)
+                return fixture < info.UnLoadWafflePack_NG.Count && info.UnLoadWafflePack_NG[fixture].FixtureEnableUse
+                    ? info.UnLoadWafflePack_NG[fixture].fixtureDieInfors : null;
+            if (location == UnLoadLoactionType.Fishbone)
+                return fixture < info.UnLoadFishBoneInfor.Count && info.UnLoadFishBoneInfor[fixture].FishBoneInfor.FixtureEnableUse
+                    ? info.UnLoadFishBoneInfor[fixture].FishBoneInfor.fixtureDieInfors : null;
+            return fixture < info.UnLoadWafflePackInfor.Count && info.UnLoadWafflePackInfor[fixture].FixtureEnableUse
+                ? info.UnLoadWafflePackInfor[fixture].fixtureDieInfors : null;
+        }
+
+        private static object GetUnloadFixtureRef(bool isNg, UnLoadLoactionType location, int fixture)
+        {
+            var info = FrmFixtureInfo.Instance;
+            if (isNg) return info.UnLoadWafflePack_NG[fixture];
+            if (location == UnLoadLoactionType.Fishbone) return info.UnLoadFishBoneInfor[fixture];
+            return info.UnLoadWafflePackInfor[fixture];
+        }
+
+        // Selection controls are owned by the WinForms thread. No worker may sample checkboxes and later issue Z using that stale sample.
+        private static T OnUnloadSelectionUi<T>(Func<T> action)
+        {
+            var owner = FrmMain.Instance;
+            if (owner == null || !owner.IsHandleCreated || owner.IsDisposed)
+                throw new InvalidOperationException("Unload selection UI is unavailable");
+            return owner.InvokeRequired ? (T)owner.Invoke(action) : action();
+        }
+
+        private static bool UnloadMayContinue()
+        {
+            var manual = ManualClearOwner.Value;
+            if (manual != null)
+                return !manual.StopRequested && !GlobalTool.IsAutoRun && GlobalTool.RunStatus != MachineRunStatu.EStop;
+            if (ReferenceEquals(unloadActionThread, Thread.CurrentThread))
+                return GlobalTool.IsAutoRun && UnloadOwner.DispatchEnabled && GlobalTool.RunStatus == MachineRunStatu.Running;
+            return GlobalTool.RunStatus != MachineRunStatu.EStop &&
+                (!GlobalTool.IsAutoRun || (UnloadOwner.DispatchEnabled && GlobalTool.RunStatus == MachineRunStatu.Running));
+        }
+
+        private static bool ManualClearIsQuiescent()
+        {
+            if (unloadPickupUnconfirmed || GlobalTool.IsAutoRun || GlobalTool.RunStatus == MachineRunStatu.EStop || GlobalTool.IsDryRunMode ||
+                GlobalTool.AxisContorl == null) return false;
+            // Stop flags alone are not a handover. Exclude surviving auto workers and require axis feedback.
+            var autoThreads = new[] { GlobalTool.UnLoadLeftGantry, GlobalTool.MidGantryThread,
+                GlobalTool.LoadRightGantryThread, GlobalTool.LoadCameraThread, GlobalTool.LeftRoationThread, GlobalTool.RightRoationThread };
+            if (autoThreads.Any(thread => thread != null && thread.IsAlive)) return false;
+            foreach (AxisNameType axis in Enum.GetValues(typeof(AxisNameType)))
+            {
+                int id = GlobalTool.GetAxisIdByAxisName(axis);
+                if (id < 0)
+                {
+                    // Some recipes omit optional axes. The axes used by clear/unload are not optional here.
+                    if (axis == AxisNameType.Carry_X3 || axis == AxisNameType.Tool_C_Z || axis == AxisNameType.Tool_C_θ ||
+                        axis == AxisNameType.UnLoad_X || axis == AxisNameType.UnLoad_Y || axis == AxisNameType.UnLoad_Z ||
+                        axis == AxisNameType.UnLoad_θ) return false;
+                    continue;
+                }
+                bool ready = false;
+                if (!GlobalTool.AxisContorl.MotionReady(id, ref ready) || !ready) return false;
+            }
+            return ReadQueuedUnloadInput(InPutNameType.下料锁螺丝气缸上位) && !ReadQueuedUnloadInput(InPutNameType.下料锁螺丝气缸下位) &&
+                (GlobalTool.ProductIni.unLoadLoactionType == UnLoadLoactionType.Waffle_Pack ||
+                    (!ReadQueuedUnloadInput(InPutNameType.下料锁螺丝右电机3BUSY) && !ReadQueuedUnloadInput(InPutNameType.下料锁螺丝左电机4BUSY)));
+        }
+
+        internal static cPartInformation GetManualClearCandidate()
+        {
+            return GetManualClearCandidate(out _);
+        }
+
+        internal static cPartInformation GetManualClearCandidate(out Guid operationId)
+        {
+            lock (UnloadOwner.Sync)
+            {
+                operationId = Guid.Empty;
+                if (UnloadOwner.IsOwned || QueuedUnloadParts.Count == 0) return null;
+                var item = QueuedUnloadParts.Peek();
+                if (!QueuedUnloadOperations.TryGetValue(item, out var operation)) return null;
+                operationId = operation.OperationId;
+                return item;
+            }
+        }
+
+        private static bool IsManualClearHead(cPartInformation expected)
+        {
+            return expected != null && QueuedUnloadParts.Count != 0 && ReferenceEquals(QueuedUnloadParts.Peek(), expected) &&
+                CurrentUnloadStage.ReservedSlotMatches(expected, slot => slot.Matches(expected) &&
+                    IsCurrentUnloadSlot(slot, CurrentUnloadStage.ExpectsMaterialOnNozzle));
+        }
+
+        internal static bool TryAcquireManualClear(cPartInformation expected, out UnloadControlLease lease, out string reason)
+        {
+            return TryAcquireManualClearCore(expected, null, null, true, out lease, out reason);
+        }
+
+        internal static bool TryAcquireUnitUnload(cPartInformation expected, UnitUnloadTarget requested, out UnloadControlLease lease, out string reason)
+        {
+            if (expected != null && requested != null && requested.Valid)
+                return TryAcquireManualClearCore(expected, null, requested, false, out lease, out reason);
+            lease = null;
+            reason = "Unit unload requires a real part and one enabled, revisioned destination";
             return false;
         }
 
-        /// <summary>
-        /// 华夫盒NG下料  // zxf 20241206
-        /// </summary>
-        /// <returns></returns>
-        public static bool UnLoadStageMove_NG()
+        internal static void InvalidateUnitUnloadSelection(UnloadControlLease lease, long currentRevision)
         {
-            WorkFlow.UnLoadStageX = -9999;
-            WorkFlow.UnLoadStageY = -9999;
-
-            for (int i = 0; i < FrmFixtureInfo.Instance.UnLoadWafflePack_NG.Count; i++)
+            lock (UnloadOwner.Sync)
             {
-                if (FrmFixtureInfo.Instance.UnLoadWafflePack_NG[i].FixtureEnableUse)
+                if (!UnloadOwner.OwnsManual(lease) || lease?.UnitTarget == null || lease.UnitTarget.SelectionRevision == currentRevision) return;
+                lease.SelectionInvalidated = true;
+                lease.RequestStop();
+                if (QueuedUnloadOperations.TryGetValue((cPartInformation)lease.ExpectedRef, out var original))
+                    original.SelectionInvalidated = true;
+            }
+        }
+
+        internal static bool TryResumeUnload(cPartInformation expected, Guid operationId, out UnloadControlLease lease, out string reason)
+        {
+            return TryAcquireManualClearCore(expected, operationId, null, false, out lease, out reason);
+        }
+
+        private static bool TryAcquireManualClearCore(cPartInformation expected, Guid? operationId, UnitUnloadTarget unit, bool clear,
+            out UnloadControlLease lease, out string reason)
+        {
+            try
+            {
+                if (!FrmMain.Instance.IsHandleCreated || FrmMain.Instance.InvokeRequired)
+                    throw new InvalidOperationException("Acquire the manual selection on its owning UI thread");
+                lock (UnloadOwner.Sync)
                 {
-                    FixtureDieInfor fixtureDieInfor = FrmFixtureInfo.Instance.UnLoadWafflePack_NG[i].fixtureDieInfors.Find(x => x.NeedTest);
-                    if (fixtureDieInfor != null)
+                    UnloadControlLease original = null;
+                    if ((expected == null && operationId.HasValue) || (expected != null &&
+                        (!QueuedUnloadOperations.TryGetValue(expected, out original) || original.SelectionInvalidated ||
+                         !original.Matches(expected, expected.Index, expected.SN, expected.SlotNo) ||
+                         (operationId.HasValue && original.OperationId != operationId.Value))))
                     {
-                        //GlobalTool.UnLoadWafflePack_NG[i].UpDateDieStatusByRowCol(fixtureDieInfor.RowIndex, fixtureDieInfor.ColIndex, false, Color.Gray, "");
-                        //UnLoadStageX = fixtureDieInfor.DiePosX;
-                        //UnLoadStageY = fixtureDieInfor.DiePosY;
-                        //UnLoadStageT = fixtureDieInfor.DiePosθ;
-                        //UnLoadStageH = fixtureDieInfor.HieghtZ;
-                        //GetUnLoadStageLocationOffset();
-
-                        UnLoadFixtrueIndex = i;
-                        UnLoadFixtrueRow = fixtureDieInfor.RowIndex;
-                        UnLoadFixtrueCol = fixtureDieInfor.ColIndex;
-                        UnLoadStageH = fixtureDieInfor.HieghtZ;
-                        UnLoadCurrentLoadFixtureDieInfor.SlotNum = fixtureDieInfor.SlotNum;//Brain 20240102
-                        UnLoadCurrentLoadFixtureDieInfor.RowIndex = UnLoadFixtrueRow;//Brain 20240102
-                        UnLoadCurrentLoadFixtureDieInfor.ColIndex = UnLoadFixtrueCol;//Brain 20240102
-                        UnLoadCurrentLoadFixtureDieInfor.FishBoneBarcode = "";
-                        if (!WorkFlow.SetUnLoadCamera(false))
+                        lease = null;
+                        reason = "Part identity or operation ID does not match the real pickup";
+                        return false;
+                    }
+                    QueuedUnloadSlot existing = null;
+                    if (expected != null) CurrentUnloadStage.TryGetReservedSlot(expected, out existing);
+                    if ((unit != null && (existing != null && !unit.SameSelection(existing.UnitTarget) ||
+                            original.UnitTarget != null && !unit.SameSelection(original.UnitTarget))) ||
+                        (clear && (original?.UnitTarget != null || existing != null && !existing.IsNg)))
+                    {
+                        lease = null;
+                        reason = "Existing unload reservation cannot be redirected by a new selection";
+                        return false;
+                    }
+                    QueuedUnloadSlot selected = null;
+                    if (unit != null && existing == null)
+                    {
+                        selected = SelectUnitUnloadSlot(expected, unit);
+                        if (selected == null)
+                        {
+                            lease = null;
+                            reason = "Selected destination is disabled, ambiguous or no longer matches the slot";
                             return false;
-                      
-                        WorkFlow.UnloadToRotateSafe(fixtureDieInfor.DiePosθ);
-                        GlobalTool.LogView.LogInfor($"旋转轴运动记录：{AxisNameType.UnLoad_θ} 移动到 {fixtureDieInfor.DiePosθ}",
-$"Rotate Axis Record：{AxisNameType.UnLoad_θ} move to {fixtureDieInfor.DiePosθ}", Color.Black);
-                        GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_θ), fixtureDieInfor.DiePosθ, 1, true);
-                        GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_X), fixtureDieInfor.DiePosX, 1, false);
-                        GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_Y), fixtureDieInfor.DiePosY, 1, false);
-
-                        while (true)
-                        {
-                            bool bX = false, bY = false;
-                            GlobalTool.AxisContorl.MotionReady(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_X), ref bX);
-                            GlobalTool.AxisContorl.MotionReady(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_Y), ref bY);
-                            if (bX && bY) break;
-
-                            Thread.Sleep(100);
                         }
-
-                        #region 下料相机识别
-
-                         try
-                         {
-                             GlobalTool.UnLoadCameraInformation.IsRecvieData = false;
-                             GlobalTool.UnLoadCameraInformation.IsVisionReslut = false;
-                             if (!GlobalTool.UnloadInspect(UnLoadLoactionType.Waffle_Pack))
-                             {
-                                 ActionTriggerPause("NG下料相机光源未就绪，禁止拍照", "NG unload camera light is not ready");
-                                 return false;
-                             }
-                         }
-                         catch
-                         {
-                             ActionTriggerPause("NG下料相机触发异常，禁止拍照", "NG unload camera trigger failed");
-                             return false;
-                         }
-                        DateTime StartTime = DateTime.Now;
-                        while (true)
+                    }
+                    bool acquired = UnloadOwner.TryAcquireManual(expected, QueuedUnloadParts, CurrentUnloadStage,
+                        ManualClearIsQuiescent, ReadQueuedUnloadNozzleSensor, () => GlobalTool.LeftUnLoadToolCStatus.IsInCurrentStation,
+                        (item, slot) => slot.Matches(item) && IsCurrentUnloadSlot(slot, CurrentUnloadStage.ExpectsMaterialOnNozzle),
+                        item => item.Index, item => item.SN, item => item.SlotNo, out lease, out reason);
+                    if (acquired)
+                    {
+                        if (original != null) lease.OperationId = original.OperationId;
+                        lease.UseClearNgTarget = clear || (original?.UseClearNgTarget ?? false);
+                        lease.UnitTarget = unit ?? original?.UnitTarget;
+                        if (selected != null && !CurrentUnloadStage.TryReserve(QueuedUnloadParts, expected, expected.Index, selected))
+                            throw new InvalidOperationException("Could not keep the requested unit reservation");
+                        var reserved = selected ?? existing;
+                        if (reserved != null) lease.ReservationId = reserved.ReservationId;
+                        lease.Stage = CurrentUnloadStage.Phase;
+                        if (original != null)
                         {
-                             if (DateTime.Now.Subtract(StartTime).TotalSeconds > 30)
-                             {
-                                 GlobalTool.LogView.LogInfor("相机定位反馈超时！", "UnLoadUpCamera NoReply", System.Drawing.Color.Red);
-                                 ActionTriggerPause("NG下料相机反馈超时，禁止放料", "NG unload camera timeout");
-                                 return false;
-                             }
-                            if (GlobalTool.UnLoadCameraInformation.IsRecvieData == true)
-                                break;
+                            original.UnitTarget = lease.UnitTarget;
+                            original.UseClearNgTarget = lease.UseClearNgTarget;
+                            original.ReservationId = lease.ReservationId;
                         }
-                        if (GlobalTool.UnLoadCameraInformation.IsVisionReslut == true)
+                        ManualClearOwner.Value = lease;
+                    }
+                    return acquired;
+                }
+            }
+            catch (Exception ex)
+            {
+                lease = null;
+                reason = "Unload handover could not be verified: " + ex.Message;
+                return false;
+            }
+        }
+
+        // The caller must stop issuing its own motions before releasing the lease. A timeout does not relinquish it.
+        internal static bool TryReleaseManualClear(UnloadControlLease lease)
+        {
+            if (!ReferenceEquals(ManualClearOwner.Value, lease) || FrmMain.Instance.InvokeRequired) return false;
+            try
+            {
+                if (!UnloadOwner.TryRelease(lease, () => ManualClearIsQuiescent() &&
+                    !CurrentUnloadStage.RequiresReconciliation &&
+                    (QueuedUnloadParts.Count != 0 && !lease.Completed
+                        ? IsManualClearHead(lease.ExpectedRef as cPartInformation) && ReadQueuedUnloadNozzleSensor() == CurrentUnloadStage.ExpectsMaterialOnNozzle
+                        : (!lease.PickStarted || lease.Completed) && !ReadQueuedUnloadNozzleSensor() && !GlobalTool.LeftUnLoadToolCStatus.IsInCurrentStation),
+                    () => QueuedUnloadParts.Count != 0 || CurrentUnloadStage.Phase != UnloadStagePhase.Empty)) return false;
+                ManualClearOwner.Value = null;
+                return true;
+            }
+            catch { return false; }
+        }
+
+        internal static void RequestManualClearStop(UnloadControlLease lease)
+        {
+            if (lease != null && ReferenceEquals(ManualClearOwner.Value, lease)) lease.RequestStop();
+        }
+
+        // Empty leases may pick exactly one real left-station record; a failed/ambiguous pick is not replayed.
+        internal static bool TryPickManualClear(UnloadControlLease lease, cPartInformation expected)
+        {
+            bool started = false;
+            try
+            {
+                if (lease == null || !ReferenceEquals(ManualClearOwner.Value, lease) || expected == null) return false;
+                started = UnloadOwner.TryStart(lease, () => lease.CanPick && !lease.PickStarted && ManualClearIsQuiescent() &&
+                    QueuedUnloadParts.Count == 0 && !ReadQueuedUnloadNozzleSensor() &&
+                    GlobalTool.LeftRoationFront.IsInCurrentStation && LeftATestInfor.Count != 0 &&
+                    ReferenceEquals(LeftATestInfor.Peek(), expected));
+                if (!started) return false;
+                lease.PickStarted = true;
+                lease.Bind(expected, expected.Index, expected.SN, expected.SlotNo);
+                unloadActionThread = Thread.CurrentThread;
+                GlobalTool.UnLoadLeftGantryStatus = TransportStationStatus.移动轴去取料;
+                RunLeftTransportGantryStep();
+                return IsManualClearHead(expected) && ReadQueuedUnloadNozzleSensor();
+            }
+            catch { return false; }
+            finally { if (started) { unloadActionThread = null; verifiedUnloadPick = null; UnloadOwner.End(lease); } }
+        }
+
+        internal static Task<UnloadOutcome> RunClearUnloadAsync(cPartInformation expected, CancellationToken stop)
+        {
+            var lease = ManualClearOwner.Value;
+            if (!FrmMain.Instance.IsHandleCreated || FrmMain.Instance.InvokeRequired)
+                return Task.FromResult(new UnloadOutcome(lease, UnloadOutcomeStatus.Failed, "Start the leased run on the selection UI thread"));
+            if (lease == null || expected == null || !lease.Matches(expected, expected.Index, expected.SN, expected.SlotNo))
+                return Task.FromResult(new UnloadOutcome(lease, UnloadOutcomeStatus.Failed, "Part does not own the manual lease"));
+            if (stop.IsCancellationRequested)
+            {
+                lease?.RequestStop();
+                return Task.FromResult(new UnloadOutcome(lease, UnloadOutcomeStatus.Cancelled, "Unload stop requested"));
+            }
+            try
+            {
+                if (!UnloadOwner.TryStart(lease, () => !lease.RunStarted && ManualClearIsQuiescent() && IsManualClearHead(expected) &&
+                    ReadQueuedUnloadNozzleSensor() == CurrentUnloadStage.ExpectsMaterialOnNozzle))
+                    return Task.FromResult(new UnloadOutcome(lease, UnloadOutcomeStatus.Pending, "Lease is busy, stopped, or not safe to run"));
+                lease.RunStarted = true;
+            }
+            catch (Exception ex) { return Task.FromResult(new UnloadOutcome(lease, UnloadOutcomeStatus.Failed, ex.Message)); }
+
+            // Do not pass the token to Task.Run: even an early cancellation must execute the ownership cleanup.
+            return Task.Run(() =>
+            {
+                try
+                {
+                    using (stop.Register(lease.RequestStop))
+                    {
+                        string reason;
+                        var result = AdvanceQueuedUnload(lease, out reason);
+                        lease.Completed = result == UnloadStageResult.Completed;
+                        lease.Stage = lease.Completed ? UnloadStagePhase.Completed : CurrentUnloadStage.Phase;
+                        var state = lease.Completed ? UnloadOutcomeStatus.Completed : lease.StopRequested
+                            ? UnloadOutcomeStatus.Cancelled : UnloadOutcomeStatus.Failed;
+                        return new UnloadOutcome(lease, state, reason);
+                    }
+                }
+                finally { UnloadOwner.End(lease); }
+            });
+        }
+
+        private static QueuedUnloadSlot SelectQueuedUnloadSlot(cPartInformation item)
+        {
+            var manual = ManualClearOwner.Value;
+            if (manual?.UnitTarget != null) return OnUnloadSelectionUi(() => SelectUnitUnloadSlot(item, manual.UnitTarget));
+            if (!ClassifyUnloadPart(item, manual?.UseClearNgTarget == true) || !UnloadMayContinue()) return null;
+            bool isNg = UnloadDestinationPolicy.TargetsNg(manual?.UseClearNgTarget == true, null, GoToNgBox);
+            return OnUnloadSelectionUi(() => SelectFirstUnloadSlot(item, isNg));
+        }
+
+        private static QueuedUnloadSlot SelectFirstUnloadSlot(cPartInformation item, bool isNg)
+        {
+            var info = FrmFixtureInfo.Instance;
+            var location = GlobalTool.ProductIni.unLoadLoactionType;
+            int count = isNg ? info.UnLoadWafflePack_NG.Count : location == UnLoadLoactionType.Fishbone
+                ? info.UnLoadFishBoneInfor.Count : info.UnLoadWafflePackInfor.Count;
+            for (int fixture = 0; fixture < count; fixture++)
+            {
+                var die = GetQueuedUnloadSlots(isNg, location, fixture)?.Find(candidate => candidate.NeedTest);
+                if (die != null) return new QueuedUnloadSlot(item, fixture, die, isNg, GetUnloadFixtureRef(isNg, location, fixture), null);
+            }
+            return null;
+        }
+
+        private static QueuedUnloadSlot SelectUnitUnloadSlot(cPartInformation item, UnitUnloadTarget unit)
+        {
+            var location = GlobalTool.ProductIni.unLoadLoactionType;
+            var dies = GetQueuedUnloadSlots(false, location, unit.DestinationFixture);
+            var matches = dies?.Where(die => UnloadDestinationPolicy.Accepts(unit, unit.DestinationFixture,
+                die.RowIndex, die.ColIndex, die.SlotNum, die.NeedTest)).Take(2).ToArray();
+            return matches?.Length == 1 ? new QueuedUnloadSlot(item, unit.DestinationFixture, matches[0], false,
+                GetUnloadFixtureRef(false, location, unit.DestinationFixture), unit) : null;
+        }
+
+        private static bool IsCurrentUnloadSlot(QueuedUnloadSlot slot, bool shouldBeAvailable)
+        {
+            return OnUnloadSelectionUi(() =>
+            {
+                if (slot.DryRun != GlobalTool.IsDryRunMode || slot.RecipeLocation != GlobalTool.ProductIni.unLoadLoactionType)
+                    return false;
+                var die = GetQueuedUnloadSlots(slot.IsNg, slot.Location, slot.Fixture)?.Find(
+                    candidate => candidate.RowIndex == slot.Row && candidate.ColIndex == slot.Column);
+                return ReferenceEquals(die, slot.Die) && ReferenceEquals(GetUnloadFixtureRef(slot.IsNg, slot.Location, slot.Fixture), slot.FixtureRef) &&
+                    die.NeedTest == shouldBeAvailable && die.SlotNum == slot.DestinationSlotNo &&
+                    die.DiePosX == slot.DieX && die.DiePosY == slot.DieY && die.DiePosθ == slot.DieTheta &&
+                    (slot.UnitTarget == null || die.HieghtZ == slot.Height);
+            });
+        }
+
+        private static bool WaitForUnloadMotion(params AxisNameType[] axes)
+        {
+            var elapsed = Stopwatch.StartNew();
+            while (UnloadMayContinue() && elapsed.Elapsed.TotalSeconds < 30)
+            {
+                bool allReady = true;
+                foreach (var axis in axes)
+                {
+                    bool ready = false;
+                    allReady &= GlobalTool.AxisContorl.MotionReady(GlobalTool.GetAxisIdByAxisName(axis), ref ready) && ready;
+                }
+                if (allReady) return true;
+                Thread.Sleep(10);
+            }
+            return false;
+        }
+
+        private static bool MoveUnloadCarrier(double x, double y, double angle)
+        {
+            var axis = GlobalTool.AxisContorl;
+            int theta = GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_θ);
+            int xAxis = GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_X);
+            int yAxis = GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_Y);
+            double currentAngle = 0;
+            if (!axis.GetCommandPos(theta, ref currentAngle)) return false;
+            if (Math.Abs(currentAngle - angle) >= 5 &&
+                (!axis.MoveAbs(xAxis, GlobalTool.SysIni.UnLoadStageRotateSafeX) ||
+                 !axis.MoveAbs(yAxis, GlobalTool.SysIni.UnLoadStageRotateSafeY) ||
+                 !WaitForUnloadMotion(AxisNameType.UnLoad_X, AxisNameType.UnLoad_Y))) return false;
+            GlobalTool.LogView.LogInfor($"旋转轴运动记录：{AxisNameType.UnLoad_θ} 移动到 {angle}",
+                $"Rotate Axis Record: {AxisNameType.UnLoad_θ} move to {angle}", Color.Black);
+            return UnloadCarrierMove.Run(
+                () => axis.MoveAbs(theta, angle, 1, true),
+                () => axis.MoveAbs(yAxis, y, 1, false),
+                () => axis.MoveAbs(xAxis, x, 1, false));
+        }
+
+        private static UnloadEvidence PrepareQueuedUnload(cPartInformation item, QueuedUnloadSlot slot)
+        {
+            var executionLease = ManualClearOwner.Value;
+            if (!slot.DryRun && slot.Location == UnLoadLoactionType.Fishbone && (slot.Die.FishBoneBarcode?.Length ?? 0) < 5)
+                return UnloadEvidence.Refused;
+            var axis = GlobalTool.AxisContorl;
+            int z = GlobalTool.GetAxisIdByAxisName(AxisNameType.Tool_C_Z);
+            if (!UnloadMayContinue() || !OnUnloadSelectionUi(() =>
+            {
+                lock (UnloadOwner.Sync)
+                {
+                    if (!QueuedUnloadOperations.TryGetValue(item, out var operation)) return false;
+                    slot.ExecutionLease = executionLease ?? operation;
+                    operation.ReservationId = slot.ReservationId;
+                    slot.ExecutionLease.ReservationId = slot.ReservationId;
+                    if (!ValidateUnloadMotionIdentity(slot.ExecutionLease, slot, UnloadStagePhase.LocalizationUnconfirmed) ||
+                        !ReadQueuedUnloadInput(InPutNameType.下料锁螺丝气缸上位) || ReadQueuedUnloadInput(InPutNameType.下料锁螺丝气缸下位) ||
+                        !slot.ExecutionLease.TryAdmitMotion()) return false;
+                    try
+                    {
+                        return axis.MoveAbs(z, GlobalTool.SysIni.CarryZ3SafePostition, 1, true);
+                    }
+                    finally { slot.ExecutionLease.FinishMotion(); }
+                }
+            })) return UnloadEvidence.Unknown;
+            GoToNgBox = slot.IsNg;
+            UnLoadFixtrueIndex = slot.Fixture;
+            UnLoadFixtrueRow = slot.Row;
+            UnLoadFixtrueCol = slot.Column;
+            UnLoadCurrentLoadFixtureDieInfor = slot.Die;
+            UnLoadStageH = slot.Die.HieghtZ;
+            int carry = GlobalTool.GetAxisIdByAxisName(AxisNameType.Carry_X3);
+            int nozzleAngle = GlobalTool.GetAxisIdByAxisName(AxisNameType.Tool_C_θ);
+            if (slot.HasNozzleAngle)
+            {
+                if (!axis.MoveAbs(nozzleAngle, slot.NozzleAngle, 1, true)) return UnloadEvidence.Unknown;
+            }
+            else
+            {
+                if (!axis.GetCommandPos(nozzleAngle, ref slot.NozzleAngle)) return UnloadEvidence.Unknown;
+                slot.HasNozzleAngle = true;
+            }
+            if (!axis.MoveAbs(carry, GlobalTool.SysIni.ToolCInDownCameraCenterPostition.X3, 1, false)) return UnloadEvidence.Unknown;
+            if (!slot.DryRun && !SetUnLoadCamera(!slot.IsNg)) return UnloadEvidence.Unknown;
+            if (!MoveUnloadCarrier(slot.DieX, slot.DieY, slot.DieTheta)) return UnloadEvidence.Unknown;
+            if (!WaitForUnloadMotion(AxisNameType.UnLoad_X, AxisNameType.UnLoad_Y)) return UnloadEvidence.Unknown;
+
+            if (!slot.DryRun)
+            {
+                if (!UnloadMayContinue()) return UnloadEvidence.Unknown;
+                GlobalTool.unloadOCR = item.SN ?? string.Empty;
+                return UnloadEvidenceRules.LegacyCameraSend(slot.IsNg
+                    ? GlobalTool.UnloadInspect(UnLoadLoactionType.Waffle_Pack) : GlobalTool.UnloadInspect());
+            }
+
+            if (!WaitForUnloadMotion(AxisNameType.Carry_X3, AxisNameType.Tool_C_Z)) return UnloadEvidence.Unknown;
+            if (!axis.GetCommandPos(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_X), ref UnLoadStageX) ||
+                !axis.GetCommandPos(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_Y), ref UnLoadStageY) ||
+                !axis.GetCommandPos(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_θ), ref UnLoadStageT) ||
+                !axis.MoveAbs(z, GlobalTool.SysIni.CarryZ3SafePostition, 1, true)) return UnloadEvidence.Unknown;
+            if (slot.RecipeLocation == UnLoadLoactionType.Fishbone)
+            {
+                bool firstColumns = slot.Column <= GlobalTool.UnLoadFishBoneParam.FixtureSlotCount;
+                UnLoadStageX += firstColumns ? GlobalTool.ProductIni.UnloadCarrierOffsetX : GlobalTool.ProductIni.UnloadCarrierOffsetX6_10;
+                UnLoadStageY += firstColumns ? GlobalTool.ProductIni.UnloadCarrierOffsetY : GlobalTool.ProductIni.UnloadCarrierOffsetY6_10;
+                GetUnLoadStageLocationOffset();
+                if (!MoveUnloadCarrier(UnLoadStageX, UnLoadStageY, UnLoadStageT)) return UnloadEvidence.Unknown;
+            }
+            if (!axis.MoveAbs(carry, GetUnLoadNoolzeXOffset() + GlobalTool.SysIni.ToolCPlaceOffset + GlobalTool.ProductIni.ToolCPlaceOffset, 1, false))
+                return UnloadEvidence.Unknown;
+            if (!WaitForUnloadMotion(AxisNameType.Carry_X3, AxisNameType.UnLoad_X, AxisNameType.UnLoad_Y, AxisNameType.Tool_C_θ))
+                return UnloadEvidence.Unknown;
+            double carryX = 0;
+            bool positioned =
+                GlobalTool.AxisContorl.GetCommandPos(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_X), ref slot.PostX) &&
+                GlobalTool.AxisContorl.GetCommandPos(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_Y), ref slot.PostY) &&
+                GlobalTool.AxisContorl.GetCommandPos(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_θ), ref slot.PostAngle) &&
+                GlobalTool.AxisContorl.GetCommandPos(carry, ref carryX) && UnloadMayContinue() && IsCurrentUnloadSlot(slot, true);
+            if (!positioned) return UnloadEvidence.Unknown;
+            double approachHeight = slot.Height - GlobalTool.SysIni.ToolCSoftLanding.Soft_Landing_Dis;
+            long revision = slot.UnitTarget?.SelectionRevision ?? 0;
+            slot.Approach = new UnloadMotionTarget(slot.ReservationId, slot.FixtureRef, slot.Die, slot.DestinationSlotNo, revision,
+                slot.PostX, slot.PostY, slot.PostAngle, carryX, approachHeight, UnloadDescent.Approach);
+            slot.Deposit = new UnloadMotionTarget(slot.ReservationId, slot.FixtureRef, slot.Die, slot.DestinationSlotNo, revision,
+                slot.PostX, slot.PostY, slot.PostAngle, carryX, slot.Height, UnloadDescent.Deposit);
+            return UnloadEvidence.Confirmed;
+        }
+
+        private static bool ValidateUnloadMotionIdentity(UnloadControlLease lease, QueuedUnloadSlot slot, UnloadStagePhase phase)
+        {
+            var item = lease?.ExpectedRef as cPartInformation;
+            if (item == null || CurrentUnloadStage.Phase != phase || QueuedUnloadParts.Count == 0 ||
+                !ReferenceEquals(QueuedUnloadParts.Peek(), item) ||
+                !lease.CanExecute(item, item.Index, item.SN, item.SlotNo, phase, slot.ReservationId, slot.UnitTarget) ||
+                !slot.Matches(item) || !CurrentUnloadStage.TryGetReservedSlot(item, out var reserved) ||
+                !ReferenceEquals(reserved, slot) || !IsCurrentUnloadSlot(slot, true)) return false;
+            if (UnloadOwner.OwnsManual(lease)) return lease.Running && !GlobalTool.IsAutoRun && GlobalTool.RunStatus != MachineRunStatu.EStop;
+            return unloadActionThread != null && GlobalTool.IsAutoRun && UnloadOwner.DispatchEnabled && GlobalTool.RunStatus == MachineRunStatu.Running;
+        }
+
+        internal static bool TryIssueUnloadZ(UnloadControlLease lease, UnloadMotionTarget target, out string reason)
+        {
+            reason = "Unload Z denied: owner, reservation, selection or readiness changed";
+            try
+            {
+                bool issued = OnUnloadSelectionUi(() =>
+                {
+                    lock (UnloadOwner.Sync)
+                    {
+                        var item = lease?.ExpectedRef as cPartInformation;
+                        if (item == null || target == null || !CurrentUnloadStage.TryGetReservedSlot(item, out var slot) ||
+                            !ReferenceEquals(lease, slot.ExecutionLease)) return false;
+                        var frozen = target.Step == UnloadDescent.Approach ? slot.Approach : slot.Deposit;
+                        return slot.Descent.TryIssue(target, frozen, () =>
+                            ValidateUnloadMotionIdentity(lease, slot, UnloadStagePhase.PlacementPending) &&
+                            PlacementAxesAtTarget(target) && ValidateUnloadMotionIdentity(lease, slot, UnloadStagePhase.PlacementPending), () =>
                         {
-                            GlobalTool.UnLoadCameraInformation.IsVisionReslut = false;
-                            GlobalTool.AxisContorl.MoveRel(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_X), -1 * GlobalTool.UnLoadCameraInformation.OffSetX);
-                            GlobalTool.AxisContorl.MoveRel(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_Y), -1 * GlobalTool.UnLoadCameraInformation.OffSetY);
-                            GlobalTool.LogView.LogInfor(string.Format("{0}  {1}", new object[] { -1 * GlobalTool.LoadCameraInformation.OffSetX, -1 * GlobalTool.LoadCameraInformation.OffSetY }),
-                                string.Format("{0}  {1}", new object[] { -1 * GlobalTool.LoadCameraInformation.OffSetX, -1 * GlobalTool.LoadCameraInformation.OffSetY }), System.Drawing.Color.Black);
-
-                            FrmFixtureInfo.Instance.UnLoadWafflePack_NG[i].UpDateDieStatusByRowCol(fixtureDieInfor.RowIndex, fixtureDieInfor.ColIndex, false, Color.Green, ""); // zxf 20241202
-
-                            GlobalTool.AxisContorl.GetCommandPos(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_X), ref WorkFlow.UnLoadStageX);
-                            GlobalTool.AxisContorl.GetCommandPos(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_Y), ref WorkFlow.UnLoadStageY);
-                            GlobalTool.AxisContorl.GetCommandPos(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_θ), ref WorkFlow.UnLoadStageT);
-
-                            // 给下料载台进行补偿
-                            if (UnLoadFixtrueCol <= GlobalTool.UnLoadFishBoneParam.FixtureSlotCount)
+                            if (!lease.TryAdmitMotion()) return false;
+                            try
                             {
-                                UnLoadStageX = UnLoadStageX + GlobalTool.ProductIni.UnloadCarrierOffsetX;
-                                UnLoadStageY = UnLoadStageY + GlobalTool.ProductIni.UnloadCarrierOffsetY;
+                                var axes = GlobalTool.AxisContorl;
+                                int z = GlobalTool.GetAxisIdByAxisName(AxisNameType.Tool_C_Z);
+                                var soft = GlobalTool.SysIni.ToolCSoftLanding;
+                                return target.Step == UnloadDescent.Approach || slot.IsNg
+                                    ? axes.MoveAbs(z, target.Z, 1, true)
+                                    : axes.MoveAbs(z, target.Z, soft.Soft_LandingFullSpeed, true, soft.Soft_LandingStartSpeed);
                             }
-                            else
+                            finally { lease.FinishMotion(); }
+                        });
+                    }
+                });
+                if (issued) reason = null;
+                return issued;
+            }
+            catch (Exception ex) { reason = ex.Message; return false; }
+        }
+
+        private static bool PlacementAxesAtTarget(UnloadMotionTarget target)
+        {
+            var axes = GlobalTool.AxisContorl;
+            bool At(AxisNameType name, double position)
+            {
+                int id = GlobalTool.GetAxisIdByAxisName(name);
+                bool ready = false;
+                double command = 0;
+                return id >= 0 && axes.MotionReady(id, ref ready) && ready && axes.GetCommandPos(id, ref command) &&
+                    Math.Abs(command - position) <= GlobalTool.SysIni.SevroAllowLosPulse;
+            }
+            bool zReady = false;
+            int z = GlobalTool.GetAxisIdByAxisName(AxisNameType.Tool_C_Z);
+            return !double.IsNaN(target.Z) && !double.IsInfinity(target.Z) && z >= 0 && axes.MotionReady(z, ref zReady) && zReady &&
+                At(AxisNameType.UnLoad_X, target.X) && At(AxisNameType.UnLoad_Y, target.Y) && At(AxisNameType.UnLoad_θ, target.Theta) &&
+                At(AxisNameType.Carry_X3, target.CarryX) && ReadQueuedUnloadInput(InPutNameType.下料锁螺丝气缸上位) &&
+                !ReadQueuedUnloadInput(InPutNameType.下料锁螺丝气缸下位) && (GlobalTool.IsDryRunMode || ReadQueuedUnloadNozzleSensor());
+        }
+
+        // The general IO helper folds a missing mapping or read error into false. For
+        // the release check, false is only valid when the sensor actually replied empty.
+        private static bool ReadQueuedUnloadNozzleSensor() => ReadQueuedUnloadInput(InPutNameType.Tool_C_Sensor);
+
+        private static bool ReadQueuedUnloadInput(InPutNameType sensor)
+        {
+            var input = GlobalTool.EquipSetting.InPutList.Find(entry => entry.DiName == sensor);
+            if (input == null) throw new InvalidOperationException("Unload input is not configured: " + sensor);
+            if (input.CanNode > 0)
+            {
+                ushort value = 0;
+                if (CanIO.nmc_read_inbit((ushort)input.CardNo, (ushort)input.CanNode, (ushort)input.InPutNo, ref value) == 0 && value <= 1)
+                    return value == 1;
+            }
+            else if (input.InPutNo > 15)
+            {
+                short value = CanIO.dmc_read_inbit_append((ushort)input.CardNo, (ushort)input.InPutNo);
+                if (value == 0 || value == 1) return value == 1;
+            }
+            else
+            {
+                bool value = false;
+                if (GlobalTool.AxisContorl.GetIOValue(input.CardNo, input.InPutNo, ref value)) return value;
+            }
+            throw new InvalidOperationException("Unload input could not be read: " + sensor);
+        }
+
+        private static bool ReleaseQueuedUnload(QueuedUnloadSlot slot)
+        {
+            double height = slot.Height;
+            var soft = GlobalTool.SysIni.ToolCSoftLanding;
+            double retreat = slot.Approach?.Z ?? double.NaN;
+            double nozzleLift = height - GlobalTool.SysIni.NozzlePlaceHeight_C;
+            double safeZ = GlobalTool.SysIni.CarryZ3SafePostition;
+            if (!(retreat <= height && nozzleLift <= retreat && safeZ <= nozzleLift))
+                throw new InvalidOperationException("Unload retract settings would descend after release");
+            int z = GlobalTool.GetAxisIdByAxisName(AxisNameType.Tool_C_Z);
+            var axis = GlobalTool.AxisContorl;
+            var lease = slot.ExecutionLease;
+            if (!slot.IsNg && !TryIssueUnloadZ(lease, slot.Approach, out string approachError))
+                throw new InvalidOperationException(approachError);
+            if (!TryIssueUnloadZ(lease, slot.Deposit, out string depositError))
+                throw new InvalidOperationException(depositError);
+            // Recheck yet again before the irreversible vacuum command, on the same selection owner.
+            if (!OnUnloadSelectionUi(() =>
+            {
+                lock (UnloadOwner.Sync)
+                {
+                    if (!ValidateUnloadMotionIdentity(lease, slot, UnloadStagePhase.PlacementPending) || !PlacementAxesAtTarget(slot.Deposit) ||
+                        !ValidateUnloadMotionIdentity(lease, slot, UnloadStagePhase.PlacementPending) || !lease.TryAdmitMotion()) return false;
+                    try { GlobalTool.SetOutPut(OutPutNameType.Tool_C_Vaccuum, false); return true; }
+                    finally { lease.FinishMotion(); }
+                }
+            })) throw new InvalidOperationException("Unload release identity or readiness changed");
+            Thread.Sleep((int)GlobalTool.SysIni.VaccuumWaitTime);
+            GlobalTool.SetOutPut(OutPutNameType.Tool_C_Air, true);
+            Thread.Sleep((int)GlobalTool.ProductIni.UnLoadAirTime);
+            bool lifted = axis.MoveAbs(z, retreat, soft.Soft_LandingFullSpeed, true, soft.Soft_LandingStartSpeed);
+            GlobalTool.SetOutPut(OutPutNameType.Tool_C_Air, false);
+            if (!lifted || !axis.MoveAbs(z, nozzleLift) || !axis.MoveAbs(z, safeZ, 1, false))
+                throw new InvalidOperationException("Unload nozzle lift not confirmed after release");
+            Thread.Sleep(50);
+            GlobalTool.SetOutPut(OutPutNameType.Tool_C_Vaccuum, true);
+            Thread.Sleep((int)GlobalTool.SysIni.VaccuumWaitTime);
+            bool residual = ReadQueuedUnloadNozzleSensor();
+            if (!residual)
+            {
+                slot.PlacedAt = DateTime.Now;
+                GlobalTool.SetOutPut(OutPutNameType.Tool_C_Vaccuum, false);
+            }
+            return residual;
+        }
+
+        private static UnloadEvidence CapturePlacedUnload(cPartInformation item, QueuedUnloadSlot slot)
+        {
+            if (!UnloadMayContinue() || !slot.Matches(item) || !IsCurrentUnloadSlot(slot, slot.DryRun) || !GlobalTool.CheckUnLoadScrewInUp())
+                return UnloadEvidence.Refused;
+            if (!WaitForUnloadMotion(AxisNameType.Tool_C_Z)) return UnloadEvidence.Unknown;
+            if (!GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Tool_C_θ), slot.NozzleAngle, 1, false))
+                return UnloadEvidence.Unknown;
+            if (!GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Carry_X3), GlobalTool.SysIni.CarryX3SafePostition, 1, true))
+                return UnloadEvidence.Unknown;
+            if (slot.DryRun) return UnloadEvidence.Confirmed;
+
+            // Restore the reserved position after required fixture work moved the carrier.
+            if (!MoveUnloadCarrier(slot.PostX, slot.PostY, slot.PostAngle)) return UnloadEvidence.Unknown;
+            if (!WaitForUnloadMotion(AxisNameType.UnLoad_X, AxisNameType.UnLoad_Y)) return UnloadEvidence.Unknown;
+            Thread.Sleep(1000);
+            if (!UnloadMayContinue() || !IsCurrentUnloadSlot(slot, slot.DryRun)) return UnloadEvidence.Unknown;
+            GoToNgBox = slot.IsNg;
+            GlobalTool.unloadOCR = slot.IsNg ? item.SN ?? string.Empty : string.Empty;
+            return UnloadEvidenceRules.LegacyCameraSend(GlobalTool.UnloadInspect());
+        }
+
+        private static void MarkQueuedUnloadSlotOccupied(QueuedUnloadSlot slot)
+        {
+            OnUnloadSelectionUi(() => { MarkQueuedUnloadSlotOnUi(slot); return true; });
+        }
+
+        private static void MarkQueuedUnloadSlotOnUi(QueuedUnloadSlot slot)
+        {
+            if (slot.DryRun) return;
+            if (!IsCurrentUnloadSlot(slot, true)) throw new InvalidOperationException("Reserved unload slot changed");
+            // The screw operation may refresh fixture data. Keep the metadata of the actual deposit.
+            slot.SlotNumber = slot.Die.SlotNum;
+            slot.Barcode = slot.Location == UnLoadLoactionType.Fishbone ? slot.Die.FishBoneBarcode ?? "" : "";
+            slot.HeightMeasurements = slot.IsNg ? "" : $"{slot.Die.HightMeasure1}_{slot.Die.HightMeasure2}";
+            var info = FrmFixtureInfo.Instance;
+            if (slot.IsNg)
+                info.UnLoadWafflePack_NG[slot.Fixture].UpDateDieStatusByRowCol(slot.Row, slot.Column, false, Color.Green, "");
+            else if (slot.Location == UnLoadLoactionType.Fishbone)
+                info.UnLoadFishBoneInfor[slot.Fixture].FishBoneInfor.UpDateDieStatusByRowCol(slot.Row, slot.Column, false, Color.Green);
+            else
+                info.UnLoadWafflePackInfor[slot.Fixture].UpDateDieStatusByRowCol(slot.Row, slot.Column, false, Color.Green, "");
+            slot.Die.NeedTest = false;
+            slot.Die.IsPick_Place = true;
+            slot.NeedsFixtureService = slot.FinishAutoUnload && slot.RecipeLocation == UnLoadLoactionType.Fishbone &&
+                GlobalTool.LeftRoationFront.IsInCurrentStation && GlobalTool.LeftRoationStatus == RoationSatationSatatus.物料测试中;
+            if (slot.NeedsFixtureService)
+            {
+                slot.ServiceFixture = info.UnLoadFishBoneInfor.FirstOrDefault(f => f.GetFishBoneEnable() && f.ScrewType == UcFinshBone.eScrewType.Idle);
+                slot.TightenFixture = info.UnLoadFishBoneInfor.FirstOrDefault(f => f.GetFishBoneEnable() &&
+                    f.GetFishBoneRemindCount() == 0 && f.ScrewType >= UcFinshBone.eScrewType.UnscrewOK);
+                slot.NeedsFixtureService = slot.ServiceFixture != null || slot.TightenFixture != null;
+            }
+        }
+
+        internal static bool TryEnqueueUnload(cPartInformation actual, out UnloadControlLease lease, out string reason)
+        {
+            lock (UnloadOwner.Sync)
+            {
+                lease = null;
+                reason = "Only the active pickup may publish a verified unload part";
+                if (actual == null || !ReferenceEquals(unloadActionThread, Thread.CurrentThread) ||
+                    !ReferenceEquals(actual, verifiedUnloadPick) || QueuedUnloadOperations.ContainsKey(actual)) return false;
+                lease = ManualClearOwner.Value ?? new UnloadControlLease();
+                lease.Bind(actual, actual.Index, actual.SN, actual.SlotNo);
+                lease.Stage = CurrentUnloadStage.Phase;
+                QueuedUnloadOperations.Add(actual, lease);
+                QueuedUnloadParts.Enqueue(actual);
+                verifiedUnloadPick = null;
+                reason = null;
+                return true;
+            }
+        }
+
+        internal static bool TryClearPendingUnload(UnloadControlLease lease, out string reason)
+        {
+            lock (UnloadOwner.Sync)
+            {
+                bool safe = !unloadPickupUnconfirmed && CurrentUnloadStage.CanClear(QueuedUnloadParts) && UnloadOwner.DispatcherExited &&
+                    GlobalTool.LeftUnLoadToolCStatus.IsInCurrentStation == false &&
+                    (!UnloadOwner.IsOwned || (lease != null && UnloadOwner.OwnsManual(lease) && !lease.Running));
+                if (safe && !GlobalTool.IsDryRunMode)
+                {
+                    try { safe = !ReadQueuedUnloadNozzleSensor(); }
+                    catch { safe = false; }
+                }
+                reason = safe ? null : "Unload has an active or unresolved operation; reset is blocked";
+                return safe; // Never drops a held or pending record to make a reset succeed.
+            }
+        }
+
+        internal static bool TryEnableAutomaticUnloadDispatch() => UnloadOwner.TryEnableDispatch(() => !unloadPickupUnconfirmed && !CurrentUnloadStage.RequiresReconciliation);
+        internal static void PauseAutomaticUnloadDispatch() => UnloadOwner.PauseDispatch();
+        internal static void StopAutomaticUnloadDispatch() => UnloadOwner.StopDispatch();
+        internal static bool WaitForAutomaticUnloadExit(int milliseconds) => UnloadOwner.WaitForDispatcherExit(milliseconds);
+
+        internal static void RunAutomaticUnloadDispatcher(WaitHandle dispatchEvent)
+        {
+            var worker = Thread.CurrentThread;
+            if (!UnloadOwner.TryRegisterDispatcher(worker)) return;
+            bool cleanExit = false;
+            try
+            {
+                while (GlobalTool.IsAutoRun && !UnloadOwner.DispatcherStopRequested)
+                {
+                    Thread.Sleep(10);
+                    if (dispatchEvent.WaitOne(50) && GlobalTool.IsAutoRun)
+                        RunLeftTransportOwned(worker);
+                }
+                cleanExit = true;
+            }
+            finally { UnloadOwner.ExitDispatcher(worker, cleanExit); }
+        }
+
+        private static UnloadEvidence ServiceQueuedUnloadFixture(QueuedUnloadSlot slot)
+        {
+            if (!UnloadMayContinue()) return UnloadEvidence.Refused;
+            if (!IsCurrentUnloadSlot(slot, slot.DryRun) || !GlobalTool.CheckUnLoadScrewInUp()) return UnloadEvidence.Unknown;
+            // Never run the global fixture scan again after picking a target: an operation which disabled
+            // its fixture on failure must not turn into a successful skip on retry.
+            return OnUnloadSelectionUi(() =>
+            {
+                bool Available(UcFinshBone fixture) => GlobalTool.RunStatus != MachineRunStatu.EStop &&
+                    !slot.ExecutionLease.StopRequested && FrmFixtureInfo.Instance.UnLoadFishBoneInfor.Contains(fixture) && fixture.GetFishBoneEnable();
+                bool Step(UcFinshBone fixture, string name, Func<bool> action)
+                {
+                    slot.PendingFixtureStep = $"fixture={FrmFixtureInfo.Instance.UnLoadFishBoneInfor.IndexOf(fixture)}, pending={name}";
+                    if (!Available(fixture) || !action()) return false;
+                    slot.LastFixtureStep = slot.PendingFixtureStep;
+                    slot.PendingFixtureStep = null;
+                    return true;
+                }
+                bool ScrewConfirmed() => ReadQueuedUnloadInput(InPutNameType.下料锁螺丝气缸上位) &&
+                    !ReadQueuedUnloadInput(InPutNameType.下料锁螺丝气缸下位) &&
+                    !ReadQueuedUnloadInput(InPutNameType.下料锁螺丝右电机3BUSY) && !ReadQueuedUnloadInput(InPutNameType.下料锁螺丝左电机4BUSY) &&
+                    ReadQueuedUnloadInput(InPutNameType.下料锁螺丝右电机3OK) && ReadQueuedUnloadInput(InPutNameType.下料锁螺丝左电机4OK);
+                bool IdleWithoutOldOk() => !ReadQueuedUnloadInput(InPutNameType.下料锁螺丝右电机3BUSY) &&
+                    !ReadQueuedUnloadInput(InPutNameType.下料锁螺丝左电机4BUSY) &&
+                    !ReadQueuedUnloadInput(InPutNameType.下料锁螺丝右电机3OK) && !ReadQueuedUnloadInput(InPutNameType.下料锁螺丝左电机4OK);
+
+                if ((slot.ServiceFixture != null && !Available(slot.ServiceFixture)) ||
+                    (slot.TightenFixture != null && !Available(slot.TightenFixture))) return UnloadEvidence.Unknown;
+                if (!WaitForUnloadMotion(AxisNameType.Tool_C_Z) ||
+                    !GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Carry_X3), GlobalTool.SysIni.CarryX3SafePostition, 1, true))
+                    return UnloadEvidence.Unknown;
+                var loose = UnloadFixtureObligation.Run(slot.ServiceFixture, Available, f =>
+                    Step(f, "scan position", () => f.GoToScanBarcodePos()) &&
+                    Step(f, "barcode", () => { Thread.Sleep(50); return f.ScanFishBoneBarcode(); }) &&
+                    Step(f, "height before loosening", () => f.ExecuteLaser(UcFinshBone.eMeasFishBoneHeightType.BeforeUnScrewMeas)) &&
+                    Step(f, "screw position", () => f.GoToScrewWorkPos()) &&
+                    Step(f, "loosen and confirm", () => UnloadFixtureObligation.VerifyFreshScrewResult(IdleWithoutOldOk,
+                        () => f.ScrewWorkUnscrew() && f.ScrewType == UcFinshBone.eScrewType.UnscrewOK, ScrewConfirmed)) &&
+                    Step(f, "height after loosening", () => f.ExecuteLaser(UcFinshBone.eMeasFishBoneHeightType.AfterUnScrewMeas)));
+                if (loose != UnloadEvidence.Confirmed) return loose;
+                return UnloadFixtureObligation.Run(slot.TightenFixture, Available, f =>
+                    Step(f, "screw position", () => f.GoToScrewWorkPos()) &&
+                    Step(f, "tighten and confirm", () => UnloadFixtureObligation.VerifyFreshScrewResult(IdleWithoutOldOk,
+                        () => f.ScrewWorkTighten() && f.ScrewType == UcFinshBone.eScrewType.TightenOK, ScrewConfirmed)) &&
+                    Step(f, "height after tightening", () => f.ExecuteLaser(UcFinshBone.eMeasFishBoneHeightType.TightScrewMeas)));
+            });
+        }
+
+        private static UnloadEvidence CommitQueuedUnload(cPartInformation item, QueuedUnloadSlot slot)
+        {
+            if (slot.DryRun) return UnloadEvidence.Confirmed;
+            if (!slot.Matches(item) || !IsCurrentUnloadSlot(slot, false))
+                throw new InvalidOperationException("Reserved unload material or occupied slot changed before writing");
+            item.StorageIndex = slot.Fixture;
+            item.StorageRow = slot.Row;
+            item.StorageCol = slot.Column;
+            item.UnLoadSlotNo = slot.SlotNumber;
+            if (slot.UnitTarget != null) item.StorageName = slot.UnitTarget.StorageName;
+            item.EndTime = slot.PlacedAt;
+            item.UnLoadFixtureBarcode = slot.Barcode;
+            item.UnLoadFishboneHight = slot.HeightMeasurements;
+
+            var persisted = AccountPlacedUnload(item);
+            if (persisted != UnloadEvidence.Confirmed) return persisted;
+            TotalLoadInfor.Clear();
+            TotalLoadInfor.Enqueue(item);
+            try
+            {
+                ChipContiunsNo.Value = item.Index;
+                CyTimeCount.Stop();
+                UpDateMPSInformation(CyTimeCount.Elapsed.TotalSeconds);
+                FrmDataShow.Instance.label3.Text = CyTimeCount.Elapsed.TotalSeconds.ToString("0.00");
+            }
+            catch { }
+            finally { CyTimeCount.Restart(); }
+            UpdatePlacedUnloadStatistics(item);
+            try
+            {
+                if (GlobalTool.productionService != null && GlobalTool.EquipSetting.EnableAAVS)
+                    GlobalTool.productionService.CompleteProductTest(item.Index, item.TotalRank.Contains("NG") ? "Fail" : "Pass");
+            }
+            catch { }
+            return UnloadEvidence.Confirmed;
+        }
+
+        private static void PauseQueuedUnload(string message, string english)
+        {
+            if (GlobalTool.RunStatus == MachineRunStatu.EStop || GlobalTool.RunStatus == MachineRunStatu.Pause) return;
+            GlobalTool.RunStatus = MachineRunStatu.Alarm;
+            ActionTriggerPause(message, english);
+        }
+
+        private static void RunQueuedUnload()
+        {
+            if (!UnloadMayContinue()) return;
+            string reason;
+            AdvanceQueuedUnload(null, out reason);
+        }
+
+        private static UnloadStageResult AdvanceQueuedUnload(UnloadControlLease lease, out string reason)
+        {
+            reason = null;
+            string start = timeGetTime().ToString();
+            UnloadStageResult result;
+            UnloadControlLease operation = null;
+            try
+            {
+                if (QueuedUnloadParts.Count != 0)
+                {
+                    var head = QueuedUnloadParts.Peek();
+                    QueuedUnloadOperations.TryGetValue(head, out operation);
+                    if (operation != null && CurrentUnloadStage.TryGetReservedSlot(head, out var reserved)) reserved.ExecutionLease = lease ?? operation;
+                }
+                result = CurrentUnloadStage.Advance(QueuedUnloadParts, item => item.Index, SelectQueuedUnloadSlot,
+                    PrepareQueuedUnload, ReleaseQueuedUnload, CapturePlacedUnload, MarkQueuedUnloadSlotOccupied,
+                    slot => slot.NeedsFixtureService, ServiceQueuedUnloadFixture, CommitQueuedUnload,
+                    lease == null ? (Func<bool>)null : () => lease.StopRequested,
+                    phase => { if (operation != null) operation.Stage = phase; if (lease != null) lease.Stage = phase; },
+                    item => operation != null && !operation.SelectionInvalidated && operation.Matches(item, item.Index, item.SN, item.SlotNo));
+                if (result == UnloadStageResult.Completed && operation != null)
+                {
+                    operation.Stage = UnloadStagePhase.Completed;
+                    lock (UnloadOwner.Sync) QueuedUnloadOperations.Remove((cPartInformation)operation.ExpectedRef);
+                }
+            }
+            catch (Exception ex)
+            {
+                GlobalTool.LogView.LogInfor(ex.ToString(), ex.ToString(), Color.Red);
+                reason = ex.Message;
+                PauseQueuedUnload("下料在途处理异常，请检查当前物料和槽位", "Unload failed; check the in-flight item and slot");
+                return UnloadStageResult.UnsafeToRetry;
+            }
+            if (result != UnloadStageResult.Completed)
+                reason = CurrentUnloadStage.LastEvidence.HasValue ? $"{result}: {CurrentUnloadStage.LastEvidence.Value}" : result.ToString();
+            switch (result)
+            {
+                case UnloadStageResult.EmptyQueue:
+                case UnloadStageResult.HeadMismatch:
+                case UnloadStageResult.UnsafeToRetry:
+                    PauseQueuedUnload("下料在途状态不一致，请核对物料、槽位和记账", "Unload in-flight state requires reconciliation");
+                    return result;
+                case UnloadStageResult.NoSlot:
+                    PauseQueuedUnload("无法准备下料槽位，请检查夹具", "Unable to select an unload slot; check fixtures");
+                    return result;
+                case UnloadStageResult.PrepareFailed:
+                    PauseQueuedUnload("下料放料前准备失败，保留当前物料和槽位", "Unload preparation failed; item and slot retained");
+                    return result;
+                case UnloadStageResult.ResidualDetected:
+                    PauseQueuedUnload("下料吸嘴放料后，真空异常！", "Residual material after unload; manual reconciliation required");
+                    return result;
+                case UnloadStageResult.PostCaptureFailed:
+                    PauseQueuedUnload("放料后下料补拍未完成", "Post-place unload capture did not complete");
+                    return result;
+                case UnloadStageResult.FixtureServiceFailed:
+                    PauseQueuedUnload("放料后夹具处理失败，保留当前物料和槽位", "Post-place fixture service failed; item and slot retained");
+                    return result;
+                case UnloadStageResult.LocalizationUnconfirmed:
+                case UnloadStageResult.PostCaptureUnconfirmed:
+                case UnloadStageResult.FixtureServiceUnconfirmed:
+                case UnloadStageResult.CommitUnconfirmed:
+                    PauseQueuedUnload($"下料缺少确认回执，保留在途物料与槽位：{reason}", $"Unload confirmation missing; item and slot retained: {reason}");
+                    return result;
+                case UnloadStageResult.Stopped:
+                    return result;
+                case UnloadStageResult.Completed:
+                    break;
+            }
+
+            if (QueuedUnloadParts.Count == 0)
+            {
+                GlobalTool.LeftUnLoadToolCStatus.IsInCurrentStation = false;
+                GlobalTool.UnLoadLeftGantryStatus = GlobalTool.RunStatus == MachineRunStatu.Pause
+                    ? TransportStationStatus.移动到等待位置 : GlobalTool.LeftRoationFront.IsInCurrentStation && !GlobalTool.IsDryRunMode
+                        ? TransportStationStatus.移动轴去取料位置 : TransportStationStatus.等待上一站通知取料;
+            }
+            try { FrmMain.Instance.ucCTAnalysis1.UpdateWorkTime(CTAnalysisStep.LeftGantryToPutPart, start, timeGetTime().ToString()); }
+            catch { }
+            return result;
+        }
+
+        private static UnloadEvidence AccountPlacedUnload(cPartInformation item)
+        {
+            GlobalTool.LogView.LogInfor($"尝试写入下料数据 {item.Index}", $"Attempting unload record write for {item.Index}", Color.Black);
+            try
+            {
+                #region db
+
+                try
+                {
+                    string MainPath = GlobalTool.DataSavePathString + "\\" + GlobalTool.DataSavePathString2 + "\\" + "Summary\\TotalSummary\\";
+                    if (!Directory.Exists(MainPath))
+                        System.IO.Directory.CreateDirectory(MainPath);
+
+                    string file = "C:\\LIV\\Config\\机台运行辅助信息.mdb";
+                    if (System.IO.File.Exists(file))
+                    {
+                        if (TotalDataDBSavePath == "")
+                        {
+                            using (OleDbConnection conn = new OleDbConnection("Provider=Microsoft.Jet.OLEDB.4.0;Data Source=" + "C:\\LIV\\Config\\机台运行辅助信息.mdb"))
                             {
-                                UnLoadStageX = UnLoadStageX + GlobalTool.ProductIni.UnloadCarrierOffsetX6_10;
-                                UnLoadStageY = UnLoadStageY + GlobalTool.ProductIni.UnloadCarrierOffsetY6_10;
+                                DataSet ds1 = new DataSet();
+                                string sql = "SELECT * FROM 档案记录 Where Wafer='" + GlobalTool.Wafer + "' AND TypeString ='" + GlobalTool.TypeString + "'AND LotNo ='" + GlobalTool.LotNo + "'AND SystemFileStarTime ='" + GlobalTool.SystemFileStarTime + "'";
+                                OleDbDataAdapter od = new OleDbDataAdapter(sql, conn);
+                                od.Fill(ds1);
+
+                                if (ds1.Tables[0].Rows.Count != 0)
+                                {
+                                    ds1.Clear();
+                                    sql = "SELECT * FROM 档案记录 Where Wafer='" + GlobalTool.Wafer + "' AND TypeString ='" + GlobalTool.TypeString + "'AND LotNo ='" + GlobalTool.LotNo + "'AND SystemFileStarTime ='" + GlobalTool.SystemFileStarTime + "'AND IsLotEnd ='0'";
+                                    od = new OleDbDataAdapter(sql, conn);
+                                    od.Fill(ds1);
+                                    TotalDataDBSavePath = ds1.Tables[0].Rows[0]["FilePath"].ToString();
+
+                                    TotalDataDBSavePath = MainPath + TotalDataDBSavePath;
+                                    MdbFileIndex = Convert.ToInt16(ds1.Tables[0].Rows[0]["FileIndex"].ToString());
+
+                                    GlobalTool.LogView.LogInfor(string.Format("{0} 文件载入", new object[] { TotalDataDBSavePath }),
+                                        string.Format("{0} File DownLoad", new object[] { TotalDataDBSavePath }), Color.Black);
+                                }
+                                else
+                                {
+                                    MdbFileIndex = 0;
+                                    string CurrentDate = GlobalTool.Wafer + "_" + GlobalTool.TypeString + "_" + GlobalTool.LotNo + "_" + GlobalTool.SystemFileStarTime + "_" + ".mdb";
+
+                                    TotalDataDBSavePath = (MainPath + CurrentDate);
+                                    if (System.IO.File.Exists(TotalDataDBSavePath) == false)
+                                    {
+                                        System.IO.File.Copy("C:\\LIV\\Config\\TestData.mdb", TotalDataDBSavePath);
+                                        System.Threading.Thread.Sleep(100);
+                                        GlobalTool.InsertProductionTestCal(TotalDataDBSavePath);
+                                        GlobalTool.InsertProductionOthersParameter(TotalDataDBSavePath);
+                                        GlobalTool.UpdateRankSettingToMdb(GlobalTool.AllRankTable, TotalDataDBSavePath);
+                                    }
+                                    if (conn.State == ConnectionState.Closed)
+                                        conn.Open();
+                                    OleDbCommand command = new OleDbCommand("INSERT INTO 档案记录 ([Wafer],[TypeString],[LotNo],[SystemFileStarTime],[IsLotEnd],[FileIndex],[FilePath]) VALUES(@Wafer,@TypeString,@LotNo,@SystemFileStarTime,@IsLotEnd,@FileIndex,@FilePath)", conn);
+
+                                    command.Parameters.Add("@Wafer", OleDbType.Char, 250).Value = GlobalTool.Wafer;
+                                    command.Parameters.Add("@TypeString", OleDbType.Char, 250).Value = GlobalTool.TypeString;
+                                    command.Parameters.Add("@LotNo", OleDbType.Char, 250).Value = GlobalTool.LotNo;
+                                    command.Parameters.Add("@SystemFileStarTime", OleDbType.Char, 50).Value = GlobalTool.SystemFileStarTime;
+                                    command.Parameters.Add("@IsLotEnd", OleDbType.Char, 50).Value = "0";
+                                    command.Parameters.Add("@FileIndex", OleDbType.Char, 50).Value = MdbFileIndex;
+                                    command.Parameters.Add("@FilePath", OleDbType.Char, 250).Value = CurrentDate;
+                                    command.ExecuteNonQuery();
+
+                                    GlobalTool.LogView.LogInfor(string.Format("{0} 文件更新", new object[] { TotalDataDBSavePath }),
+                                        string.Format("{0} File Update", new object[] { TotalDataDBSavePath }), Color.Black);
+                                }
+                                conn.Close();
                             }
                         }
                         else
                         {
-                            try
+                            if (GlobalTool.GetFileSize(TotalDataDBSavePath) > 1.8 * 1024 * 1024)
                             {
-                                FrmFixtureInfo.Instance.UnLoadWafflePack_NG[i].UpDateDieStatusByRowCol(fixtureDieInfor.RowIndex, fixtureDieInfor.ColIndex, false, Color.Red, ""); //Brain 20250415
+                                GlobalTool.LogView.LogInfor(string.Format("{0} 文件大小{1}", new object[] { TotalDataDBSavePath, GlobalTool.GetFileSize(TotalDataDBSavePath) }),
+                                    string.Format("{0} Size Of Flie{1}", new object[] { TotalDataDBSavePath, GlobalTool.GetFileSize(TotalDataDBSavePath) }), Color.Black);
+                                OleDbConnection conn = new OleDbConnection("Provider=Microsoft.Jet.OLEDB.4.0;Data Source=" + "C:\\LIV\\Config\\机台运行辅助信息.mdb");
+                                conn.Open();
+                                string sql = "UPDATE 档案记录 SET IsLotEnd='1' Where Wafer='" + GlobalTool.Wafer + "' AND TypeString ='" + GlobalTool.TypeString + "'AND LotNo ='" + GlobalTool.LotNo + "'AND SystemFileStarTime ='" + GlobalTool.SystemFileStarTime + "'and FileIndex='" + MdbFileIndex + "'";
+
+                                OleDbCommand command = new OleDbCommand(sql, conn);
+                                command.ExecuteNonQuery();
+                                TotalDataDBSavePath = "";
+                                conn.Close();
+
+                                MdbFileIndex++;
+                                string CurrentDate = GlobalTool.Wafer + "_" + GlobalTool.TypeString + "_" + GlobalTool.LotNo + "_" + GlobalTool.SystemFileStarTime + "_" + MdbFileIndex.ToString() + ".mdb";
+
+                                TotalDataDBSavePath = (MainPath + CurrentDate);
+                                if (System.IO.File.Exists(TotalDataDBSavePath) == false)
+                                {
+                                    System.IO.File.Copy("C:\\LIV\\Config\\TestData.mdb", TotalDataDBSavePath);
+                                    System.Threading.Thread.Sleep(100);
+                                    GlobalTool.InsertProductionTestCal(TotalDataDBSavePath);
+                                    GlobalTool.InsertProductionOthersParameter(TotalDataDBSavePath);
+                                    GlobalTool.UpdateRankSettingToMdb(GlobalTool.AllRankTable, TotalDataDBSavePath);
+                                }
+                                if (conn.State == ConnectionState.Closed)
+                                    conn.Open();
+                                command = new OleDbCommand("INSERT INTO 档案记录 ([Wafer],[TypeString],[LotNo],[SystemFileStarTime],[IsLotEnd],[FileIndex],[FilePath]) VALUES(@Wafer,@TypeString,@LotNo,@SystemFileStarTime,@IsLotEnd,@FileIndex,@FilePath)", conn);
+                                command.Parameters.Add("@Wafer", OleDbType.Char, 250).Value = GlobalTool.Wafer;
+                                command.Parameters.Add("@TypeString", OleDbType.Char, 250).Value = GlobalTool.TypeString;
+                                command.Parameters.Add("@LotNo", OleDbType.Char, 250).Value = GlobalTool.LotNo;
+                                command.Parameters.Add("@SystemFileStarTime", OleDbType.Char, 50).Value = GlobalTool.SystemFileStarTime;
+                                command.Parameters.Add("@IsLotEnd", OleDbType.Char, 50).Value = "0";
+                                command.Parameters.Add("@FileIndex", OleDbType.Char, 50).Value = MdbFileIndex;
+                                command.Parameters.Add("@FilePath", OleDbType.Char, 250).Value = CurrentDate;
+                                GlobalTool.LogView.LogInfor(string.Format("{0} 文件更新", new object[] { TotalDataDBSavePath }), string.Format("{0} FileUpdate", new object[] { TotalDataDBSavePath }), Color.Black);
+
+                                command.ExecuteNonQuery();
+                                conn.Close();
                             }
-                            catch
-                            { }
-                            ActionTriggerPause("下料相机视觉定位失败！", "Chip-Locate error[UnLoadUpCamera]");
-                            return false;
+                        }
+                    }
+
+                }
+                catch (Exception expp)
+                {
+                    GlobalTool.LogView.LogInfor("MDB更新失败！" + expp.ToString(), "MDB Update Failed！" + expp.ToString(), Color.Red);
+                    ActionTriggerPause("MDB更新失败！" + expp.ToString(), "Updating MDB Error");
+                    return UnloadEvidence.Unknown;
+                }
+
+                try
+                {
+                    var write = GlobalTool.InsertProductionLogChecked(item, TotalDataDBSavePath);
+                    // A definite no-write is still latched at CommitPending; it is not retried automatically.
+                    if (write == ProductionLogWriteResult.Confirmed) return UnloadEvidence.Confirmed;
+                    return write == ProductionLogWriteResult.NotWritten ? UnloadEvidence.Refused : UnloadEvidence.Unknown;
+                }
+                catch (Exception expp)
+                {
+                    GlobalTool.LogView.LogInfor("数据记插入数据库失败！" + expp.ToString(), "Data entry into database failed！" + expp.ToString(), Color.Red);
+                    ActionTriggerPause("数据记插入数据库失败！" + expp.ToString(), "Failed to insert the data" );
+                    return UnloadEvidence.Unknown;
+                }
+
+                #endregion
+
+            }
+            catch (Exception exp)
+            {
+                GlobalTool.LogView.LogInfor("数据记入汇总缓存失败" + exp.ToString(), "Data entry into the summary cache failed" + exp.ToString(), Color.Red);
+                ActionTriggerPause("数据记入汇总缓存失败" + exp.ToString(), "Failed to write data to summary cache"); // TODO:ZXF
+            }
+            return UnloadEvidence.Refused;
+        }
+
+        private static void UpdatePlacedUnloadStatistics(cPartInformation item)
+        {
+            {
+                try
+                {
+                    GlobalTool.HardWareCount.StageCount++;
+                    GlobalTool.JudgOCR(item.SN);
+                    GlobalTool.JudgNgCount(item.TotalPlaceRank);
+
+                    GlobalTool.AutoRunTotoalCount++;
+
+                    if (item.RightTestStationName == "A")
+                    {
+                        GlobalTool.AutoRunTotalRightStationACount++;
+                    }
+
+                    else
+                    {
+                        GlobalTool.AutoRunTotalRightStationBCount++;
+                    }
+
+                    if (item.LeftTestStationName == "A")
+                    {
+                        GlobalTool.AutoRunTotalLeftStationACount++;
+                    }
+
+                    else
+                    {
+                        GlobalTool.AutoRunTotalLeftStationBCount++;
+                    }
+
+                    if (item.TotalRank == "NG" || item.TotalRank == "NG2")
+                    {
+                        GlobalTool.AutoRunTotoalNGCount++;
+                        if (item.RightTestStationName == "A")
+                        {
+                            GlobalTool.AutoRunTotalRightStationANGCount++;
+                        }
+                        else
+                        {
+                            GlobalTool.AutoRunTotalRightStationBNGCount++;
                         }
 
-                        #endregion
-
-                        return true;
+                        if (item.LeftTestStationName == "A")
+                        {
+                            GlobalTool.AutoRunTotalLeftStationANGCount++;
+                        }
+                        else
+                        {
+                            GlobalTool.AutoRunTotalLeftStationBNGCount++;
+                        }
                     }
+
+                    if (item.TotalRank == "A")
+                    {
+                        if (item.RightTestStationName == "A")
+                        {
+                            GlobalTool.AutoRunTotalRightStationARank1Count++;
+                        }
+                        else
+                        {
+                            GlobalTool.AutoRunTotalRightStationBRank1Count++;
+                        }
+
+                        if (item.LeftTestStationName == "A")
+                        {
+                            GlobalTool.AutoRunTotalLeftStationARank1Count++;
+                        }
+                        else
+                        {
+                            GlobalTool.AutoRunTotalLeftStationBRank1Count++;
+                        }
+                    }
+
+                    if (item.TotalRank != "NG" || item.TotalRank != "NG2")
+                    {
+                        try
+                        {
+                            int BinCodeIndex =
+                                GlobalTool.GlobelRankNewName.IndexOf(item.TotalPlaceRank);
+                            if (BinCodeIndex == 0) GlobalTool.AutoRunTotoalRankACount++;
+                            if (BinCodeIndex == 1) GlobalTool.AutoRunTotoalRankBCount++;
+                            if (BinCodeIndex == 2) GlobalTool.AutoRunTotoalRankCCount++;
+                            if (BinCodeIndex == 3) GlobalTool.AutoRunTotoalRankDCount++;
+                            if (BinCodeIndex == 4) GlobalTool.AutoRunTotoalRankECount++;
+                            if (BinCodeIndex == 5) GlobalTool.AutoRunTotoalRankFCount++;
+                            if (BinCodeIndex == 6) GlobalTool.AutoRunTotoalRankGCount++;
+                            if (BinCodeIndex == 7) GlobalTool.AutoRunTotoalRankHCount++;
+                            if (BinCodeIndex == 8) GlobalTool.AutoRunTotoalRankICount++;
+                            if (BinCodeIndex == 9) GlobalTool.AutoRunTotoalRankJCount++;
+                            if (BinCodeIndex == 10) GlobalTool.AutoRunTotoalRankKCount++;
+                            if (BinCodeIndex == 11) GlobalTool.AutoRunTotoalRankLCount++;
+                            if (BinCodeIndex == 12) GlobalTool.AutoRunTotoalRankMCount++;
+                            if (BinCodeIndex == 13) GlobalTool.AutoRunTotoalRankNCount++;
+                            if (BinCodeIndex == 14) GlobalTool.AutoRunTotoalRankOCount++;
+                            if (BinCodeIndex == 15) GlobalTool.AutoRunTotoalRankPCount++;
+                        }
+                        catch (Exception exp)
+                        {
+                        }
+                    }
+
+                    if (CounterChange != null)
+                        CounterChange();
+
+                    var FrmTotal = ((FrmDataShowTotoalDgv)FrmDataShow.Instance.ChartFrm.Find(e => ((Form)e).Text == GlobalTool.TotalRank));
+                    if (FrmTotal != null)
+                    {
+                        FrmTotal.label11.Text = item.TotalBinCode;
+                        if (item.TotalRank == "NG" || item.TotalBinCode == "NG")
+                        {
+                            FrmTotal.label11.BackColor = Color.Red;
+                        }
+                        else
+                        {
+                            if (item.TotalRank == "NG2")
+                            {
+                                item.TotalPlaceRank = "NG";
+                                FrmTotal.label11.BackColor = Color.Purple;
+                            }
+                            else
+                            {
+                                FrmTotal.label11.BackColor = Color.Green;
+                            }
+                        }
+                    }
+                    UpdateAllChar(item);
+                    SaveBAckUpCSV(item);
+
                 }
+                catch (Exception exp)
+                {
+                    GlobalTool.LogView.LogInfor("数据统计失败" + exp.ToString(), "Data summary process error", Color.Red);
+                }
+
             }
 
-            return false;
         }
 
         public static double GetUnLoadNoolzeXOffset()
@@ -2887,6 +3771,46 @@ $"Rotate Axis Record：{AxisNameType.UnLoad_θ} move to {fixtureDieInfor.DiePos�
             UnLoadStageY = UnLoadStageY + (-GlobalTool.SysIni.UpCameraInUnloadStageY + GlobalTool.SysIni.UnLoadCameraInUnloadStageY);
         }
         public static void LeftTransportGantryRun()
+        {
+            // Legacy entry points cannot dispatch an untracked pickup or bypass a paused dispatcher.
+            PauseQueuedUnload("下料取放必须由自动派工或清料租约发起", "Unload motion requires the registered dispatcher or a clear lease");
+        }
+
+        private static void RunLeftTransportOwned(Thread worker)
+        {
+            if (ManualClearOwner.Value != null || !UnloadOwner.TryEnterAutomatic(worker)) return;
+            try
+            {
+                if (unloadPickupUnconfirmed || CurrentUnloadStage.RequiresReconciliation || !UnloadMayContinue()) return;
+                unloadActionThread = Thread.CurrentThread;
+                if (CurrentUnloadStage.Phase != UnloadStagePhase.Empty || QueuedUnloadParts.Count != 0)
+                {
+                    if (GlobalTool.UnLoadLeftGantryStatus == TransportStationStatus.手动去放料)
+                    {
+                        GlobalTool.UnLoadLeftGantryStatus = TransportStationStatus.移动轴去放料;
+                        PauseQueuedUnload("自动下料有在途物料，禁止手动放料", "Manual release blocked while unload is in flight");
+                        return;
+                    }
+                    // Neither a gantry status change nor a second queued item may bypass an unfinished slot.
+                    if (GlobalTool.IsAutoRun)
+                        GlobalTool.UnLoadLeftGantryStatus = TransportStationStatus.移动轴去放料;
+                    else if (GlobalTool.UnLoadLeftGantryStatus != TransportStationStatus.移动轴去放料)
+                        return;
+                }
+                RunLeftTransportGantryStep();
+            }
+            finally { unloadActionThread = null; verifiedUnloadPick = null; UnloadOwner.ExitAutomatic(); }
+        }
+
+        private static void PulseUnloadNozzleAir(int milliseconds)
+        {
+            GlobalTool.SetOutPut(OutPutNameType.Tool_C_Vaccuum, false);
+            GlobalTool.SetOutPut(OutPutNameType.Tool_C_Air, true);
+            try { Thread.Sleep(milliseconds); }
+            finally { GlobalTool.SetOutPut(OutPutNameType.Tool_C_Air, false); }
+        }
+
+        private static void RunLeftTransportGantryStep()
         {
             switch (GlobalTool.UnLoadLeftGantryStatus)
             {
@@ -3007,14 +3931,7 @@ $"Rotate Axis Record：{AxisNameType.UnLoad_θ} move to {GlobalTool.SysIni.UnLoa
                         }
 
                         string StartTimeCT = timeGetTime().ToString();
-                        UnLoadInfor.Clear();
-                        Task.Run(() =>
-                        {
-                            GlobalTool.SetOutPut(OutPutNameType.Tool_C_Vaccuum, false);
-                            GlobalTool.SetOutPut(OutPutNameType.Tool_C_Air, true);
-                            Thread.Sleep(10);
-                            GlobalTool.SetOutPut(OutPutNameType.Tool_C_Air, false);
-                        });
+                        PulseUnloadNozzleAir(10);
 
                         DateTime StartTime = DateTime.Now;
 
@@ -3090,6 +4007,14 @@ $"Rotate Axis Record：{AxisNameType.UnLoad_θ} move to {GlobalTool.SysIni.UnLoa
                     }
                 case TransportStationStatus.移动轴去取料:
                     {
+                        var manualPick = ManualClearOwner.Value;
+                        if (!UnloadMayContinue()) return;
+                        if (LeftATestInfor.Count == 0)
+                        {
+                            PauseQueuedUnload("下料取料无原始物料记录", "No source record for unload pickup");
+                            return;
+                        }
+                        var sourcePart = LeftATestInfor.Peek();
                         //检查下料螺丝批气缸是否在上位：
                         var cylinderInUp = GlobalTool.CheckUnLoadScrewInUp();
                         if (!cylinderInUp)
@@ -3098,14 +4023,7 @@ $"Rotate Axis Record：{AxisNameType.UnLoad_θ} move to {GlobalTool.SysIni.UnLoa
                             return;
                         }
 
-                        UnLoadInfor.Clear();
-                        Task.Run(() =>
-                        {
-                            GlobalTool.SetOutPut(OutPutNameType.Tool_C_Vaccuum, false);
-                            GlobalTool.SetOutPut(OutPutNameType.Tool_C_Air, true);
-                            Thread.Sleep(50);
-                            GlobalTool.SetOutPut(OutPutNameType.Tool_C_Air, false);
-                        });
+                        PulseUnloadNozzleAir(50);
 
                         DateTime StartTime = DateTime.Now;
 
@@ -3155,8 +4073,8 @@ $"Rotate Axis Record：{AxisNameType.UnLoad_θ} move to {GlobalTool.SysIni.UnLoa
                                     return;
                                 }
                                 Application.DoEvents();
-                                if (GlobalTool.RunStatus == MachineRunStatu.EStop)
-                                    break;
+                                if (!UnloadMayContinue())
+                                    return;
 
                                 double Pos = 0;
                                 GlobalTool.AxisContorl.GetCommandPos(GlobalTool.GetAxisIdByAxisName(AxisNameType.Carry_X3), ref Pos);
@@ -3176,6 +4094,7 @@ $"Rotate Axis Record：{AxisNameType.UnLoad_θ} move to {GlobalTool.SysIni.UnLoa
                         while (true)
                         {
                             Application.DoEvents();
+                            if (!UnloadMayContinue()) return;
                             bool motionDown1 = false;
                             bool motionDown2 = false;
                             bool motionDown3 = false;
@@ -3186,8 +4105,13 @@ $"Rotate Axis Record：{AxisNameType.UnLoad_θ} move to {GlobalTool.SysIni.UnLoa
                                 break;
                         }
 
-                        GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Tool_C_Z), PickHight - GlobalTool.SysIni.ToolCSoftLanding.Soft_Landing_Dis, 1, true);
-                        GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Tool_C_Z), PickHight, GlobalTool.SysIni.ToolCSoftLanding.Soft_LandingFullSpeed, true, GlobalTool.SysIni.ToolCSoftLanding.Soft_LandingStartSpeed);
+                        if (!UnloadMayContinue() || LeftATestInfor.Count == 0 || !ReferenceEquals(LeftATestInfor.Peek(), sourcePart) ||
+                            (manualPick != null && !ReferenceEquals(sourcePart, manualPick.ExpectedRef))) return;
+                        unloadPickupUnconfirmed = true;
+                        bool atApproach = GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Tool_C_Z), PickHight - GlobalTool.SysIni.ToolCSoftLanding.Soft_Landing_Dis, 1, true);
+                        if (!atApproach || !UnloadMayContinue()) return;
+                        bool atPick = GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Tool_C_Z), PickHight, GlobalTool.SysIni.ToolCSoftLanding.Soft_LandingFullSpeed, true, GlobalTool.SysIni.ToolCSoftLanding.Soft_LandingStartSpeed);
+                        if (!atPick || !UnloadMayContinue()) return;
                         string EndTimeCT = timeGetTime().ToString();
                         FrmMain.Instance.ucCTAnalysis1.UpdateWorkTime(CTAnalysisStep.LeftGantryToPickHeight, StartTimeCT, EndTimeCT);
                         StartTimeCT = timeGetTime().ToString();
@@ -3220,7 +4144,8 @@ $"Rotate Axis Record：{AxisNameType.UnLoad_θ} move to {GlobalTool.SysIni.UnLoa
                             TestInf = LeftATestInfor.Peek();
                         }
 
-                        if (!GlobalTool.ReadInPutStatus(InPutNameType.Tool_C_Sensor))
+                        bool pickupConfirmed = GlobalTool.IsDryRunMode || ReadQueuedUnloadNozzleSensor();
+                        if (!pickupConfirmed)
                         {
                             if (!GlobalTool.SysIni.IsToolCVauumByPass)
                             {
@@ -3243,15 +4168,38 @@ $"Rotate Axis Record：{AxisNameType.UnLoad_θ} move to {GlobalTool.SysIni.UnLoa
                         }
                         if (LeftATestInfor.Count > 0)
                         {
+                            if (!ReferenceEquals(LeftATestInfor.Peek(), sourcePart)) return;
                             try
                             {
-                                UnLoadInfor.Clear();
-                                UnLoadInfor.Enqueue(LeftATestInfor.Dequeue());
-                                GlobalTool.LogView.InsertDataInfor(string.Format("数据{0}转移到下料工位", new object[] { LeftATestInfor.Peek().Index }));
+                                cPartInformation item = LeftATestInfor.Peek();
+                                if (!pickupConfirmed)
+                                {
+                                    PauseQueuedUnload("下料取料结果未确认", "Unload pickup not confirmed; source record retained");
+                                    return;
+                                }
+                                verifiedUnloadPick = item;
+                                if (!TryEnqueueUnload(item, out _, out string reason))
+                                {
+                                    PauseQueuedUnload(reason, reason);
+                                    return;
+                                }
+                                if (!ReferenceEquals(LeftATestInfor.Dequeue(), item))
+                                    throw new InvalidOperationException("Unload pickup source changed during transfer");
+                                unloadPickupUnconfirmed = false;
+                                GlobalTool.LogView.InsertDataInfor(string.Format("数据{0}转移到下料工位", item.Index));
                             }
-                            catch
-                            { }
+                            catch (Exception ex)
+                            {
+                                unloadPickupUnconfirmed = true;
+                                PauseQueuedUnload(ex.Message, ex.Message);
+                                return;
+                            }
 
+                        }
+                        else if (unloadPickupUnconfirmed)
+                        {
+                            PauseQueuedUnload("下料取料无原始物料记录", "No source record for unload pickup");
+                            return;
                         }
                         if (CleanLWstACurCount > GlobalTool.SysIni.CleanCylinderCount)
                         {
@@ -3287,870 +4235,11 @@ $"Rotate Axis Record：{AxisNameType.UnLoad_θ} move to {GlobalTool.SysIni.UnLoa
                         break;
                     }
                 case TransportStationStatus.移动轴去放料:
-                    {
-                        string ErrorMsg = "";
-                        if (RunJudgAnyFishBonesLoose(eFishBoneFunType.UnLoad, ref ErrorMsg) == false)
-                            return;
-                        string StartTimeCT = timeGetTime().ToString();
-                        GlobalTool.LogView.LogInfor("左吸嘴前往定位位置", "Move the left suction nozzle to the designated location", Color.Black);
-
-                        //检查下料螺丝批气缸是否在上位：
-                        var cylinderInUp = GlobalTool.CheckUnLoadScrewInUp();
-                        if (!cylinderInUp)
-                        {
-                            TriggerPause("下料螺丝批气缸信号异常", "UnLoad Screwdriver Signal Abnormal");
-                            return;
-                        }
-
-                        GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Tool_C_Z), GlobalTool.SysIni.CarryZ3SafePostition);
-                        GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Carry_X3), GlobalTool.SysIni.ToolCInDownCameraCenterPostition.X3, 1, false);
-                        if (GlobalTool.SysIni.IsDownCameraByPass)
-                        {
-                            double PosViewDown = GlobalTool.ProductIni.DownCameraViewToolCPos == 0 ? GlobalTool.SysIni.ToolCInDownCameraCenterPostition.Z3 : GlobalTool.ProductIni.DownCameraViewToolCPos;
-                            GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Tool_C_Z), PosViewDown, 1, true);
-                        }
-                        if (GlobalTool.IsDryRunMode)
-                        {
-                            goto A;
-                        }
-
-                        DownCamUnloadInfor.Clear();
-
-                        if (UnLoadInfor.Count == 0)
-                        {
-                            GlobalTool.RunStatus = MachineRunStatu.Alarm;
-                            ActionTriggerPause("下料在途队列为空，禁止继续放料", "Unload in-flight queue is empty");
-                            return;
-                        }
-                        if (UnLoadAccountingInFlightIndex == UnLoadInfor.Peek().Index)
-                        {
-                            GlobalTool.RunStatus = MachineRunStatu.Alarm;
-                            ActionTriggerPause("同一片下料流程已入账但未完成放料，等待人工恢复", "Same unload item is already accounted and awaiting placement");
-                            return;
-                        }
-                        if (UnLoadInfor.Count > 0)
-                        {
-                            DownCamUnloadInfor.Enqueue(new cPartInformation()
-                            {
-                                IsLost = UnLoadInfor.Peek().IsLost,
-                            });
-                            try
-                            {
-                                ChipContiunsNo.Value = (decimal)UnLoadInfor.Peek().Index;
-                            }
-                            catch { }
-
-                            CyTimeCount.Stop();
-                            try
-                            {
-                                UpDateMPSInformation(CyTimeCount.Elapsed.TotalSeconds);
-                                FrmDataShow.Instance.label3.Text = CyTimeCount.Elapsed.TotalSeconds.ToString("0.00");
-                            }
-                            catch
-                            { }
-                            CyTimeCount.Restart();
-                        }
-                       GlobalTool. unloadOCR = UnLoadInfor.Peek().SN;
-                        FindUnloadPos(UnLoadInfor.Peek());//Brain 20250601
-                        GetUnLoadStageLocationOffset();
-                        //下料判断
-                        if (UnLoadStageX == -9999 || UnLoadStageY == -9999)
-                        {
-                            GlobalTool.RunStatus = MachineRunStatu.Alarm;
-                            GlobalTool.LogView.LogInfor("下料区没有可用的区域！", "No StorageArea available", System.Drawing.Color.Red);
-                            if (TriggerPause != null)
-                                TriggerPause("下料区没有可用的区域！", "No StorageArea available");
-                            return;
-                        }
-                        UnLoadInfor.Peek().StorageCol = UnLoadFixtrueCol;
-                        UnLoadInfor.Peek().StorageRow = UnLoadFixtrueRow;
-                        UnLoadInfor.Peek().StorageIndex = UnLoadFixtrueIndex;
-                        UnLoadInfor.Peek().UnLoadSlotNo = UnLoadCurrentLoadFixtureDieInfor.SlotNum;//Brain 20240102
-                        UnLoadInfor.Peek().EndTime = DateTime.Now;
-                        string BacrodeUnLoadFixture = " ";
-                        string HightMeasureUnLoadFixture = "";
-                        BacrodeUnLoadFixture = UnLoadCurrentLoadFixtureDieInfor.FishBoneBarcode;
-                        HightMeasureUnLoadFixture = $"{UnLoadCurrentLoadFixtureDieInfor.HightMeasure1}_{UnLoadCurrentLoadFixtureDieInfor.HightMeasure2}"; 
-                        if (WorkFlow.IsMonitor)
-                        {
-                            if (UnLoadInfor.Peek().TotalRank == "NG")
-                            {
-                                BacrodeUnLoadFixture = " ";
-                                HightMeasureUnLoadFixture = "";
-                            }
-                        }
-                        //如果下料是鱼骨--则判断当前鱼骨是否以及扫完二维码为了防止未松螺丝就去下料
-                        if (GlobalTool.ProductIni.unLoadLoactionType== UnLoadLoactionType.Fishbone)
-                        {
-                            if (UnLoadInfor.Peek().TotalRank != "NG")
-                            {
-                                if (UnLoadCurrentLoadFixtureDieInfor.FishBoneBarcode.Length < 5)
-                                {
-                                    //移动到等待位去松螺丝
-                                    GlobalTool.UnLoadLeftGantryStatus = TransportStationStatus.移动轴去放料;
-                                    break;
-                                }
-                            }
-                        }
-
-                        UnLoadInfor.Peek().UnLoadFixtureBarcode = BacrodeUnLoadFixture; //Brain 20240102
-                        UnLoadInfor.Peek().UnLoadFishboneHight = HightMeasureUnLoadFixture; //yxg 20250725
-
-                        GlobalTool.LogView.LogInfor(string.Format("第{0}笔数据记入汇总缓存", new object[] { UnLoadInfor.Peek().Index }),
-                            string.Format("The {0} th data is recorded in the summary cache", new object[] { UnLoadInfor.Peek().Index }), Color.Black);
-                        TotalLoadInfor.Clear();
-                        TotalLoadInfor.Enqueue(UnLoadInfor.Peek());
-                        UnLoadAccountingInFlightIndex = UnLoadInfor.Peek().Index;
-                        if (!CurrentUnloadStage.MarkAccounted())
-                        {
-                            GlobalTool.RunStatus = MachineRunStatu.Alarm;
-                            ActionTriggerPause("下料记账阶段不一致，禁止继续放料", "Unload accounting stage mismatch");
-                            return;
-                        }
-                        try
-                        {
-                            #region db
-
-                            try
-                            {
-                                string MainPath = GlobalTool.DataSavePathString + "\\" + GlobalTool.DataSavePathString2 + "\\" + "Summary\\TotalSummary\\";
-                                if (!Directory.Exists(MainPath))
-                                    System.IO.Directory.CreateDirectory(MainPath);
-
-                                string file = "C:\\LIV\\Config\\机台运行辅助信息.mdb";
-                                if (System.IO.File.Exists(file))
-                                {
-                                    if (TotalDataDBSavePath == "")
-                                    {
-                                        using (OleDbConnection conn = new OleDbConnection("Provider=Microsoft.Jet.OLEDB.4.0;Data Source=" + "C:\\LIV\\Config\\机台运行辅助信息.mdb"))
-                                        {
-                                            DataSet ds1 = new DataSet();
-                                            string sql = "SELECT * FROM 档案记录 Where Wafer='" + GlobalTool.Wafer + "' AND TypeString ='" + GlobalTool.TypeString + "'AND LotNo ='" + GlobalTool.LotNo + "'AND SystemFileStarTime ='" + GlobalTool.SystemFileStarTime + "'";
-                                            OleDbDataAdapter od = new OleDbDataAdapter(sql, conn);
-                                            od.Fill(ds1);
-
-                                            if (ds1.Tables[0].Rows.Count != 0)
-                                            {
-                                                ds1.Clear();
-                                                sql = "SELECT * FROM 档案记录 Where Wafer='" + GlobalTool.Wafer + "' AND TypeString ='" + GlobalTool.TypeString + "'AND LotNo ='" + GlobalTool.LotNo + "'AND SystemFileStarTime ='" + GlobalTool.SystemFileStarTime + "'AND IsLotEnd ='0'";
-                                                od = new OleDbDataAdapter(sql, conn);
-                                                od.Fill(ds1);
-                                                TotalDataDBSavePath = ds1.Tables[0].Rows[0]["FilePath"].ToString();
-
-                                                TotalDataDBSavePath = MainPath + TotalDataDBSavePath;
-                                                MdbFileIndex = Convert.ToInt16(ds1.Tables[0].Rows[0]["FileIndex"].ToString());
-
-                                                GlobalTool.LogView.LogInfor(string.Format("{0} 文件载入", new object[] { TotalDataDBSavePath }),
-                                                    string.Format("{0} File DownLoad", new object[] { TotalDataDBSavePath }), Color.Black);
-                                            }
-                                            else
-                                            {
-                                                MdbFileIndex = 0;
-                                                string CurrentDate = GlobalTool.Wafer + "_" + GlobalTool.TypeString + "_" + GlobalTool.LotNo + "_" + GlobalTool.SystemFileStarTime + "_" + ".mdb";
-
-                                                TotalDataDBSavePath = (MainPath + CurrentDate);
-                                                if (System.IO.File.Exists(TotalDataDBSavePath) == false)
-                                                {
-                                                    System.IO.File.Copy("C:\\LIV\\Config\\TestData.mdb", TotalDataDBSavePath);
-                                                    System.Threading.Thread.Sleep(100);
-                                                    GlobalTool.InsertProductionTestCal(TotalDataDBSavePath);
-                                                    GlobalTool.InsertProductionOthersParameter(TotalDataDBSavePath);
-                                                    GlobalTool.UpdateRankSettingToMdb(GlobalTool.AllRankTable, TotalDataDBSavePath);
-                                                }
-                                                if (conn.State == ConnectionState.Closed)
-                                                    conn.Open();
-                                                OleDbCommand command = new OleDbCommand("INSERT INTO 档案记录 ([Wafer],[TypeString],[LotNo],[SystemFileStarTime],[IsLotEnd],[FileIndex],[FilePath]) VALUES(@Wafer,@TypeString,@LotNo,@SystemFileStarTime,@IsLotEnd,@FileIndex,@FilePath)", conn);
-
-                                                command.Parameters.Add("@Wafer", OleDbType.Char, 250).Value = GlobalTool.Wafer;
-                                                command.Parameters.Add("@TypeString", OleDbType.Char, 250).Value = GlobalTool.TypeString;
-                                                command.Parameters.Add("@LotNo", OleDbType.Char, 250).Value = GlobalTool.LotNo;
-                                                command.Parameters.Add("@SystemFileStarTime", OleDbType.Char, 50).Value = GlobalTool.SystemFileStarTime;
-                                                command.Parameters.Add("@IsLotEnd", OleDbType.Char, 50).Value = "0";
-                                                command.Parameters.Add("@FileIndex", OleDbType.Char, 50).Value = MdbFileIndex;
-                                                command.Parameters.Add("@FilePath", OleDbType.Char, 250).Value = CurrentDate;
-                                                command.ExecuteNonQuery();
-
-                                                GlobalTool.LogView.LogInfor(string.Format("{0} 文件更新", new object[] { TotalDataDBSavePath }),
-                                                    string.Format("{0} File Update", new object[] { TotalDataDBSavePath }), Color.Black);
-                                            }
-                                            conn.Close();
-                                        }
-                                    }
-                                    else
-                                    {
-                                        if (GlobalTool.GetFileSize(TotalDataDBSavePath) > 1.8 * 1024 * 1024)
-                                        {
-                                            GlobalTool.LogView.LogInfor(string.Format("{0} 文件大小{1}", new object[] { TotalDataDBSavePath, GlobalTool.GetFileSize(TotalDataDBSavePath) }),
-                                                string.Format("{0} Size Of Flie{1}", new object[] { TotalDataDBSavePath, GlobalTool.GetFileSize(TotalDataDBSavePath) }), Color.Black);
-                                            OleDbConnection conn = new OleDbConnection("Provider=Microsoft.Jet.OLEDB.4.0;Data Source=" + "C:\\LIV\\Config\\机台运行辅助信息.mdb");
-                                            conn.Open();
-                                            string sql = "UPDATE 档案记录 SET IsLotEnd='1' Where Wafer='" + GlobalTool.Wafer + "' AND TypeString ='" + GlobalTool.TypeString + "'AND LotNo ='" + GlobalTool.LotNo + "'AND SystemFileStarTime ='" + GlobalTool.SystemFileStarTime + "'and FileIndex='" + MdbFileIndex + "'";
-
-                                            OleDbCommand command = new OleDbCommand(sql, conn);
-                                            command.ExecuteNonQuery();
-                                            TotalDataDBSavePath = "";
-                                            conn.Close();
-
-                                            MdbFileIndex++;
-                                            string CurrentDate = GlobalTool.Wafer + "_" + GlobalTool.TypeString + "_" + GlobalTool.LotNo + "_" + GlobalTool.SystemFileStarTime + "_" + MdbFileIndex.ToString() + ".mdb";
-
-                                            TotalDataDBSavePath = (MainPath + CurrentDate);
-                                            if (System.IO.File.Exists(TotalDataDBSavePath) == false)
-                                            {
-                                                System.IO.File.Copy("C:\\LIV\\Config\\TestData.mdb", TotalDataDBSavePath);
-                                                System.Threading.Thread.Sleep(100);
-                                                new Task(new Action(() =>
-                                                {
-                                                    GlobalTool.InsertProductionTestCal(TotalDataDBSavePath);
-                                                })).Start();
-                                                new Task(new Action(() =>
-                                                {
-                                                    GlobalTool.InsertProductionOthersParameter(TotalDataDBSavePath);
-
-                                                })).Start();
-                                                new Task(new Action(() =>
-                                                {
-                                                    GlobalTool.UpdateRankSettingToMdb(GlobalTool.AllRankTable, TotalDataDBSavePath);
-                                                })).Start();
-                                            }
-                                            if (conn.State == ConnectionState.Closed)
-                                                conn.Open();
-                                            command = new OleDbCommand("INSERT INTO 档案记录 ([Wafer],[TypeString],[LotNo],[SystemFileStarTime],[IsLotEnd],[FileIndex],[FilePath]) VALUES(@Wafer,@TypeString,@LotNo,@SystemFileStarTime,@IsLotEnd,@FileIndex,@FilePath)", conn);
-                                            command.Parameters.Add("@Wafer", OleDbType.Char, 250).Value = GlobalTool.Wafer;
-                                            command.Parameters.Add("@TypeString", OleDbType.Char, 250).Value = GlobalTool.TypeString;
-                                            command.Parameters.Add("@LotNo", OleDbType.Char, 250).Value = GlobalTool.LotNo;
-                                            command.Parameters.Add("@SystemFileStarTime", OleDbType.Char, 50).Value = GlobalTool.SystemFileStarTime;
-                                            command.Parameters.Add("@IsLotEnd", OleDbType.Char, 50).Value = "0";
-                                            command.Parameters.Add("@FileIndex", OleDbType.Char, 50).Value = MdbFileIndex;
-                                            command.Parameters.Add("@FilePath", OleDbType.Char, 250).Value = CurrentDate;
-                                            GlobalTool.LogView.LogInfor(string.Format("{0} 文件更新", new object[] { TotalDataDBSavePath }), string.Format("{0} FileUpdate", new object[] { TotalDataDBSavePath }), Color.Black);
-
-                                            command.ExecuteNonQuery();
-                                            conn.Close();
-                                        }
-                                    }
-                                }
-
-                            }
-                            catch (Exception expp)
-                            {
-                                GlobalTool.LogView.LogInfor("MDB更新失败！" + expp.ToString(), "MDB Update Failed！" + expp.ToString(), Color.Red);
-                                ActionTriggerPause("MDB更新失败！" + expp.ToString(), "Updating MDB Error");
-                            }
-
-                            try
-                            {
-                                GlobalTool.InsertProductionLog(TotalLoadInfor.Peek(), TotalDataDBSavePath);
-                            }
-                            catch (Exception expp)
-                            {
-                                GlobalTool.LogView.LogInfor("数据记插入数据库失败！" + expp.ToString(), "Data entry into database failed！" + expp.ToString(), Color.Red);
-                                ActionTriggerPause("数据记插入数据库失败！" + expp.ToString(), "Failed to insert the data" );
-                            }
-
-                            #endregion
-
-                        }
-                        catch (Exception exp)
-                        {
-                            GlobalTool.LogView.LogInfor("数据记入汇总缓存失败" + exp.ToString(), "Data entry into the summary cache failed" + exp.ToString(), Color.Red);
-                            ActionTriggerPause("数据记入汇总缓存失败" + exp.ToString(), "Failed to write data to summary cache"); // TODO:ZXF
-                        }
-                        Task DataProcess = new Task(() =>
-                        {
-                            try
-                            {
-                                GlobalTool.HardWareCount.StageCount++;
-                                GlobalTool.JudgOCR(TotalLoadInfor.Peek().SN);
-                                GlobalTool.JudgNgCount(TotalLoadInfor.Peek().TotalPlaceRank);
-
-                                GlobalTool.AutoRunTotoalCount++;
-
-                                if (TotalLoadInfor.Peek().RightTestStationName == "A")
-                                {
-                                    GlobalTool.AutoRunTotalRightStationACount++;
-                                }
-
-                                else
-                                {
-                                    GlobalTool.AutoRunTotalRightStationBCount++;
-                                }
-
-                                if (TotalLoadInfor.Peek().LeftTestStationName == "A")
-                                {
-                                    GlobalTool.AutoRunTotalLeftStationACount++;
-                                }
-
-                                else
-                                {
-                                    GlobalTool.AutoRunTotalLeftStationBCount++;
-                                }
-
-                                if (TotalLoadInfor.Peek().TotalRank == "NG" || TotalLoadInfor.Peek().TotalRank == "NG2")
-                                {
-                                    GlobalTool.AutoRunTotoalNGCount++;
-                                    if (TotalLoadInfor.Peek().RightTestStationName == "A")
-                                    {
-                                        GlobalTool.AutoRunTotalRightStationANGCount++;
-                                    }
-                                    else
-                                    {
-                                        GlobalTool.AutoRunTotalRightStationBNGCount++;
-                                    }
-
-                                    if (TotalLoadInfor.Peek().LeftTestStationName == "A")
-                                    {
-                                        GlobalTool.AutoRunTotalLeftStationANGCount++;
-                                    }
-                                    else
-                                    {
-                                        GlobalTool.AutoRunTotalLeftStationBNGCount++;
-                                    }
-                                }
-
-                                if (TotalLoadInfor.Peek().TotalRank == "A")
-                                {
-                                    if (TotalLoadInfor.Peek().RightTestStationName == "A")
-                                    {
-                                        GlobalTool.AutoRunTotalRightStationARank1Count++;
-                                    }
-                                    else
-                                    {
-                                        GlobalTool.AutoRunTotalRightStationBRank1Count++;
-                                    }
-
-                                    if (TotalLoadInfor.Peek().LeftTestStationName == "A")
-                                    {
-                                        GlobalTool.AutoRunTotalLeftStationARank1Count++;
-                                    }
-                                    else
-                                    {
-                                        GlobalTool.AutoRunTotalLeftStationBRank1Count++;
-                                    }
-                                }
-
-                                if (TotalLoadInfor.Peek().TotalRank != "NG" || TotalLoadInfor.Peek().TotalRank != "NG2")
-                                {
-                                    try
-                                    {
-                                        int BinCodeIndex =
-                                            GlobalTool.GlobelRankNewName.IndexOf(TotalLoadInfor.Peek().TotalPlaceRank);
-                                        if (BinCodeIndex == 0) GlobalTool.AutoRunTotoalRankACount++;
-                                        if (BinCodeIndex == 1) GlobalTool.AutoRunTotoalRankBCount++;
-                                        if (BinCodeIndex == 2) GlobalTool.AutoRunTotoalRankCCount++;
-                                        if (BinCodeIndex == 3) GlobalTool.AutoRunTotoalRankDCount++;
-                                        if (BinCodeIndex == 4) GlobalTool.AutoRunTotoalRankECount++;
-                                        if (BinCodeIndex == 5) GlobalTool.AutoRunTotoalRankFCount++;
-                                        if (BinCodeIndex == 6) GlobalTool.AutoRunTotoalRankGCount++;
-                                        if (BinCodeIndex == 7) GlobalTool.AutoRunTotoalRankHCount++;
-                                        if (BinCodeIndex == 8) GlobalTool.AutoRunTotoalRankICount++;
-                                        if (BinCodeIndex == 9) GlobalTool.AutoRunTotoalRankJCount++;
-                                        if (BinCodeIndex == 10) GlobalTool.AutoRunTotoalRankKCount++;
-                                        if (BinCodeIndex == 11) GlobalTool.AutoRunTotoalRankLCount++;
-                                        if (BinCodeIndex == 12) GlobalTool.AutoRunTotoalRankMCount++;
-                                        if (BinCodeIndex == 13) GlobalTool.AutoRunTotoalRankNCount++;
-                                        if (BinCodeIndex == 14) GlobalTool.AutoRunTotoalRankOCount++;
-                                        if (BinCodeIndex == 15) GlobalTool.AutoRunTotoalRankPCount++;
-                                    }
-                                    catch (Exception exp)
-                                    {
-                                    }
-                                }
-
-                                if (CounterChange != null)
-                                    CounterChange();
-
-                                var FrmTotal = ((FrmDataShowTotoalDgv)FrmDataShow.Instance.ChartFrm.Find(e => ((Form)e).Text == GlobalTool.TotalRank));
-                                if (FrmTotal != null)
-                                {
-                                    FrmTotal.label11.Text = TotalLoadInfor.Peek().TotalBinCode;
-                                    if (TotalLoadInfor.Peek().TotalRank == "NG" || TotalLoadInfor.Peek().TotalBinCode == "NG")
-                                    {
-                                        FrmTotal.label11.BackColor = Color.Red;
-                                    }
-                                    else
-                                    {
-                                        if (TotalLoadInfor.Peek().TotalRank == "NG2")
-                                        {
-                                            TotalLoadInfor.Peek().TotalPlaceRank = "NG";
-                                            FrmTotal.label11.BackColor = Color.Purple;
-                                        }
-                                        else
-                                        {
-                                            FrmTotal.label11.BackColor = Color.Green;
-                                        }
-                                    }
-                                }
-                                UpdateAllChar(TotalLoadInfor.Peek());
-                                SaveBAckUpCSV(TotalLoadInfor.Peek());
-
-                            }
-                            catch (Exception exp)
-                            {
-                                GlobalTool.LogView.LogInfor("数据统计失败" + exp.ToString(), "Data summary process error", Color.Red);
-                            }
-
-                        });
-
-                        DataProcess.Start();
-
-                        while (true)
-                        {
-                            bool MotionDone1 = false;
-                            bool MotionDone2 = false;
-                            GlobalTool.AxisContorl.MotionReady(GlobalTool.GetAxisIdByAxisName(AxisNameType.Carry_X3), ref MotionDone1);
-                            GlobalTool.AxisContorl.MotionReady(GlobalTool.GetAxisIdByAxisName(AxisNameType.Tool_C_Z), ref MotionDone2);
-                            if (MotionDone1 && MotionDone2)
-                                break;
-                        }
-                        if (GlobalTool.SysIni.IsDownCameraByPass)//by_yxg_20250603:启用下相机
-                        {
-                            GlobalTool.LogView.LogInfor("左吸嘴开始识别", "Left suction nozzle begins to recognize", Color.Black);
-                             if (!DownCameraViewPart())
-                             {
-                                 GlobalTool.RunStatus = MachineRunStatu.Alarm;
-                                 return;
-                             }
-                            GlobalTool.LogView.LogInfor("XY方向补偿{" + GlobalTool.DownCameraInformation.OffSetX + "," + GlobalTool.DownCameraInformation.OffSetY + "}",
-                                "XY Offset{" + GlobalTool.DownCameraInformation.OffSetX + "," + GlobalTool.DownCameraInformation.OffSetY + "}", Color.Black);
-                        }
-
-
-                        Task.WaitAll(DataProcess);
-                        //if (!IsDownAllow) return;
-                    A:
-                        GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Tool_C_Z), GlobalTool.SysIni.CarryZ3SafePostition, 1, true);
-                        if (GlobalTool.ProductIni.unLoadLoactionType == UnLoadLoactionType.Fishbone)
-                        {
-                            UnloadToRotateSafe(UnLoadStageT);
-                            GlobalTool.LogView.LogInfor($"旋转轴运动记录：{AxisNameType.UnLoad_θ} 移动到 {UnLoadStageT}",
-$"Rotate Axis Record：{AxisNameType.UnLoad_θ} move to {UnLoadStageT}", Color.Black);
-                            GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_θ), UnLoadStageT, 1, true);
-                            GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_Y), UnLoadStageY, 1, false);
-                            GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_X), UnLoadStageX, 1, false);
-                        }
-
-                        if (GoToNgBox == false)
-                        {
-                            switch (GlobalTool.ProductIni.unLoadLoactionType)
-                            {
-                                case UnLoadLoactionType.Fishbone:
-                                    {
-                                        GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Carry_X3), GetUnLoadNoolzeXOffset() + GlobalTool.SysIni.ToolCPlaceOffset + GlobalTool.ProductIni.ToolCPlaceOffset, 1, false);
-                                    }
-                                    break;
-                                case UnLoadLoactionType.Waffle_Pack:
-                                    {
-                                        GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Carry_X3), GetUnLoadNoolzeXOffset() + GlobalTool.SysIni.ToolCPlaceOffset + GlobalTool.ProductIni.ToolCPlaceOffset, 1, false);
-                                    }
-                                    break;
-                            }
-                        }
-                        else
-                        {
-                            switch (GlobalTool.ProductIni.unLoadLoactionType)
-                            {
-                                case UnLoadLoactionType.Fishbone:
-                                    {
-                                        GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Carry_X3), GetUnLoadNoolzeXOffset() + GlobalTool.SysIni.ToolCPlaceOffset + GlobalTool.ProductIni.ToolCPlaceOffset, 1, false);
-                                    }
-                                    break;
-                                case UnLoadLoactionType.Waffle_Pack:
-                                    {
-                                        GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Carry_X3), GetUnLoadNoolzeXOffset() + GlobalTool.SysIni.ToolCPlaceOffset + GlobalTool.ProductIni.ToolCPlaceOffset, 1, false);
-                                    }
-                                    break;
-                            }
-                        }
-
-                        if (GlobalTool.SysIni.IsDownCameraByPass)//移动下相机补偿
-                        {
-                            //x
-                            GlobalTool.AxisContorl.MoveRel(GlobalTool.GetAxisIdByAxisName(AxisNameType.Carry_X3), -GlobalTool.DownCameraInformation.OffSetX);
-                            //y
-                            GlobalTool.AxisContorl.MoveRel(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_Y), GlobalTool.DownCameraInformation.OffSetY);
-                        }
-
-                        DateTime StartTime = DateTime.Now;
-                        while (true)
-                        {
-                            if (DateTime.Now.Subtract(StartTime).TotalSeconds > 30)
-                            {
-                                if (TriggerPause != null)
-                                    TriggerPause("下料轴移动逾时！", "Motion Timeout[Carry_X3]");
-                                return;
-                            }
-                            bool MotionDone1 = false;
-                            bool MotionDone2 = false;
-                            bool MotionDone3 = false;
-                            GlobalTool.AxisContorl.MotionReady(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_Y), ref MotionDone1);
-                            GlobalTool.AxisContorl.MotionReady(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_X), ref MotionDone3);
-                            GlobalTool.AxisContorl.MotionReady(GlobalTool.GetAxisIdByAxisName(AxisNameType.Carry_X3), ref MotionDone2);
-                            if (MotionDone1 && MotionDone2 && MotionDone3)
-                                break;
-                        }
-                        if (!CurrentUnloadStage.BeginPlacement())
-                        {
-                            GlobalTool.RunStatus = MachineRunStatu.Alarm;
-                            ActionTriggerPause("下料放料阶段不一致，禁止动作", "Unload placement stage mismatch");
-                            return;
-                        }
-                        double placeHeight = 0;
-                        if (GoToNgBox == false)
-                        {
-                            switch (GlobalTool.ProductIni.unLoadLoactionType)
-                            {
-                                case UnLoadLoactionType.Fishbone:
-                                    {
-                                        placeHeight = GlobalTool.SysIni.ToolCPlaceHight;
-                                        GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Tool_C_Z), GlobalTool.SysIni.ToolCPlaceHight - GlobalTool.SysIni.ToolCSoftLanding.Soft_Landing_Dis, 1, true);
-                                        GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Tool_C_Z), GlobalTool.SysIni.ToolCPlaceHight, GlobalTool.SysIni.ToolCSoftLanding.Soft_LandingFullSpeed, true, GlobalTool.SysIni.ToolCSoftLanding.Soft_LandingStartSpeed);
-                                    }
-                                    break;
-                                case UnLoadLoactionType.Waffle_Pack:
-                                    {
-                                        placeHeight = UnLoadStageH;
-                                        GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Tool_C_Z), UnLoadStageH - GlobalTool.SysIni.ToolCSoftLanding.Soft_Landing_Dis, 1, true);
-                                        GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Tool_C_Z), UnLoadStageH, GlobalTool.SysIni.ToolCSoftLanding.Soft_LandingFullSpeed, true, GlobalTool.SysIni.ToolCSoftLanding.Soft_LandingStartSpeed);
-                                    }
-                                    break;
-                            }
-                        }
-                        else // NG
-                        {
-                            switch (GlobalTool.ProductIni.unLoadLoactionType)
-                            {
-                                case UnLoadLoactionType.Fishbone: // 鱼骨夹具NG时放料也是WafflePack
-                                    {
-                                        placeHeight = UnLoadStageH;
-                                        GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Tool_C_Z), UnLoadStageH, 1, true);
-                                    }
-                                    break;
-                                case UnLoadLoactionType.Waffle_Pack:
-                                    {
-                                        placeHeight = UnLoadStageH;
-                                        GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Tool_C_Z), UnLoadStageH, 1, true);
-                                    }
-                                    break;
-                            }
-                        }
-                        GlobalTool.SetOutPut(OutPutNameType.Tool_C_Vaccuum, false);
-                        Thread.Sleep((int)GlobalTool.SysIni.VaccuumWaitTime);
-                        GlobalTool.SetOutPut(OutPutNameType.Tool_C_Air, true);
-                        //if (GoToNgBox == false)
-                        //{
-                        //    System.Threading.Thread.Sleep((int)GlobalTool.ProductIni.UnLoadAirTime);
-                        //}
-                        System.Threading.Thread.Sleep((int)GlobalTool.ProductIni.UnLoadAirTime);
-
-                        GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Tool_C_Z), placeHeight - GlobalTool.SysIni.ToolCSoftLanding.Soft_Landing_Dis, GlobalTool.SysIni.ToolCSoftLanding.Soft_LandingFullSpeed, true, GlobalTool.SysIni.ToolCSoftLanding.Soft_LandingStartSpeed);
-                        GlobalTool.SetOutPut(OutPutNameType.Tool_C_Air, false);
-                        // 上抬指定高度 zxf 20241218
-                        GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Tool_C_Z), placeHeight - GlobalTool.SysIni.NozzlePlaceHeight_C);
-                        GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Tool_C_Z), GlobalTool.SysIni.CarryZ3SafePostition, 1, false);
-                        Thread.Sleep(50);
-                        GlobalTool.SetOutPut(OutPutNameType.Tool_C_Air, false);
-                        GlobalTool.SetOutPut(OutPutNameType.Tool_C_Vaccuum, true);
-                        System.Threading.Thread.Sleep((int)GlobalTool.SysIni.VaccuumWaitTime);
-                        if (GlobalTool.ReadInPutStatus(InPutNameType.Tool_C_Sensor) == true)
-                        {
-                            GlobalTool.LogView.LogInfor("下料吸嘴上有物料！", "Already Exit Chip[Carry_X3]", Color.Red);
-                            ActionTriggerPause("下料吸嘴放料后，真空异常！", "Already Exit Chip[Carry_X3]");
-                            GlobalTool.RunStatus = MachineRunStatu.Alarm;
-                            CurrentUnloadStage.ConfirmPhysicalPlacement(true);
-                            return;
-                        }
-                        if (!CurrentUnloadStage.Begin(UnLoadInfor.Peek().Index, UnLoadFixtrueIndex, UnLoadFixtrueRow, UnLoadFixtrueCol))
-                        {
-                            GlobalTool.RunStatus = MachineRunStatu.Alarm;
-                            ActionTriggerPause("下料在途阶段不一致，禁止重复放料", "Unload in-flight stage mismatch");
-                            return;
-                        }
-                        GlobalTool.SetOutPut(OutPutNameType.Tool_C_Vaccuum, false);
-                        while (true)
-                        {
-                            bool MotionDone = false;
-                            GlobalTool.AxisContorl.MotionReady(GlobalTool.GetAxisIdByAxisName(AxisNameType.Tool_C_Z), ref MotionDone);
-                            if (MotionDone == true)
-                                break;
-                        }
-                        if (!CurrentUnloadStage.ConfirmPhysicalPlacement(false))
-                        {
-                            GlobalTool.RunStatus = MachineRunStatu.Alarm;
-                            ActionTriggerPause("无法确认下料已实放，保留物料并停机", "Physical placement was not confirmed");
-                            return;
-                        }
-                        if (GoToNgBox) // NG
-                        {
-                            if (UnLoadFixtrueIndex != -1 && UnLoadFixtrueRow != -1 && UnLoadFixtrueCol != -1)
-                                FrmFixtureInfo.Instance.UnLoadWafflePack_NG[UnLoadFixtrueIndex].UpDateDieStatusByRowCol(UnLoadFixtrueRow, UnLoadFixtrueCol, false, Color.Green, "");
-                        }
-                        else
-                        {
-                            switch (GlobalTool.ProductIni.unLoadLoactionType)
-                            {
-                                case UnLoadLoactionType.Fishbone:
-                                    {
-                                        if (UnLoadFixtrueIndex != -1 && UnLoadFixtrueRow != -1 && UnLoadFixtrueCol != -1)
-                                        {
-                                            FrmFixtureInfo.Instance.UnLoadFishBoneInfor[UnLoadFixtrueIndex].FishBoneInfor.UpDateDieStatusByRowCol(UnLoadFixtrueRow, UnLoadFixtrueCol, false, Color.Green);
-                                        }
-                                    }
-                                    break;
-                                case UnLoadLoactionType.Waffle_Pack:
-                                    {
-                                        if (UnLoadFixtrueIndex != -1 && UnLoadFixtrueRow != -1 && UnLoadFixtrueCol != -1)
-                                            FrmFixtureInfo.Instance.UnLoadWafflePackInfor[UnLoadFixtrueIndex].UpDateDieStatusByRowCol(UnLoadFixtrueRow, UnLoadFixtrueCol, false, Color.Green, "");
-                                    }
-                                    break;
-                            }
-                        }
-                        GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Tool_C_θ), PreToolCAngle, 1, false);
-                        GlobalTool.LeftUnLoadToolCStatus.IsInCurrentStation = false;
-                        #region Semight AAVS
-                        //左吸嘴放完料后，结束物料生产
-                        try
-                        {
-                            if (GlobalTool.productionService != null)
-                            {
-                                if (GlobalTool.EquipSetting.EnableAAVS)
-                                {
-                                    GlobalTool.productionService.CompleteProductTest(UnLoadInfor.Peek().Index,
-                                        UnLoadInfor.Peek().TotalRank.Contains("NG") ? "Fail" : "Pass");
-                                }
-                            }
-                        }
-                        catch
-                        { }
-                        #endregion
-                        if (CurrentUnloadStage.CanDequeue
-                            && UnLoadInfor.Count > 0 && UnLoadAccountingInFlightIndex == UnLoadInfor.Peek().Index)
-                        {
-                            UnLoadInfor.Dequeue();
-                            UnLoadAccountingInFlightIndex = -1;
-                        }
-                        if (GlobalTool.RunStatus == MachineRunStatu.Pause)
-                        {
-                            GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Carry_X3), GlobalTool.SysIni.CarryX3SafePostition, 1, false);
-                            GlobalTool.UnLoadLeftGantryStatus = TransportStationStatus.移动到等待位置;
-                        }
-                        else
-                        {
-                            if (GlobalTool.IsDryRunMode)
-                            {
-                                GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Carry_X3), GlobalTool.SysIni.CarryX3SafePostition, 1, false);
-                                GlobalTool.UnLoadLeftGantryStatus = TransportStationStatus.等待上一站通知取料;
-                            }
-                            else
-                            {
-                                if (GlobalTool.LeftRoationFront.IsInCurrentStation == true)
-                                {
-                                    if (GlobalTool.LeftRoationStatus == RoationSatationSatatus.物料测试中)
-                                    {
-                                        ErrorMsg = "";
-                                        if (RunJudgAnyFishBonesLoose(eFishBoneFunType.UnLoad, ref ErrorMsg) == false)
-                                            return;
-                                        GlobalTool.UnLoadLeftGantryStatus = TransportStationStatus.移动轴去取料位置;
-                                    }
-                                    else
-                                    {
-                                        GlobalTool.UnLoadLeftGantryStatus = TransportStationStatus.移动轴去取料位置;
-                                    }
-                                }
-                                else
-                                {
-                                    GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Carry_X3), GlobalTool.SysIni.CarryX3SafePostition, 1, false);
-                                    GlobalTool.UnLoadLeftGantryStatus = TransportStationStatus.等待上一站通知取料;
-                                }
-                            }
-
-                        }
-
-                        //下相机拍照顺序执行，防止换行导致没拍到
-                        Thread.Sleep(1000);
-                        GlobalTool.UnLoadCameraInformation.IsRecvieData = false;
-                        GlobalTool.UnLoadCameraInformation.IsVisionReslut = false;
-                        if (!CurrentUnloadStage.BeginPostCapture())
-                        {
-                            GlobalTool.RunStatus = MachineRunStatu.Alarm;
-                            ActionTriggerPause("放料后补拍阶段不一致", "Post-place capture stage mismatch");
-                        }
-                        else if (!GlobalTool.UnloadInspect())
-                        {
-                            CurrentUnloadStage.Fail();
-                            ActionTriggerPause("放料后下料补拍未触发", "Post-place unload capture was not triggered");
-                        }
-                        else if (CurrentUnloadStage.CompletePostCapture())
-                        {
-                            CurrentUnloadStage.Reset();
-                        }
-                     
-                        string EndTimeCT = timeGetTime().ToString();
-                        FrmMain.Instance.ucCTAnalysis1.UpdateWorkTime(CTAnalysisStep.LeftGantryToPutPart, StartTimeCT, EndTimeCT);
-                        break;
-                    }
+                    RunQueuedUnload();
+                    break;
                 case TransportStationStatus.手动去放料:
-                    {
-                        string ErrorMsg = "";
-                        if (RunJudgAnyFishBonesLoose(eFishBoneFunType.UnLoad, ref ErrorMsg) == false)
-                            return;
-                        string StartTimeCT = timeGetTime().ToString();
-                        GlobalTool.LogView.LogInfor("左吸嘴前往定位位置", "Move the left suction nozzle to the designated location", Color.Black);
-                        //检查下料螺丝批气缸是否在上位：
-                        var cylinderInUp = GlobalTool.CheckUnLoadScrewInUp();
-                        if (!cylinderInUp)
-                        {
-                            TriggerPause("下料螺丝批气缸信号异常", "UnLoad Screwdriver Signal Abnormal");
-                            return;
-                        }
-                        GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Tool_C_Z), GlobalTool.SysIni.CarryZ3SafePostition);
-                        GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Carry_X3), GlobalTool.SysIni.ToolCInDownCameraCenterPostition.X3, 1, false);
-                        if (GlobalTool.SysIni.IsDownCameraByPass)
-                        {
-                            double PosViewDown = GlobalTool.ProductIni.DownCameraViewToolCPos == 0 ? GlobalTool.SysIni.ToolCInDownCameraCenterPostition.Z3 : GlobalTool.ProductIni.DownCameraViewToolCPos;
-                            GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Tool_C_Z), PosViewDown, 1, true);
-                        }
-   
-                        GetUnLoadStageLocationOffset();
-                        //下料判断
-                        if (UnLoadStageX == -9999 || UnLoadStageY == -9999)
-                        {
-                            GlobalTool.RunStatus = MachineRunStatu.Alarm;
-                            GlobalTool.LogView.LogInfor("下料区没有可用的区域！", "No StorageArea available", System.Drawing.Color.Red);
-                            if (TriggerPause != null)
-                                TriggerPause("下料区没有可用的区域！", "No StorageArea available");
-                            return;
-                        }
-
-                        while (true)
-                        {
-                            bool MotionDone1 = false;
-                            bool MotionDone2 = false;
-                            GlobalTool.AxisContorl.MotionReady(GlobalTool.GetAxisIdByAxisName(AxisNameType.Carry_X3), ref MotionDone1);
-                            GlobalTool.AxisContorl.MotionReady(GlobalTool.GetAxisIdByAxisName(AxisNameType.Tool_C_Z), ref MotionDone2);
-                            if (MotionDone1 && MotionDone2)
-                                break;
-                        }
-                        if (GlobalTool.SysIni.IsDownCameraByPass)//by_yxg_20250603:启用下相机
-                        {
-                            GlobalTool.LogView.LogInfor("左吸嘴开始识别", "Left suction nozzle begins to recognize", Color.Black);
-                             if (!DownCameraViewPart())
-                             {
-                                 GlobalTool.RunStatus = MachineRunStatu.Alarm;
-                                 return;
-                             }
-                            GlobalTool.LogView.LogInfor("XY方向补偿{" + GlobalTool.DownCameraInformation.OffSetX + "," + GlobalTool.DownCameraInformation.OffSetY + "}",
-                                "XY Offset{" + GlobalTool.DownCameraInformation.OffSetX + "," + GlobalTool.DownCameraInformation.OffSetY + "}", Color.Black);
-                        }
-
-                        GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Tool_C_Z), GlobalTool.SysIni.CarryZ3SafePostition, 1, true);
-//                        if (GlobalTool.ProductIni.unLoadLoactionType == UnLoadLoactionType.Fishbone)
-//                        {
-//                            UnloadToRotateSafe(UnLoadStageT);
-//                            GlobalTool.LogView.LogInfor($"旋转轴运动记录：{AxisNameType.UnLoad_θ} 移动到 {UnLoadStageT}",
-//$"Rotate Axis Record：{AxisNameType.UnLoad_θ} move to {UnLoadStageT}", Color.Black);
-//                            GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_θ), UnLoadStageT, 1, true);
-//                            GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_Y), UnLoadStageY, 1, false);
-//                            GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_X), UnLoadStageX, 1, false);
-//                        }
-                        GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Carry_X3), GetUnLoadNoolzeXOffset() + GlobalTool.SysIni.ToolCPlaceOffset + GlobalTool.ProductIni.ToolCPlaceOffset, 1, false);
-
-                        if (GlobalTool.SysIni.IsDownCameraByPass)//移动下相机补偿
-                        {
-                            //x
-                            GlobalTool.AxisContorl.MoveRel(GlobalTool.GetAxisIdByAxisName(AxisNameType.Carry_X3), -GlobalTool.DownCameraInformation.OffSetX);
-                            //y
-                            GlobalTool.AxisContorl.MoveRel(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_Y), GlobalTool.DownCameraInformation.OffSetY);
-                        }
-
-                        DateTime StartTime = DateTime.Now;
-                        while (true)
-                        {
-                            if (DateTime.Now.Subtract(StartTime).TotalSeconds > 30)
-                            {
-                                if (TriggerPause != null)
-                                    TriggerPause("下料轴移动逾时！", "Motion Timeout[Carry_X3]");
-                                return;
-                            }
-                            bool MotionDone1 = false;
-                            bool MotionDone2 = false;
-                            bool MotionDone3 = false;
-                            GlobalTool.AxisContorl.MotionReady(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_Y), ref MotionDone1);
-                            GlobalTool.AxisContorl.MotionReady(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_X), ref MotionDone3);
-                            GlobalTool.AxisContorl.MotionReady(GlobalTool.GetAxisIdByAxisName(AxisNameType.Carry_X3), ref MotionDone2);
-                            if (MotionDone1 && MotionDone2 && MotionDone3)
-                                break;
-                        }
-                        double placeHeight = 0;
-                        if (GoToNgBox == false)
-                        {
-                            switch (GlobalTool.ProductIni.unLoadLoactionType)
-                            {
-                                case UnLoadLoactionType.Fishbone:
-                                    {
-                                        placeHeight = GlobalTool.SysIni.ToolCPlaceHight;
-                                        GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Tool_C_Z), GlobalTool.SysIni.ToolCPlaceHight - GlobalTool.SysIni.ToolCSoftLanding.Soft_Landing_Dis, 1, true);
-                                        GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Tool_C_Z), GlobalTool.SysIni.ToolCPlaceHight, GlobalTool.SysIni.ToolCSoftLanding.Soft_LandingFullSpeed, true, GlobalTool.SysIni.ToolCSoftLanding.Soft_LandingStartSpeed);
-                                    }
-                                    break;
-                                case UnLoadLoactionType.Waffle_Pack:
-                                    {
-                                        placeHeight = UnLoadStageH;
-                                        GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Tool_C_Z), UnLoadStageH - GlobalTool.SysIni.ToolCSoftLanding.Soft_Landing_Dis, 1, true);
-                                        GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Tool_C_Z), UnLoadStageH, GlobalTool.SysIni.ToolCSoftLanding.Soft_LandingFullSpeed, true, GlobalTool.SysIni.ToolCSoftLanding.Soft_LandingStartSpeed);
-                                    }
-                                    break;
-                            }
-                        }
-                        else // NG
-                        {
-                            placeHeight = UnLoadStageH;
-                            GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Tool_C_Z), UnLoadStageH, 1, true);
-                        }
-                        GlobalTool.SetOutPut(OutPutNameType.Tool_C_Vaccuum, false);
-                        Thread.Sleep((int)GlobalTool.SysIni.VaccuumWaitTime);
-                        GlobalTool.SetOutPut(OutPutNameType.Tool_C_Air, true);
-                        System.Threading.Thread.Sleep((int)GlobalTool.ProductIni.UnLoadAirTime);
-                        GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Tool_C_Z), placeHeight - GlobalTool.SysIni.ToolCSoftLanding.Soft_Landing_Dis, GlobalTool.SysIni.ToolCSoftLanding.Soft_LandingFullSpeed, true, GlobalTool.SysIni.ToolCSoftLanding.Soft_LandingStartSpeed);
-                        GlobalTool.SetOutPut(OutPutNameType.Tool_C_Air, false);
-                        // 上抬指定高度 zxf 20241218
-                        GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Tool_C_Z), placeHeight - GlobalTool.SysIni.NozzlePlaceHeight_C);
-                        GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Tool_C_Z), GlobalTool.SysIni.CarryZ3SafePostition, 1, false);
-                        Thread.Sleep(50);
-                        GlobalTool.SetOutPut(OutPutNameType.Tool_C_Air, false);
-                        GlobalTool.SetOutPut(OutPutNameType.Tool_C_Vaccuum, true);
-                        System.Threading.Thread.Sleep((int)GlobalTool.SysIni.VaccuumWaitTime);
-                        if (GlobalTool.ReadInPutStatus(InPutNameType.Tool_C_Sensor) == true)
-                        {
-                            GlobalTool.LogView.LogInfor("下料吸嘴上有物料！", "Already Exit Chip[Carry_X3]", Color.Red);
-                            ActionTriggerPause("下料吸嘴放料后，真空异常！", "Already Exit Chip[Carry_X3]");
-                            GlobalTool.RunStatus = MachineRunStatu.Alarm;
-                            CurrentUnloadStage.ConfirmPhysicalPlacement(true);
-                            return;
-                        }
-                        GlobalTool.SetOutPut(OutPutNameType.Tool_C_Vaccuum, false);
-                        while (true)
-                        {
-                            bool MotionDone = false;
-                            GlobalTool.AxisContorl.MotionReady(GlobalTool.GetAxisIdByAxisName(AxisNameType.Tool_C_Z), ref MotionDone);
-                            if (MotionDone == true)
-                                break;
-                        }
-                        GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Tool_C_θ), PreToolCAngle, 1, false);
-                        GlobalTool.LeftUnLoadToolCStatus.IsInCurrentStation = false;
-                        // 拍照确认
-                         Task.Run(() =>
-                         {
-                             Thread.Sleep(1000);
-                             GlobalTool.UnLoadCameraInformation.IsRecvieData = false;
-                             GlobalTool.UnLoadCameraInformation.IsVisionReslut = false;
-                             if (!GlobalTool.UnloadInspect())
-                                 ActionTriggerPause("手动放料后下料补拍未触发", "Manual post-place unload capture was not triggered");
-                         });
-                        string EndTimeCT = timeGetTime().ToString();
-                        FrmMain.Instance.ucCTAnalysis1.UpdateWorkTime(CTAnalysisStep.LeftGantryToPutPart, StartTimeCT, EndTimeCT);
-                        break;
-                    }
+                    PauseQueuedUnload("未取得物料与槽位租约", "Manual unload requires an identified part and a clear lease");
+                    return;
             }
         }
         private static void UpdateAllChar(cPartInformation tmp)
@@ -4283,7 +4372,7 @@ $"Rotate Axis Record：{AxisNameType.UnLoad_θ} move to {UnLoadStageT}", Color.B
             { }
         }
 
-        private static bool FindUnloadPos(cPartInformation testInfor)
+        private static bool ClassifyUnloadPart(cPartInformation testInfor, bool forceNg)
         {
             if (testInfor == null) return false;
 
@@ -4401,7 +4490,7 @@ $"Rotate Axis Record：{AxisNameType.UnLoad_θ} move to {UnLoadStageT}", Color.B
                         {
                             GlobalTool.LogView.LogInfor("数据汇总异常   " + exp.ToString(), "Data summary error   " + exp.ToString(), Color.Red);
                             ActionTriggerPause("数据汇总异常,系统已暂停", "Data summary error");
-
+                            return false;
                         }
                     }
             }
@@ -4409,32 +4498,10 @@ $"Rotate Axis Record：{AxisNameType.UnLoad_θ} move to {UnLoadStageT}", Color.B
             {
                 GlobalTool.LogView.LogInfor("数据汇总异常   " + exp.ToString(), "Data summary error" + exp.ToString(), Color.Red);
                 ActionTriggerPause("数据汇总异常,系统已暂停", "Data summary error");
+                return false;
             }
-            string UnLoadVechile = "";
-            string UnLoadIndex = "";
-            string UnLoadRowIndex = "";
-            string UnLoadColIndex = "";
-            string UnLoadSlot = "";
-
-            if (GlobalTool.IsClearAllChips)
-            {
-                GoToNgBox = true;
-                UnLoadStageMove_NG();
-            }
-            else
-            {
-                if (WorkFlow.IsMonitor == false) testInfor.TotalRank = "A";
-                if (testInfor.TotalRank != "NG") // zxf 20241201
-                {
-                    GoToNgBox = false;
-                   UnLoadStageMove(ref UnLoadVechile, ref UnLoadRowIndex, ref UnLoadColIndex, ref UnLoadSlot, testInfor, testInfor.TotalRank);
-                }
-                else
-                {
-                    GoToNgBox = true;
-                   UnLoadStageMove_NG();
-                }
-            }
+            if (!forceNg && !GlobalTool.IsClearAllChips && !IsMonitor) testInfor.TotalRank = "A";
+            GoToNgBox = forceNg || GlobalTool.IsClearAllChips || testInfor.TotalRank == "NG";
             GlobalTool.IsContinue = false;
 
             #endregion

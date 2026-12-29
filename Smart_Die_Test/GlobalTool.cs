@@ -1979,6 +1979,12 @@ namespace Smart_Die_Test
         }
         public static void InsertProductionLog(cPartInformation tmp, string dbfilepath)
         {
+            InsertProductionLogChecked(tmp, dbfilepath);
+        }
+
+        internal static Hardware.Composition.ProductionLogWriteResult InsertProductionLogChecked(cPartInformation tmp, string dbfilepath)
+        {
+            var receipt = new Hardware.Composition.ProductionLogWriteReceipt();
             try
             {
                 try
@@ -2007,13 +2013,19 @@ namespace Smart_Die_Test
                     command.Parameters.Add("@Lot", OleDbType.Char, 250).Value = LotNo;
                     command.Parameters.Add("@Wafer", OleDbType.Char, 250).Value = Wafer;
                     command.Parameters.Add("@Type", OleDbType.Char, 250).Value = TypeString;
-                    command.ExecuteNonQuery();
+                    // The existing single INSERT is auto-committed; a provider receipt of one affected row is required.
+                    receipt.Execute(command.ExecuteNonQuery);
                     conn.Close();
                     conn.Dispose();
                 }
 
-                GlobalTool.LogView.LogInfor(string.Format("第{0}笔数据写入数据库成功 文件路径={1}", new object[] { tmp.Index, dbfilepath }),
-                    string.Format("{0} Data WriteDataBase SucessFully FilePath={1}", new object[] { tmp.Index, dbfilepath }), Color.Black);
+                if (receipt.Result == Hardware.Composition.ProductionLogWriteResult.Confirmed)
+                {
+                    GlobalTool.LogView.LogInfor(string.Format("第{0}笔数据写入数据库成功 文件路径={1}", new object[] { tmp.Index, dbfilepath }),
+                        string.Format("{0} Data WriteDataBase SucessFully FilePath={1}", new object[] { tmp.Index, dbfilepath }), Color.Black);
+                }
+                else
+                    WorkFlow.ActionTriggerPause("下料写库未收到单行写入确认", "Unload database insert did not confirm one affected row");
             }
             catch (Exception exp)
             {
@@ -2022,6 +2034,7 @@ namespace Smart_Die_Test
                 WorkFlow.ActionTriggerPause("数据记入汇总缓存失败" + exp.ToString(),
                       "Failed to insert the data"); 
             }
+            return receipt.Result;
         }
         public static List<string> GetUserRankName(string dbfilepath)
         {
