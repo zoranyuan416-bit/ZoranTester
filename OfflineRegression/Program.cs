@@ -172,6 +172,7 @@ namespace LightSceneOfflineRegression
             ControlledIoRejectsPreflightChangesWithoutWriting();
             ControlledIoSerializesCompetitionAndRetainsUnknown();
             ControlledSafeReturnNeverChangesNozzleOutputs();
+            LowTempExitUsesTheOriginalBatchReservation();
             OfflineIsExplicit();
             Console.WriteLine("Light scene offline regression passed: " + _passed + " checks");
             return SharedLightFaultRegression.RunAll();
@@ -957,13 +958,16 @@ namespace LightSceneOfflineRegression
                 Check(!io.TryRelease(lease) && !owner.TryEnterAutomatic() &&
                     !io.TryIssue(lease, IoAction.Blow, () => null, FakeControlledAddress, Read, Write, out _) && writes.Count == expected.Length,
                     "a confirmed blowing owner fences auto and duplicate blow cannot write");
+                bool Stop() => target == ControlledIoTarget.LowTempThreeNozzleBatch
+                    ? io.TryStopLowTempBatch(lease, LowTempBatchExit.Stop, () => null, FakeControlledAddress, Read, Write, out _)
+                    : io.TryIssue(lease, IoAction.StopBlow, () => null, FakeControlledAddress, Read, Write, out _);
                 writes.Clear();
-                Check(io.TryIssue(lease, IoAction.StopBlow, () => null, FakeControlledAddress, Read, Write, out _) &&
+                Check(Stop() &&
                     lease.State == ControlledNozzleState.Closed && writes.Count == expected.Length / 2 &&
                     writes.All(output => output.Contains("Air:")) && !io.TryRelease(lease),
                     "same owner stops only air, including the complete three-nozzle countdown, and retains closed state");
                 writes.Clear();
-                Check(!io.TryIssue(lease, IoAction.StopBlow, () => null, FakeControlledAddress, Read, Write, out _) && writes.Count == 0 &&
+                Check(!Stop() && writes.Count == 0 &&
                     io.TryIssue(lease, IoAction.Acquire, () => null, FakeControlledAddress, Read, Write, out _) &&
                     writes.Count == expected.Length / 2 && writes.All(output => output.Contains("Vacuum:")) &&
                     !io.TryRelease(lease) && io.TryConfirmRestoredVacuum(lease, () => null, FakeControlledAddress, Read, out _) &&
@@ -1088,6 +1092,87 @@ namespace LightSceneOfflineRegression
                 !uncertain.TrySafeReturn(waiting, () => null, FakeControlledAddress, IdleFakeNozzle,
                     issue => { issue(() => true); return false; }, out var unknown) && unknown.Status == ControlledIoStatus.Unknown &&
                 !uncertain.TryRelease(waiting) && !uncertain.TryCancelUnissued(waiting), "accepted motion without arrival keeps retreat ownership fenced");
+        }
+
+        private static void LowTempExitUsesTheOriginalBatchReservation()
+        {
+            foreach (LowTempBatchExit exit in Enum.GetValues(typeof(LowTempBatchExit)))
+            {
+                var owner = new UnloadControl();
+                var io = new ControlledUnloadIo(owner);
+                var outputs = Enum.GetValues(typeof(ControlledIoChannel)).Cast<ControlledIoChannel>()
+                    .ToDictionary(channel => channel, channel => IdleFakeNozzle(FakeControlledAddress(channel)));
+                var trace = new List<string>();
+                bool unknown = false;
+                bool loseReadbackAfterWrite = false;
+                bool? Read(ControlledIoAddress address)
+                {
+                    trace.Add("read:" + address.Channel);
+                    return unknown && address.Channel == ControlledIoChannel.AAir ? null : outputs[address.Channel];
+                }
+                bool Write(ControlledIoAddress address, bool enabled)
+                {
+                    trace.Add($"write:{address.Channel}:{enabled}");
+                    outputs[address.Channel] = enabled;
+                    if (loseReadbackAfterWrite && address.Channel == ControlledIoChannel.CAir && !enabled) unknown = true;
+                    return true;
+                }
+                bool Begin(out ControlledIoLease lease) =>
+                    io.TryAcquire(null, ControlledIoTarget.LowTempThreeNozzleBatch, () => null, FakeControlledAddress, Read, out lease, out _) &&
+                    io.TryConfirmProbe(lease, () => null, FakeControlledAddress, Read, out _) &&
+                    io.TryIssue(lease, IoAction.Blow, () => null, FakeControlledAddress, Read, Write, out _);
+
+                Check(Begin(out var batch) && batch.OperationId != Guid.Empty && batch.ReservationId != Guid.Empty,
+                    $"{exit}: the complete batch freezes both operation and reservation credentials");
+                trace.Clear();
+                Check(!io.TryIssue(batch, IoAction.Release, () => null, FakeControlledAddress, Read, Write, out _) && trace.Count == 0 &&
+                    io.TryStopLowTempBatch(batch, exit, () => null, FakeControlledAddress, Read, Write, out var stopped) &&
+                    stopped.OperationId == batch.OperationId && stopped.ReservationId == batch.ReservationId &&
+                    stopped.ConfirmedWrites == 3 && batch.BatchExit == exit && trace.Count == 15 &&
+                    trace.Take(6).All(call => call.StartsWith("read:")) && trace.Skip(6).Take(3).SequenceEqual(new[]
+                    { "write:AAir:False", "write:BAir:False", "write:CAir:False" }) && trace.Skip(9).All(call => call.StartsWith("read:")),
+                    $"{exit}: six pre-reads, exactly three air OFFs, and six post-reads under the unchanged batch");
+                trace.Clear();
+                Check(!io.TryStopLowTempBatch(batch, LowTempBatchExit.WindowClosed, () => null, FakeControlledAddress, Read, Write, out _) &&
+                    !io.TryRelease(batch) && trace.Count == 0 && !owner.TryEnterAutomatic(), "duplicate exit does not read/write and stopped air alone cannot release");
+                Check(io.TrySafeReturn(batch, () => null, FakeControlledAddress, Read,
+                    issue => issue(() => { trace.Add("move:Z"); return true; }), out var retreat) &&
+                    retreat.ReservationId == batch.ReservationId && !trace.Any(call => call.StartsWith("write:")), "optional retreat uses the stopped batch and has no DO writes");
+                trace.Clear();
+                Check(io.TryIssue(batch, IoAction.Acquire, () => null, FakeControlledAddress, Read, Write, out var restored) &&
+                    restored.ReservationId == batch.ReservationId && !io.TryRelease(batch) &&
+                    io.TryConfirmRestoredVacuum(batch, () => null, FakeControlledAddress, Read, out _) &&
+                    io.TryRelease(batch, () => null, FakeControlledAddress, Read) &&
+                    trace.Where(call => call.StartsWith("write:")).SequenceEqual(new[]
+                    { "write:AVacuum:True", "write:BVacuum:True", "write:CVacuum:True" }) && trace.Count == 27,
+                    "three vacuum ON writes, post-reads, fresh sample and final check precede the only successful release");
+                trace.Clear();
+                Check(!io.TryStopLowTempBatch(batch, exit, () => null, FakeControlledAddress, Read, Write, out _) && trace.Count == 0,
+                    "a late callback for a released operation cannot issue another command");
+
+                Check(Begin(out var another), "a subsequent checked operation has a different batch");
+                trace.Clear();
+                unknown = true;
+                Check(!io.TryStopLowTempBatch(another, exit, () => null, FakeControlledAddress, Read, Write, out var refused) &&
+                    refused.AttemptedWrites == 0 && refused.OperationId == another.OperationId &&
+                    !io.TryIssue(another, IoAction.Acquire, () => null, FakeControlledAddress, Read, Write, out _) &&
+                    !io.TryRelease(another) && !owner.TryEnterAutomatic() && !trace.Any(call => call.StartsWith("write:")),
+                    $"{exit}: unknown feedback stops all new writes and fences the original batch");
+
+                owner = new UnloadControl();
+                io = new ControlledUnloadIo(owner);
+                unknown = false;
+                foreach (var channel in outputs.Keys.ToArray()) outputs[channel] = IdleFakeNozzle(FakeControlledAddress(channel));
+                Check(Begin(out var postWrite), "bounded simulation starts a clean batch for lost stop readback");
+                trace.Clear();
+                loseReadbackAfterWrite = true;
+                Check(!io.TryStopLowTempBatch(postWrite, exit, () => null, FakeControlledAddress, Read, Write, out var uncertain) &&
+                    uncertain.Status == ControlledIoStatus.Unknown && uncertain.ReservationId == postWrite.ReservationId && uncertain.AttemptedWrites == 3 &&
+                    !io.TryStopLowTempBatch(postWrite, LowTempBatchExit.Stop, () => null, FakeControlledAddress, Read, Write, out _) &&
+                    !io.TryIssue(postWrite, IoAction.Acquire, () => null, FakeControlledAddress, Read, Write, out _) &&
+                    !io.TryRelease(postWrite) && trace.Count(call => call.StartsWith("write:")) == 3,
+                    $"{exit}: lost final readback retains the original reservation; no write is replayed");
+            }
         }
 
         private static void BatchInitializationMustConfirmEachStepBeforePublishing()

@@ -3793,6 +3793,8 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
 
         internal static bool TryIssueControlledIo(ControlledIoLease ioLease, IoAction action, out ControlledIoResult result)
         {
+            if (ioLease?.Target == ControlledIoTarget.LowTempThreeNozzleBatch && action == IoAction.StopBlow)
+                return StopLowTempBatch(ioLease, LowTempBatchExit.Stop, out result);
             if (!ManualControlledIo.TryIssue(ioLease, action, () => ControlledIoIdleReason(ioLease.Target, ioLease,
                 requireBatchEnabled: action == IoAction.Blow), ResolveControlledOutput,
                 ReadControlledOutput, WriteControlledOutput, out result)) return false;
@@ -3803,6 +3805,12 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
             result = new ControlledIoResult(ioLease, ControlledIoStatus.Unknown, result.AttemptedWrites, result.ConfirmedWrites, reason);
             return false;
         }
+
+        // Stop, countdown expiry and window closing must pass the original batch lease, not reacquire it.
+        // A successful stop closes only air; the caller may then retreat and restore vacuum on the same lease.
+        internal static bool StopLowTempBatch(ControlledIoLease batch, LowTempBatchExit exit, out ControlledIoResult result) =>
+            ManualControlledIo.TryStopLowTempBatch(batch, exit, () => ControlledIoIdleReason(batch.Target, batch, requireBatchEnabled: false),
+                ResolveControlledOutput, ReadControlledOutput, WriteControlledOutput, out result);
 
         internal static bool TryIssueControlledVacuum(ControlledIoLease lease, VacuumTarget target, VacuumTransition transition,
             out ControlledIoResult result)
