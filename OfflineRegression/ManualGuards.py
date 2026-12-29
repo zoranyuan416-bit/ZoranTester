@@ -51,9 +51,11 @@ parts = [
     '} partial class 单元操作 {', method(unit, 'button3_Click'),
     '} partial class UcFinshBone {',
     section(fixture, 'private IDisposable _barcodeLightLease;', 'public bool ScanFishBoneBarcode('),
-    *(method(fixture, name) for name in ('GetFishBoneEnable', 'SetFishBoneStatus', 'ScrewWorkTighten', 'WaitForTightening')),
+    *(method(fixture, name) for name in ('GetFishBoneEnable', 'SetFishBoneStatus', 'ScrewWorkTighten', 'WaitForTightening',
+        'WaitForScrewIdle', 'ReadScrewInput', 'GoToScrewWorkPos', 'MoveLaserToBase', 'MoveLaserToLeft', 'MoveLaserToRight', 'ExecuteLaser', 'IsValidHeight')),
     re.search(r'^        public enum eScrewType\n        \{.*?^        \}', fixture, re.M | re.S)[0],
-    '} }'
+    re.search(r'^        public enum eMeasFishBoneHeightType\n        \{.*?^        \}', fixture, re.M | re.S)[0],
+    '} partial class Rig { internal double ' + ','.join(sorted(set(re.findall(r'\bGlobalTool\.(?:Load|UnLoad)FishBoneParam\.(Laser\w+|\w+ScrewPos)\b', fixture)))) + '; } }'
 ]
 # Only the offline fixture simulates a known upstream state for the prior positive tests.
 parts = [part.replace('private static string CheckManualClearUpstream()', 'private static string ProductionUnverifiedUpstream()')

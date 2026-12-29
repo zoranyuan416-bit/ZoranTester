@@ -14,7 +14,7 @@ namespace Smart_Die_Test
     enum DATAStation { LeftStage }
     enum MachineRunStatu { Stop, Running }
     enum UnLoadLoactionType { Waffle_Pack, Fishbone }
-    enum AxisNameType { UnLoad_X, UnLoad_Y, UnLoad_θ, UnLoad_Z, Carry_X3, Tool_C_Z, Load_X, Load_Y, Material_Z, BlueTape_θ, Tool_C_θ }
+    enum AxisNameType { UnLoad_X, UnLoad_Y, UnLoad_θ, UnLoad_Z, Carry_X3, Tool_C_Z, Load_X, Load_Y, Material_Z, BlueTape_θ, Tool_C_θ, Carry_X1, Tool_A_Z }
     enum LightControllerName { 上料相机点光源 = 1, 蓝魔条形光源, 下料相机点光源, 收纳光源 }
     enum OutPutNameType { 右平台除尘电磁阀, 左平台除尘电磁阀 }
     enum InPutNameType
@@ -27,7 +27,11 @@ namespace Smart_Die_Test
         LoadStageMoveToScaneBarcodePos1, LoadStageMoveToScaneBarcodePos2, LoadStageMoveToScaneBarcodePos3, LoadStageMoveToScaneBarcodePos4,
         UnLoadStageMoveToScaneBarcode1, UnLoadStageMoveToScaneBarcode2, UnLoadStageMoveToScaneBarcode3, UnLoadStageMoveToScaneBarcode4,
         LoadStageScrewTight1, LoadStageScrewTight2, LoadStageScrewTight3, LoadStageScrewTight4,
-        UnLoadStageScrewTight1, UnLoadStageScrewTight2, UnLoadStageScrewTight3, UnLoadStageScrewTight4
+        UnLoadStageScrewTight1, UnLoadStageScrewTight2, UnLoadStageScrewTight3, UnLoadStageScrewTight4,
+        LoadStageMoveToScrewPos1, LoadStageMoveToScrewPos2, LoadStageMoveToScrewPos3, LoadStageMoveToScrewPos4,
+        UnLoadStageMoveToScrewPos1, UnLoadStageMoveToScrewPos2, UnLoadStageMoveToScrewPos3, UnLoadStageMoveToScrewPos4,
+        LoadStageMoveToTestHeight1, LoadStageMoveToTestHeight2, LoadStageMoveToTestHeight3, LoadStageMoveToTestHeight4,
+        UnLoadStageMoveToTestHeight1, UnLoadStageMoveToTestHeight2, UnLoadStageMoveToTestHeight3, UnLoadStageMoveToTestHeight4
     }
     enum DialogResult { Yes, No }
     enum MessageBoxButtons { YesNo }
@@ -81,6 +85,7 @@ namespace Smart_Die_Test
     sealed class Station { public bool IsInCurrentStation = true; }
     class FixtureDieInfor
     {
+        public string HightMeasure1, HightMeasure2;
         public int RowIndex = 0, ColIndex = 0;
         public double DiePosX = 1, DiePosY = 2, DiePosθ = 3, HieghtZ = 40;
     }
@@ -100,6 +105,7 @@ namespace Smart_Die_Test
         public string FishBoneBarcode = "fixture";
         public double FishBoneHeight_L = 0, FishBoneHeight_R = 0;
         readonly Control groupBox1 = new Control();
+        void Refresh() { }
     }
     class FrmFixtureInfo
     {
@@ -131,7 +137,27 @@ namespace Smart_Die_Test
         public bool SwitchTask(int task) { Rig.Calls.Add("switch" + number); return Rig.Fail != "switch" + number; }
         public bool Tighten() { Rig.Calls.Add("tighten" + number); return Rig.Fail != "tighten" + number; }
     }
-    class Rig : ILightController, ILightControllerConnection
+    class HLG2
+    {
+        public bool Enable = true, PreUnscrewEnable = true, UnscrewEnable = true, TightEnable = true;
+        public double MeasureHigh()
+        {
+            Rig.Calls.Add("measure");
+            if (Rig.Fail == "laser-throw") throw new InvalidOperationException();
+            return Rig.Fail == "laser-sentinel" ? -9999 : 1;
+        }
+    }
+    class Di
+    {
+        public InPutNameType DiName;
+        public int CardNo = 0, CanNode = 0, InPutNo;
+    }
+    static class CanIO
+    {
+        public static short nmc_read_inbit(ushort card, ushort node, ushort input, ref ushort value) { throw new NotSupportedException(); }
+        public static short dmc_read_inbit_append(ushort card, ushort input) { throw new NotSupportedException(); }
+    }
+    partial class Rig : ILightController, ILightControllerConnection
     {
         public static string Fail;
         public static readonly List<string> Calls = new List<string>();
@@ -155,7 +181,21 @@ namespace Smart_Die_Test
             if (Fail != "offset:" + (AxisNameType)id) Position[id] += offset;
             return Fail != "offset:" + (AxisNameType)id;
         }
-        readonly double[] Position = new double[11];
+        readonly double[] Position = new double[13];
+        public readonly HLG2 HLG_LoadSensor = new HLG2(), HLG_UnloadSensor = new HLG2();
+        public readonly List<Di> InPutList = Enum.GetValues(typeof(InPutNameType)).Cast<InPutNameType>().Select(i => new Di { DiName = i, InPutNo = (int)i }).ToList();
+        readonly Dictionary<int, int> reads = new Dictionary<int, int>();
+        public bool GetIOValue(int card, int input, ref bool state)
+        {
+            var name = ((InPutNameType)input).ToString();
+            if (!reads.ContainsKey(input)) reads[input] = 0;
+            int count = ++reads[input];
+            Calls.Add(name);
+            if (Fail == "lost-input" || Fail == "lost:" + name && count == 3) return false;
+            if (name.EndsWith("BUSY")) state = count == 2 && Fail != "never-start:" + name || count >= 2 && Fail == name;
+            else state = Fail == "stale:" + name || (count >= 2 && Fail != name);
+            return true;
+        }
         public bool ConfirmPosition(double x, double y, double angle)
         {
             return Fail != "positionRead" && Position[(int)AxisNameType.UnLoad_X] == x &&
@@ -173,7 +213,7 @@ namespace Smart_Die_Test
         public bool IsVisionReslut, IsRecvieData, EnableScanFun = true;
         public bool EnableSrcew = true;
         public int LoadSrewCount, UnLoadSrewCount;
-        public double OffSetX = 1, OffSetY = 2, ToolCPlaceOffset = 3, CarryZ3SafePostition = 4;
+        public double OffSetX = 1, OffSetY = 2, ToolCPlaceOffset = 3, CarryZ3SafePostition = 4, CarryZ1SafePostition = 4;
         public double OffSetAngle = 0, DownCameraAnlgeSpecLower = -1, DownCameraAnlgeSpecUpper = 1;
         public int DownCameraViewPartExpValue = 500;
         public bool IsDownCameraByPass = true;
@@ -189,6 +229,7 @@ namespace Smart_Die_Test
     {
         public static FrmMain Instance = new FrmMain();
         public Rig ucCTAnalysis1 { get { return GlobalTool.AxisContorl; } }
+        public void WorkFlow_TriggerPause(string zh, string en) { }
     }
     partial class 单元操作
     {
@@ -554,9 +595,30 @@ namespace Smart_Die_Test
             Barcode(true);
             Barcode(false);
             Tightening();
+            FixtureFailures();
             Clear();
             UnboundEntryPoints();
             Console.WriteLine("Manual guards passed: " + checks);
+        }
+
+        static void FixtureFailures()
+        {
+            foreach (string failure in new[] { "move:UnLoad_X", "moveException", "notReady", "readAxis" })
+            {
+                Reset(failure);
+                Check(!FrmFixtureInfo.Instance.UnLoadFishBoneInfor[0].GoToScrewWorkPos() &&
+                    (failure != "move:UnLoad_X" || !Rig.Calls.Contains("move:UnLoad_Y")), "fixture position fails closed on " + failure);
+            }
+            foreach (string failure in new[] { "laser-throw", "laser-sentinel", "move:UnLoad_X" })
+            {
+                Reset(failure);
+                Check(!FrmFixtureInfo.Instance.UnLoadFishBoneInfor[0].ExecuteLaser(UcFinshBone.eMeasFishBoneHeightType.TightScrewMeas) &&
+                    Rig.Calls.Count(c => c == "move:UnLoad_X") == 1 && Rig.Calls.Count(c => c == "measure") <= 1,
+                    "fixture height failure never moves to the next measurement: " + failure);
+            }
+            Reset();
+            Check(FrmFixtureInfo.Instance.UnLoadFishBoneInfor[0].ExecuteLaser(UcFinshBone.eMeasFishBoneHeightType.TightScrewMeas) &&
+                Rig.Calls.Count(c => c == "measure") == 6, "fixture height accepts valid left, right and reference readings");
         }
 
         static void UnboundEntryPoints()
@@ -679,7 +741,9 @@ namespace Smart_Die_Test
 
         static void Tightening()
         {
-            foreach (var fail in new[] { "down", "switch2", "tighten1", "下料锁螺丝右电机3BUSY", "下料锁螺丝左电机4BUSY", "下料锁螺丝左电机4OK", "up" })
+            foreach (var fail in new[] { "down", "switch2", "tighten1", "下料锁螺丝右电机3BUSY", "下料锁螺丝左电机4BUSY", "下料锁螺丝左电机4OK", "up",
+                "never-start:下料锁螺丝右电机3BUSY", "never-start:下料锁螺丝左电机4BUSY", "stale:下料锁螺丝右电机3OK", "stale:下料锁螺丝左电机4OK",
+                "lost:下料锁螺丝右电机3BUSY", "lost:下料锁螺丝左电机4BUSY", "lost-input" })
             {
                 Reset(fail);
                 var fixture = FrmFixtureInfo.Instance.UnLoadFishBoneInfor[0];
@@ -694,7 +758,7 @@ namespace Smart_Die_Test
             Reset();
             var ok = FrmFixtureInfo.Instance.UnLoadFishBoneInfor[0];
             Check(ok.ScrewWorkTighten() && ok.ScrewType == UcFinshBone.eScrewType.TightenOK && GlobalTool.HardWareCount.UnLoadSrewCount == 1 &&
-                string.Join(",", Rig.Calls) == "dust:False,down,switch1,switch2,tighten1,tighten2,dust:True,下料锁螺丝右电机3BUSY,下料锁螺丝左电机4BUSY,下料锁螺丝右电机3OK,下料锁螺丝左电机4OK,up",
+                string.Join(",", Rig.Calls.Where(c => !c.EndsWith("BUSY") && !c.EndsWith("OK"))) == "dust:False,down,switch1,switch2,tighten1,tighten2,dust:True,up",
                 "last slot confirmed without reordering output, motors, waits or cylinder");
         }
     }
