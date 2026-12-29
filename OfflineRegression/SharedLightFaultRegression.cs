@@ -28,6 +28,7 @@ namespace LightSceneOfflineRegression
                 PartialGroupWriteAndRollbackBothFail,
                 ScanCannotDimWhilePrelightAndCaptureBothHold,
                 ScanCannotDimDuringSingleHolderCapture,
+                CaptureExceptionKeepsSecondHolder,
                 RepeatedPrelightDoesNotLeaveOwnershipAfterClose,
                 UnknownSceneChannelRejectsForeignCamera,
                 UnknownLegacyChannelRejectsForeignCamera
@@ -88,6 +89,36 @@ namespace LightSceneOfflineRegression
         private static void ScanCannotDimDuringSingleHolderCapture()
         {
             CheckScanDuringCapture(prelight: false);
+        }
+
+        private static void CaptureExceptionKeepsSecondHolder()
+        {
+            using (var rig = new Rig(Map("camera", "a", 1)))
+            using (var firstReady = new ManualResetEventSlim(false))
+            using (var secondReady = new ManualResetEventSlim(false))
+            using (var releaseFirst = new ManualResetEventSlim(false))
+            using (var releaseSecond = new ManualResetEventSlim(false))
+            {
+                var firstClock = new ControlledClock(() => { firstReady.Set(); Wait(releaseFirst, "first capture release"); });
+                var secondClock = new ControlledClock(() => { secondReady.Set(); Wait(releaseSecond, "second capture release"); });
+                LightSceneStatus firstStatus = LightSceneStatus.InvalidRequest;
+                LightSceneStatus secondStatus = LightSceneStatus.InvalidRequest;
+                Task<bool> first = Task.Run(() => new LightCaptureGate(rig.Manager, 20, firstClock).TryTrigger(
+                    "first", new[] { Request("camera", 60) }, () => { throw new InvalidOperationException("camera callback"); }, out firstStatus));
+                Task<bool> second = Task.Run(() => new LightCaptureGate(rig.Manager, 20, secondClock).TryTrigger(
+                    "second", new[] { Request("camera", 60) }, () => { }, out secondStatus));
+                Wait(firstReady, "first capture stabilization");
+                Wait(secondReady, "second capture stabilization");
+                releaseFirst.Set();
+                Require(first.Wait(TimeSpan.FromSeconds(10)) && !first.Result && firstStatus == LightSceneStatus.OperationFailed,
+                    "first callback exception is reported");
+                LightSceneOperation scan = rig.Manager.TryOpenScene("scan-after-exception", new[] { Request("camera", 0) });
+                Require(scan.Status == LightSceneStatus.ChannelConflict && scan.Lease == null,
+                    "second capture holder still blocks scan after first exception");
+                releaseSecond.Set();
+                Require(second.Wait(TimeSpan.FromSeconds(10)) && second.Result && secondStatus == LightSceneStatus.Success,
+                    "second capture completes after first exception");
+            }
         }
 
         private static void CheckScanDuringCapture(bool prelight)
