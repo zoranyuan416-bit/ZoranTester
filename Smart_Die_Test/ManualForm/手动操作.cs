@@ -8695,6 +8695,8 @@ namespace Smart_Die_Test
             if (stop.IsCancellationRequested) return "清料已取消。";
             if (lease.CanPick)
             {
+                string upstream = CheckManualClearUpstream();
+                if (upstream != null) return upstream;
                 using (stop.Register(lease.RequestStop))
                 {
                     if (!GlobalTool.EQGoToSafePostion() || !GlobalTool.GetEQAxisSafe() || stop.IsCancellationRequested)
@@ -8719,6 +8721,12 @@ namespace Smart_Die_Test
                 !lease.Matches(expected, expected.Index, expected.SN, expected.SlotNo))
                 return "本次同一物料下料结果未确认。" + (outcome?.Reason ?? "");
             return null;
+        }
+
+        private static string CheckManualClearUpstream()
+        {
+            // 此版本没有同一租约下的上游三态读取；旧读取接口会将读取失败当成无料。
+            return "清料未完成：上料吸嘴 A、中转吸嘴 B 和右载台的占用尚未确认。未执行新取料，请保留物料并人工核对。";
         }
 
         #endregion

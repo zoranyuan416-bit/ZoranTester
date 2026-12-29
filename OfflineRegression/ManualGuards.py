@@ -14,6 +14,7 @@ tests = Path(__file__).resolve().parent
 app = tests.parent / 'Smart_Die_Test'
 manual = (app / 'ManualForm/手动操作.cs').read_text(encoding='utf-8-sig')
 fixture = (app / 'UCContorls/UcFinshBone.cs').read_text(encoding='utf-8-sig')
+unit = (app / 'ManualForm/单元操作.cs').read_text(encoding='utf-8-sig')
 
 
 def method(source, name):
@@ -47,12 +48,16 @@ parts = [
     method(manual, 'button149_Click').split('            return;\n', 1)[0] + '        }',
     section(manual, 'private UcFinshBone pendingScanFixture;', 'private void button172_Click('),
     section(manual, 'private static int manualClearInProgress;', '#endregion'),
+    '} partial class 单元操作 {', method(unit, 'button3_Click'),
     '} partial class UcFinshBone {',
     section(fixture, 'private IDisposable _barcodeLightLease;', 'public bool ScanFishBoneBarcode('),
     *(method(fixture, name) for name in ('GetFishBoneEnable', 'SetFishBoneStatus', 'ScrewWorkTighten', 'WaitForTightening')),
     re.search(r'^        public enum eScrewType\n        \{.*?^        \}', fixture, re.M | re.S)[0],
     '} }'
 ]
+# Only the offline fixture simulates a known upstream state for the prior positive tests.
+parts = [part.replace('private static string CheckManualClearUpstream()', 'private static string ProductionUnverifiedUpstream()')
+         for part in parts]
 
 vs = Path(os.environ['ProgramFiles']) / 'Microsoft Visual Studio'
 compiler = next(vs.glob('*/*/MSBuild/Current/Bin/Roslyn/csc.exe'))

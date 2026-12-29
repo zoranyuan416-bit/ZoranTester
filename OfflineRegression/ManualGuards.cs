@@ -190,6 +190,16 @@ namespace Smart_Die_Test
         public static FrmMain Instance = new FrmMain();
         public Rig ucCTAnalysis1 { get { return GlobalTool.AxisContorl; } }
     }
+    partial class 单元操作
+    {
+        readonly Control comboBox1 = new Control();
+        internal void Attempt(string rank)
+        {
+            comboBox1.Text = rank;
+            button3_Click(null, null);
+            if (comboBox1.Text != rank) throw new InvalidOperationException("Changed selected rank on refusal");
+        }
+    }
     static class WorkFlow
     {
         public static double UnLoadStageX, UnLoadStageY, UnLoadStageH;
@@ -341,6 +351,10 @@ namespace Smart_Die_Test
         static int checks;
         bool Enabled = true;
         bool IsDisposed { get { return false; } }
+        static string CheckManualClearUpstream()
+        {
+            return Rig.Fail == "unverified-upstream" ? ProductionUnverifiedUpstream() : null;
+        }
         static bool ConfirmManualUnloadPosition(double x, double y, double angle)
         {
             return Rig.Fail == "unverified-production" ? ProductionFeedbackWithoutVerifiedConfiguration(x, y, angle) :
@@ -541,7 +555,32 @@ namespace Smart_Die_Test
             Barcode(false);
             Tightening();
             Clear();
+            UnboundEntryPoints();
             Console.WriteLine("Manual guards passed: " + checks);
+        }
+
+        static void UnboundEntryPoints()
+        {
+            var form = Reset("unverified-upstream");
+            var part = new cPartInformation();
+            WorkFlow.LeftATestInfor.Enqueue(part);
+            var button = new Control();
+            form.button217_Click(button, null);
+            if (!SpinWait.SpinUntil(() => form.manualClearStop == null && MyMessageBox.Prompts != 0, 3000)) throw new TimeoutException();
+            Check(Rig.Calls.SequenceEqual(new[] { "lease-release" }) && button.Enabled && WorkFlow.Queue.Count == 0 &&
+                WorkFlow.LeftATestInfor.Count == 1 && ReferenceEquals(part, WorkFlow.LeftATestInfor.Peek()) &&
+                MyMessageBox.LastMessage.Contains("上料吸嘴 A、中转吸嘴 B 和右载台") && MyMessageBox.LastMessage.Contains("未完成"),
+                "confirmed left part with unknown upstream: no prepare, motion, pickup or record replacement");
+            foreach (string rank in new[] { "Rank A", "Rank B" })
+            {
+                Reset();
+                WorkFlow.LeftATestInfor.Enqueue(part);
+                WorkFlow.Queue.Enqueue(part);
+                new 单元操作().Attempt(rank);
+                Check(Rig.Calls.Count == 0 && WorkFlow.LeftATestInfor.Count == 1 && WorkFlow.Queue.Count == 1 &&
+                    ReferenceEquals(WorkFlow.Queue.Peek(), part) && MyMessageBox.LastMessage.Contains(rank) && MyMessageBox.LastMessage.Contains("未执行"),
+                    "unbound unit " + rank + " keeps selection and records with zero movement");
+            }
         }
 
         static void DirectZ()
