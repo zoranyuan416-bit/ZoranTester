@@ -2029,6 +2029,20 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
         {
             GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Material_Z), 1 * GlobalTool.ProductIni.MaterialCameraPreciousZWorkPos);
         }
+
+        private static void RestoreCurrentLoadSlotAfterLightFailure()
+        {
+            try
+            {
+                if (CurrentLoadFixtureDieInfor == null) return;
+                CurrentLoadFixtureDieInfor.NeedTest = true;
+                UpdateLoadInfor(CurrentLoadNo, CurrentLoadRowIndex, CurrentLoadColIndex, ColorType.Yellow, true);
+            }
+            catch
+            {
+            }
+        }
+
         public static void UnLoadCameraWorkPosition()
         {
             double cameraZ = GlobalTool.ProductIni.unLoadLoactionType == UnLoadLoactionType.Fishbone ?  GlobalTool.ProductIni.SnapCameraZPos :  GlobalTool.ProductIni.SnapCameraZPos_WafflePack;
@@ -2149,6 +2163,7 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
                 new GlobalTool.LightSceneSetting(LightControllerName.蓝魔条形光源, GlobalTool.ProductIni.PreLoadCameraBuleRingLightValue),
                 new GlobalTool.LightSceneSetting(LightControllerName.上料相机点光源, GlobalTool.ProductIni.SecondLocationLightValue)))
             {
+                RestoreCurrentLoadSlotAfterLightFailure();
                 GlobalTool.LoadCameraStatus = LoadStationStatus.定位失败;
                 LocationEvent.Set();
                 if (TriggerPause != null)
@@ -6538,14 +6553,15 @@ $"Rotate Axis Record：{AxisNameType.UnLoad_θ} move to {UnLoadStageT}", Color.B
                 Task.Run(() =>
                 {
                     Thread.Sleep(1000);
-                    if (GlobalTool.EquipSetting.VisionCommucationMode == eCommiuncationMode.客户端)
+                    bool triggered = GlobalTool.TryTriggerWithLightScene("RightPinRepeat", () =>
                     {
-                        GlobalTool.OCRClient.Write("Inspection");
-                    }
-                    else
-                    {
-                        GlobalTool.OCRSever.Write("Inspection");
-                    }
+                        if (GlobalTool.EquipSetting.VisionCommucationMode == eCommiuncationMode.客户端)
+                            GlobalTool.OCRClient.Write("Inspection");
+                        else
+                            GlobalTool.OCRSever.Write("Inspection");
+                    }, new GlobalTool.LightSceneSetting(LightControllerName.ORC相机点光源, GlobalTool.ProductIni.OCRStationLightValue));
+                    if (!triggered)
+                        TriggerPause("右平台扎针复拍光源未就绪，禁止拍照", "Right pin repeat light is not ready");
                 });
                 //Task.Run(() => { GlobalTool.PinMonitorJudge(DATAStation.RightStage, ocrsn); });
                 while (true)
@@ -7706,14 +7722,15 @@ $"Rotate Axis Record：{AxisNameType.UnLoad_θ} move to {UnLoadStageT}", Color.B
                 Task.Run(() =>
                 {
                     Thread.Sleep(1000);
-                    if (GlobalTool.EquipSetting.VisionCommucationMode == eCommiuncationMode.客户端)
+                    bool triggered = GlobalTool.TryTriggerWithLightScene("LeftPinRepeat", () =>
                     {
-                        GlobalTool.LeftClient.Write("Inspection");
-                    }
-                    else
-                    {
-                        GlobalTool.LeftSever.Write("Inspection");
-                    }
+                        if (GlobalTool.EquipSetting.VisionCommucationMode == eCommiuncationMode.客户端)
+                            GlobalTool.LeftClient.Write("Inspection");
+                        else
+                            GlobalTool.LeftSever.Write("Inspection");
+                    }, new GlobalTool.LightSceneSetting(LightControllerName.左相机点光源, GlobalTool.ProductIni.LeftStationALightValue));
+                    if (!triggered)
+                        TriggerPause("左平台扎针复拍光源未就绪，禁止拍照", "Left pin repeat light is not ready");
                 });
                 //Task.Run(() => { GlobalTool.PinMonitorJudge(DATAStation.LeftStage, ocrsn); });
                 while (true)
@@ -8590,13 +8607,16 @@ $"Rotate Axis Record：{AxisNameType.UnLoad_θ} move to {UnLoadStageT}", Color.B
             {
                 OCR = WorkFlow.RightATestInfor.Peek().SN;
             }
-            if (GlobalTool.EquipSetting.VisionCommucationMode == eCommiuncationMode.客户端)
+            if (!GlobalTool.TryTriggerWithLightScene("RightLastLocation", () =>
             {
-                GlobalTool.OCRClient.Write("Inspection," + OCR);
-            }
-            else
+                if (GlobalTool.EquipSetting.VisionCommucationMode == eCommiuncationMode.客户端)
+                    GlobalTool.OCRClient.Write("Inspection," + OCR);
+                else
+                    GlobalTool.OCRSever.Write("Inspection," + OCR);
+            }, new GlobalTool.LightSceneSetting(LightControllerName.ORC相机点光源, GlobalTool.ProductIni.OCRStationLightValue)))
             {
-                GlobalTool.OCRSever.Write("Inspection," + OCR);
+                TriggerPause("右平台相机光源未就绪，禁止拍照", "Right camera light is not ready");
+                return false;
             }
 
             DateTime StartTime = DateTime.Now;
@@ -8745,13 +8765,16 @@ $"Rotate Axis Record：{AxisNameType.UnLoad_θ} move to {UnLoadStageT}", Color.B
             {
                 OCR = WorkFlow.LeftATestInfor.Peek().SN;
             }
-            if (GlobalTool.EquipSetting.VisionCommucationMode == eCommiuncationMode.客户端)
+            if (!GlobalTool.TryTriggerWithLightScene("LeftLastLocation", () =>
             {
-                GlobalTool.LeftClient.Write("Inspection," + OCR);
-            }
-            else
+                if (GlobalTool.EquipSetting.VisionCommucationMode == eCommiuncationMode.客户端)
+                    GlobalTool.LeftClient.Write("Inspection," + OCR);
+                else
+                    GlobalTool.LeftSever.Write("Inspection," + OCR);
+            }, new GlobalTool.LightSceneSetting(LightControllerName.左相机点光源, GlobalTool.ProductIni.LeftStationALightValue)))
             {
-                GlobalTool.LeftSever.Write("Inspection," + OCR);
+                TriggerPause("左平台相机光源未就绪，禁止拍照", "Left camera light is not ready");
+                return false;
             }
             DateTime StartTime = DateTime.Now;
 
@@ -8865,15 +8888,27 @@ $"Rotate Axis Record：{AxisNameType.UnLoad_θ} move to {UnLoadStageT}", Color.B
 
         public static bool LightValue()
         {
-            bool result = GlobalTool.OpenLightScene("AllCameraLights",
-                new GlobalTool.LightSceneSetting(LightControllerName.ORC相机点光源, GlobalTool.ProductIni.OCRStationLightValue),
-                new GlobalTool.LightSceneSetting(LightControllerName.左相机点光源, GlobalTool.ProductIni.LeftStationALightValue),
-                new GlobalTool.LightSceneSetting(LightControllerName.下相机环形光源, GlobalTool.ProductIni.DownCameraViewPartRingLightValue),
-                new GlobalTool.LightSceneSetting(LightControllerName.下相机点光源, GlobalTool.ProductIni.DownCameraViewPartSpotLightValue),
-                new GlobalTool.LightSceneSetting(LightControllerName.蓝膜辅助条形光源, GlobalTool.ProductIni.FristLocationLightValue),
-                new GlobalTool.LightSceneSetting(LightControllerName.上料相机点光源, GlobalTool.ProductIni.SecondLocationLightValue),
-                new GlobalTool.LightSceneSetting(LightControllerName.中下相机环形光源, GlobalTool.ProductIni.MidDownCameraRingLightValue),
-                new GlobalTool.LightSceneSetting(LightControllerName.中下相机点光源, GlobalTool.ProductIni.MidDownCameraSpotLightValue));
+            bool result = true;
+            result &= GlobalTool.OpenOptionalLightScene("RightCameraLights",
+                new GlobalTool.LightSceneSetting(LightControllerName.ORC相机点光源, GlobalTool.ProductIni.OCRStationLightValue));
+            result &= GlobalTool.OpenOptionalLightScene("LeftCameraLights",
+                new GlobalTool.LightSceneSetting(LightControllerName.左相机点光源, GlobalTool.ProductIni.LeftStationALightValue));
+            if (GlobalTool.SysIni == null || GlobalTool.SysIni.IsDownCameraByPass)
+            {
+                result &= GlobalTool.OpenOptionalLightScene("DownCameraLights",
+                    new GlobalTool.LightSceneSetting(LightControllerName.下相机环形光源, GlobalTool.ProductIni.DownCameraViewPartRingLightValue),
+                    new GlobalTool.LightSceneSetting(LightControllerName.下相机点光源, GlobalTool.ProductIni.DownCameraViewPartSpotLightValue));
+            }
+            result &= GlobalTool.OpenOptionalLightScene("LoadAssistantLights",
+                new GlobalTool.LightSceneSetting(LightControllerName.蓝膜辅助条形光源, GlobalTool.ProductIni.FristLocationLightValue));
+            result &= GlobalTool.OpenOptionalLightScene("LoadCameraLights",
+                new GlobalTool.LightSceneSetting(LightControllerName.上料相机点光源, GlobalTool.ProductIni.SecondLocationLightValue));
+            if (GlobalTool.SysIni == null || GlobalTool.SysIni.IsMidDownCameraByPass)
+            {
+                result &= GlobalTool.OpenOptionalLightScene("MidDownCameraLights",
+                    new GlobalTool.LightSceneSetting(LightControllerName.中下相机环形光源, GlobalTool.ProductIni.MidDownCameraRingLightValue),
+                    new GlobalTool.LightSceneSetting(LightControllerName.中下相机点光源, GlobalTool.ProductIni.MidDownCameraSpotLightValue));
+            }
             System.Threading.Thread.Sleep(200);
             return result;
         }
@@ -8902,13 +8937,16 @@ $"Rotate Axis Record：{AxisNameType.UnLoad_θ} move to {UnLoadStageT}", Color.B
 
             GlobalTool.IsOCRRecve = false;
             GlobalTool.RightForntCameraInformation.IsRecvieData = false;
-            if (GlobalTool.EquipSetting.VisionCommucationMode == eCommiuncationMode.客户端)
+            if (!GlobalTool.TryTriggerWithLightScene("RightSecondLocation", () =>
             {
-                GlobalTool.OCRClient.Write("Inspection");
-            }
-            else
+                if (GlobalTool.EquipSetting.VisionCommucationMode == eCommiuncationMode.客户端)
+                    GlobalTool.OCRClient.Write("Inspection");
+                else
+                    GlobalTool.OCRSever.Write("Inspection");
+            }, new GlobalTool.LightSceneSetting(LightControllerName.ORC相机点光源, GlobalTool.ProductIni.OCRStationLightValue)))
             {
-                GlobalTool.OCRSever.Write("Inspection");
+                TriggerPause("右平台相机光源未就绪，禁止拍照", "Right camera light is not ready");
+                return false;
             }
             AxisNameType AxisX = AxisNameType.Chip_A_X1;
             AxisNameType AxisY = AxisNameType.Chip_A_Y1;
@@ -8982,13 +9020,16 @@ $"Rotate Axis Record：{AxisNameType.UnLoad_θ} move to {UnLoadStageT}", Color.B
             }
             DateTime StartTime = DateTime.Now;
             GlobalTool.LeftForntCameraInformation.IsRecvieData = false;
-            if (GlobalTool.EquipSetting.VisionCommucationMode == eCommiuncationMode.客户端)
+            if (!GlobalTool.TryTriggerWithLightScene("LeftSecondLocation", () =>
             {
-                GlobalTool.LeftClient.Write("Inspection");
-            }
-            else
+                if (GlobalTool.EquipSetting.VisionCommucationMode == eCommiuncationMode.客户端)
+                    GlobalTool.LeftClient.Write("Inspection");
+                else
+                    GlobalTool.LeftSever.Write("Inspection");
+            }, new GlobalTool.LightSceneSetting(LightControllerName.左相机点光源, GlobalTool.ProductIni.LeftStationALightValue)))
             {
-                GlobalTool.LeftSever.Write("Inspection");
+                TriggerPause("左平台相机光源未就绪，禁止拍照", "Left camera light is not ready");
+                return false;
             }
 
             StartTime = DateTime.Now;
@@ -9117,12 +9158,17 @@ $"Rotate Axis Record：{AxisNameType.UnLoad_θ} move to {UnLoadStageT}", Color.B
 
             GlobalTool.DownCameraInformation.IsRecvieData = false;
             GlobalTool.DownCameraInformation.IsPreRun = false;
-            try
+            if (!GlobalTool.TryTriggerWithLightScene("DownCameraViewPart", () =>
             {
                 GlobalTool.DownSever.Write("Inspection");//Brain20241126
+            },
+                new GlobalTool.LightSceneSetting(LightControllerName.下相机环形光源, GlobalTool.ProductIni.DownCameraViewPartRingLightValue),
+                new GlobalTool.LightSceneSetting(LightControllerName.下相机点光源, GlobalTool.ProductIni.DownCameraViewPartSpotLightValue)))
+            {
+                GlobalTool.LogView.LogInfor("下相机光源未就绪，禁止拍照", "Down camera light is not ready", Color.Red);
+                TriggerPause?.Invoke("下相机光源未就绪，禁止拍照", "Down camera light is not ready");
+                return;
             }
-            catch
-            { }
 
             DateTime StartTime = DateTime.Now;
             while (true)

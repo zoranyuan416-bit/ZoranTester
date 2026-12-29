@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Threading;
 
 namespace Smart_Die_Test.Hardware.Composition
 {
@@ -11,11 +12,13 @@ namespace Smart_Die_Test.Hardware.Composition
     public sealed class LightCaptureGate
     {
         private readonly LightSceneManager _sceneManager;
+        private readonly int _stabilizationMilliseconds;
 
-        public LightCaptureGate(LightSceneManager sceneManager)
+        public LightCaptureGate(LightSceneManager sceneManager, int stabilizationMilliseconds = 20)
         {
             if (sceneManager == null) throw new ArgumentNullException("sceneManager");
             _sceneManager = sceneManager;
+            _stabilizationMilliseconds = stabilizationMilliseconds < 0 ? 0 : stabilizationMilliseconds;
         }
 
         public bool TryTrigger(string sceneName, IEnumerable<LightSceneRequest> requests, Action trigger, out LightSceneStatus status)
@@ -33,6 +36,8 @@ namespace Smart_Die_Test.Hardware.Composition
 
             try
             {
+                if (_stabilizationMilliseconds > 0)
+                    Thread.Sleep(_stabilizationMilliseconds);
                 trigger();
                 return true;
             }

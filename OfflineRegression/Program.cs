@@ -11,6 +11,7 @@ namespace LightSceneOfflineRegression
     {
         internal readonly List<string> Calls = new List<string>();
         internal readonly HashSet<int> FailedOpenChannels = new HashSet<int>();
+        internal readonly HashSet<int> FailedCloseChannels = new HashSet<int>();
         internal bool Measured;
         internal double MeasuredValue = 123;
         internal bool BlockOpen;
@@ -31,7 +32,7 @@ namespace LightSceneOfflineRegression
         public bool CloseChannel(int channel)
         {
             Calls.Add("close:" + channel);
-            return true;
+            return !FailedCloseChannels.Contains(channel);
         }
 
         public bool ReadChannel(int channel, ref double lightValue)
@@ -135,6 +136,11 @@ namespace LightSceneOfflineRegression
             bool triggered = operation.Succeeded;
             Check(!triggered && operation.Status == LightSceneStatus.OperationFailed, "second channel failure gates the shot");
             Check(connection.Controller.Calls.Contains("close:1"), "partial scene is rolled back");
+            connection.Controller.FailedCloseChannels.Add(1);
+            LightSceneOperation unknown = manager.TryOpenScene("unknown-state", new[] { new LightSceneRequest("camera-a", 40) });
+            LightSceneOperation unavailable = manager.TryOpenScene("after-rollback", new[] { new LightSceneRequest("camera-a", 50) });
+            Check(unknown.Status == LightSceneStatus.OperationFailed && unavailable.Status == LightSceneStatus.OperationFailed,
+                "failed rollback state is not reported as available");
             manager.Shutdown();
         }
 
@@ -232,6 +238,11 @@ namespace LightSceneOfflineRegression
                 "production capture gate triggers after all lights succeed");
             Check(!manager.OpenLegacy("camera-b", 80), "manual compatibility cannot take another camera channel");
             Check(manager.OpenLegacy("camera-a", 80), "manual compatibility keeps its own camera control");
+            connection.Controller.FailedOpenChannels.Add(2);
+            LightSceneOperation restore = manager.TryOpenScene("camera-a-retry", new[] { new LightSceneRequest("camera-a", 90) });
+            Check(restore.Status == LightSceneStatus.OperationFailed && connection.Controller.Calls.Contains("open:1:80"),
+                "failed replacement restores the prior brightness and ownership");
+            connection.Controller.FailedOpenChannels.Clear();
             manager.CloseCamera("camera-a");
             manager.Shutdown();
         }

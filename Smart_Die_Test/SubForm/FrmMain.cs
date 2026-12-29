@@ -1722,7 +1722,12 @@ namespace Smart_Die_Test.SubForm
                     WorkFlow.SetUnLoadCamera();
                     WorkFlow.RightCameraZMoveToWorkPos();
                     WorkFlow.LeftCameraZMoveToWorkPos();
-                    WorkFlow.LightValue();
+                     if (!WorkFlow.LightValue())
+                     {
+                         GlobalTool.RunStatus = MachineRunStatu.Alarm;
+                         MyMessageBox.Show("必要光源未就绪，禁止开始拍照！", "Alarm", MessageBoxButtons.OK);
+                         return;
+                     }
                     GlobalTool.IsHigTestAStableEnd = false;
                     GlobalTool.IsHigTestBStableEnd = false;
                     GlobalTool.IsLowTestAStableEnd = false;
@@ -2216,7 +2221,12 @@ namespace Smart_Die_Test.SubForm
 
                             STD_IFrameWork.cFrameWork.SetTitleInfo(Properties.Settings.Default.DefaultLanguage == "" ? "继续全自动测试！检查状态中": "Continue with fully automated testing! Checking status", STD_IFrameWork.eTitleType.NoError);
 
-                            WorkFlow.LightValue();
+                             if (!WorkFlow.LightValue())
+                             {
+                                 GlobalTool.RunStatus = MachineRunStatu.Alarm;
+                                 MyMessageBox.Show("必要光源未就绪，禁止继续拍照！", "Alarm", MessageBoxButtons.OK);
+                                 return;
+                             }
 
                             GlobalTool.ParmeterSever.Write("LoadCamera," + GlobalTool.ProductIni.PreLoadCameraExpTime);
                             GlobalTool.ParmeterSever.Write("DownCamera," + GlobalTool.ProductIni.DownCameraViewPartExpValue);
@@ -2760,7 +2770,13 @@ namespace Smart_Die_Test.SubForm
                     WorkFlow.UnLoadCameraWorkPosition();
                     WorkFlow.RightCameraZMoveToWorkPos();
                     WorkFlow.LeftCameraZMoveToWorkPos();
-                    WorkFlow.LightValue();
+                     if (!WorkFlow.LightValue())
+                     {
+                         GlobalTool.IsLoadProductConfig1 = false;
+                         GlobalTool.IsLoadProductConfig = false;
+                         MyMessageBox.Show("必要光源未就绪，产品切换失败！", "Alarm", MessageBoxButtons.OK);
+                         return;
+                     }
                     GlobalTool.LogView.LogInfor($"产品切换成功 starfID:{txtOpID.Text}, WafferSN:{txtWaferNo.Text}, LotSN:{txtLotNo.Text}, TypeSN:{txt_WO.Text}, 用户:{STD_IFrameWork.cFrameWork.UserInforData.User}, testPlan:{cbbTestPlanProductList.Text}, product:{cbbProductList.Text} ！", $"Product switch successfully WafferSN:{txtWaferNo.Text}, LotSN:{txtLotNo.Text}, TypeSN:{txt_WO.Text}, User:{STD_IFrameWork.cFrameWork.UserInforData.User}, testPlan:{cbbTestPlanProductList.Text}, product:{cbbProductList.Text} ！", Color.Black);
 
                     MyMessageBox.Show("产品切换成功！");

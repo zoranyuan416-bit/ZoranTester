@@ -11931,6 +11931,23 @@ namespace Smart_Die_Test
             return operation.Succeeded;
         }
 
+        public static bool IsLightConfigured(LightControllerName lightName)
+        {
+            return EquipSetting != null
+                && EquipSetting.CameraLightConfiguration != null
+                && EquipSetting.CameraLightConfiguration.Any(configuration => configuration.CameraName == lightName);
+        }
+
+        public static bool OpenOptionalLightScene(string sceneName, params LightSceneSetting[] settings)
+        {
+            if (settings == null || settings.Length == 0) return true;
+            if (!settings.Any(setting => IsLightConfigured(setting.LightName))) return true;
+            // Once a camera has one configured light, every light in its
+            // declared scene is necessary; a missing sibling must fail the
+            // scene rather than silently taking a partial exposure.
+            return OpenLightScene(sceneName, settings);
+        }
+
         public static bool TryTriggerWithLightScene(string sceneName, Action trigger, params LightSceneSetting[] settings)
         {
             if (settings == null || settings.Length == 0) return false;
@@ -16330,60 +16347,68 @@ namespace Smart_Die_Test
         #region 视觉
        public static string unloadOCR = "";
 
-        public static void UnloadInspect()
+        public static bool UnloadInspect()
         {
-            try
+            if (GlobalTool.IsDryRunMode)
             {
-                if (GlobalTool.IsDryRunMode)
-                {
-                    return ;
-                }
-                // 华夫盒：视觉流程2，鱼骨夹具：视觉流程1
+                return true;
+            }
+
+            UnLoadLoactionType locationType = GlobalTool.ProductIni.unLoadLoactionType;
+            int pointLight = locationType == UnLoadLoactionType.Waffle_Pack
+                ? GlobalTool.ProductIni.UnLoadCameraLightValue_WafflePack
+                : GlobalTool.ProductIni.UnLoadCameraLightValue;
+            int ringLight = locationType == UnLoadLoactionType.Waffle_Pack
+                ? GlobalTool.ProductIni.UnLoadCameraRingLightValue_WafflePack
+                : GlobalTool.ProductIni.UnLoadCameraRingLightValue;
+            return GlobalTool.TryTriggerWithLightScene("UnLoadInspect", () =>
+            {
+                string command = locationType == UnLoadLoactionType.Waffle_Pack ? "Inspection1" : "Inspection";
                 if (GlobalTool.EquipSetting.VisionCommucationMode == eCommiuncationMode.客户端)
                 {
-                    GlobalTool.UnLoadClient.Write(GlobalTool.ProductIni.unLoadLoactionType == UnLoadLoactionType.Waffle_Pack ? "Inspection1" : "Inspection");
+                    GlobalTool.UnLoadClient.Write(command);
+                }
+                else if (unloadOCR != string.Empty)
+                {
+                    GlobalTool.UnLoadSever.Write(command + "," + unloadOCR);
+                    unloadOCR = string.Empty;
                 }
                 else
                 {
-                    if (unloadOCR != string.Empty)
-                    {
-                        GlobalTool.UnLoadSever.Write(GlobalTool.ProductIni.unLoadLoactionType == UnLoadLoactionType.Waffle_Pack ? $"Inspection1,{unloadOCR}" : $"Inspection,{unloadOCR}");
-                        unloadOCR = string.Empty;
-                    }
-                    else
-                    {
-                        GlobalTool.UnLoadSever.Write(GlobalTool.ProductIni.unLoadLoactionType == UnLoadLoactionType.Waffle_Pack ? "Inspection1" : "Inspection");
-                    }
+                    GlobalTool.UnLoadSever.Write(command);
                 }
-            }
-            catch (Exception ex)
-            {
-
-            }
+            },
+                new LightSceneSetting(LightControllerName.下料相机点光源, pointLight),
+                new LightSceneSetting(LightControllerName.收纳光源, ringLight));
         }
 
-        public static void UnloadInspect(UnLoadLoactionType unLoadLoactionType)
+        public static bool UnloadInspect(UnLoadLoactionType unLoadLoactionType)
         {
-            try
+            if (GlobalTool.IsDryRunMode)
             {
-                if (GlobalTool.IsDryRunMode)
-                {
-                    return ;
-                }
-                // 华夫盒：视觉流程2，鱼骨夹具：视觉流程1
+                return true;
+            }
+
+            int pointLight = unLoadLoactionType == UnLoadLoactionType.Waffle_Pack
+                ? GlobalTool.ProductIni.UnLoadCameraLightValue_WafflePack
+                : GlobalTool.ProductIni.UnLoadCameraLightValue;
+            int ringLight = unLoadLoactionType == UnLoadLoactionType.Waffle_Pack
+                ? GlobalTool.ProductIni.UnLoadCameraRingLightValue_WafflePack
+                : GlobalTool.ProductIni.UnLoadCameraRingLightValue;
+            return GlobalTool.TryTriggerWithLightScene("UnLoadInspect-" + unLoadLoactionType, () =>
+            {
+                string command = unLoadLoactionType == UnLoadLoactionType.Waffle_Pack ? "Inspection1" : "Inspection";
                 if (GlobalTool.EquipSetting.VisionCommucationMode == eCommiuncationMode.客户端)
                 {
-                    GlobalTool.UnLoadClient.Write(unLoadLoactionType == UnLoadLoactionType.Waffle_Pack ? "Inspection1" : "Inspection");
+                    GlobalTool.UnLoadClient.Write(command);
                 }
                 else
                 {
-                    GlobalTool.UnLoadSever.Write(unLoadLoactionType == UnLoadLoactionType.Waffle_Pack ? "Inspection1" : "Inspection");
+                    GlobalTool.UnLoadSever.Write(command);
                 }
-            }
-            catch (Exception ex)
-            {
-
-            }
+            },
+                new LightSceneSetting(LightControllerName.下料相机点光源, pointLight),
+                new LightSceneSetting(LightControllerName.收纳光源, ringLight));
         }
 
         public static void LoadInspect()

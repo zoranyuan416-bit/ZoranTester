@@ -117,6 +117,7 @@ namespace Smart_Die_Test.Hardware.Composition
         internal sealed class ChannelState
         {
             public bool Active;
+            public bool Unknown;
             public int Value;
             public string Owner;
             public string OwnerCamera;
@@ -152,6 +153,10 @@ namespace Smart_Die_Test.Hardware.Composition
             public ControllerBinding Binding;
             public int Channel;
             public string Owner;
+            public bool WasActive;
+            public int PreviousValue;
+            public string PreviousOwner;
+            public string PreviousOwnerCamera;
         }
 
         private readonly Func<LightControllerDefinition, ILightControllerConnection> _connectionFactory;
@@ -282,6 +287,11 @@ namespace Smart_Die_Test.Hardware.Composition
                     ChannelState existing;
                     if (endpoint.Binding.Channels.TryGetValue(endpoint.Channel, out existing) && existing.Active)
                     {
+                        if (existing.Unknown)
+                        {
+                            Rollback(opened);
+                            return new LightSceneOperation(LightSceneStatus.OperationFailed, "Light channel rollback state is unknown", null);
+                        }
                         // Multiple cameras/scenes may depend on the same
                         // already-stable value only when they name the same
                         // logical camera. A different camera cannot share a
@@ -295,6 +305,9 @@ namespace Smart_Die_Test.Hardware.Composition
                         }
                         if (existing.Value != endpoint.Value)
                         {
+                            int previousValue = existing.Value;
+                            string previousOwner = existing.Owner;
+                            string previousOwnerCamera = existing.OwnerCamera;
                             bool updateSucceeded = endpoint.Binding.Connection.ChannelController.OpenChannel(endpoint.Channel, endpoint.Value);
                             if (!updateSucceeded)
                             {
@@ -304,7 +317,16 @@ namespace Smart_Die_Test.Hardware.Composition
                             existing.Value = endpoint.Value;
                             existing.Owner = owner;
                             existing.OwnerCamera = endpoint.CameraName;
-                            opened.Add(new OpenedChannel { Binding = endpoint.Binding, Channel = endpoint.Channel, Owner = owner });
+                            opened.Add(new OpenedChannel
+                            {
+                                Binding = endpoint.Binding,
+                                Channel = endpoint.Channel,
+                                Owner = owner,
+                                WasActive = true,
+                                PreviousValue = previousValue,
+                                PreviousOwner = previousOwner,
+                                PreviousOwnerCamera = previousOwnerCamera
+                            });
                         }
                         continue;
                     }
@@ -322,7 +344,7 @@ namespace Smart_Die_Test.Hardware.Composition
                         Owner = owner,
                         OwnerCamera = endpoint.CameraName
                     };
-                    opened.Add(new OpenedChannel { Binding = endpoint.Binding, Channel = endpoint.Channel, Owner = owner });
+                    opened.Add(new OpenedChannel { Binding = endpoint.Binding, Channel = endpoint.Channel, Owner = owner, WasActive = false });
                 }
                 catch (Exception exception)
                 {
@@ -354,6 +376,12 @@ namespace Smart_Die_Test.Hardware.Composition
                     entered = Monitor.TryEnter(endpoint.Binding.Gate, _operationTimeoutMilliseconds);
                     if (!entered) return false;
                     ChannelState existing;
+                    if (endpoint.Binding.Channels.TryGetValue(endpoint.Channel, out existing)
+                        && existing.Active
+                        && existing.Unknown)
+                    {
+                        return false;
+                    }
                     if (endpoint.Binding.Channels.TryGetValue(endpoint.Channel, out existing)
                         && existing.Active
                         && !String.IsNullOrEmpty(existing.OwnerCamera)
@@ -483,10 +511,7 @@ namespace Smart_Die_Test.Hardware.Composition
                     ChannelState state;
                     if (!opened.Binding.Channels.TryGetValue(opened.Channel, out state) || !state.Active || state.Owner != opened.Owner)
                         continue;
-                    // Keep the state on a failed close; assuming it is off
-                    // would allow another scene to collide with a live channel.
-                    if (opened.Binding.Connection.ChannelController.CloseChannel(opened.Channel))
-                        opened.Binding.Channels.Remove(opened.Channel);
+                    RestoreOpenedChannel(opened, state);
                 }
                 catch
                 {
@@ -554,10 +579,7 @@ namespace Smart_Die_Test.Hardware.Composition
                     if (!entered) continue;
                     ChannelState state;
                     if (channel.Binding.Channels.TryGetValue(channel.Channel, out state) && state.Active && state.Owner == channel.Owner)
-                    {
-                        if (channel.Binding.Connection.ChannelController.CloseChannel(channel.Channel))
-                            channel.Binding.Channels.Remove(channel.Channel);
-                    }
+                        RestoreOpenedChannel(channel, state);
                 }
                 catch
                 {
@@ -567,6 +589,33 @@ namespace Smart_Die_Test.Hardware.Composition
                     if (entered) Monitor.Exit(channel.Binding.Gate);
                 }
             }
+        }
+
+        private void RestoreOpenedChannel(OpenedChannel opened, ChannelState state)
+        {
+            if (opened.WasActive)
+            {
+                // A scene may have adjusted a channel that was already on;
+                // rollback restores its prior brightness/owner instead of
+                // turning off an unrelated persistent scene.
+                if (opened.Binding.Connection.ChannelController.OpenChannel(opened.Channel, opened.PreviousValue))
+                {
+                    state.Value = opened.PreviousValue;
+                    state.Owner = opened.PreviousOwner;
+                    state.OwnerCamera = opened.PreviousOwnerCamera;
+                    state.Unknown = false;
+                }
+                else
+                    state.Unknown = true;
+                return;
+            }
+
+            // Keep the state on a failed close; assuming it is off would
+            // allow another scene to collide with a live channel.
+            if (opened.Binding.Connection.ChannelController.CloseChannel(opened.Channel))
+                opened.Binding.Channels.Remove(opened.Channel);
+            else
+                state.Unknown = true;
         }
 
         private void ShutdownLocked()

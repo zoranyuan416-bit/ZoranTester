@@ -248,7 +248,12 @@ namespace Smart_Die_Test
             WorkFlow.UnLoadCameraWorkPosition();
             WorkFlow.RightCameraZMoveToWorkPos();
             WorkFlow.LeftCameraZMoveToWorkPos();
-            WorkFlow.LightValue();
+            if (!WorkFlow.LightValue())
+            {
+                GlobalTool.IsLoadProductConfig1 = false;
+                GlobalTool.IsLoadProductConfig = false;
+                return false;
+            }
             //GlobalTool.LogView.LogInfor($"产品切换成功 starfID:{txtOpID.Text}, WafferSN:{txtWaferNo.Text}, LotSN:{txtLotNo.Text}, TypeSN:{txt_WO.Text}, 用户:{STD_IFrameWork.cFrameWork.UserInforData.User}, testPlan:{cbbTestPlanProductList.Text}, product:{cbbProductList.Text} ！", $"Product switch successfully WafferSN:{txtWaferNo.Text}, LotSN:{txtLotNo.Text}, TypeSN:{txt_WO.Text}, User:{STD_IFrameWork.cFrameWork.UserInforData.User}, testPlan:{cbbTestPlanProductList.Text}, product:{cbbProductList.Text} ！", Color.Black);
 
             //MyMessageBox.Show("产品切换成功！");
