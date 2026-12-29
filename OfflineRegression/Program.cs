@@ -149,6 +149,8 @@ namespace LightSceneOfflineRegression
             UnloadPostCaptureAndFixtureFailureResumeByPhase();
             UnloadRejectsReplacedQueueHead();
             UnloadAmbiguousCallbacksAreNotReplayed();
+            ManualClearLeaseRejectsBusyAndUnverifiedIdle();
+            ManualClearTimeoutDoesNotHandOverRunningUnload();
             OfflineIsExplicit();
             Console.WriteLine("Light scene offline regression passed: " + _passed + " checks");
             return SharedLightFaultRegression.RunAll();
@@ -353,6 +355,8 @@ namespace LightSceneOfflineRegression
         private sealed class UnloadPart
         {
             internal readonly int Index;
+            internal string SN => "SN-" + Index;
+            internal int SlotNo => Index - 100;
             internal UnloadPart(int index) { Index = index; }
         }
 
@@ -379,7 +383,7 @@ namespace LightSceneOfflineRegression
                 Queue.Enqueue(Second);
             }
 
-            internal UnloadStageResult Run()
+            internal UnloadStageResult Run(Func<bool> stop = null, Action beforeRelease = null)
             {
                 return Decision.Advance(Queue, item => item.Index,
                     item =>
@@ -396,6 +400,7 @@ namespace LightSceneOfflineRegression
                     slot =>
                     {
                         Calls.Add($"release:{slot.Column}:{Decision.Phase}");
+                        beforeRelease?.Invoke();
                         if (ThrowOnRelease) throw new InvalidOperationException("vacuum sensor unavailable");
                         return Residual;
                     },
@@ -418,8 +423,80 @@ namespace LightSceneOfflineRegression
                     {
                         Calls.Add($"commit:{item.Index}:{slot.Column}");
                         if (ThrowOnCommit) throw new InvalidOperationException("writer failed after partial commit");
-                    });
+                    }, stop);
             }
+        }
+
+        private static bool AcquireManual(UnloadControl owner, SimulatedUnload sim, UnloadPart expected,
+            bool stopped, bool nozzleHasPart, out UnloadControlLease lease, bool slotMatches = true)
+        {
+            return owner.TryAcquireManual(expected, sim.Queue, sim.Decision, () => stopped, () => nozzleHasPart,
+                () => false, (part, slot) => slotMatches, part => part.Index, part => part.SN, part => part.SlotNo, out lease, out _);
+        }
+
+        private static void ManualClearLeaseRejectsBusyAndUnverifiedIdle()
+        {
+            var owner = new UnloadControl();
+            var sim = new SimulatedUnload();
+            sim.Queue.Clear();
+            Check(owner.TryEnterAutomatic() && !AcquireManual(owner, sim, null, true, false, out _),
+                "manual clear cannot take an apparently idle station while automatic still owns it");
+            owner.ExitAutomatic();
+            Check(!AcquireManual(owner, sim, null, false, false, out _) && !AcquireManual(owner, sim, null, true, true, out _),
+                "no idle pick lease without stop confirmation or with unknown material on nozzle");
+            Check(AcquireManual(owner, sim, null, true, false, out var lease) && lease.CanPick && lease.ExpectedRef == null &&
+                lease.OperationId != Guid.Empty && !owner.TryEnterAutomatic(), "confirmed idle grants exclusive empty pick lease");
+            Check(owner.TryRelease(lease, () => true, () => false) && owner.TryEnterAutomatic(),
+                "verified unused idle lease releases automatic dispatch");
+            owner.ExitAutomatic();
+        }
+
+        private static void ManualClearTimeoutDoesNotHandOverRunningUnload()
+        {
+            var owner = new UnloadControl();
+            var sim = new SimulatedUnload { RejectPreCapture = true };
+            Check(owner.TryEnterAutomatic() && sim.Run() == UnloadStageResult.PrepareFailed, "automatic reserves the first part before handover");
+            owner.ExitAutomatic();
+            Check(!AcquireManual(owner, sim, new UnloadPart(101), true, true, out _) &&
+                !AcquireManual(owner, sim, sim.First, true, true, out _, slotMatches: false) &&
+                !AcquireManual(owner, sim, sim.Second, true, true, out _), "wrong object, changed slot and second part cannot take over");
+            Check(AcquireManual(owner, sim, sim.First, true, true, out var lease) &&
+                lease.Matches(sim.First, 101, "SN-101", 1) && !lease.Matches(sim.First, 101, "changed", 1) &&
+                !lease.Matches(sim.First, 101, "SN-101", 2) &&
+                lease.Stage == UnloadStagePhase.Reserved && owner.TryStart(lease, () => true), "exact part and slot start a manual resume");
+            sim.RejectPreCapture = false;
+            using (var entered = new ManualResetEventSlim())
+            using (var leave = new ManualResetEventSlim())
+            using (var timeout = new CancellationTokenSource())
+            using (timeout.Token.Register(lease.RequestStop))
+            {
+                var action = Task.Run(() =>
+                {
+                    try { return sim.Run(() => lease.StopRequested, () => { entered.Set(); leave.Wait(TimeSpan.FromSeconds(10)); }); }
+                    finally { owner.End(lease); }
+                });
+                try
+                {
+                    Check(entered.Wait(TimeSpan.FromSeconds(5)), "manual resumes original slot and enters physical release");
+                    timeout.Cancel();
+                    Check(!owner.TryRelease(lease, () => true, () => true) && !owner.TryStart(lease, () => true) &&
+                        !owner.TryEnterAutomatic() && !AcquireManual(owner, sim, sim.First, true, false, out _),
+                        "timeout cannot admit new automatic/manual work or release ownership while old action is running");
+                }
+                finally { leave.Set(); }
+                Check(action.GetAwaiter().GetResult() == UnloadStageResult.Stopped && sim.Slots[0].Occupied &&
+                    sim.Queue.Peek() == sim.First && sim.Decision.Phase == UnloadStagePhase.PostCapturePending,
+                    "in-flight release settles but cancellation forbids next action or dequeue");
+            }
+            Check(!owner.TryRelease(lease, () => false, () => true) && owner.TryRelease(lease, () => true, () => true) &&
+                !owner.TryEnterAutomatic() && !AcquireManual(owner, sim, sim.Second, true, false, out _),
+                "stopped worker still requires quiescence; unfinished work stays pinned to the first part");
+            Check(AcquireManual(owner, sim, sim.First, true, false, out var recovery) && recovery.OperationId != lease.OperationId &&
+                !owner.TryStart(lease, () => true) && owner.TryStart(recovery, () => true), "only fresh owner resumes same physically placed part");
+            Check(sim.Run(() => recovery.StopRequested) == UnloadStageResult.Completed &&
+                sim.Calls.Count(call => call.StartsWith("release:")) == 1 && sim.Calls.Count(call => call.StartsWith("commit:")) == 1 &&
+                sim.Queue.Peek() == sim.Second, "after timeout resume captures and commits once without repeating release or dequeuing next part");
+            owner.End(recovery);
         }
 
         private static void UnloadStageDecisionProductionPath()
