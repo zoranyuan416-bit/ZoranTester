@@ -621,9 +621,31 @@ namespace Smart_Die_Test
             Barcode(false);
             Tightening();
             FixtureFailures();
+            ManualHeightDisplay();
             Clear();
             UnboundEntryPoints();
             Console.WriteLine("Manual guards passed: " + checks);
+        }
+
+        static void ManualHeightDisplay()
+        {
+            foreach (bool load in new[] { true, false })
+            {
+                foreach (string failure in new[] { "laser-throw", "laser-sentinel", "moveException", "unsafe", "disabled" })
+                {
+                    var form = Reset();
+                    var fixture = load ? FrmFixtureInfo.Instance.LoadFishBoneInfor[0] : FrmFixtureInfo.Instance.UnLoadFishBoneInfor[0];
+                    Action measure = load ? (Action)(() => form.button_ExecuteLoadLaser_Click(null, null)) :
+                        () => form.button_ExecuteUnLoadLaser_Click(null, null);
+                    measure();
+                    Check(MyMessageBox.LastMessage == "L:0  R:0" && !double.IsNaN(fixture.FishBoneHeight_L), "manual height displays fresh result: " + load);
+                    Rig.Fail = failure;
+                    if (failure == "disabled") (load ? GlobalTool.EquipSetting.HLG_LoadSensor : GlobalTool.EquipSetting.HLG_UnloadSensor).Enable = false;
+                    measure();
+                    Check(MyMessageBox.LastMessage == "本次测高无效，未显示历史高度。" && double.IsNaN(fixture.FishBoneHeight_L) &&
+                        double.IsNaN(fixture.FishBoneHeight_R), "manual height invalidates both cached values on " + failure + ": " + load);
+                }
+            }
         }
 
         static void FixtureFailures()

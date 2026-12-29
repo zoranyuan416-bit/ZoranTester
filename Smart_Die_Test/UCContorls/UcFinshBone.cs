@@ -1117,11 +1117,17 @@ $"SetFishBoneStatus：SetFishBoneStatus异常{ex.ToString()}", Color.Red);
         public bool ExecuteLaser(eMeasFishBoneHeightType MeasFishBoneHeightType)
         {
             string StartTimeCT = timeGetTime().ToString();
+            bool diagnostic = MeasFishBoneHeightType == eMeasFishBoneHeightType.Idle;
+            if (diagnostic)
+            {
+                FishBoneHeight_L = double.NaN;
+                FishBoneHeight_R = double.NaN;
+            }
             var sensor = FishBoneFunType == eFishBoneFunType.Load ? GlobalTool.EquipSetting.HLG_LoadSensor : GlobalTool.EquipSetting.HLG_UnloadSensor;
             if (sensor == null || !GetFishBoneEnable()) return false;
             // 测高明确未配置时保留原旁路。
             if (!sensor.Enable)
-                return true;          
+                return !diagnostic;
             switch (MeasFishBoneHeightType)
             {
                 case eMeasFishBoneHeightType.BeforeUnScrewMeas:
@@ -1160,6 +1166,13 @@ $"SetFishBoneStatus：SetFishBoneStatus异常{ex.ToString()}", Color.Red);
                 //计算
                 double deltaHightLeft = hightBase - hightLeftScrew;
                 double deltaHightRight = hightBase - hightRightScrew;
+                if (!IsValidHeight(deltaHightLeft) || !IsValidHeight(deltaHightRight)) return false;
+                if (diagnostic)
+                {
+                    FishBoneHeight_L = Math.Round(deltaHightLeft, 3);
+                    FishBoneHeight_R = Math.Round(deltaHightRight, 3);
+                    return true;
+                }
                 deltaHight = new Tuple<double, double>(deltaHightLeft, deltaHightRight);
                 try
                 {

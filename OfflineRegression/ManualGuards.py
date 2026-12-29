@@ -39,6 +39,7 @@ parts = [
         'MayLocateManualUnload', 'IsFiniteManualUnloadPosition',
         'button97_Click', 'MayReadManualDownVision', 'ReadManualDownVision', 'btn_Left_NozzleToPutXPos_Click',
         'btn_Left_NozzleToPutZPos_Click',
+        'button_ExecuteLoadLaser_Click', 'button_ExecuteUnLoadLaser_Click', 'ShowManualFixtureHeight',
         'GetManualUnloadLocation', 'GetManualUnloadSlot', 'button197_Click',
         'button203_Click', 'button198_Click', 'button50_Click', '手动操作_Deactivate',
         'nud_UnLoadTypeNo_ValueChanged')),

@@ -9162,42 +9162,43 @@ namespace Smart_Die_Test
 
         private void button_ExecuteUnLoadLaser_Click(object sender, EventArgs e)
         {
-            if (GlobalTool.EQGoToSafePostion() == false) return;
-            if (!GlobalTool.GetEQAxisSafe()) return;
-            //if (!GlobalTool.LoadScrewHandlerUp()) return;
             int VehicleIndex = (int)nud_UnLoadTypeNo.Value;
-            if (VehicleIndex > 4)
-            {
-                (sender as Control).Enabled = true;
-                MyMessageBox.Show("输入错误");
-                return;
-            }
-            FrmFixtureInfo.Instance.UnLoadFishBoneInfor[VehicleIndex - 1].ExecuteLaser(UcFinshBone.eMeasFishBoneHeightType.Idle);
-            double L = FrmFixtureInfo.Instance.UnLoadFishBoneInfor[VehicleIndex - 1].FishBoneHeight_L;
-            double R = FrmFixtureInfo.Instance.UnLoadFishBoneInfor[VehicleIndex - 1].FishBoneHeight_R;
-
-            MessageBox.Show($"L:{L}  R:{R}");
+            ShowManualFixtureHeight(FrmFixtureInfo.Instance.UnLoadFishBoneInfor.ElementAtOrDefault(VehicleIndex - 1));
         }
 
         private void button_ExecuteLoadLaser_Click(object sender, EventArgs e)
         {
-            if (GlobalTool.EQGoToSafePostion() == false) return;
-            if (!GlobalTool.GetEQAxisSafe()) return;
-            //if (!GlobalTool.LoadScrewHandlerUp()) return;
             WorkFlow.CurrentLoadRowIndex = (int)nud_FixtureRow.Value;
             WorkFlow.CurrentLoadColIndex = (int)nud_FixtureCol.Value;
             WorkFlow.CurrentLoadNo = (int)nud_FixtureNo.Value;
-            if (WorkFlow.CurrentLoadNo > 4)
-            {
-                (sender as Control).Enabled = true;
-                MyMessageBox.Show("输入错误");
-                return;
-            }
-            FrmFixtureInfo.Instance.LoadFishBoneInfor[WorkFlow.CurrentLoadNo - 1].ExecuteLaser(UcFinshBone.eMeasFishBoneHeightType.Idle);
-            double L = FrmFixtureInfo.Instance.LoadFishBoneInfor[WorkFlow.CurrentLoadNo - 1].FishBoneHeight_L;
-            double R = FrmFixtureInfo.Instance.LoadFishBoneInfor[WorkFlow.CurrentLoadNo - 1].FishBoneHeight_R;
+            ShowManualFixtureHeight(FrmFixtureInfo.Instance.LoadFishBoneInfor.ElementAtOrDefault(WorkFlow.CurrentLoadNo - 1));
+        }
 
-            MessageBox.Show($"L:{L}  R:{R}");
+        private static void ShowManualFixtureHeight(UcFinshBone fixture)
+        {
+            try
+            {
+                if (fixture != null && GlobalTool.EQGoToSafePostion() && GlobalTool.GetEQAxisSafe() &&
+                    fixture.ExecuteLaser(UcFinshBone.eMeasFishBoneHeightType.Idle))
+                {
+                    double left = fixture.FishBoneHeight_L, right = fixture.FishBoneHeight_R;
+                    if (IsFiniteManualUnloadPosition(left) && IsFiniteManualUnloadPosition(right))
+                    {
+                        MyMessageBox.Show($"L:{left}  R:{right}");
+                        return;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                GlobalTool.LogView.LogInfor(ex.ToString(), ex.ToString(), Color.Red);
+            }
+            if (fixture != null)
+            {
+                fixture.FishBoneHeight_L = double.NaN;
+                fixture.FishBoneHeight_R = double.NaN;
+            }
+            MyMessageBox.Show("本次测高无效，未显示历史高度。");
         }
 
         private void nud_FixtureRow_ValueChanged_1(object sender, EventArgs e)
