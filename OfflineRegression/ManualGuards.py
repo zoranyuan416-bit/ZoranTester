@@ -47,6 +47,7 @@ parts = [
         'MayLocateManualUnload', 'IsFiniteManualUnloadPosition',
         'button97_Click', 'MayReadManualDownVision', 'ReadManualDownVision', 'btn_Left_NozzleToPutXPos_Click',
         'btn_Left_NozzleToPutZPos_Click', 'ReportUnloadVisionBlock',
+        'button_ExecuteLoadLaser_Click', 'button_ExecuteUnLoadLaser_Click', 'ShowManualFixtureHeight',
         'GetManualUnloadLocation', 'GetManualUnloadSlot', 'button197_Click',
         'button203_Click', 'button198_Click', 'button50_Click', '手动操作_Deactivate',
         'nud_UnLoadTypeNo_ValueChanged')),
@@ -81,9 +82,6 @@ parts = [
     re.search(r'^        public enum eMeasFishBoneHeightType\n        \{.*?^        \}', fixture, re.M | re.S)[0],
     '} partial class Rig { internal double ' + ','.join(sorted(set(re.findall(r'\bGlobalTool\.(?:Load|UnLoad)FishBoneParam\.(Laser\w+|\w+ScrewPos)\b', fixture)))) + '; } }'
 ]
-# Only the offline fixture simulates a known upstream state for the prior positive tests.
-parts = [part.replace('private static string CheckManualClearUpstream()', 'private static string ProductionUnverifiedUpstream()')
-         for part in parts]
 
 vs = Path(os.environ['ProgramFiles']) / 'Microsoft Visual Studio'
 compiler = next(vs.glob('*/*/MSBuild/Current/Bin/Roslyn/csc.exe'))

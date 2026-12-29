@@ -263,6 +263,7 @@ namespace Smart_Die_Test
         public static readonly Queue<cPartInformation> Queue = new Queue<cPartInformation>();
         public static cPartInformation GetManualClearCandidate() { return Queue.Count == 0 ? null : Queue.Peek(); }
         public static string GetManualUnloadVisionBlock() => GlobalTool.GetUnloadVisionBlock();
+        public static cPartInformation GetManualClearLeftCandidate() { return LeftATestInfor.Count == 1 ? LeftATestInfor.Peek() : null; }
         public static UnloadControlLease Lease;
         public static int Acquisitions;
         public static Action BeforeRun;
@@ -274,13 +275,39 @@ namespace Smart_Die_Test
             lease = null;
             error = "refused";
             if (Rig.Fail == "acquire") return false;
-            Lease = lease = new UnloadControlLease { CanPick = part == null };
+            Lease = lease = new UnloadControlLease { CanPick = false, ReservationId = Guid.NewGuid() };
             if (part != null)
             {
                 lease.Bind(part, part.Index, part.SN, part.SlotNo);
                 lease.Stage = Rig.Fail == "wrong-stage" ? UnloadStagePhase.Empty : UnloadStagePhase.Reserved;
             }
-            return true;
+            return TryCheckUpstreamIdleForManualClear(lease, out _, out error);
+        }
+        public static bool TryBindManualClearCandidate(cPartInformation part, UnitUnloadTarget unit, out UnloadControlLease lease, out string error)
+        {
+            Acquisitions++;
+            lease = null;
+            error = "candidate refused";
+            if (Rig.Fail == "acquire" || Rig.Fail == "candidate-replaced" || !ReferenceEquals(part, LeftATestInfor.Peek())) return false;
+            if (unit != null) throw new InvalidOperationException("Clear must use the NG policy, not UnitUnloadTarget");
+            Lease = lease = new UnloadControlLease { CanPick = true, ReservationId = Guid.NewGuid() };
+            lease.Bind(part, part.Index, part.SN, part.SlotNo);
+            return TryCheckUpstreamIdleForManualClear(lease, out _, out error);
+        }
+        public static bool TryCheckUpstreamIdleForManualClear(UnloadControlLease lease, out UpstreamIdleCheck check, out string error)
+        {
+            UpstreamIdleReading Read(string point)
+            {
+                bool busy = Rig.Fail == "busy:" + point;
+                return UpstreamIdleCheck.Read("fake sensor", point, () =>
+                {
+                    if (Rig.Fail == "fault:" + point) throw new InvalidOperationException("read failed");
+                    return busy;
+                }, busy, () => Rig.Fail != "unknown:" + point);
+            }
+            check = new UpstreamIdleCheck(Read("Mouth A"), Read("Mouth B"), Read("Right carrier"));
+            error = check.State == UpstreamIdleState.Idle ? null : check.ReadPosition + ": " + check.Reason;
+            return lease != null && error == null;
         }
         public static bool TryReleaseManualClear(UnloadControlLease lease)
         {
@@ -375,7 +402,7 @@ namespace Smart_Die_Test
             return DownVision.Begin(UnloadVisionKind.Locate, Rig.Fail == "wrong-operation" ? "different" : operation, timeout, (socket, arm) =>
             {
                 if (Rig.Fail == "trigger") return UnloadVisionSend.NotSent;
-                if (!arm()) return UnloadVisionSend.NotSent;
+                if (!ReferenceEquals(socket, peer) || !arm()) return UnloadVisionSend.NotSent;
                 Rig.Calls.Add("down-inspect");
                 OnInspect?.Invoke();
                 if (Rig.Fail != "timeout" && Rig.Fail != "cancel-pending")
@@ -392,7 +419,7 @@ namespace Smart_Die_Test
             return Vision.Begin(kind, Rig.Fail == "wrong-operation" ? "different" : operation, timeout, (socket, arm) =>
             {
                 if (Rig.Fail == "trigger") return UnloadVisionSend.NotSent;
-                if (!arm()) return UnloadVisionSend.NotSent;
+                if (!ReferenceEquals(socket, peer) || !arm()) return UnloadVisionSend.NotSent;
                 Rig.Calls.Add("inspect:" + destination);
                 OnInspect?.Invoke();
                 if (Rig.Fail == "exception") throw new Exception();
@@ -415,10 +442,6 @@ namespace Smart_Die_Test
         static int checks;
         bool Enabled = true;
         bool IsDisposed { get { return false; } }
-        static string CheckManualClearUpstream()
-        {
-            return Rig.Fail == "unverified-upstream" ? ProductionUnverifiedUpstream() : null;
-        }
         static bool ConfirmManualUnloadPosition(double x, double y, double angle)
         {
             return Rig.Fail == "unverified-production" ? ProductionFeedbackWithoutVerifiedConfiguration(x, y, angle) :
@@ -631,9 +654,31 @@ namespace Smart_Die_Test
             Barcode(false);
             Tightening();
             FixtureFailures();
+            ManualHeightDisplay();
             Clear();
             UnboundEntryPoints();
             Console.WriteLine("Manual guards passed: " + checks);
+        }
+
+        static void ManualHeightDisplay()
+        {
+            foreach (bool load in new[] { true, false })
+            {
+                foreach (string failure in new[] { "laser-throw", "laser-sentinel", "moveException", "unsafe", "disabled" })
+                {
+                    var form = Reset();
+                    var fixture = load ? FrmFixtureInfo.Instance.LoadFishBoneInfor[0] : FrmFixtureInfo.Instance.UnLoadFishBoneInfor[0];
+                    Action measure = load ? (Action)(() => form.button_ExecuteLoadLaser_Click(null, null)) :
+                        () => form.button_ExecuteUnLoadLaser_Click(null, null);
+                    measure();
+                    Check(MyMessageBox.LastMessage == "L:0  R:0" && !double.IsNaN(fixture.FishBoneHeight_L), "manual height displays fresh result: " + load);
+                    Rig.Fail = failure;
+                    if (failure == "disabled") (load ? GlobalTool.EquipSetting.HLG_LoadSensor : GlobalTool.EquipSetting.HLG_UnloadSensor).Enable = false;
+                    measure();
+                    Check(MyMessageBox.LastMessage == "本次测高无效，未显示历史高度。" && double.IsNaN(fixture.FishBoneHeight_L) &&
+                        double.IsNaN(fixture.FishBoneHeight_R), "manual height invalidates both cached values on " + failure + ": " + load);
+                }
+            }
         }
 
         static void FixtureFailures()
@@ -658,16 +703,24 @@ namespace Smart_Die_Test
 
         static void UnboundEntryPoints()
         {
-            var form = Reset("unverified-upstream");
             var part = new cPartInformation();
+            foreach (string point in new[] { "Mouth A", "Mouth B", "Right carrier" })
+            foreach (string state in new[] { "busy", "unknown", "fault" })
+            {
+                var form = Reset(state + ":" + point);
+                WorkFlow.LeftATestInfor.Enqueue(part);
+                var button = new Control();
+                form.button217_Click(button, null);
+                Check(Rig.Calls.SequenceEqual(new[] { "lease-release" }) && button.Enabled && WorkFlow.Queue.Count == 0 &&
+                    WorkFlow.LeftATestInfor.Count == 1 && ReferenceEquals(part, WorkFlow.LeftATestInfor.Peek()) &&
+                    MyMessageBox.LastMessage.Contains(point) && MyMessageBox.LastMessage.Contains("未完成"),
+                    point + " " + state + ": no preparation, movement, pickup or record replacement");
+            }
+            var refused = Reset("candidate-replaced");
             WorkFlow.LeftATestInfor.Enqueue(part);
-            var button = new Control();
-            form.button217_Click(button, null);
-            if (!SpinWait.SpinUntil(() => form.manualClearStop == null && MyMessageBox.Prompts != 0, 3000)) throw new TimeoutException();
-            Check(Rig.Calls.SequenceEqual(new[] { "lease-release" }) && button.Enabled && WorkFlow.Queue.Count == 0 &&
-                WorkFlow.LeftATestInfor.Count == 1 && ReferenceEquals(part, WorkFlow.LeftATestInfor.Peek()) &&
-                MyMessageBox.LastMessage.Contains("上料吸嘴 A、中转吸嘴 B 和右载台") && MyMessageBox.LastMessage.Contains("未完成"),
-                "confirmed left part with unknown upstream: no prepare, motion, pickup or record replacement");
+            refused.button217_Click(new Control(), null);
+            Check(Rig.Calls.Count == 0 && ReferenceEquals(part, WorkFlow.LeftATestInfor.Peek()) && WorkFlow.Queue.Count == 0 &&
+                MyMessageBox.LastMessage.Contains("未完成"), "candidate mismatch stops before any preparation or record replacement");
             foreach (string rank in new[] { "Rank A", "Rank B" })
             {
                 Reset();
@@ -705,6 +758,21 @@ namespace Smart_Die_Test
             form.button217_Click(clear, null);
             Check(Rig.Calls.Count == 0 && clear.Enabled && WorkFlow.Acquisitions == 0 && WorkFlow.Queue.Count == 1 &&
                 ReferenceEquals(WorkFlow.Queue.Peek(), queued), "clear preflight preserves the queue and never acquires a pickup lease");
+
+            // Also cover the newly bound left-carrier pickup path with no queue head.
+            form = Reset("live-vision-unverified");
+            var left = new cPartInformation();
+            WorkFlow.LeftATestInfor.Enqueue(left);
+            form.button217_Click(clear, null);
+            Check(Rig.Calls.Count == 0 && clear.Enabled && WorkFlow.Acquisitions == 0 && WorkFlow.Queue.Count == 0 &&
+                WorkFlow.LeftATestInfor.Count == 1 && ReferenceEquals(WorkFlow.LeftATestInfor.Peek(), left) &&
+                GlobalTool.LeftRoationFront.IsInCurrentStation, "preflight keeps the source object on the left carrier without binding or pickup");
+            var bound = new UnloadControlLease { CanPick = true, ReservationId = Guid.NewGuid() };
+            bound.Bind(left, left.Index, left.SN, left.SlotNo);
+            Check(PrepareAndPickManualClear(bound, left, default(CancellationToken)) == UnloadVisionPreflight.MissingAssociation &&
+                Rig.Calls.Count == 0 && WorkFlow.Queue.Count == 0 && ReferenceEquals(WorkFlow.LeftATestInfor.Peek(), left),
+                "already-bound clear worker still preflights before approach, pickup or enqueue");
+            WorkFlow.Queue.Enqueue(queued);
 
             foreach (string label in new[] { MultiLanguangeButtonText.MBT_Start, MultiLanguangeButtonText.MBT_Resume })
             {
