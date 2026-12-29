@@ -653,6 +653,28 @@ namespace Smart_Die_Test.Hardware.Composition
             }
         }
 
+        internal void PromotePersistent(LightSceneLease lease)
+        {
+            if (lease == null) return;
+            foreach (OpenedChannel opened in lease.OpenedChannels)
+            {
+                if (!opened.AddedHold) continue;
+                bool entered = false;
+                try
+                {
+                    entered = Monitor.TryEnter(opened.Binding.Gate, _operationTimeoutMilliseconds);
+                    if (!entered) continue;
+                    ChannelState state;
+                    if (opened.Binding.Channels.TryGetValue(opened.Channel, out state) && state.Active && state.HoldCount > 1)
+                        state.HoldCount--;
+                }
+                finally
+                {
+                    if (entered) Monitor.Exit(opened.Binding.Gate);
+                }
+            }
+        }
+
         private LightSceneOperation ExpandRequests(IEnumerable<LightSceneRequest> requests, out List<EndpointRequest> endpoints)
         {
             endpoints = new List<EndpointRequest>();
@@ -806,6 +828,13 @@ namespace Smart_Die_Test.Hardware.Composition
             if (_disposed) return;
             _disposed = true;
             _manager.Release(this);
+        }
+
+        public void PromotePersistent()
+        {
+            if (_disposed) return;
+            _disposed = true;
+            _manager.PromotePersistent(this);
         }
     }
 }

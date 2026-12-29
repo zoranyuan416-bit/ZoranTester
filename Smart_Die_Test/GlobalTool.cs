@@ -11928,6 +11928,8 @@ namespace Smart_Die_Test
             var requests = settings.Select(setting =>
                 new Hardware.Composition.LightSceneRequest(setting.LightName.ToString(), setting.LightValue)).ToList();
             Hardware.Composition.LightSceneOperation operation = LightScenes.TryOpenScene(sceneName, requests);
+            if (operation.Succeeded && operation.Lease != null)
+                operation.Lease.PromotePersistent();
             return operation.Succeeded;
         }
 

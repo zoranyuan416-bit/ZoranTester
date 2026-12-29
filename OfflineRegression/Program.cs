@@ -142,6 +142,7 @@ namespace LightSceneOfflineRegression
             TimeoutDoesNotHangOrTrigger();
             CaptureGateUsesProductionManager();
             SameValueLeaseReleaseIsSafe();
+            PersistentSceneDoesNotAccumulateHolds();
             ShutdownBlocksNewCaptureAfterCurrentGate();
             UnloadStageDecisionProductionPath();
             OfflineIsExplicit();
@@ -313,6 +314,19 @@ namespace LightSceneOfflineRegression
             Check(connection.Controller.Calls.Count(x => x == "close:1") == closeCount, "primary-first release keeps secondary holder on");
             secondReverse.Lease.Dispose();
             Check(connection.Controller.Calls.Count(x => x == "close:1") == closeCount + 1, "secondary-last release turns shared light off once");
+            manager.Shutdown();
+        }
+
+        private static void PersistentSceneDoesNotAccumulateHolds()
+        {
+            var connection = new FakeConnection();
+            LightSceneManager manager = NewManager(connection, Mapping("camera-a", "shared", 1));
+            LightSceneOperation first = manager.TryOpenScene("persistent-a", new[] { new LightSceneRequest("camera-a", 44) });
+            first.Lease.PromotePersistent();
+            LightSceneOperation second = manager.TryOpenScene("persistent-b", new[] { new LightSceneRequest("camera-a", 44) });
+            second.Lease.PromotePersistent();
+            Check(manager.CloseCamera("camera-a"), "persistent scene close succeeds after repeated prelight");
+            Check(connection.Controller.Calls.Count(x => x == "close:1") == 1, "repeated prelight leaves no leaked hold");
             manager.Shutdown();
         }
 

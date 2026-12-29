@@ -59,6 +59,8 @@ namespace Smart_Die_Test.Hardware.Composition
                 if (_stabilizationMilliseconds > 0)
                     _clock.Delay(_stabilizationMilliseconds);
                 trigger();
+                if (operation.Lease != null)
+                    operation.Lease.PromotePersistent();
                 return true;
             }
             catch
