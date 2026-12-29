@@ -49,8 +49,9 @@ namespace Smart_Die_Test.Hardware.Composition
     {
         internal ProductionLogWriteResult Result { get; private set; } = ProductionLogWriteResult.NotWritten;
 
-        internal void Execute(Func<int> write, Action commit, Action rollback)
+        internal void Execute(Func<int> write, Action commit, Action rollback, int expectedRows = 1)
         {
+            if (expectedRows <= 0) return;
             // Do not infer a commit from an INSERT return or try a rollback after an ambiguous Commit.
             Result = ProductionLogWriteResult.Unknown;
             int affected;
@@ -61,7 +62,7 @@ namespace Smart_Die_Test.Hardware.Composition
                 Result = ProductionLogWriteResult.NotWritten;
                 throw;
             }
-            if (affected != 1)
+            if (affected != expectedRows)
             {
                 rollback();
                 return; // Unexpected row count is not a trustworthy per-part result.
@@ -110,6 +111,51 @@ namespace Smart_Die_Test.Hardware.Composition
             lease.Matches(current, index, sn, sourceSlot) && (Unit == null ? lease.UnitTarget == null : Unit.SameSelection(lease.UnitTarget));
     }
 
+    internal enum UnloadBatchInitStep { Template, TestCal, OtherParameters, RankSettings, PathReady }
+
+    internal sealed class UnloadBatchInitialization
+    {
+        private readonly Dictionary<UnloadBatchInitStep, ProductionLogWriteResult> results =
+            new Dictionary<UnloadBatchInitStep, ProductionLogWriteResult>();
+        private bool started;
+        internal string Path { get; }
+        internal UnloadBatchInitialization(string path) { Path = path; }
+        internal bool AllConfirmed => results.Count == 5 && results.Values.All(r => r == ProductionLogWriteResult.Confirmed);
+
+        internal ProductionLogWriteResult? Status(UnloadBatchInitStep step) =>
+            results.TryGetValue(step, out var result) ? result : (ProductionLogWriteResult?)null;
+
+        internal ProductionLogWriteResult Run(Func<UnloadBatchInitStep, ProductionLogWriteResult> execute)
+        {
+            if (started) return ProductionLogWriteResult.Unknown;
+            started = true;
+            foreach (UnloadBatchInitStep step in Enum.GetValues(typeof(UnloadBatchInitStep)))
+            {
+                results[step] = ProductionLogWriteResult.Unknown;
+                try { results[step] = execute(step); }
+                catch { return ProductionLogWriteResult.Unknown; }
+                if (results[step] != ProductionLogWriteResult.Confirmed) return results[step];
+            }
+            return ProductionLogWriteResult.Confirmed;
+        }
+
+        internal int WriteCatalogue(bool first, Func<int> close, Func<int> insert)
+        {
+            if (!AllConfirmed || (!first && close() != 1)) return 0;
+            return insert();
+        }
+
+        internal bool TryPublish(ProductionLogWriteResult catalogue, Action<string> publish)
+        {
+            if (!AllConfirmed || catalogue != ProductionLogWriteResult.Confirmed || published) return false;
+            published = true;
+            publish(Path);
+            return true;
+        }
+
+        private bool published;
+    }
+
     internal enum UpstreamIdleState { Idle, Busy, Unknown }
 
     internal sealed class UpstreamIdleReading
@@ -124,13 +170,6 @@ namespace Smart_Die_Test.Hardware.Composition
 
     internal static class UnloadBatchWrite
     {
-        internal static int PrepareNext(bool firstBatch, Func<int> closePrevious, Action prepareNewFile, Func<int> insertCatalogue)
-        {
-            if (!firstBatch && closePrevious() != 1) return 0;
-            prepareNewFile();
-            return insertCatalogue();
-        }
-
         internal static UnloadEvidence Run(Func<bool> preparePart, Func<UnloadEvidence> verifyCatalogue, Func<UnloadEvidence> writePart)
         {
             if (!preparePart()) return UnloadEvidence.Refused;

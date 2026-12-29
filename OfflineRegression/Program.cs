@@ -168,6 +168,7 @@ namespace LightSceneOfflineRegression
             FixtureSafetyRequiresMatchingOwnerAndConfirmedPosition();
             SelectionRevocationWinsWithoutUiNotification();
             PickupSegmentsAndVacuumHandoffRequireFreshEvidence();
+            BatchInitializationMustConfirmEachStepBeforePublishing();
             OfflineIsExplicit();
             Console.WriteLine("Light scene offline regression passed: " + _passed + " checks");
             return SharedLightFaultRegression.RunAll() | UnloadVisionRegression.RunAll();
@@ -874,10 +875,16 @@ namespace LightSceneOfflineRegression
             {
                 return UnloadBatchWrite.Run(() => { events.Add("xml"); return xml; }, () =>
                 {
+                    var initialization = new UnloadBatchInitialization("new-mdb");
+                    initialization.Run(step =>
+                    {
+                        if (step == UnloadBatchInitStep.Template) events.Add("new-mdb");
+                        return ProductionLogWriteResult.Confirmed;
+                    });
                     var receipt = new ProductionLogWriteReceipt();
-                    receipt.Execute(() => UnloadBatchWrite.PrepareNext(first,
+                    receipt.Execute(() => initialization.WriteCatalogue(first,
                         () => { events.Add("close-old"); return previousRows; },
-                        () => events.Add("new-mdb"), () => { events.Add("insert-catalogue"); return 1; }),
+                        () => { events.Add("insert-catalogue"); return 1; }),
                         () => events.Add("commit-catalogue"), () => events.Add("rollback-catalogue"));
                     return receipt.Result == ProductionLogWriteResult.Confirmed ? UnloadEvidence.Confirmed : UnloadEvidence.Unknown;
                 }, () =>
@@ -896,8 +903,8 @@ namespace LightSceneOfflineRegression
                 { "xml", "new-mdb", "insert-catalogue", "commit-catalogue", "insert-part", "commit-part" }),
                 "a legitimate first batch skips closing a missing old row");
             events.Clear();
-            Check(Run(true, false, 0, false) == UnloadEvidence.Unknown && events.SequenceEqual(new[] { "xml", "close-old", "rollback-catalogue" }),
-                "zero affected old rows prevent new file, catalogue row, part insert and counting");
+            Check(Run(true, false, 0, false) == UnloadEvidence.Unknown && events.SequenceEqual(new[] { "xml", "new-mdb", "close-old", "rollback-catalogue" }),
+                "zero affected old rows prevent the catalogue insert and part insert; the newly initialized file is retained for reconciliation");
             events.Clear();
             var sim = new SimulatedUnload();
             Check(sim.Run(writer: _ => Run(true, false, 1, false)) == UnloadStageResult.Completed &&
@@ -909,6 +916,59 @@ namespace LightSceneOfflineRegression
                 events.Count(x => x == "insert-part") == 1 && events.Count(x => x == "close-old") == 1 &&
                 sim.Queue.Peek() == sim.Second && sim.Calls.Count(x => x.StartsWith("release:")) == 2,
                 "unknown part commit holds the second part and never repeats confirmed catalogue or release steps");
+        }
+
+        private static void BatchInitializationMustConfirmEachStepBeforePublishing()
+        {
+            void RunCase(bool first, UnloadBatchInitStep? blocked, ProductionLogWriteResult blockedResult)
+            {
+                var sim = new SimulatedUnload();
+                var initialization = new UnloadBatchInitialization("candidate.mdb");
+                var observed = new List<UnloadBatchInitStep>();
+                int close = 0, catalogue = 0, catalogueCommit = 0, publish = 0, writes = 0;
+                UnloadEvidence RunWriter(UnloadPart item) => UnloadBatchWrite.Run(() => true, () =>
+                {
+                    var staged = initialization.Run(step =>
+                    {
+                        observed.Add(step);
+                        return step == blocked ? blockedResult : ProductionLogWriteResult.Confirmed;
+                    });
+                    if (staged != ProductionLogWriteResult.Confirmed)
+                        return staged == ProductionLogWriteResult.NotWritten ? UnloadEvidence.Refused : UnloadEvidence.Unknown;
+                    var receipt = new ProductionLogWriteReceipt();
+                    receipt.Execute(() => initialization.WriteCatalogue(first, () => { close++; return 1; },
+                        () => { catalogue++; return 1; }), () => catalogueCommit++, () => { });
+                    return initialization.TryPublish(receipt.Result, _ => publish++) ? UnloadEvidence.Confirmed : UnloadEvidence.Unknown;
+                }, () => { writes++; return UnloadEvidence.Confirmed; });
+
+                UnloadStageResult result = sim.Run(writer: RunWriter);
+                if (blocked.HasValue)
+                {
+                    var previous = Enum.GetValues(typeof(UnloadBatchInitStep)).Cast<UnloadBatchInitStep>().TakeWhile(step => step != blocked.Value);
+                    Check(result == UnloadStageResult.CommitUnconfirmed && initialization.Status(blocked.Value) == blockedResult &&
+                        previous.All(step => initialization.Status(step) == ProductionLogWriteResult.Confirmed) &&
+                        observed.Last() == blocked.Value && close == 0 && catalogue == 0 && catalogueCommit == 0 && publish == 0 &&
+                        writes == 0 && sim.Queue.Peek() == sim.First && sim.Slots[0].Occupied &&
+                        sim.Run(writer: RunWriter) == UnloadStageResult.UnsafeToRetry && initialization.Run(_ => throw new Exception("must not replay")) == ProductionLogWriteResult.Unknown,
+                        $"{(first ? "first batch" : "rollover")}: {blocked} {blockedResult} holds the piece, records prior steps, and never sends catalogue or part SQL");
+                }
+                else
+                {
+                    Check(result == UnloadStageResult.Completed && initialization.AllConfirmed && close == (first ? 0 : 1) &&
+                        catalogue == 1 && catalogueCommit == 1 && publish == 1 && writes == 1 && sim.Queue.Peek() == sim.Second &&
+                        !initialization.TryPublish(ProductionLogWriteResult.Confirmed, _ => publish++),
+                        $"{(first ? "first batch" : "rollover")}: all initialization receipts precede one catalogue commit, publish, insert and dequeue");
+                }
+            }
+            foreach (bool first in new[] { true, false })
+            {
+                foreach (UnloadBatchInitStep step in Enum.GetValues(typeof(UnloadBatchInitStep)))
+                {
+                    RunCase(first, step, ProductionLogWriteResult.NotWritten);
+                    RunCase(first, step, ProductionLogWriteResult.Unknown);
+                }
+                RunCase(first, null, ProductionLogWriteResult.Confirmed);
+            }
         }
 
         private static void UnitUnloadRankResolutionAndRevocation()
