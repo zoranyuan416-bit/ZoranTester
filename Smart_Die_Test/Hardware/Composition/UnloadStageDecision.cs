@@ -86,6 +86,222 @@ namespace Smart_Die_Test.Hardware.Composition
 
     internal enum UnloadOutcomeStatus { Pending, Completed, Failed, Cancelled }
 
+    internal enum UnloadControlMode { PartWorkflow, IdleNoMaterial }
+    internal enum ControlledIoTarget { A, B, C, LowTempThreeNozzleBatch }
+    internal enum VacuumTarget { A, B, C }
+    internal enum VacuumTransition { Acquire, Blow, Release }
+    internal enum IoAction { Acquire, Blow, Release }
+    internal enum UnloadVacuumAction { CloseSourceVacuum, EnableBlow }
+    internal enum ControlledIoChannel { AVacuum, AAir, BVacuum, BAir, CVacuum, CAir }
+    internal enum ControlledIoBackend { CanActiveLow, ExtensionActiveHigh }
+    internal enum ControlledIoStatus { NotWritten, Confirmed, Unknown }
+
+    internal sealed class ControlledIoAddress
+    {
+        internal ControlledIoAddress(ControlledIoChannel channel, ControlledIoBackend backend, ushort card, ushort node, ushort bit)
+        { Channel = channel; Backend = backend; Card = card; Node = node; Bit = bit; }
+        internal ControlledIoChannel Channel { get; }
+        internal ControlledIoBackend Backend { get; }
+        internal ushort Card { get; }
+        internal ushort Node { get; }
+        internal ushort Bit { get; }
+        internal bool Supported => Backend == ControlledIoBackend.CanActiveLow ? Node > 0 :
+            Backend == ControlledIoBackend.ExtensionActiveHigh && Node == 0 && Bit > 15;
+        internal ushort Raw(bool enabled) => (ushort)((Backend == ControlledIoBackend.CanActiveLow ? !enabled : enabled) ? 1 : 0);
+        internal bool AtSameAddress(ControlledIoAddress other) => other != null &&
+            Card == other.Card && Node == other.Node && Bit == other.Bit;
+        internal bool Matches(ControlledIoAddress other) => AtSameAddress(other) && Backend == other.Backend && Channel == other.Channel;
+    }
+
+    internal sealed class ControlledIoResult
+    {
+        internal ControlledIoResult(ControlledIoLease lease, ControlledIoStatus status, int attempted, int confirmed, string reason)
+        { OperationId = lease?.OperationId ?? Guid.Empty; Status = status; AttemptedWrites = attempted; ConfirmedWrites = confirmed; Reason = reason; }
+        public Guid OperationId { get; }
+        public ControlledIoStatus Status { get; }
+        public int AttemptedWrites { get; }
+        public int ConfirmedWrites { get; }
+        public string Reason { get; }
+    }
+
+    internal sealed class UnloadVacuumResult
+    {
+        internal UnloadVacuumResult(ControlledIoResult result) { Result = result; }
+        public ControlledIoResult Result { get; }
+    }
+
+    internal sealed class ControlledIoLease
+    {
+        internal ControlledIoLease(UnloadControlLease owner, ControlledIoTarget target, ControlledIoAddress[] bindings)
+        { Owner = owner; OperationId = owner.OperationId; Target = target; Bindings = Array.AsReadOnly((ControlledIoAddress[])bindings.Clone()); }
+        public UnloadControlLease Owner { get; }
+        public Guid OperationId { get; }
+        public ControlledIoTarget Target { get; }
+        internal IReadOnlyList<ControlledIoAddress> Bindings { get; }
+        internal bool Consumed { get; set; }
+        internal bool ProbeConfirmed { get; set; }
+        internal ControlledIoResult Receipt { get; set; }
+    }
+
+    // Every entry (including simulated hardware) uses this one owner monitor; never invoke UI or await while held.
+    internal sealed class ControlledUnloadIo
+    {
+        private readonly UnloadControl owner;
+        private ControlledIoLease active;
+        internal ControlledUnloadIo(UnloadControl owner) { this.owner = owner; }
+
+        internal static bool TryChannels(ControlledIoTarget target, out ControlledIoChannel[] channels)
+        {
+            switch (target)
+            {
+                case ControlledIoTarget.A: channels = new[] { ControlledIoChannel.AVacuum, ControlledIoChannel.AAir }; return true;
+                case ControlledIoTarget.B: channels = new[] { ControlledIoChannel.BVacuum, ControlledIoChannel.BAir }; return true;
+                case ControlledIoTarget.C: channels = new[] { ControlledIoChannel.CVacuum, ControlledIoChannel.CAir }; return true;
+                case ControlledIoTarget.LowTempThreeNozzleBatch:
+                    channels = new[] { ControlledIoChannel.AVacuum, ControlledIoChannel.AAir, ControlledIoChannel.BVacuum,
+                        ControlledIoChannel.BAir, ControlledIoChannel.CVacuum, ControlledIoChannel.CAir }; return true;
+                default: channels = null; return false;
+            }
+        }
+
+        internal bool TryAcquire(UnloadControlLease requested, ControlledIoTarget target, Func<string> idle,
+            Func<ControlledIoChannel, ControlledIoAddress> resolve, Func<ControlledIoAddress, bool?> read,
+            out ControlledIoLease lease, out string reason)
+        {
+            lock (owner.Sync)
+            {
+                lease = null;
+                reason = "Controlled IO target or ownership not available";
+                if (active != null || !TryChannels(target, out var channels)) return false;
+                if (requested != null && (!owner.OwnsManual(requested) || requested.Mode != UnloadControlMode.IdleNoMaterial || requested.StopRequested)) return false;
+                if (requested == null && (!owner.DispatcherExited || owner.IsOwned)) return false;
+                try
+                {
+                    reason = idle();
+                    if (reason != null) return false;
+                    var mapped = new List<ControlledIoAddress>();
+                    foreach (var channel in channels)
+                    {
+                        var address = resolve(channel);
+                        if (address == null || address.Channel != channel || !address.Supported || mapped.Any(other => other.AtSameAddress(address)) || !read(address).HasValue)
+                        {
+                            reason = "Unverifiable controlled output: " + channel;
+                            return false;
+                        }
+                        mapped.Add(address);
+                    }
+                    var parent = requested ?? owner.TryClaimIdleIo();
+                    if (parent == null) { reason = "Unload ownership changed"; return false; }
+                    parent.ControlledIo = active = lease = new ControlledIoLease(parent, target, mapped.ToArray());
+                    return true;
+                }
+                catch (Exception ex) { reason = ex.Message; return false; }
+            }
+        }
+
+        private void CancelUnused(ControlledIoLease lease)
+        {
+            active = null;
+            lease.Owner.RequestStop();
+            owner.ReleaseIdleIo(lease.Owner);
+        }
+
+        private static string MappingError(ControlledIoLease lease, Func<ControlledIoChannel, ControlledIoAddress> resolve,
+            Func<ControlledIoAddress, bool?> read)
+        {
+            foreach (var binding in lease.Bindings)
+                if (!binding.Matches(resolve(binding.Channel)) || !read(binding).HasValue)
+                    return "Controlled output mapping or readback changed: " + binding.Channel;
+            return null;
+        }
+
+        internal bool TryConfirmProbe(ControlledIoLease lease, Func<string> idle, Func<ControlledIoChannel, ControlledIoAddress> resolve,
+            Func<ControlledIoAddress, bool?> read, out string reason)
+        {
+            lock (owner.Sync)
+            {
+                reason = "No unissued controlled IO lease";
+                if (lease == null || !ReferenceEquals(active, lease) || lease.Consumed || !owner.OwnsManual(lease.Owner)) return false;
+                try { reason = lease.Owner.StopRequested ? "Controlled IO lease revoked" : idle() ?? MappingError(lease, resolve, read); }
+                catch (Exception ex) { reason = ex.Message; }
+                if (reason != null) { CancelUnused(lease); return false; }
+                lease.ProbeConfirmed = true;
+                return true;
+            }
+        }
+
+        internal bool TryIssue(ControlledIoLease lease, IoAction action, Func<string> idle,
+            Func<ControlledIoChannel, ControlledIoAddress> resolve, Func<ControlledIoAddress, bool?> read,
+            Func<ControlledIoAddress, bool, bool> write, out ControlledIoResult result)
+        {
+            lock (owner.Sync)
+            {
+                result = new ControlledIoResult(lease, ControlledIoStatus.NotWritten, 0, 0, "Old, duplicate or invalid IO request");
+                if (lease == null || !ReferenceEquals(active, lease) || lease.Consumed || !owner.OwnsManual(lease.Owner) ||
+                    lease.Owner.Mode != UnloadControlMode.IdleNoMaterial || lease.OperationId != lease.Owner.OperationId ||
+                    !Enum.IsDefined(typeof(IoAction), action)) return false;
+
+                int attempted = 0, confirmed = 0;
+                string reason;
+                try
+                {
+                    reason = lease.Owner.StopRequested || !lease.ProbeConfirmed ? "Controlled IO lease revoked or probe not confirmed"
+                        : idle() ?? MappingError(lease, resolve, read);
+                    if (reason == null && !lease.Owner.TryAdmitMotion()) reason = "Controlled IO lease revoked before write";
+                    if (reason == null)
+                    {
+                        lease.Consumed = true;
+                        try
+                        {
+                            // Turn all opposing channels off before enabling any channel in a three-nozzle batch.
+                            bool vacuumFirst = action == IoAction.Blow;
+                            foreach (var channel in lease.Bindings.Where(address => IsVacuum(address.Channel) == vacuumFirst)
+                                .Concat(lease.Bindings.Where(address => IsVacuum(address.Channel) != vacuumFirst)))
+                            {
+                                if (lease.Owner.StopRequested) { reason = "Controlled IO stopped before the next output"; break; }
+                                bool enabled = action == IoAction.Acquire ? IsVacuum(channel.Channel) : action == IoAction.Blow && !IsVacuum(channel.Channel);
+                                attempted++;
+                                if (!write(channel, enabled)) { reason = "Write or readback not confirmed: " + channel.Channel; break; }
+                                confirmed++;
+                            }
+                        }
+                        finally { lease.Owner.FinishMotion(); }
+                    }
+                }
+                catch (Exception ex) { reason = ex.Message; }
+
+                var status = attempted == 0 ? ControlledIoStatus.NotWritten : reason == null ? ControlledIoStatus.Confirmed : ControlledIoStatus.Unknown;
+                result = lease.Receipt = new ControlledIoResult(lease, status, attempted, confirmed, reason);
+                if (status == ControlledIoStatus.NotWritten) CancelUnused(lease);
+                return status == ControlledIoStatus.Confirmed;
+            }
+        }
+
+        private static bool IsVacuum(ControlledIoChannel channel) =>
+            channel == ControlledIoChannel.AVacuum || channel == ControlledIoChannel.BVacuum || channel == ControlledIoChannel.CVacuum;
+
+        internal bool TryRelease(ControlledIoLease lease)
+        {
+            lock (owner.Sync)
+            {
+                if (lease == null || !ReferenceEquals(lease, active) || lease.Receipt?.Status != ControlledIoStatus.Confirmed ||
+                    !owner.ReleaseIdleIo(lease.Owner)) return false;
+                active = null;
+                return true;
+            }
+        }
+
+        internal bool TryCancelUnissued(ControlledIoLease lease)
+        {
+            lock (owner.Sync)
+            {
+                if (lease == null || !ReferenceEquals(lease, active) || lease.Consumed) return false;
+                CancelUnused(lease);
+                return true;
+            }
+        }
+    }
+
     internal sealed class UnloadSelectionSnapshot
     {
         internal UnloadSelectionSnapshot(object item, int index, string sn, int sourceSlot, object destination,
@@ -500,6 +716,8 @@ namespace Smart_Die_Test.Hardware.Composition
 
     internal sealed class UnloadControlLease
     {
+        internal UnloadControlMode Mode { get; set; }
+        internal ControlledIoLease ControlledIo { get; set; }
         public Guid OperationId { get; internal set; } = Guid.NewGuid();
         public string PartKey => SN;
         public int Index { get; private set; } = -1;
@@ -630,6 +848,25 @@ namespace Smart_Die_Test.Hardware.Composition
 
         internal void ExitAutomatic() { lock (Sync) automatic = false; }
 
+        internal UnloadControlLease TryClaimIdleIo()
+        {
+            lock (Sync)
+            {
+                if (IsOwned || !DispatcherExited || manualRecovery || DispatchEnabled) return null;
+                return manual = new UnloadControlLease { Mode = UnloadControlMode.IdleNoMaterial };
+            }
+        }
+
+        internal bool ReleaseIdleIo(UnloadControlLease lease)
+        {
+            lock (Sync)
+            {
+                if (lease == null || !ReferenceEquals(manual, lease) || lease.Mode != UnloadControlMode.IdleNoMaterial) return false;
+                manual = null;
+                return true;
+            }
+        }
+
         internal bool TryAcquireManual<TItem, TSlot>(TItem expected, Queue<TItem> queue,
             UnloadStageDecision<TItem, TSlot> decision, Func<bool> quiescent, Func<bool> nozzleHasPart,
             Func<bool> trackedNozzleHasPart, Func<TItem, TSlot, bool> slotMatches,
@@ -671,7 +908,7 @@ namespace Smart_Die_Test.Hardware.Composition
         {
             lock (Sync)
             {
-                if (lease == null || !ReferenceEquals(manual, lease) || lease.Running || lease.Completed ||
+                if (lease == null || lease.Mode != UnloadControlMode.PartWorkflow || !ReferenceEquals(manual, lease) || lease.Running || lease.Completed ||
                     lease.StopRequested || !validate()) return false;
                 lease.Running = true;
                 return true;
@@ -684,7 +921,7 @@ namespace Smart_Die_Test.Hardware.Composition
         {
             lock (Sync)
             {
-                if (lease == null || !ReferenceEquals(manual, lease) || lease.Running || !quiescent()) return false;
+                if (lease == null || lease.Mode != UnloadControlMode.PartWorkflow || !ReferenceEquals(manual, lease) || lease.Running || !quiescent()) return false;
                 manual = null;
                 manualRecovery = hasInFlight();
                 return true;

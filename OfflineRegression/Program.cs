@@ -168,6 +168,9 @@ namespace LightSceneOfflineRegression
             SelectionRevocationWinsWithoutUiNotification();
             PickupSegmentsAndVacuumHandoffRequireFreshEvidence();
             BatchInitializationMustConfirmEachStepBeforePublishing();
+            ControlledIoUsesFixedChannelsAndPolarity();
+            ControlledIoRejectsPreflightChangesWithoutWriting();
+            ControlledIoSerializesCompetitionAndRetainsUnknown();
             OfflineIsExplicit();
             Console.WriteLine("Light scene offline regression passed: " + _passed + " checks");
             return SharedLightFaultRegression.RunAll();
@@ -903,6 +906,132 @@ namespace LightSceneOfflineRegression
                 events.Count(x => x == "insert-part") == 1 && events.Count(x => x == "close-old") == 1 &&
                 sim.Queue.Peek() == sim.Second && sim.Calls.Count(x => x.StartsWith("release:")) == 2,
                 "unknown part commit holds the second part and never repeats confirmed catalogue or release steps");
+        }
+
+        private static ControlledIoAddress FakeControlledAddress(ControlledIoChannel channel)
+        {
+            bool can = channel == ControlledIoChannel.AVacuum || channel == ControlledIoChannel.AAir;
+            return new ControlledIoAddress(channel, can ? ControlledIoBackend.CanActiveLow : ControlledIoBackend.ExtensionActiveHigh,
+                0, (ushort)(can ? 1 : 0), (ushort)(16 + (int)channel));
+        }
+
+        private static void ControlledIoUsesFixedChannelsAndPolarity()
+        {
+            foreach (ControlledIoTarget target in Enum.GetValues(typeof(ControlledIoTarget)))
+            {
+                var owner = new UnloadControl();
+                var io = new ControlledUnloadIo(owner);
+                var writes = new List<string>();
+                Check(io.TryAcquire(null, target, () => null, FakeControlledAddress, _ => false, out var lease, out _) &&
+                    lease.Owner.ExpectedRef == null && lease.Owner.Mode == UnloadControlMode.IdleNoMaterial &&
+                    io.TryConfirmProbe(lease, () => null, FakeControlledAddress, _ => false, out _),
+                    $"{target} obtains an idle lease without a fabricated part");
+                Check(io.TryIssue(lease, IoAction.Blow, () => null, FakeControlledAddress, _ => false,
+                    (address, on) => { writes.Add($"{address.Channel}:{address.Raw(on)}"); return true; }, out var result) &&
+                    result.Status == ControlledIoStatus.Confirmed && result.AttemptedWrites == (target == ControlledIoTarget.LowTempThreeNozzleBatch ? 6 : 2),
+                    $"{target} issues a complete logical blow transition exactly once");
+                string[] expected;
+                switch (target)
+                {
+                    case ControlledIoTarget.A: expected = new[] { "AVacuum:1", "AAir:0" }; break;
+                    case ControlledIoTarget.B: expected = new[] { "BVacuum:0", "BAir:1" }; break;
+                    case ControlledIoTarget.C: expected = new[] { "CVacuum:0", "CAir:1" }; break;
+                    default: expected = new[] { "AVacuum:1", "BVacuum:0", "CVacuum:0", "AAir:0", "BAir:1", "CAir:1" }; break;
+                }
+                Check(writes.SequenceEqual(expected), "only fixed channels and backend polarity are used, with every vacuum off before any air on");
+                Check(!io.TryIssue(lease, IoAction.Acquire, () => null, FakeControlledAddress, _ => false, (_, on) => { writes.Add("duplicate"); return on; }, out _) &&
+                    writes.Count == expected.Length && io.TryRelease(lease) && owner.TryEnterAutomatic(),
+                    "duplicate adds no output; only the confirmed lease can be released to automatic ownership");
+            }
+            var commands = new List<string>();
+            foreach (var action in new[] { IoAction.Acquire, IoAction.Release })
+            {
+                var io = new ControlledUnloadIo(new UnloadControl());
+                Check(io.TryAcquire(null, ControlledIoTarget.A, () => null, FakeControlledAddress, _ => true, out var lease, out _) &&
+                    io.TryConfirmProbe(lease, () => null, FakeControlledAddress, _ => true, out _) &&
+                    io.TryIssue(lease, action, () => null, FakeControlledAddress, _ => false,
+                        (address, on) => { commands.Add($"{address.Channel}:{on}"); return true; }, out _), "each explicit transition uses a fresh lease");
+            }
+            Check(commands.SequenceEqual(new[] { "AAir:False", "AVacuum:True", "AAir:False", "AVacuum:False" }),
+                "opening vacuum closes air first and release closes both without any UI color dependence");
+        }
+
+        private static void ControlledIoRejectsPreflightChangesWithoutWriting()
+        {
+            var io = new ControlledUnloadIo(new UnloadControl());
+            Check(!io.TryAcquire(null, (ControlledIoTarget)99, () => throw new Exception("raw target must not reach probes"),
+                FakeControlledAddress, _ => true, out _, out _), "numeric diagnostic address cannot select an output target");
+            Check(!io.TryAcquire(null, ControlledIoTarget.LowTempThreeNozzleBatch, () => null,
+                channel => channel == ControlledIoChannel.CAir ? null : FakeControlledAddress(channel), _ => true, out _, out _),
+                "an incomplete three-nozzle layout is rejected before any write");
+            Check(!io.TryAcquire(null, ControlledIoTarget.B, () => null,
+                channel => new ControlledIoAddress(channel, ControlledIoBackend.ExtensionActiveHigh, 0, 0, 17), _ => false, out _, out _),
+                "two logical names resolving to one physical terminal are rejected");
+            Check(!io.TryAcquire(null, ControlledIoTarget.A, () => null,
+                channel => new ControlledIoAddress(channel, ControlledIoBackend.ExtensionActiveHigh, 0, 0, 2), _ => true, out _, out _) &&
+                !io.TryAcquire(null, ControlledIoTarget.C, () => null, FakeControlledAddress, _ => null, out _, out _),
+                "unsupported polarity/backend or read failure is not an OFF observation");
+            foreach (string change in new[] { "busy", "material held", "handoff", "unknown sensor", "revoked", "read failure", "mapping changed" })
+            {
+                var owner = new UnloadControl();
+                io = new ControlledUnloadIo(owner);
+                Check(io.TryAcquire(null, ControlledIoTarget.C, () => null, FakeControlledAddress, _ => false, out var lease, out _) &&
+                    io.TryConfirmProbe(lease, () => null, FakeControlledAddress, _ => false, out _), "pre-change probe is explicitly idle");
+                if (change == "revoked") lease.Owner.RequestStop();
+                int writes = 0;
+                Check(!io.TryIssue(lease, IoAction.Blow,
+                    () => change == "read failure" || change == "mapping changed" || change == "revoked" ? null : change,
+                    channel => change == "mapping changed" ? null : FakeControlledAddress(channel),
+                    _ => change == "read failure" ? (bool?)null : false, (_, on) => { writes++; return on; }, out var refused) &&
+                    refused.Status == ControlledIoStatus.NotWritten && writes == 0 && owner.TryEnterAutomatic(),
+                    $"{change} between Acquire and Issue causes zero writes and abandons only the unused lease");
+            }
+        }
+
+        private static void ControlledIoSerializesCompetitionAndRetainsUnknown()
+        {
+            var owner = new UnloadControl();
+            var io = new ControlledUnloadIo(owner);
+            Check(io.TryAcquire(null, ControlledIoTarget.A, () => null, FakeControlledAddress, _ => true, out var lease, out _) &&
+                io.TryConfirmProbe(lease, () => null, FakeControlledAddress, _ => true, out _), "exclusive nozzle lease acquired");
+            using (var firstWrite = new ManualResetEventSlim())
+            using (var continueWrite = new ManualResetEventSlim())
+            using (var secondWantsGate = new ManualResetEventSlim())
+            {
+                int writes = 0;
+                var active = Task.Run(() => io.TryIssue(lease, IoAction.Blow, () => null, FakeControlledAddress, _ => true, (_, on) =>
+                {
+                    writes++;
+                    if (writes != 1) return false; // First channel changed; second physical result is unknown.
+                    firstWrite.Set();
+                    return continueWrite.Wait(TimeSpan.FromSeconds(5));
+                }, out _));
+                try
+                {
+                    Check(firstWrite.Wait(TimeSpan.FromSeconds(5)), "first write is deliberately held at the driver boundary");
+                    var competing = Task.Run(() =>
+                    {
+                        secondWantsGate.Set();
+                        return io.TryAcquire(null, ControlledIoTarget.B, () => null, FakeControlledAddress, _ => true, out _, out _);
+                    });
+                    Check(secondWantsGate.Wait(TimeSpan.FromSeconds(5)) && !competing.IsCompleted,
+                        "another owner cannot enter between the vacuum and air writes");
+                    continueWrite.Set();
+                    Check(!active.GetAwaiter().GetResult() && !competing.GetAwaiter().GetResult() && lease.Receipt.Status == ControlledIoStatus.Unknown &&
+                        lease.Receipt.ConfirmedWrites == 1 && writes == 2, "half-write failure retains the original lease");
+                    Check(!io.TryRelease(lease) && !io.TryCancelUnissued(lease) && !owner.TryEnterAutomatic() &&
+                        !io.TryIssue(lease, IoAction.Release, () => null, FakeControlledAddress, _ => true, (_, on) => { writes++; return on; }, out _) && writes == 2,
+                        "unknown hardware outcome cannot release, reissue, reverse or restart dispatch");
+                }
+                finally { continueWrite.Set(); }
+            }
+            var stopped = new ControlledUnloadIo(new UnloadControl());
+            Check(stopped.TryAcquire(null, ControlledIoTarget.C, () => null, FakeControlledAddress, _ => true, out var moving, out _) &&
+                stopped.TryConfirmProbe(moving, () => null, FakeControlledAddress, _ => true, out _) &&
+                !stopped.TryIssue(moving, IoAction.Blow, () => null, FakeControlledAddress, _ => true,
+                    (_, on) => { moving.Owner.RequestStop(); return true; }, out var receipt) &&
+                receipt.Status == ControlledIoStatus.Unknown && receipt.AttemptedWrites == 1 && !stopped.TryRelease(moving),
+                "stop after the first admitted output prevents the second and keeps the partial transaction owned");
         }
 
         private static void BatchInitializationMustConfirmEachStepBeforePublishing()

@@ -7,6 +7,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using Smart_Die_Test.Hardware.Composition;
 
 namespace Smart_Die_Test
 {
@@ -15,6 +16,17 @@ namespace Smart_Die_Test
         public FrmIO()
         {
             InitializeComponent();
+            var nozzleActions = new ContextMenuStrip(components);
+            nozzleActions.Items.Add("Nozzle: acquire vacuum", null, (sender, e) => IssueNozzleTransition(VacuumTransition.Acquire));
+            nozzleActions.Items.Add("Nozzle: blow", null, (sender, e) => IssueNozzleTransition(VacuumTransition.Blow));
+            nozzleActions.Items.Add("Nozzle: close vacuum and air", null, (sender, e) => IssueNozzleTransition(VacuumTransition.Release));
+            dgv_doList.ContextMenuStrip = nozzleActions;
+            dgv_doList.CellMouseDown += (sender, e) =>
+            {
+                if (e.Button != MouseButtons.Right) return;
+                dgv_doList.ClearSelection();
+                if (e.RowIndex >= 0) dgv_doList.Rows[e.RowIndex].Selected = true;
+            };
         }
         /// <summary>
         /// 窗体对象实例
@@ -31,59 +43,31 @@ namespace Smart_Die_Test
         }
         private void dgv_doList_CellClick(object sender, DataGridViewCellEventArgs e)
         {
-            try
-            {
-                
-                if (dgv_doList.SelectedRows[0].Index != -1)
-                {
-                    ushort cardNo = (ushort)Convert.ToInt16(dgv_doList.SelectedRows[0].Cells[0].Value);
-                    ushort outNo = (ushort)Convert.ToInt16(dgv_doList.SelectedRows[0].Cells[1].Value);
-                    int canNo = Convert.ToInt16(dgv_doList.SelectedRows[0].Cells[2].Value);
-                    if (canNo > 0)
-                    {
-                        ushort res = 0;
-                        CanIO.nmc_read_outbit(cardNo, (ushort)canNo, outNo, ref res);
-                        if (res ==0)
-                        {
-                            CanIO.nmc_write_outbit(cardNo, (ushort)canNo, outNo, 1);
-                        }
-                        else
-                        {
-                            CanIO.nmc_write_outbit(cardNo, (ushort)canNo, outNo, 0);
-                        }
-
-                    } 
-                    else if (outNo > 15)
-                    {
-                        short res = CanIO.dmc_read_outbit_append(cardNo, outNo);
-                        if (res == 1)
-                        {
-                            CanIO.dmc_write_outbit_append(cardNo, outNo, 0);
-                        }
-                        else
-                        {
-                            CanIO.dmc_write_outbit_append(cardNo, outNo, 1);
-                        }
-                    }
-                    else
-                    {
-                        if (GlobalTool.AxisContorl.GetOutStatusValue(Convert.ToInt16(dgv_doList.SelectedRows[0].Cells[0].Value), Convert.ToInt16(dgv_doList.SelectedRows[0].Cells[1].Value)))
-                        {
-                            GlobalTool.AxisContorl.SetIOValue(Convert.ToInt16(dgv_doList.SelectedRows[0].Cells[0].Value), Convert.ToInt16(dgv_doList.SelectedRows[0].Cells[1].Value), false);
-                        }
-                        else
-                        {
-                            GlobalTool.AxisContorl.SetIOValue(Convert.ToInt16(dgv_doList.SelectedRows[0].Cells[0].Value), Convert.ToInt16(dgv_doList.SelectedRows[0].Cells[1].Value), true);
-                        }
-                    }
-
-                }
-            }
-            catch (Exception ex)
-            {
-              
-            }
+            // A grid click has only a diagnostic address. Never infer an output action or toggle from it.
         }
+
+        private void IssueNozzleTransition(VacuumTransition transition)
+        {
+            if (dgv_doList.SelectedRows.Count != 1) return;
+            var cells = dgv_doList.SelectedRows[0].Cells;
+            if (!(cells[0].Value is int card) || !(cells[1].Value is int output) || !(cells[2].Value is int node) ||
+                !(cells[3].Value is OutPutNameType logical)) return;
+            if (!WorkFlow.TryAcquireControlledDiagnosticIo(logical, card, output, node, out var lease, out var target, out var reason))
+            {
+                MessageBox.Show(this, reason);
+                return;
+            }
+            if (!WorkFlow.TryIssueControlledVacuum(lease, target, transition, out var result))
+            {
+                // Cancellation only applies when the operation never issued a write. Unknown writes stay fenced.
+                if (result.Status == ControlledIoStatus.NotWritten) WorkFlow.TryCancelUnissuedControlledIo(lease);
+                MessageBox.Show(this, result.Reason);
+                return;
+            }
+            if (!WorkFlow.TryReleaseControlledIo(lease))
+                MessageBox.Show(this, "The output was confirmed but ownership could not be released");
+        }
+
         private void FrmIO_Load(object sender, EventArgs e)
         {
             for (int i = 0; i < GlobalTool.EquipSetting.InPutList.Count; i++)
