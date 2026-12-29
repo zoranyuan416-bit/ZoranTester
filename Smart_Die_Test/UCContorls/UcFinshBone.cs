@@ -777,10 +777,7 @@ $"SetFishBoneStatus：SetFishBoneStatus异常{ex.ToString()}", Color.Red);
         public bool ScrewWorkTighten(int taskId = 1)
         {
             string StartTimeCT = timeGetTime().ToString();
-            bool lret = false;
-            if (!GlobalTool.EquipSetting.EnableSrcew)
-                return true;
-            if (!GetFishBoneEnable()) return true;
+            if (!GlobalTool.EquipSetting.EnableSrcew || !GetFishBoneEnable()) return false;
             ScrewDriver_CH100 tmp1 = FishBoneFunType == eFishBoneFunType.Load ? GlobalTool.LoadScrewHandler : GlobalTool.UnLoadScrewHandler;
             ScrewDriver_CH100 tmp2 = FishBoneFunType == eFishBoneFunType.Load ? GlobalTool.LoadScrewHandler2 : GlobalTool.UnLoadScrewHandler2;
             if (FishBoneFunType == eFishBoneFunType.Load)
@@ -813,7 +810,6 @@ $"SetFishBoneStatus：SetFishBoneStatus异常{ex.ToString()}", Color.Red);
 
                 //GlobalTool.SetOutPut(FishBoneFunType == eFishBoneFunType.Load ? OutPutNameType.右平台除尘电磁阀 : OutPutNameType.左平台除尘电磁阀, false);
                 //FrmMain.Instance.WorkFlow_TriggerPause("螺丝批不在下位无法自动运行！", "The load screwdriver cannot run automatically if it is not in the lower position");
-                FishBoneInfor.FixtureEnableUse = false;
                 return false;
             }
 
@@ -846,7 +842,6 @@ $"SetFishBoneStatus：SetFishBoneStatus异常{ex.ToString()}", Color.Red);
                 //GlobalTool.SetOutPut(FishBoneFunType == eFishBoneFunType.Load ? OutPutNameType.右平台除尘电磁阀 : OutPutNameType.左平台除尘电磁阀, false);
                 GlobalTool.LogView.LogInfor($"ScrewWorkTighten SwitchTask or Tighten execute error switckOK1={switckOK1} switckOK2={switckOK2} tighten1={tighten1} tighten2={tighten2}",
     $"ScrewWorkTighten SwitchTask or Tighten execute error switckOK1={switckOK1} switckOK2={switckOK2} tighten1={tighten1} tighten2={tighten2}", Color.Red);
-                FishBoneInfor.FixtureEnableUse = false;
                 return false;
             }
             if (FishBoneFunType == eFishBoneFunType.Load)
@@ -859,7 +854,7 @@ $"SetFishBoneStatus：SetFishBoneStatus异常{ex.ToString()}", Color.Red);
             }
             Thread.Sleep(500);
 
-            lret = GlobalTool.WaitScrewDone(FishBoneFunType == eFishBoneFunType.Load ? 1 :2);
+            bool lret = WaitForTightening();
             bool upState =  FishBoneFunType == eFishBoneFunType.Load ? GlobalTool.LoadScrewHandlerUp() : GlobalTool.UnLoadScrewHandlerUp();
 
             if (upState== false)
@@ -932,7 +927,24 @@ $"SetFishBoneStatus：SetFishBoneStatus异常{ex.ToString()}", Color.Red);
             }
             catch
             { }
-            return true;
+            return lret;
+        }
+
+        private bool WaitForTightening()
+        {
+            // 保持原信号、电机顺序和计数；BUSY 等待失败时旧 OK 不足以确认本次紧固。
+            bool load = FishBoneFunType == eFishBoneFunType.Load;
+            Thread.Sleep(100);
+            if (load) GlobalTool.HardWareCount.LoadSrewCount++;
+            else GlobalTool.HardWareCount.UnLoadSrewCount++;
+            bool first = GlobalTool.WaitInputDone(load ? InPutNameType.上料锁螺丝右电机1BUSY : InPutNameType.下料锁螺丝右电机3BUSY);
+            bool second = GlobalTool.WaitInputDone(load ? InPutNameType.上料锁螺丝左电机2BUSY : InPutNameType.下料锁螺丝左电机4BUSY);
+            Thread.Sleep(100);
+            bool firstOk = GlobalTool.ReadInPutStatus(load ? InPutNameType.上料锁螺丝右电机1OK : InPutNameType.下料锁螺丝右电机3OK);
+            bool secondOk = GlobalTool.ReadInPutStatus(load ? InPutNameType.上料锁螺丝左电机2OK : InPutNameType.下料锁螺丝左电机4OK);
+            GlobalTool.LogView.LogInfor($"Fixture tightening BUSY cleared: {first}/{second}, OK: {firstOk}/{secondOk}",
+                $"Fixture tightening BUSY cleared: {first}/{second}, OK: {firstOk}/{secondOk}", Color.Black);
+            return first && second && firstOk && secondOk;
         }
         /// <summary>
         /// 预紧螺丝

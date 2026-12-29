@@ -11,10 +11,18 @@ namespace Smart_Die_Test
     enum UnLoadLoactionType { Waffle_Pack, Fishbone }
     enum AxisNameType { UnLoad_X, UnLoad_Y, UnLoad_θ, UnLoad_Z, Carry_X3, Tool_C_Z, Load_X, Load_Y, Material_Z, BlueTape_θ }
     enum LightControllerName { 上料相机点光源 = 1, 蓝魔条形光源, 下料相机点光源, 收纳光源 }
+    enum OutPutNameType { 右平台除尘电磁阀, 左平台除尘电磁阀 }
+    enum InPutNameType
+    {
+        上料锁螺丝右电机1BUSY, 上料锁螺丝左电机2BUSY, 下料锁螺丝右电机3BUSY, 下料锁螺丝左电机4BUSY,
+        上料锁螺丝右电机1OK, 上料锁螺丝左电机2OK, 下料锁螺丝右电机3OK, 下料锁螺丝左电机4OK
+    }
     enum CTAnalysisStep
     {
         LoadStageMoveToScaneBarcodePos1, LoadStageMoveToScaneBarcodePos2, LoadStageMoveToScaneBarcodePos3, LoadStageMoveToScaneBarcodePos4,
-        UnLoadStageMoveToScaneBarcode1, UnLoadStageMoveToScaneBarcode2, UnLoadStageMoveToScaneBarcode3, UnLoadStageMoveToScaneBarcode4
+        UnLoadStageMoveToScaneBarcode1, UnLoadStageMoveToScaneBarcode2, UnLoadStageMoveToScaneBarcode3, UnLoadStageMoveToScaneBarcode4,
+        LoadStageScrewTight1, LoadStageScrewTight2, LoadStageScrewTight3, LoadStageScrewTight4,
+        UnLoadStageScrewTight1, UnLoadStageScrewTight2, UnLoadStageScrewTight3, UnLoadStageScrewTight4
     }
     enum DialogResult { Yes, No }
     enum MessageBoxButtons { YesNo }
@@ -23,6 +31,7 @@ namespace Smart_Die_Test
         public int Value = 1;
         public bool Checked, Enabled = true;
         public string Text = "previous";
+        public Color ForeColor;
         public void Clear() { Text = ""; }
     }
     static class MyMessageBox
@@ -58,6 +67,10 @@ namespace Smart_Die_Test
         public int FishBoneIndex = 0;
         public eFishBoneFunType FishBoneFunType;
         public Pack FishBoneInfor = new Pack(40);
+        public eScrewType ScrewType;
+        public string FishBoneBarcode = "fixture";
+        public double FishBoneHeight_L = 0, FishBoneHeight_R = 0;
+        readonly Control groupBox1 = new Control();
     }
     class FrmFixtureInfo
     {
@@ -81,6 +94,13 @@ namespace Smart_Die_Test
             }
         }
         public void StopRead() { Rig.Calls.Add("stop"); if (Rig.Fail == "stop") throw new Exception(); }
+    }
+    class ScrewDriver_CH100
+    {
+        readonly int number;
+        public ScrewDriver_CH100(int number) { this.number = number; }
+        public bool SwitchTask(int task) { Rig.Calls.Add("switch" + number); return Rig.Fail != "switch" + number; }
+        public bool Tighten() { Rig.Calls.Add("tighten" + number); return Rig.Fail != "tighten" + number; }
     }
     class Rig : ILightController, ILightControllerConnection
     {
@@ -114,6 +134,8 @@ namespace Smart_Die_Test
         }
         public bool MotionReady(int id, ref bool done) { done = Fail != "notReady"; return Fail != "readAxis"; }
         public bool IsVisionReslut, IsRecvieData, EnableScanFun = true;
+        public bool EnableSrcew = true;
+        public int LoadSrewCount, UnLoadSrewCount;
         public double OffSetX = 1, OffSetY = 2, ToolCPlaceOffset = 3, CarryZ3SafePostition = 4;
         public double Soft_Landing_Dis = 2, Soft_LandingFullSpeed = 2, Soft_LandingStartSpeed = 1;
         public Rig ToolCSoftLanding { get { return this; } }
@@ -142,11 +164,21 @@ namespace Smart_Die_Test
         public static bool IsLoadProductConfig = true, IsOffLine = false;
         public static Rig AxisContorl, ProductIni, LogView, EquipSetting, UnLoadCameraInformation, LoadFishBoneParam, UnLoadFishBoneParam, SysIni;
         public static Honywell LoadHonyWellHandler, UnLoadHonyWellHandler;
+        public static ScrewDriver_CH100 LoadScrewHandler, UnLoadScrewHandler, LoadScrewHandler2, UnLoadScrewHandler2;
+        public static Rig HardWareCount;
         public static LightSceneManager LightScenes;
         public static int GetAxisIdByAxisName(AxisNameType axis) { return (int)axis; }
         public static bool EQGoToSafePostion() { Rig.Calls.Add("safe"); return Rig.Fail != "safe"; }
         public static bool GetEQAxisSafe() { return Rig.Fail != "unsafe"; }
         public static bool LoadScrewHandlerUp() { Rig.Calls.Add("up"); return Rig.Fail != "screw"; }
+        public static bool UnLoadScrewHandlerUp() { Rig.Calls.Add("up"); return Rig.Fail != "up"; }
+        public static bool LoadScrewHandlerDown() { return UnLoadScrewHandlerDown(); }
+        public static bool UnLoadScrewHandlerDown() { Rig.Calls.Add("down"); return Rig.Fail != "down"; }
+        public static void SetOutPut(OutPutNameType output, bool state) { Rig.Calls.Add("dust:" + state); }
+        public static bool WaitInputDone(InPutNameType input)
+        { Rig.Calls.Add(input.ToString()); return Rig.Fail != input.ToString(); }
+        public static bool ReadInPutStatus(InPutNameType input)
+        { Rig.Calls.Add(input.ToString()); return Rig.Fail != input.ToString(); }
         public static bool UnloadInspect(UnLoadLoactionType destination)
         {
             Rig.Calls.Add("inspect:" + destination);
@@ -181,6 +213,9 @@ namespace Smart_Die_Test
             GlobalTool.AxisContorl = GlobalTool.ProductIni = GlobalTool.LogView = GlobalTool.EquipSetting = rig;
             GlobalTool.UnLoadCameraInformation = GlobalTool.LoadFishBoneParam = GlobalTool.UnLoadFishBoneParam = GlobalTool.SysIni = rig;
             GlobalTool.LoadHonyWellHandler = GlobalTool.UnLoadHonyWellHandler = new Honywell();
+            GlobalTool.LoadScrewHandler = GlobalTool.UnLoadScrewHandler = new ScrewDriver_CH100(1);
+            GlobalTool.LoadScrewHandler2 = GlobalTool.UnLoadScrewHandler2 = new ScrewDriver_CH100(2);
+            GlobalTool.HardWareCount = rig;
             GlobalTool.LightScenes = new LightSceneManager(definition => rig);
             GlobalTool.LightScenes.Initialize(new[] { new LightControllerDefinition { Name = "fake", Address = "fake" } },
                 Enum.GetValues(typeof(LightControllerName)).Cast<LightControllerName>().Select(value =>
@@ -275,7 +310,29 @@ namespace Smart_Die_Test
             Locate();
             Barcode(true);
             Barcode(false);
+            Tightening();
             Console.WriteLine("Manual guards passed: " + checks);
+        }
+
+        static void Tightening()
+        {
+            foreach (var fail in new[] { "down", "switch2", "tighten1", "下料锁螺丝右电机3BUSY", "下料锁螺丝左电机4BUSY", "下料锁螺丝左电机4OK", "up" })
+            {
+                Reset(fail);
+                var fixture = FrmFixtureInfo.Instance.UnLoadFishBoneInfor[0];
+                Check(!fixture.ScrewWorkTighten() && !fixture.GetFishBoneEnable() && Rig.Calls.Contains("up") &&
+                    (fail != "down" || !Rig.Calls.Contains("tighten1")) &&
+                    (!fail.EndsWith("BUSY") || (Rig.Calls.Contains("下料锁螺丝右电机3OK") && Rig.Calls.Contains("下料锁螺丝左电机4OK"))),
+                    "last slot unconfirmed on " + fail);
+                Rig.Calls.Clear();
+                Rig.Fail = "";
+                Check(!fixture.ScrewWorkTighten() && Rig.Calls.Count == 0, "last slot does not replay or report success after " + fail);
+            }
+            Reset();
+            var ok = FrmFixtureInfo.Instance.UnLoadFishBoneInfor[0];
+            Check(ok.ScrewWorkTighten() && ok.ScrewType == UcFinshBone.eScrewType.TightenOK && GlobalTool.HardWareCount.UnLoadSrewCount == 1 &&
+                string.Join(",", Rig.Calls) == "dust:False,down,switch1,switch2,tighten1,tighten2,dust:True,下料锁螺丝右电机3BUSY,下料锁螺丝左电机4BUSY,下料锁螺丝右电机3OK,下料锁螺丝左电机4OK,up",
+                "last slot confirmed without reordering output, motors, waits or cylinder");
         }
     }
 }

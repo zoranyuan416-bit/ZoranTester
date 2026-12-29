@@ -40,7 +40,8 @@ parts = [
     section(manual, 'private UcFinshBone pendingScanFixture;', 'private void button172_Click('),
     '} partial class UcFinshBone {',
     section(fixture, 'private IDisposable _barcodeLightLease;', 'public bool ScanFishBoneBarcode('),
-    method(fixture, 'GetFishBoneEnable'),
+    *(method(fixture, name) for name in ('GetFishBoneEnable', 'SetFishBoneStatus', 'ScrewWorkTighten', 'WaitForTightening')),
+    re.search(r'^        public enum eScrewType\n        \{.*?^        \}', fixture, re.M | re.S)[0],
     '} }'
 ]
 
