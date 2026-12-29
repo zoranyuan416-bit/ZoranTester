@@ -12,7 +12,10 @@ namespace LightSceneOfflineRegression
             Action[] cases = { AutoTimeoutRejectsManualLateReply, ManualCancelRejectsAutoLateReply, ConcurrentModesAndOnlyOwnerConsumes,
                 CleanReplyAndConfirmedNotSentAllowRetry, UnknownSendAndDisconnectRequireIsolation, DuplicateQuarantinesBeforeConsumption,
                 PostCaptureDrainsOwnReply, MissingPostReplyDoesNotBlockOrReleaseNextLocate, MalformedOrCombinedFrameFailsClosed,
-                DryRunDoesNotBypassPhysicalChannel, ExclusivePreparationRejectsLateReply, FailedPreparationNeverSends, DownTimeoutDoesNotLeakOrBlockUnloadChannel };
+                DryRunDoesNotBypassPhysicalChannel, ExclusivePreparationRejectsLateReply, FailedPreparationNeverSends, DownTimeoutDoesNotLeakOrBlockUnloadChannel,
+                RetiredPeerCannotPoisonIdleReplacement, RetiredPeerCannotPoisonPreparingReplacement,
+                ReplacementDuringPreparationDoesNotSend, ReplacementWithUnconsumedReplyStaysIsolated,
+                ReplacementAtWireBoundaryIsConservative, ReplacementDoesNotClearUnknownSend };
             int failed = 0;
             foreach (Action test in cases)
             {
@@ -25,19 +28,27 @@ namespace LightSceneOfflineRegression
 
         private sealed class Link
         {
-            internal readonly object Peer = new object();
+            internal object Peer = new object();
             internal readonly UnloadVisionGate Gate;
             internal long Now;
             internal int Sends;
-            internal Link() { Gate = new UnloadVisionGate(() => Now); }
+            internal Link() { Gate = new UnloadVisionGate(() => Now); Gate.Connected(Peer); }
+            internal object Replace()
+            {
+                object old = Peer;
+                Peer = new object();
+                Check(ReferenceEquals(Gate.Connected(Peer), old), "registration retires the old generation");
+                return old;
+            }
             internal UnloadVisionStart Start(UnloadVisionKind kind, string operation, string immediateReply = null, bool dryRun = false,
                 Func<bool> prepare = null, string target = null)
             {
-                return Gate.Begin(kind, operation, 100, arm =>
+                return Gate.Begin(kind, operation, 100, (peer, arm) =>
                 {
-                    if (!arm(Peer)) return UnloadVisionSend.NotSent;
+                    if (!arm()) return UnloadVisionSend.NotSent;
+                    Check(ReferenceEquals(peer, Peer), "send on the pinned generation");
                     Sends++;
-                    if (immediateReply != null) Reply(immediateReply);
+                    if (immediateReply != null) Gate.Receive(peer, immediateReply);
                     return UnloadVisionSend.Sent;
                 }, dryRun, prepare, target);
             }
@@ -76,9 +87,9 @@ namespace LightSceneOfflineRegression
             using (var inSend = new ManualResetEventSlim())
             using (var release = new ManualResetEventSlim())
             {
-                var automatic = Task.Run(() => link.Gate.Begin(UnloadVisionKind.Locate, "auto", 100, arm =>
+                var automatic = Task.Run(() => link.Gate.Begin(UnloadVisionKind.Locate, "auto", 100, (peer, arm) =>
                 {
-                    Check(arm(link.Peer), "bind original peer");
+                    Check(ReferenceEquals(peer, link.Peer) && arm(), "bind original peer");
                     inSend.Set();
                     Check(release.Wait(5000), "release send");
                     return UnloadVisionSend.Sent;
@@ -106,7 +117,7 @@ namespace LightSceneOfflineRegression
         private static void CleanReplyAndConfirmedNotSentAllowRetry()
         {
             var link = new Link();
-            Check(link.Gate.Begin(UnloadVisionKind.Locate, "light failure", 100, _ => UnloadVisionSend.NotSent).Status == UnloadVisionStatus.NotSent,
+            Check(link.Gate.Begin(UnloadVisionKind.Locate, "light failure", 100, (_, arm) => UnloadVisionSend.NotSent).Status == UnloadVisionStatus.NotSent,
                 "proven no-send does not contaminate the channel");
             using (var first = link.Start(UnloadVisionKind.Locate, "fishbone", "CNO").Request)
                 Check(first.TryTakeResult(out var no) && !no.Success && first.Status == UnloadVisionStatus.Rejected, "confirmed CNO is consumable");
@@ -119,9 +130,9 @@ namespace LightSceneOfflineRegression
         private static void UnknownSendAndDisconnectRequireIsolation()
         {
             var link = new Link();
-            Check(link.Gate.Begin(UnloadVisionKind.Locate, "partial send", 100, arm =>
+            Check(link.Gate.Begin(UnloadVisionKind.Locate, "partial send", 100, (_, arm) =>
             {
-                arm(link.Peer);
+                arm();
                 link.Reply(); // Receipt does not establish a successful send under ambiguous framing.
                 throw new InvalidOperationException("send exception");
             }).Status == UnloadVisionStatus.SendUnknown, "failed send attempt distinct from NotSent");
@@ -257,6 +268,116 @@ namespace LightSceneOfflineRegression
                 Check(manualUnload.TryTakeResult(out var result) && result.Success && result.X == 7 && result.Angle == 9
                     && down.Sends == 1 && unload.Sends == 1, "physically separate unload still completes with only its own offsets");
             }
+        }
+
+        private static void RetiredPeerCannotPoisonIdleReplacement()
+        {
+            var link = new Link();
+            var retired = link.Replace();
+            link.Gate.Receive(retired, "CYES,99_98_97");
+            Check(!link.Gate.Receive(retired, "PRERUN"), "old peer cannot publish PRERUN either");
+            link.Gate.Disconnected(retired);
+            var start = link.Start(UnloadVisionKind.Locate, "B", "CYES,4_5_6");
+            using (var request = start.Request)
+                Check(request != null && request.TryTakeResult(out var result) && result.X == 4 && link.Sends == 1,
+                    "A data and EOF must not poison idle B: " + start.Status);
+        }
+
+        private static void RetiredPeerCannotPoisonPreparingReplacement()
+        {
+            var link = new Link();
+            var retired = link.Replace();
+            var start = link.Start(UnloadVisionKind.Locate, "B", "CYES,4_5_6", prepare: () =>
+            {
+                link.Gate.Receive(retired, "CNO");
+                link.Gate.Disconnected(retired);
+                return true;
+            });
+            using (var request = start.Request)
+                Check(request != null && request.TryTakeResult(out var result) && result.X == 4 && link.Sends == 1,
+                    "A data and EOF must not poison preparing B: " + start.Status);
+        }
+
+        private static void ReplacementDuringPreparationDoesNotSend()
+        {
+            var link = new Link();
+            int replacementPreparations = 0;
+            UnloadVisionStatus replacementStatus = UnloadVisionStatus.Pending;
+            var start = link.Start(UnloadVisionKind.Locate, "A", prepare: () =>
+            {
+                var retired = link.Replace();
+                replacementStatus = link.Start(UnloadVisionKind.Locate, "premature B", prepare: () => { replacementPreparations++; return true; }).Status;
+                link.Gate.Receive(retired, "CYES,99_98_97");
+                return true;
+            });
+            Check(replacementStatus == UnloadVisionStatus.Busy && replacementPreparations == 0,
+                "replacement cannot overlap the original preparation");
+            using (start.Request)
+                Check(start.Status == UnloadVisionStatus.NotSent && link.Sends == 0,
+                    "preparation belongs to A, never send that request on B: " + start.Status + ", sends=" + link.Sends);
+            using (var next = link.Start(UnloadVisionKind.Locate, "B", "CYES,4_5_6").Request)
+                Check(next != null && next.TryTakeResult(out var result) && result.X == 4, "B can prepare and send a fresh request");
+        }
+
+        private static void ReplacementWithUnconsumedReplyStaysIsolated()
+        {
+            var link = new Link();
+            var independent = new Link();
+            using (var request = link.Start(UnloadVisionKind.Locate, "A", "CYES,99_98_97").Request)
+            {
+                var retired = link.Replace();
+                var state = request.Status;
+                var start = link.Start(UnloadVisionKind.Locate, "B");
+                link.Gate.Receive(retired, "CNO");
+                link.Gate.Disconnected(retired);
+                Check(state == UnloadVisionStatus.Quarantined && start.Status == UnloadVisionStatus.Quarantined
+                    && !request.TryTakeResult(out _) && link.Sends == 1,
+                    "switch must immediately isolate unconsumed A, not hand it to B: " + state + "/" + start.Status);
+            }
+            using (var request = independent.Start(UnloadVisionKind.Locate, "other channel", "CYES,4_5_6").Request)
+                Check(request != null && request.TryTakeResult(out var result) && result.X == 4, "independent physical channel remains usable");
+        }
+
+        private static void ReplacementAtWireBoundaryIsConservative()
+        {
+            var link = new Link();
+            bool pinned = false, armed = false;
+            var start = link.Gate.Begin(UnloadVisionKind.Locate, "before send", 100, (peer, arm) =>
+            {
+                var retired = link.Replace();
+                pinned = ReferenceEquals(peer, retired);
+                armed = arm();
+                return armed ? UnloadVisionSend.Sent : UnloadVisionSend.NotSent;
+            });
+            Check(pinned && !armed && start.Status == UnloadVisionStatus.NotSent && link.Gate.IsolationReason == null,
+                "the pinned retired socket cannot start sending; safe to start fresh after a pre-send switch");
+
+            start = link.Gate.Begin(UnloadVisionKind.Locate, "during send", 100, (peer, arm) =>
+            {
+                armed = arm();
+                var retired = link.Replace();
+                pinned = ReferenceEquals(peer, retired);
+                link.Gate.Receive(retired, "CYES,99_98_97");
+                link.Gate.Disconnected(retired);
+                return UnloadVisionSend.Sent;
+            });
+            Check(pinned && armed && start.Status == UnloadVisionStatus.Quarantined && start.Request == null
+                && link.Start(UnloadVisionKind.Locate, "next B").Status == UnloadVisionStatus.Quarantined && link.Sends == 0,
+                "after arming, a switch is ambiguous even if send later returns success");
+        }
+
+        private static void ReplacementDoesNotClearUnknownSend()
+        {
+            var link = new Link();
+            var start = link.Gate.Begin(UnloadVisionKind.Locate, "unknown", 100, (_, arm) =>
+                arm() ? UnloadVisionSend.Unknown : UnloadVisionSend.NotSent);
+            string reason = link.Gate.IsolationReason;
+            var retired = link.Replace();
+            link.Gate.Receive(retired, "CNO");
+            link.Gate.Disconnected(retired);
+            Check(start.Status == UnloadVisionStatus.SendUnknown && reason != null && reason == link.Gate.IsolationReason
+                && link.Start(UnloadVisionKind.Locate, "replacement").Status == UnloadVisionStatus.Quarantined && link.Sends == 0,
+                "new socket does not clear an earlier unknown send");
         }
 
         private static void Check(bool condition, string message)

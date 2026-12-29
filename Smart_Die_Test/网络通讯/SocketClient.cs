@@ -26,28 +26,28 @@ namespace Smart_Die_Test
         public event OnConnectStatus OnConnect;
         // Opt-in for request-owned vision channels; null payload signals disconnect.
         internal Action<object, string> UnloadData;
-        private Socket _unloadPeer;
+        internal UnloadVisionGate VisionChannel;
         public void Connect(int Port, string Ip)
         {
             IPAddress ip = IPAddress.Parse(Ip);
-            clientSocket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
+            var socket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
+            clientSocket = socket;
             try
             {
                 //连接服务端
-                clientSocket.Connect(ip, Convert.ToInt32(Port));
+                socket.Connect(ip, Convert.ToInt32(Port));
                 if (OnConnect != null)
                     OnConnect(true);
                 _SvPortNo = Port;
                 _Ip = Ip;
                 //开启线程不停的接收服务端发送的数据
-                if (UnloadData == null)
+                if (VisionChannel == null)
                     threadReceive = new Thread(new ThreadStart(Receive));
                 else
                 {
-                    Socket peer = clientSocket;
-                    peer.SendTimeout = 3000;
-                    Volatile.Write(ref _unloadPeer, peer);
-                    threadReceive = new Thread(() => ReceiveUnload(peer));
+                    ActivateVisionPeer(VisionChannel, socket);
+                    new Thread(() => ReceiveUnload(socket)) { IsBackground = true }.Start();
+                    return;
                 }
                 threadReceive.IsBackground = true;
                 threadReceive.Start();
@@ -74,19 +74,29 @@ namespace Smart_Die_Test
             catch (ObjectDisposedException) { }
             finally
             {
-                Interlocked.CompareExchange(ref _unloadPeer, null, peer);
                 UnloadData(peer, null);
+                peer.Close();
             }
         }
 
-        internal UnloadVisionSend WriteUnload(string command, Func<object, bool> start)
+        internal static void ActivateVisionPeer(UnloadVisionGate channel, Socket peer)
         {
-            return SendUnload(Volatile.Read(ref _unloadPeer), Encoding.Default.GetBytes(command), start);
+            peer.SendTimeout = 3000;
+            // Publish the new generation before closing the old socket, so
+            // queued data and EOF from the old receiver cannot affect it.
+            var retired = (Socket)channel.Connected(peer);
+            if (retired != null) retired.Close();
         }
 
-        internal static UnloadVisionSend SendUnload(Socket peer, byte[] payload, Func<object, bool> start)
+        internal UnloadVisionSend WriteUnload(object peer, string command, Func<bool> start)
         {
-            if (peer == null || !start(peer)) return UnloadVisionSend.NotSent;
+            return SendUnload(peer, Encoding.Default.GetBytes(command), start);
+        }
+
+        internal static UnloadVisionSend SendUnload(object connection, byte[] payload, Func<bool> start)
+        {
+            var peer = connection as Socket;
+            if (peer == null || !start()) return UnloadVisionSend.NotSent;
             try { return peer.Send(payload) == payload.Length ? UnloadVisionSend.Sent : UnloadVisionSend.Unknown; }
             catch (SocketException) { return UnloadVisionSend.Unknown; }
             catch (ObjectDisposedException) { return UnloadVisionSend.Unknown; }
@@ -158,6 +168,13 @@ namespace Smart_Die_Test
         }
         public void Close()
         {
+            if (VisionChannel != null)
+            {
+                var peer = clientSocket;
+                VisionChannel.Disconnected(peer);
+                if (peer != null) peer.Close();
+                return;
+            }
             //clientSocket关闭
             clientSocket.Close();
             //threadReceive关闭

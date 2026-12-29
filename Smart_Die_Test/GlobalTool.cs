@@ -4398,10 +4398,12 @@ namespace Smart_Die_Test
                     LeftClient.RevData += LeftClient_RevData;
 
                     DownClient.UnloadData = DownClient_RevData;
+                    DownClient.VisionChannel = DownVision;
                     Task t3 = new Task(new Action(() => { DownClient.Connect(EquipSetting.UnLoadCamerePort, EquipSetting.CamereIP); }));
                     t3.Start();
 
                     UnLoadClient.UnloadData = UnLoadClient_RevData;
+                    UnLoadClient.VisionChannel = UnloadVision;
                     Task t4 = new Task(new Action(() => { UnLoadClient.Connect(EquipSetting.UnLoadCamerePort, EquipSetting.CamereIP); }));
                     t4.Start();
                 }
@@ -4421,10 +4423,12 @@ namespace Smart_Die_Test
                     LeftSever.ClientData += LeftClient_RevData;
 
                     DownSever.UnloadData = DownClient_RevData;
+                    DownSever.VisionChannel = DownVision;
                     Task t3 = new Task(new Action(() => { DownSever.InitialSever(EquipSetting.DownCameraPort, EquipSetting.CamereIP); }));
                     t3.Start();
 
                     UnLoadSever.UnloadData = UnLoadClient_RevData;
+                    UnLoadSever.VisionChannel = UnloadVision;
                     Task t4 = new Task(new Action(() => { UnLoadSever.InitialSever(EquipSetting.UnLoadCamerePort, EquipSetting.CamereIP); }));
                     t4.Start();
                     //Task t4 = new Task(new Action(() => { LeftRearSever.InitialSever(EquipSetting.LeftRearCamerePort, EquipSetting.CamereIP); }));
@@ -16310,7 +16314,7 @@ namespace Smart_Die_Test
             UnLoadLoactionType? location = null, string operation = null, int timeoutMilliseconds = 30000, Func<bool> prepare = null)
         {
             var locationType = location ?? (WorkFlow.GoToNgBox ? UnLoadLoactionType.Waffle_Pack : ProductIni.unLoadLoactionType);
-            return UnloadVision.Begin(kind, operation, timeoutMilliseconds, start =>
+            return UnloadVision.Begin(kind, operation, timeoutMilliseconds, (peer, start) =>
             {
                 bool waffle = locationType == UnLoadLoactionType.Waffle_Pack;
                 int pointLight = waffle ? ProductIni.UnLoadCameraLightValue_WafflePack : ProductIni.UnLoadCameraLightValue;
@@ -16321,7 +16325,7 @@ namespace Smart_Die_Test
                     bool client = EquipSetting.VisionCommucationMode == eCommiuncationMode.客户端;
                     string ocr = !client && !location.HasValue ? unloadOCR : null;
                     if (!String.IsNullOrEmpty(ocr)) command += "," + ocr;
-                    var disposition = client ? UnLoadClient.WriteUnload(command, start) : UnLoadSever.WriteUnload(command, start);
+                    var disposition = client ? UnLoadClient.WriteUnload(peer, command, start) : UnLoadSever.WriteUnload(peer, command, start);
                     if (disposition == Hardware.Composition.UnloadVisionSend.Sent && !String.IsNullOrEmpty(ocr) && unloadOCR == ocr)
                         unloadOCR = string.Empty;
                     return disposition;
@@ -16336,7 +16340,7 @@ namespace Smart_Die_Test
             // The existing down-camera trigger sends on DownSever only. Do
             // not guess a substitute client path on the unload camera's port.
             return DownVision.Begin(Hardware.Composition.UnloadVisionKind.Locate, operation, timeoutMilliseconds,
-                start => SendVisionWithLights("DownCameraViewPart", () => DownSever.WriteUnload("Inspection", start),
+                (peer, start) => SendVisionWithLights("DownCameraViewPart", () => DownSever.WriteUnload(peer, "Inspection", start),
                     new LightSceneSetting(LightControllerName.下相机环形光源, ProductIni.DownCameraViewPartRingLightValue),
                     new LightSceneSetting(LightControllerName.下相机点光源, ProductIni.DownCameraViewPartSpotLightValue)), IsDryRunMode,
                 () => (IsDryRunMode || EquipSetting.VisionCommucationMode != eCommiuncationMode.客户端) && (prepare == null || prepare()), "DownCamera");

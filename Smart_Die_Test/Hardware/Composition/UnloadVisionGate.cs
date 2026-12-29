@@ -44,16 +44,18 @@ namespace Smart_Die_Test.Hardware.Composition
     {
         private readonly UnloadVisionGate _gate;
         internal readonly int TimeoutMilliseconds;
-        internal object Peer;
+        internal readonly object Peer;
+        internal bool WireStarted;
         internal long Deadline;
         internal bool Sent;
         internal UnloadVisionResult Result;
         internal UnloadVisionStatus State = UnloadVisionStatus.Pending;
 
-        internal UnloadVisionRequest(UnloadVisionGate gate, UnloadVisionKind kind, string operation, int timeoutMilliseconds, string target)
+        internal UnloadVisionRequest(UnloadVisionGate gate, UnloadVisionKind kind, string operation, int timeoutMilliseconds, string target, object peer)
         {
             _gate = gate; Kind = kind; Operation = operation; TimeoutMilliseconds = timeoutMilliseconds; Target = target;
             LocalId = Guid.NewGuid();
+            Peer = peer;
         }
 
         public Guid LocalId { get; private set; }
@@ -74,6 +76,9 @@ namespace Smart_Die_Test.Hardware.Composition
         private readonly object _sync = new object();
         private readonly Func<long> _now;
         private UnloadVisionRequest _active;
+        // A distinct socket instance is created per accept/connect, so its
+        // reference is also the connection generation (not its endpoint).
+        private object _peer;
         private string _isolationReason;
 
         internal UnloadVisionGate(Func<long> now = null)
@@ -84,8 +89,22 @@ namespace Smart_Die_Test.Hardware.Composition
 
         internal string IsolationReason { get { lock (_sync) { Expire(); return _isolationReason; } } }
 
+        internal object Connected(object peer)
+        {
+            if (peer == null) throw new ArgumentNullException("peer");
+            lock (_sync)
+            {
+                if (ReferenceEquals(_peer, peer)) return null;
+                Expire();
+                object retired = _peer;
+                _peer = peer;
+                Retire(retired, "Vision peer replaced before completion");
+                return retired;
+            }
+        }
+
         internal UnloadVisionStart Begin(UnloadVisionKind kind, string operation, int timeoutMilliseconds,
-            Func<Func<object, bool>, UnloadVisionSend> send, bool dryRun = false, Func<bool> prepare = null, string target = null)
+            Func<object, Func<bool>, UnloadVisionSend> send, bool dryRun = false, Func<bool> prepare = null, string target = null)
         {
             UnloadVisionRequest request;
             lock (_sync)
@@ -93,8 +112,8 @@ namespace Smart_Die_Test.Hardware.Composition
                 Expire();
                 if (_isolationReason != null) return new UnloadVisionStart(UnloadVisionStatus.Quarantined);
                 if (_active != null) return new UnloadVisionStart(UnloadVisionStatus.Busy);
-                if (timeoutMilliseconds <= 0) return new UnloadVisionStart(UnloadVisionStatus.NotSent);
-                _active = request = new UnloadVisionRequest(this, kind, operation, timeoutMilliseconds, target);
+                if (timeoutMilliseconds <= 0 || (!dryRun && _peer == null)) return new UnloadVisionStart(UnloadVisionStatus.NotSent);
+                _active = request = new UnloadVisionRequest(this, kind, operation, timeoutMilliseconds, target, dryRun ? null : _peer);
             }
 
             // Hardware preparation is exclusive with other requests but
@@ -105,7 +124,7 @@ namespace Smart_Die_Test.Hardware.Composition
             lock (_sync)
             {
                 if (_active != request) return new UnloadVisionStart(request.State);
-                if (!prepared)
+                if (!prepared || request.State == UnloadVisionStatus.NotSent)
                 {
                     _active = null;
                     request.State = UnloadVisionStatus.NotSent;
@@ -121,7 +140,7 @@ namespace Smart_Die_Test.Hardware.Composition
             }
 
             UnloadVisionSend disposition;
-            try { disposition = send(peer => StartWire(request, peer)); }
+            try { disposition = send(request.Peer, () => StartWire(request)); }
             catch { disposition = UnloadVisionSend.Unknown; }
 
             lock (_sync)
@@ -129,12 +148,12 @@ namespace Smart_Die_Test.Hardware.Composition
                 Expire();
                 if (_active == request)
                 {
-                    if (disposition == UnloadVisionSend.Sent && request.Peer != null)
+                    if (disposition == UnloadVisionSend.Sent && request.WireStarted)
                     {
                         request.Sent = true;
                         PublishReady(request);
                     }
-                    else if (request.Peer == null && disposition == UnloadVisionSend.NotSent)
+                    else if (!request.WireStarted)
                     {
                         request.State = UnloadVisionStatus.NotSent;
                         _active = null;
@@ -155,12 +174,13 @@ namespace Smart_Die_Test.Hardware.Composition
                     ? request : null);
         }
 
-        private bool StartWire(UnloadVisionRequest request, object peer)
+        private bool StartWire(UnloadVisionRequest request)
         {
             lock (_sync)
             {
-                if (_active != request || peer == null || request.Peer != null) return false;
-                request.Peer = peer;
+                if (_active != request || request.Peer == null || !ReferenceEquals(_peer, request.Peer)
+                    || request.State != UnloadVisionStatus.Pending || request.WireStarted) return false;
+                request.WireStarted = true;
                 request.Deadline = _now() + request.TimeoutMilliseconds;
                 return true;
             }
@@ -171,15 +191,14 @@ namespace Smart_Die_Test.Hardware.Composition
         {
             if (peer == null || String.IsNullOrWhiteSpace(message)) return false;
             string frame = message.Trim();
-            if (String.Equals(frame, "PRERUN", StringComparison.OrdinalIgnoreCase)) return true;
-
             lock (_sync)
             {
+                if (!ReferenceEquals(_peer, peer)) return false;
                 Expire();
                 if (_isolationReason != null) return false;
-                if (_active != null && _active.Peer != null && !ReferenceEquals(_active.Peer, peer)) return false;
+                if (String.Equals(frame, "PRERUN", StringComparison.OrdinalIgnoreCase)) return true;
                 UnloadVisionResult result = Parse(frame);
-                if (_active == null || _active.Peer == null || _active.Result != null || result == null)
+                if (_active == null || !_active.WireStarted || _active.Result != null || result == null)
                 {
                     Isolate(UnloadVisionStatus.Quarantined, result == null ? "Unrecognized or incomplete vision frame" : "Unexpected or duplicate terminal reply");
                     return false;
@@ -194,10 +213,20 @@ namespace Smart_Die_Test.Hardware.Composition
         {
             lock (_sync)
             {
+                if (peer == null || !ReferenceEquals(_peer, peer)) return;
                 Expire();
-                if (_active != null && ReferenceEquals(_active.Peer, peer) && peer != null)
-                    Isolate(UnloadVisionStatus.Quarantined, "Vision peer disconnected before completion");
+                _peer = null;
+                Retire(peer, "Vision peer disconnected before completion");
             }
+        }
+
+        private void Retire(object peer, string reason)
+        {
+            if (peer == null || _active == null || !ReferenceEquals(_active.Peer, peer)) return;
+            if (_active.WireStarted) Isolate(UnloadVisionStatus.Quarantined, reason);
+            // No wire attempt: invalidate the request but do not let another
+            // preparation start until the original caller unwinds.
+            else _active.State = UnloadVisionStatus.NotSent;
         }
 
         private void PublishReady(UnloadVisionRequest request)
@@ -240,7 +269,7 @@ namespace Smart_Die_Test.Hardware.Composition
             {
                 Expire();
                 if (_active != request) return;
-                if (request.Peer != null) Isolate(UnloadVisionStatus.Cancelled, "Vision request abandoned before result consumption");
+                if (request.WireStarted) Isolate(UnloadVisionStatus.Cancelled, "Vision request abandoned before result consumption");
                 else
                 {
                     _active = null;
@@ -252,7 +281,7 @@ namespace Smart_Die_Test.Hardware.Composition
 
         private void Expire()
         {
-            if (_active != null && _active.Peer != null && _now() >= _active.Deadline)
+            if (_active != null && _active.WireStarted && _now() >= _active.Deadline)
                 Isolate(UnloadVisionStatus.TimedOut, "Vision response or consumption deadline expired");
         }
 

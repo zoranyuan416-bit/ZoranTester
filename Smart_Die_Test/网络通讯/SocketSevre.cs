@@ -19,7 +19,7 @@ namespace Smart_Die_Test
         Socket socketWatch = null;
         public event OnClientData ClientData;
         internal Action<object, string> UnloadData;
-        private Socket _unloadPeer;
+        internal UnloadVisionGate VisionChannel;
         public bool IsListen = false;
         public int PortNo = 0;
 
@@ -67,10 +67,9 @@ namespace Smart_Die_Test
             {
                 // 负责通信的套接字
                 Socket sokConnection = socketWatch.Accept();
-                if (UnloadData != null)
+                if (VisionChannel != null)
                 {
-                    sokConnection.SendTimeout = 3000;
-                    Interlocked.Exchange(ref _unloadPeer, sokConnection);
+                    SocketClient.ActivateVisionPeer(VisionChannel, sokConnection);
                     var unloadThread = new Thread(() => ReceiveUnload(sokConnection)) { IsBackground = true };
                     unloadThread.Start();
                     continue;
@@ -100,15 +99,14 @@ namespace Smart_Die_Test
             catch (ObjectDisposedException) { }
             finally
             {
-                Interlocked.CompareExchange(ref _unloadPeer, null, peer);
                 UnloadData(peer, null);
                 peer.Close();
             }
         }
 
-        internal UnloadVisionSend WriteUnload(string command, Func<object, bool> start)
+        internal UnloadVisionSend WriteUnload(object peer, string command, Func<bool> start)
         {
-            return SocketClient.SendUnload(Volatile.Read(ref _unloadPeer), Encoding.UTF8.GetBytes(command), start);
+            return SocketClient.SendUnload(peer, Encoding.UTF8.GetBytes(command), start);
         }
 
         /// <summary>
