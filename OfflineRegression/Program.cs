@@ -161,6 +161,10 @@ namespace LightSceneOfflineRegression
             UnloadVisionLocalOwnershipIsNotRemoteEvidence();
             UnloadVisionAdmissionKeepsIndependentPaths();
             UnloadTwoPartVisionToWriteOrder();
+            UnloadBatchRowsAndXmlGateWrites();
+            UnitUnloadRankResolutionAndRevocation();
+            UnloadMotionUsesActualFeedbackAndConfirmedVacuum();
+            UnloadScrewsRequireFreshEdgesForBothMotors();
             OfflineIsExplicit();
             Console.WriteLine("Light scene offline regression passed: " + _passed + " checks");
             return SharedLightFaultRegression.RunAll() | UnloadVisionRegression.RunAll();
@@ -858,6 +862,122 @@ namespace LightSceneOfflineRegression
                     "101:fixture", "101:down", "101:release", "101:post", "101:insert", "101:commit",
                     "102:fixture", "102:down", "102:release", "102:post", "102:insert", "102:commit"
                 }), "simulated positive evidence drives the shared FIFO: both cameras, release, post and one transaction per distinct part");
+        }
+
+        private static void UnloadBatchRowsAndXmlGateWrites()
+        {
+            var events = new List<string>();
+            UnloadEvidence Run(bool xml, bool first, int previousRows, bool commitUnknown)
+            {
+                return UnloadBatchWrite.Run(() => { events.Add("xml"); return xml; }, () =>
+                {
+                    var receipt = new ProductionLogWriteReceipt();
+                    receipt.Execute(() => UnloadBatchWrite.PrepareNext(first,
+                        () => { events.Add("close-old"); return previousRows; },
+                        () => events.Add("new-mdb"), () => { events.Add("insert-catalogue"); return 1; }),
+                        () => events.Add("commit-catalogue"), () => events.Add("rollback-catalogue"));
+                    return receipt.Result == ProductionLogWriteResult.Confirmed ? UnloadEvidence.Confirmed : UnloadEvidence.Unknown;
+                }, () =>
+                {
+                    var receipt = new ProductionLogWriteReceipt();
+                    try { receipt.Execute(() => { events.Add("insert-part"); return 1; },
+                        () => { if (commitUnknown) throw new InvalidOperationException(); events.Add("commit-part"); }, () => events.Add("rollback-part")); }
+                    catch (InvalidOperationException) { }
+                    return receipt.Result == ProductionLogWriteResult.Confirmed ? UnloadEvidence.Confirmed : UnloadEvidence.Unknown;
+                });
+            }
+            Check(Run(false, true, 0, false) == UnloadEvidence.Refused && events.SequenceEqual(new[] { "xml" }),
+                "failed XML/payload preparation dispatches neither batch nor part SQL");
+            events.Clear();
+            Check(Run(true, true, 0, false) == UnloadEvidence.Confirmed && events.SequenceEqual(new[]
+                { "xml", "new-mdb", "insert-catalogue", "commit-catalogue", "insert-part", "commit-part" }),
+                "a legitimate first batch skips closing a missing old row");
+            events.Clear();
+            Check(Run(true, false, 0, false) == UnloadEvidence.Unknown && events.SequenceEqual(new[] { "xml", "close-old", "rollback-catalogue" }),
+                "zero affected old rows prevent new file, catalogue row, part insert and counting");
+            events.Clear();
+            var sim = new SimulatedUnload();
+            Check(sim.Run(writer: _ => Run(true, false, 1, false)) == UnloadStageResult.Completed &&
+                events.Count(x => x == "commit-part") == 1 && sim.Queue.Peek() == sim.Second,
+                "catalogue rollover and confirmed insert complete just one part");
+            events.Clear();
+            Check(sim.Run(writer: _ => Run(true, false, 1, true)) == UnloadStageResult.CommitUnconfirmed &&
+                sim.Run(writer: _ => Run(true, false, 1, false)) == UnloadStageResult.UnsafeToRetry &&
+                events.Count(x => x == "insert-part") == 1 && events.Count(x => x == "close-old") == 1 &&
+                sim.Queue.Peek() == sim.Second && sim.Calls.Count(x => x.StartsWith("release:")) == 2,
+                "unknown part commit holds the second part and never repeats confirmed catalogue or release steps");
+        }
+
+        private static void UnitUnloadRankResolutionAndRevocation()
+        {
+            var ranks = new[] { new KeyValuePair<string, string>("UP", "BIN7"), new KeyValuePair<string, string>("DOWN", "BIN7"),
+                new KeyValuePair<string, string>("OTHER", "BIN8") };
+            var requested = new UnitUnloadTarget("BIN7", "UP", "DOWN", -1, -1, -1, -1, 7, true);
+            var wrong = new UnitUnloadTarget("BIN7", "UP", "OTHER", 1, 0, 2, 2, 7, true);
+            Check(UnloadDestinationPolicy.RanksResolveToBin(requested, ranks) && !UnloadDestinationPolicy.RanksResolveToBin(wrong, ranks),
+                "both configured ranks must resolve to the requested BinCode even for a valid physical slot");
+            Check(!UnloadDestinationPolicy.RanksResolveToBin(requested, ranks.Concat(new[] { ranks[0] })), "duplicate rank route is ambiguous");
+            var a = new object(); var b = new object();
+            Check(UnloadDestinationPolicy.UniqueEnabled(new[] { a, b }, _ => true) == null &&
+                UnloadDestinationPolicy.UniqueEnabled(new[] { a, b }, _ => false) == null &&
+                ReferenceEquals(UnloadDestinationPolicy.UniqueEnabled(new[] { a, b }, x => x == b), b),
+                "ambiguous or disabled physical destinations reject; exactly one enabled slot resolves");
+            var physical = requested.Resolve(1, 0, 2, 2);
+            var lease = new UnloadControlLease { UnitTarget = physical, ReservationId = Guid.NewGuid(), Stage = UnloadStagePhase.PlacementPending };
+            lease.Bind(a, 9, "part", 4);
+            Check(physical.MatchesRequest(requested) && !lease.TryInvalidateSelection(Guid.NewGuid(), lease.ReservationId, 7, 8) &&
+                !lease.TryInvalidateSelection(lease.OperationId, Guid.Empty, 7, 8) && !lease.TryInvalidateSelection(lease.OperationId, lease.ReservationId, 6, 8) &&
+                !lease.TryInvalidateSelection(lease.OperationId, lease.ReservationId, 7, 7) && !lease.StopRequested,
+                "incorrect credentials or unchanged revision cannot mutate the lease");
+            Check(lease.TryInvalidateSelection(lease.OperationId, lease.ReservationId, 7, 8) && lease.StopRequested &&
+                !lease.TryInvalidateSelection(lease.OperationId, lease.ReservationId, 7, 9) &&
+                !lease.CanExecute(a, 9, "part", 4, UnloadStagePhase.PlacementPending, lease.ReservationId, physical),
+                "revocation latches and returning to the original selection cannot reopen the old lease");
+        }
+
+        private static void UnloadMotionUsesActualFeedbackAndConfirmedVacuum()
+        {
+            Guid id = Guid.NewGuid(); var fixture = new object(); var slot = new object();
+            var approach = new UnloadMotionTarget(id, fixture, slot, 8, 1, 1, 2, 3, 4, 6, UnloadDescent.Approach, 5);
+            var deposit = new UnloadMotionTarget(id, fixture, slot, 8, 1, 1, 2, 3, 4, 7, UnloadDescent.Deposit, 6);
+            var stale = new UnloadMotionTarget(Guid.NewGuid(), fixture, slot, 8, 1, 1, 2, 3, 4, 7, UnloadDescent.Deposit, 6);
+            int sends = 0, air = 0;
+            bool Send() { sends++; return true; }
+            bool At(double actual, double expected) => UnloadDescentGuard.ActualAt(true, true, actual, expected, .1);
+            var motion = new UnloadDescentGuard();
+            Check(!motion.TryIssue(approach, approach, () => At(5.5, 5), Send) && !motion.TryIssue(stale, deposit, () => true, Send) &&
+                !UnloadDescentGuard.ActualAt(true, false, 5, 5, .1) && sends == 0,
+                "matching command coordinate, missing actual feedback or expired target cannot issue Z");
+            Check(motion.TryIssue(approach, approach, () => At(5, 5), Send) &&
+                !motion.Confirm(approach, () => At(5, 6)) && !motion.TryIssue(deposit, deposit, () => motion.Completed(UnloadDescent.Approach), Send) &&
+                motion.Confirm(approach, () => At(6, 6)), "deposit waits for actual approach completion, not command acceptance");
+            Check(motion.TryIssue(deposit, deposit, () => motion.Completed(UnloadDescent.Approach) && At(6, 6), Send) &&
+                motion.Confirm(deposit, () => At(7, 7)) && !motion.TryIssue(deposit, deposit, () => true, Send) && sends == 2,
+                "two legitimate ordered Z steps each issue once and duplicate deposit emits no command");
+            Check(!UnloadReleaseOutputs.Begin(() => false, () => { air++; return true; }) && air == 0,
+                "unknown vacuum-off output prevents blowing air");
+            Check(UnloadReleaseOutputs.Begin(() => true, () => { air++; return true; }) && air == 1,
+                "confirmed vacuum-off is required before issuing air");
+        }
+
+        private static void UnloadScrewsRequireFreshEdgesForBothMotors()
+        {
+            Guid op = Guid.NewGuid();
+            var cycle = new UnloadScrewCycleReceipt(op);
+            Check(!cycle.Begin(op, false, true, false, false), "old right OK prevents a new cycle");
+            cycle = new UnloadScrewCycleReceipt(op);
+            Check(cycle.Begin(op, false, false, false, false) && !cycle.Observe(op, true, false, null, false) &&
+                !cycle.Observe(op, false, true, false, true), "one failed BUSY input cannot become confirmation later");
+            cycle = new UnloadScrewCycleReceipt(op);
+            Check(cycle.Begin(op, false, false, false, false) && !cycle.Observe(op, true, false, false, false) &&
+                !cycle.Observe(op, false, true, false, true), "left OK without its own BUSY edge is not confirmation");
+            cycle = new UnloadScrewCycleReceipt(op);
+            Check(cycle.Begin(op, false, false, false, false) && !cycle.Observe(Guid.NewGuid(), true, false, true, false) &&
+                !cycle.Observe(op, false, true, false, true), "a different operation's edges cannot be reassigned");
+            cycle = new UnloadScrewCycleReceipt(op);
+            Check(cycle.Begin(op, false, false, false, false) && !cycle.Observe(op, true, false, false, false) &&
+                !cycle.Observe(op, false, true, true, false) && cycle.Observe(op, false, true, false, true),
+                "each motor independently proves BUSY-high/OK-low then BUSY-low/OK-high for the same operation");
         }
 
         private static void OfflineIsExplicit()
