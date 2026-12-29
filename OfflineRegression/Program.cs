@@ -156,6 +156,10 @@ namespace LightSceneOfflineRegression
             UnloadWriterRequiresOneAffectedRow();
             UnloadDescentUsesLiveOwnerAndFrozenDestination();
             UnloadFixtureDisableDoesNotClearObligation();
+            UpstreamSensorsCannotTurnReadFailureIntoIdle();
+            UnloadTwoPartsUseDistinctCommittedReceipts();
+            UnloadVisionLocalOwnershipIsNotRemoteEvidence();
+            UnloadTwoPartVisionToWriteOrder();
             OfflineIsExplicit();
             Console.WriteLine("Light scene offline regression passed: " + _passed + " checks");
             return SharedLightFaultRegression.RunAll() | UnloadVisionRegression.RunAll();
@@ -392,7 +396,8 @@ namespace LightSceneOfflineRegression
             }
 
             internal UnloadStageResult Run(Func<bool> stop = null, Action beforeRelease = null,
-                Func<UnloadPart, bool> identity = null, Action beforeCommit = null)
+                Func<UnloadPart, bool> identity = null, Action beforeCommit = null, Func<UnloadPart, UnloadEvidence> writer = null,
+                Func<UnloadPart, UnloadEvidence> locate = null, Func<UnloadPart, UnloadEvidence> post = null)
             {
                 return Decision.Advance(Queue, item => item.Index,
                     item =>
@@ -404,7 +409,7 @@ namespace LightSceneOfflineRegression
                     (item, slot) =>
                     {
                         Calls.Add($"prepare:{item.Index}:{slot.Column}:{Decision.Phase}");
-                        return RejectPreCapture ? UnloadEvidence.Refused : PreEvidence;
+                        return RejectPreCapture ? UnloadEvidence.Refused : locate == null ? PreEvidence : locate(item);
                     },
                     slot =>
                     {
@@ -416,7 +421,7 @@ namespace LightSceneOfflineRegression
                     (item, slot) =>
                     {
                         Calls.Add($"capture:{item.Index}:{slot.Column}");
-                        return RejectPostCapture ? UnloadEvidence.Refused : PostEvidence;
+                        return RejectPostCapture ? UnloadEvidence.Refused : post == null ? PostEvidence : post(item);
                     },
                     slot =>
                     {
@@ -434,7 +439,7 @@ namespace LightSceneOfflineRegression
                         Calls.Add($"commit:{item.Index}:{slot.Column}");
                         beforeCommit?.Invoke();
                         if (ThrowOnCommit) throw new InvalidOperationException("writer failed after partial commit");
-                        return CommitEvidence;
+                        return writer == null ? CommitEvidence : writer(item);
                     }, stop, currentIdentity: identity);
             }
         }
@@ -646,16 +651,23 @@ namespace LightSceneOfflineRegression
         {
             var receipt = new ProductionLogWriteReceipt();
             Check(receipt.Result == ProductionLogWriteResult.NotWritten, "failure before SQL dispatch is definitely not written");
-            try { receipt.Execute(() => throw new InvalidOperationException("connection interrupted during INSERT")); }
+            try { receipt.Execute(() => throw new InvalidOperationException("connection interrupted during INSERT"), () => { }, () => { }); }
             catch (InvalidOperationException) { }
-            Check(receipt.Result == ProductionLogWriteResult.Unknown, "provider exception after dispatch is not a no-write receipt");
+            Check(receipt.Result == ProductionLogWriteResult.NotWritten, "confirmed rollback after command failure proves no write");
+            try { receipt.Execute(() => throw new InvalidOperationException("INSERT failed"), () => { }, () => throw new InvalidOperationException("rollback unknown")); }
+            catch (InvalidOperationException) { }
+            Check(receipt.Result == ProductionLogWriteResult.Unknown, "rollback failure cannot certify a no-write");
+            int commits = 0;
             foreach (int rows in new[] { -1, 0, 2 })
             {
-                receipt.Execute(() => rows);
-                Check(receipt.Result == ProductionLogWriteResult.Unknown, "an atypical affected-row result cannot confirm the write");
+                receipt.Execute(() => rows, () => commits++, () => { });
+                Check(receipt.Result == ProductionLogWriteResult.Unknown && commits == 0, "unexpected affected rows never trigger Commit");
             }
-            receipt.Execute(() => 1);
-            Check(receipt.Result == ProductionLogWriteResult.Confirmed, "one affected row from the original INSERT confirms the write");
+            try { receipt.Execute(() => 1, () => throw new InvalidOperationException("commit acknowledgement lost"), () => throw new Exception("must not rollback ambiguous commit")); }
+            catch (InvalidOperationException) { }
+            Check(receipt.Result == ProductionLogWriteResult.Unknown, "one affected row without Commit acknowledgement is not confirmation");
+            receipt.Execute(() => 1, () => commits++, () => { });
+            Check(receipt.Result == ProductionLogWriteResult.Confirmed && commits == 1, "one affected row followed by Commit confirms the write");
             var noWrite = new SimulatedUnload { CommitEvidence = UnloadEvidence.Refused };
             Check(noWrite.Run() == UnloadStageResult.CommitUnconfirmed && noWrite.Run() == UnloadStageResult.UnsafeToRetry &&
                 noWrite.Queue.Peek() == noWrite.First && noWrite.Calls.Count(call => call.StartsWith("commit:")) == 1,
@@ -736,6 +748,103 @@ namespace LightSceneOfflineRegression
                 "stale OK or BUSY prevents sending another screw command");
             Check(!UnloadFixtureObligation.VerifyFreshScrewResult(() => true, () => true, () => false),
                 "command return alone cannot confirm screw work without current OK and cylinder-up feedback");
+        }
+
+        private static void UpstreamSensorsCannotTurnReadFailureIntoIdle()
+        {
+            UpstreamIdleReading Read(string position, Func<bool> read, bool tracked = false, bool sampleVerified = true) =>
+                UpstreamIdleCheck.Read("strict input", position, read, tracked, () => sampleVerified);
+            var a = Read("Mouth A", () => false);
+            var b = Read("Mouth B", () => false);
+            var right = Read("Right carrier", () => false);
+            Check(new UpstreamIdleCheck(a, b, right).State == UpstreamIdleState.Idle, "all three independently confirmed idle allow admission");
+            Check(new UpstreamIdleCheck(a, Read("Mouth B", () => true, true), right).State == UpstreamIdleState.Busy,
+                "tracked and sensed upstream material refuses clear");
+            var conflict = new UpstreamIdleCheck(a, b, Read("Right carrier", () => false, true));
+            Check(conflict.State == UpstreamIdleState.Unknown && conflict.ReadPosition == "Right carrier", "tracking contradiction names the right carrier");
+            var missing = new UpstreamIdleCheck(Read("Mouth A", () => throw new InvalidOperationException("mapping missing")), b, right);
+            Check(missing.State == UpstreamIdleState.Unknown && missing.ReadPosition == "Mouth A" && missing.Reason == "mapping missing", "missing mapping is not an empty nozzle");
+            var failed = new UpstreamIdleCheck(a, Read("Mouth B", () => throw new InvalidOperationException("read failed")), right);
+            Check(failed.State == UpstreamIdleState.Unknown && failed.ReadPosition == "Mouth B" && failed.Reason == "read failed", "read failure preserves source and position");
+            Check(new UpstreamIdleCheck(a, b, Read("Right carrier", () => false, sampleVerified: false)).State == UpstreamIdleState.Unknown,
+                "low flow without verified sampling is not evidence of an empty carrier");
+        }
+
+        private static void UnloadTwoPartsUseDistinctCommittedReceipts()
+        {
+            var sim = new SimulatedUnload();
+            var rows = new List<UnloadPart>();
+            var committed = new List<UnloadPart>();
+            UnloadEvidence Writer(UnloadPart part)
+            {
+                var receipt = new ProductionLogWriteReceipt();
+                receipt.Execute(() => { rows.Add(part); return 1; }, () => committed.Add(part), () => throw new InvalidOperationException());
+                return receipt.Result == ProductionLogWriteResult.Confirmed ? UnloadEvidence.Confirmed : UnloadEvidence.Unknown;
+            }
+            Check(sim.Run(writer: Writer) == UnloadStageResult.Completed && ReferenceEquals(sim.Queue.Peek(), sim.Second) &&
+                committed.SequenceEqual(new[] { sim.First }), "first verified placement inserts and commits only the first object");
+            Check(sim.Run(writer: Writer) == UnloadStageResult.Completed && sim.Queue.Count == 0 &&
+                committed.SequenceEqual(new[] { sim.First, sim.Second }) && rows.SequenceEqual(committed) &&
+                sim.Calls.Count(x => x.StartsWith("release:")) == 2, "second part uses its own insert and receipt once");
+            var ambiguous = new SimulatedUnload();
+            int attempts = 0;
+            Check(ambiguous.Run(writer: _ =>
+                {
+                    var receipt = new ProductionLogWriteReceipt();
+                    try { receipt.Execute(() => { attempts++; return 1; }, () => throw new InvalidOperationException(), () => { }); }
+                    catch (InvalidOperationException) { }
+                    return receipt.Result == ProductionLogWriteResult.Unknown ? UnloadEvidence.Unknown : UnloadEvidence.Confirmed;
+                }) == UnloadStageResult.CommitUnconfirmed && ambiguous.Run(writer: Writer) == UnloadStageResult.UnsafeToRetry &&
+                attempts == 1 && ambiguous.Queue.Peek() == ambiguous.First && ambiguous.Slots[0].Occupied,
+                "uncertain commit after release retains first part and prevents re-placement or a second SQL attempt");
+        }
+
+        private static void UnloadVisionLocalOwnershipIsNotRemoteEvidence()
+        {
+            Guid id = Guid.NewGuid();
+            const string op = "part-101/slot-4/location";
+            const string target = "Fishbone";
+            Check(UnloadPositionReceipt.Matches(id, id, op, op, target, target, 1, 2, 3), "current request agrees with identity and finite offsets");
+            Check(!UnloadPositionReceipt.Matches(id, Guid.NewGuid(), op, op, target, target, 1, 2, 3) &&
+                !UnloadPositionReceipt.Matches(id, id, op, "part-102/slot-5/location", target, target, 1, 2, 3),
+                "wrong local request or second part cannot consume the first result");
+            Check(!UnloadPositionReceipt.Matches(id, id, op, op, target, "DownCamera", 1, 2, 3) &&
+                !UnloadPositionReceipt.Matches(id, id, op, op, target, target, double.NaN, 2, 3),
+                "transport target mismatch and non-finite offset are rejected");
+            Check(!UnloadPositionReceipt.MayApplyOffsets(false, false) && UnloadPositionReceipt.MayApplyOffsets(true, false) &&
+                UnloadPositionReceipt.MayApplyOffsets(false, true), "local request match alone cannot authorize real offsets; simulation can exercise the confirmed path");
+        }
+
+        private static void UnloadTwoPartVisionToWriteOrder()
+        {
+            var sim = new SimulatedUnload { NeedsService = false };
+            var trace = new List<string>();
+            UnloadEvidence Locate(UnloadPart part)
+            {
+                foreach (string camera in new[] { "fixture", "down" })
+                {
+                    Guid request = Guid.NewGuid();
+                    string operation = part.SN + "/" + camera;
+                    trace.Add($"{part.Index}:{camera}");
+                    if (!UnloadPositionReceipt.Matches(request, request, operation, operation, camera, camera, 0, 0, 0))
+                        return UnloadEvidence.Unknown;
+                }
+                return UnloadEvidence.Confirmed;
+            }
+            UnloadEvidence Post(UnloadPart part) { trace.Add($"{part.Index}:post"); return UnloadEvidence.Confirmed; }
+            UnloadEvidence Write(UnloadPart part)
+            {
+                var receipt = new ProductionLogWriteReceipt();
+                receipt.Execute(() => { trace.Add($"{part.Index}:insert"); return 1; }, () => trace.Add($"{part.Index}:commit"), () => { });
+                return receipt.Result == ProductionLogWriteResult.Confirmed ? UnloadEvidence.Confirmed : UnloadEvidence.Unknown;
+            }
+            UnloadStageResult Run(int part) => sim.Run(locate: Locate, post: Post, writer: Write, beforeRelease: () => trace.Add($"{part}:release"));
+            Check(Run(101) == UnloadStageResult.Completed && ReferenceEquals(sim.Queue.Peek(), sim.Second) &&
+                Run(102) == UnloadStageResult.Completed && sim.Queue.Count == 0 && trace.SequenceEqual(new[]
+                {
+                    "101:fixture", "101:down", "101:release", "101:post", "101:insert", "101:commit",
+                    "102:fixture", "102:down", "102:release", "102:post", "102:insert", "102:commit"
+                }), "simulated positive evidence drives the shared FIFO: both cameras, release, post and one transaction per distinct part");
         }
 
         private static void OfflineIsExplicit()

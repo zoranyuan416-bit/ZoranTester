@@ -1570,11 +1570,12 @@ namespace Smart_Die_Test.SubForm
                     FrmStorage.Instance.sheetRank3.SetEnable(false);
                     FrmStorage.Instance.sheetRank4.SetEnable(false);
 
-                    if (!WorkFlow.TryClearPendingUnload(null, out string unloadResetReason))
+                    if (!WorkFlow.TryAcquireStartupUnloadClear(out var unloadStartupProbe, out string unloadResetReason))
                     {
                         MyMessageBox.Show(unloadResetReason);
                         return;
                     }
+                    WorkFlow.ReleaseStartupUnloadClear(unloadStartupProbe);
                     AbortAutoRunThread();
                     button1.PerformClick();
                     if (AxisAlarm == true)
@@ -1738,54 +1739,63 @@ namespace Smart_Die_Test.SubForm
                     }
                     catch
                     { }
-                    GlobalTool.SNIndex = 0;                  
-                    WorkFlow.IDIndex = 1;
-                    WorkFlow.ImageIDIndex = WorkFlow.IDIndex;
-                    WorkFlow.IsNeedClear = false;
-                    WorkFlow.StartPartIndex = 1;
-                    GlobalTool.LoadCameraWorkingStatus = LoadStationWorkingStatus.供给等待;
-                    GlobalTool.LoadCameraStatus = LoadStationStatus.Ilde;
-                    GlobalTool.RightRoationStatus = RoationSatationSatatus.等待位置;
-                    GlobalTool.LeftRoationStatus = RoationSatationSatatus.等待位置;
-                    GlobalTool.RightTestStationStatus = TestStation.等待通知测试;
-                    GlobalTool.LeftTestStationStatus = TestStation.等待通知测试;
-                    GlobalTool.LoadRightGantryStatus = TransportStationStatus.移动到等待位置;
+                    if (!WorkFlow.TryAcquireStartupUnloadClear(out var unloadResetLease, out unloadResetReason))
+                    {
+                        MyMessageBox.Show(unloadResetReason);
+                        return;
+                    }
+                    try
+                    {
+                        GlobalTool.SNIndex = 0;
+                        WorkFlow.IDIndex = 1;
+                        WorkFlow.ImageIDIndex = WorkFlow.IDIndex;
+                        WorkFlow.IsNeedClear = false;
+                        WorkFlow.StartPartIndex = 1;
+                        GlobalTool.LoadCameraWorkingStatus = LoadStationWorkingStatus.供给等待;
+                        GlobalTool.LoadCameraStatus = LoadStationStatus.Ilde;
+                        GlobalTool.RightRoationStatus = RoationSatationSatatus.等待位置;
+                        GlobalTool.LeftRoationStatus = RoationSatationSatatus.等待位置;
+                        GlobalTool.RightTestStationStatus = TestStation.等待通知测试;
+                        GlobalTool.LeftTestStationStatus = TestStation.等待通知测试;
+                        GlobalTool.LoadRightGantryStatus = TransportStationStatus.移动到等待位置;
 
-                    GlobalTool.RightRoationFront.IsBackVision = false;
-                    GlobalTool.RightRoationRear.IsBackVision = false;
-                    GlobalTool.MidGantryStatus = TransportStationStatus.等待上一站通知取料;
-                    GlobalTool.LeftRoationFront.IsBackVision = false;
-                    GlobalTool.LeftRoationRear.IsBackVision = false;
-                    GlobalTool.UnLoadLeftGantryStatus = TransportStationStatus.移动到等待位置;
-                    GlobalTool.SetOutPut(OutPutNameType.Thimble_Cylinder, false);
-                    GlobalTool.IsHigTestAStableEnd = false;
-                    GlobalTool.IsHigTestBStableEnd = false;
-                    GlobalTool.IsLowTestAStableEnd = false;
-                    GlobalTool.IsLowTestBStableEnd = false;
-                    GlobalTool.RightLoadToolAStatus.IsInCurrentStation = false;
-                    GlobalTool.RightLoadToolAStatus.IsTestOver = TestOverStaus.Ilde;
-                    GlobalTool.RightRoationFront.IsInCurrentStation = false;
-                    GlobalTool.RightRoationFront.IsTestOver = TestOverStaus.Ilde;
-                    GlobalTool.RightRoationRear.IsInCurrentStation = false;
-                    GlobalTool.RightRoationRear.IsTestOver = TestOverStaus.Ilde;
-                    WorkFlow.IsMaunalLoadViewInspection = true;
-                    GlobalTool.LeftRoationFront.IsInCurrentStation = false;
-                    GlobalTool.LeftRoationFront.IsTestOver = TestOverStaus.Ilde;
-                    GlobalTool.LeftRoationRear.IsInCurrentStation = false;
-                    GlobalTool.LeftRoationRear.IsTestOver = TestOverStaus.Ilde;
-                    WorkFlow.IsMaunalOperation = false;
-                    GlobalTool.MidLoadToolBStatus.IsInCurrentStation = false;
-                    GlobalTool.MidLoadToolBStatus.IsTestOver = TestOverStaus.Ilde;
+                        GlobalTool.RightRoationFront.IsBackVision = false;
+                        GlobalTool.RightRoationRear.IsBackVision = false;
+                        GlobalTool.MidGantryStatus = TransportStationStatus.等待上一站通知取料;
+                        GlobalTool.LeftRoationFront.IsBackVision = false;
+                        GlobalTool.LeftRoationRear.IsBackVision = false;
+                        GlobalTool.UnLoadLeftGantryStatus = TransportStationStatus.移动到等待位置;
+                        GlobalTool.SetOutPut(OutPutNameType.Thimble_Cylinder, false);
+                        GlobalTool.IsHigTestAStableEnd = false;
+                        GlobalTool.IsHigTestBStableEnd = false;
+                        GlobalTool.IsLowTestAStableEnd = false;
+                        GlobalTool.IsLowTestBStableEnd = false;
+                        GlobalTool.RightLoadToolAStatus.IsInCurrentStation = false;
+                        GlobalTool.RightLoadToolAStatus.IsTestOver = TestOverStaus.Ilde;
+                        GlobalTool.RightRoationFront.IsInCurrentStation = false;
+                        GlobalTool.RightRoationFront.IsTestOver = TestOverStaus.Ilde;
+                        GlobalTool.RightRoationRear.IsInCurrentStation = false;
+                        GlobalTool.RightRoationRear.IsTestOver = TestOverStaus.Ilde;
+                        WorkFlow.IsMaunalLoadViewInspection = true;
+                        GlobalTool.LeftRoationFront.IsInCurrentStation = false;
+                        GlobalTool.LeftRoationFront.IsTestOver = TestOverStaus.Ilde;
+                        GlobalTool.LeftRoationRear.IsInCurrentStation = false;
+                        GlobalTool.LeftRoationRear.IsTestOver = TestOverStaus.Ilde;
+                        WorkFlow.IsMaunalOperation = false;
+                        GlobalTool.MidLoadToolBStatus.IsInCurrentStation = false;
+                        GlobalTool.MidLoadToolBStatus.IsTestOver = TestOverStaus.Ilde;
 
-                    GlobalTool.LeftUnLoadToolCStatus.IsInCurrentStation = false;
-                    GlobalTool.LeftUnLoadToolCStatus.IsTestOver = TestOverStaus.Ilde;
-                  
-                    WorkFlow.LeftATestInfor.Clear();
-                    WorkFlow.LeftBTestInfor.Clear();
-                    WorkFlow.RightATestInfor.Clear();
-                    WorkFlow.RightBTestInfor.Clear();
-                    WorkFlow.LoadInfor.Clear();
-                    WorkFlow.MidUnLoad_LoadInfor.Clear();
+                        GlobalTool.LeftUnLoadToolCStatus.IsInCurrentStation = false;
+                        GlobalTool.LeftUnLoadToolCStatus.IsTestOver = TestOverStaus.Ilde;
+
+                        WorkFlow.LeftATestInfor.Clear();
+                        WorkFlow.LeftBTestInfor.Clear();
+                        WorkFlow.RightATestInfor.Clear();
+                        WorkFlow.RightBTestInfor.Clear();
+                        WorkFlow.LoadInfor.Clear();
+                        WorkFlow.MidUnLoad_LoadInfor.Clear();
+                    }
+                    finally { WorkFlow.ReleaseStartupUnloadClear(unloadResetLease); }
 
                     if (txtWaferNo.Text == "")
                     {

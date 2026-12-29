@@ -48,11 +48,25 @@ namespace Smart_Die_Test.Hardware.Composition
     {
         internal ProductionLogWriteResult Result { get; private set; } = ProductionLogWriteResult.NotWritten;
 
-        internal void Execute(Func<int> write)
+        internal void Execute(Func<int> write, Action commit, Action rollback)
         {
-            // Once the provider is invoked, even an exception can mean a write that committed.
+            // Do not infer a commit from an INSERT return or try a rollback after an ambiguous Commit.
             Result = ProductionLogWriteResult.Unknown;
-            if (write() == 1) Result = ProductionLogWriteResult.Confirmed;
+            int affected;
+            try { affected = write(); }
+            catch
+            {
+                rollback();
+                Result = ProductionLogWriteResult.NotWritten;
+                throw;
+            }
+            if (affected != 1)
+            {
+                rollback();
+                return; // Unexpected row count is not a trustworthy per-part result.
+            }
+            commit();
+            Result = ProductionLogWriteResult.Confirmed;
         }
     }
 
@@ -69,6 +83,61 @@ namespace Smart_Die_Test.Hardware.Composition
     }
 
     internal enum UnloadOutcomeStatus { Pending, Completed, Failed, Cancelled }
+
+    internal enum UpstreamIdleState { Idle, Busy, Unknown }
+
+    internal sealed class UpstreamIdleReading
+    {
+        internal UpstreamIdleReading(UpstreamIdleState state, string source, string readPosition, string reason)
+        { State = state; Source = source; ReadPosition = readPosition; Reason = reason; }
+        public UpstreamIdleState State { get; }
+        public string Source { get; }
+        public string ReadPosition { get; }
+        public string Reason { get; }
+    }
+
+    internal static class UnloadPositionReceipt
+    {
+        internal static bool Matches(Guid requestId, Guid resultId, string operation, string resultOperation,
+            string target, string resultTarget, double x, double y, double angle)
+        {
+            return requestId != Guid.Empty && requestId == resultId && operation != null && operation == resultOperation &&
+                target != null && target == resultTarget && Finite(x) && Finite(y) && Finite(angle);
+        }
+
+        // The integrated transport has no remote request number. Local ownership is necessary but not a wire proof.
+        internal static bool MayApplyOffsets(bool dryRun, bool remoteAssociationConfirmed) => dryRun || remoteAssociationConfirmed;
+
+        private static bool Finite(double value) => !double.IsNaN(value) && !double.IsInfinity(value);
+    }
+
+    internal sealed class UpstreamIdleCheck
+    {
+        internal UpstreamIdleCheck(UpstreamIdleReading a, UpstreamIdleReading b, UpstreamIdleReading right)
+        { MouthA = a; MouthB = b; RightCarrier = right; }
+        public UpstreamIdleReading MouthA { get; }
+        public UpstreamIdleReading MouthB { get; }
+        public UpstreamIdleReading RightCarrier { get; }
+        private UpstreamIdleReading Blocked => Pick(UpstreamIdleState.Unknown) ?? Pick(UpstreamIdleState.Busy);
+        private UpstreamIdleReading Pick(UpstreamIdleState state) => MouthA.State == state ? MouthA : MouthB.State == state ? MouthB : RightCarrier.State == state ? RightCarrier : null;
+        public UpstreamIdleState State => Blocked?.State ?? UpstreamIdleState.Idle;
+        public string Source => Blocked?.Source ?? "Tracked material and strict vacuum feedback";
+        public string ReadPosition => Blocked?.ReadPosition ?? "Mouth A, mouth B, right carrier";
+        public string Reason => Blocked?.Reason;
+
+        internal static UpstreamIdleReading Read(string source, string position, Func<bool> sense, bool tracked, Func<bool> samplingProven)
+        {
+            try
+            {
+                bool sensor = sense();
+                if (sensor && tracked) return new UpstreamIdleReading(UpstreamIdleState.Busy, source, position, "Material present");
+                if (sensor != tracked) return new UpstreamIdleReading(UpstreamIdleState.Unknown, source, position, "Tracking and sensor disagree");
+                return samplingProven() ? new UpstreamIdleReading(UpstreamIdleState.Idle, source, position, null)
+                    : new UpstreamIdleReading(UpstreamIdleState.Unknown, source, position, "Vacuum sampling not proven");
+            }
+            catch (Exception ex) { return new UpstreamIdleReading(UpstreamIdleState.Unknown, source, position, ex.Message); }
+        }
+    }
 
     internal sealed class UnitUnloadTarget
     {
@@ -192,6 +261,7 @@ namespace Smart_Die_Test.Hardware.Composition
         internal Guid ReservationId { get; set; }
         internal UnitUnloadTarget UnitTarget { get; set; }
         internal bool UseClearNgTarget { get; set; }
+        internal object BoundDestination { get; set; }
         private volatile UnloadStagePhase stage;
         public UnloadStagePhase Stage { get => stage; internal set => stage = value; }
         private string SN;

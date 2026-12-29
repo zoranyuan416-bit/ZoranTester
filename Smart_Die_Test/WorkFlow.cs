@@ -2544,7 +2544,7 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
             private readonly int partIndex, partSlotNo;
             private readonly string partSN;
             public double PostX, PostY, PostAngle, NozzleAngle;
-            public bool HasNozzleAngle;
+            public bool HasNozzleAngle, LocateAttempted;
             public int SlotNumber;
             public string Barcode, HeightMeasurements;
             public string LastFixtureStep;
@@ -2670,7 +2670,54 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
 
         internal static bool TryAcquireManualClear(cPartInformation expected, out UnloadControlLease lease, out string reason)
         {
+            if (expected == null)
+            {
+                lease = null;
+                reason = "Bind the actual left carrier candidate before a new clear pickup";
+                return false;
+            }
             return TryAcquireManualClearCore(expected, null, null, true, out lease, out reason);
+        }
+
+        internal static cPartInformation GetManualClearLeftCandidate()
+        {
+            lock (UnloadOwner.Sync)
+                return !UnloadOwner.IsOwned && ManualClearIsQuiescent() && GlobalTool.LeftRoationFront.IsInCurrentStation &&
+                    LeftATestInfor.Count == 1 ? LeftATestInfor.Peek() : null;
+        }
+
+        internal static bool TryBindManualClearCandidate(cPartInformation leftCandidate, UnitUnloadTarget target,
+            out UnloadControlLease lease, out string reason)
+        {
+            lease = null;
+            reason = "Left carrier candidate or its destination cannot be verified";
+            try
+            {
+                if (leftCandidate == null || (target != null && !target.Valid) || !FrmMain.Instance.IsHandleCreated || FrmMain.Instance.InvokeRequired)
+                    return false;
+                lock (UnloadOwner.Sync)
+                {
+                    if (UnloadOwner.IsOwned || !GlobalTool.LeftRoationFront.IsInCurrentStation || LeftATestInfor.Count != 1 ||
+                        !ReferenceEquals(LeftATestInfor.Peek(), leftCandidate)) return false;
+                    if (!UnloadOwner.TryAcquireManual(null, QueuedUnloadParts, CurrentUnloadStage, ManualClearIsQuiescent,
+                        ReadQueuedUnloadNozzleSensor, () => GlobalTool.LeftUnLoadToolCStatus.IsInCurrentStation, (item, slot) => false,
+                        item => item.Index, item => item.SN, item => item.SlotNo, out lease, out reason)) return false;
+                    lease.Bind(leftCandidate, leftCandidate.Index, leftCandidate.SN, leftCandidate.SlotNo);
+                    lease.UseClearNgTarget = target == null;
+                    lease.UnitTarget = target;
+                    ManualClearOwner.Value = lease;
+                    var destination = target == null ? SelectFirstUnloadSlot(leftCandidate, true) : SelectUnitUnloadSlot(leftCandidate, target);
+                    if (destination == null)
+                    {
+                        reason = "No verified destination for the bound left carrier candidate";
+                        return false;
+                    }
+                    lease.BoundDestination = destination;
+                    lease.ReservationId = destination.ReservationId;
+                    return TryCheckUpstreamIdleForManualClear(lease, out _, out reason);
+                }
+            }
+            catch (Exception ex) { reason = ex.Message; return false; }
         }
 
         internal static bool TryAcquireUnitUnload(cPartInformation expected, UnitUnloadTarget requested, out UnloadControlLease lease, out string reason)
@@ -2760,6 +2807,7 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
                             original.ReservationId = lease.ReservationId;
                         }
                         ManualClearOwner.Value = lease;
+                        return TryCheckUpstreamIdleForManualClear(lease, out _, out reason);
                     }
                     return acquired;
                 }
@@ -2802,13 +2850,14 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
             try
             {
                 if (lease == null || !ReferenceEquals(ManualClearOwner.Value, lease) || expected == null) return false;
+                if (!TryCheckUpstreamIdleForManualClear(lease, out _, out _)) return false;
                 started = UnloadOwner.TryStart(lease, () => lease.CanPick && !lease.PickStarted && ManualClearIsQuiescent() &&
                     QueuedUnloadParts.Count == 0 && !ReadQueuedUnloadNozzleSensor() &&
                     GlobalTool.LeftRoationFront.IsInCurrentStation && LeftATestInfor.Count != 0 &&
-                    ReferenceEquals(LeftATestInfor.Peek(), expected));
+                    ReferenceEquals(LeftATestInfor.Peek(), expected) && lease.Matches(expected, expected.Index, expected.SN, expected.SlotNo) &&
+                    lease.BoundDestination is QueuedUnloadSlot slot && IsCurrentUnloadSlot(slot, true));
                 if (!started) return false;
                 lease.PickStarted = true;
-                lease.Bind(expected, expected.Index, expected.SN, expected.SlotNo);
                 unloadActionThread = Thread.CurrentThread;
                 GlobalTool.UnLoadLeftGantryStatus = TransportStationStatus.移动轴去取料;
                 RunLeftTransportGantryStep();
@@ -2832,6 +2881,8 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
             }
             try
             {
+                if (!TryCheckUpstreamIdleForManualClear(lease, out var upstream, out string upstreamReason))
+                    return Task.FromResult(new UnloadOutcome(lease, UnloadOutcomeStatus.Failed, upstreamReason));
                 if (!UnloadOwner.TryStart(lease, () => !lease.RunStarted && ManualClearIsQuiescent() && IsManualClearHead(expected) &&
                     ReadQueuedUnloadNozzleSensor() == CurrentUnloadStage.ExpectsMaterialOnNozzle))
                     return Task.FromResult(new UnloadOutcome(lease, UnloadOutcomeStatus.Pending, "Lease is busy, stopped, or not safe to run"));
@@ -2951,7 +3002,9 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
                 return UnloadEvidence.Refused;
             var axis = GlobalTool.AxisContorl;
             int z = GlobalTool.GetAxisIdByAxisName(AxisNameType.Tool_C_Z);
-            if (!UnloadMayContinue() || !OnUnloadSelectionUi(() =>
+            int carry = GlobalTool.GetAxisIdByAxisName(AxisNameType.Carry_X3);
+            int nozzleAngle = GlobalTool.GetAxisIdByAxisName(AxisNameType.Tool_C_θ);
+            if (!OnUnloadSelectionUi(() =>
             {
                 lock (UnloadOwner.Sync)
                 {
@@ -2959,44 +3012,85 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
                     slot.ExecutionLease = executionLease ?? operation;
                     operation.ReservationId = slot.ReservationId;
                     slot.ExecutionLease.ReservationId = slot.ReservationId;
-                    if (!ValidateUnloadMotionIdentity(slot.ExecutionLease, slot, UnloadStagePhase.LocalizationUnconfirmed) ||
-                        !ReadQueuedUnloadInput(InPutNameType.下料锁螺丝气缸上位) || ReadQueuedUnloadInput(InPutNameType.下料锁螺丝气缸下位) ||
-                        !slot.ExecutionLease.TryAdmitMotion()) return false;
-                    try
-                    {
-                        return axis.MoveAbs(z, GlobalTool.SysIni.CarryZ3SafePostition, 1, true);
-                    }
-                    finally { slot.ExecutionLease.FinishMotion(); }
+                    return ValidateUnloadMotionIdentity(slot.ExecutionLease, slot, UnloadStagePhase.LocalizationUnconfirmed);
                 }
             })) return UnloadEvidence.Unknown;
+            if (executionLease != null && !TryCheckUpstreamIdleForManualClear(executionLease, out _, out _)) return UnloadEvidence.Refused;
+
             GoToNgBox = slot.IsNg;
             UnLoadFixtrueIndex = slot.Fixture;
             UnLoadFixtrueRow = slot.Row;
             UnLoadFixtrueCol = slot.Column;
             UnLoadCurrentLoadFixtureDieInfor = slot.Die;
-            UnLoadStageH = slot.Die.HieghtZ;
-            int carry = GlobalTool.GetAxisIdByAxisName(AxisNameType.Carry_X3);
-            int nozzleAngle = GlobalTool.GetAxisIdByAxisName(AxisNameType.Tool_C_θ);
-            if (slot.HasNozzleAngle)
-            {
-                if (!axis.MoveAbs(nozzleAngle, slot.NozzleAngle, 1, true)) return UnloadEvidence.Unknown;
-            }
-            else
-            {
-                if (!axis.GetCommandPos(nozzleAngle, ref slot.NozzleAngle)) return UnloadEvidence.Unknown;
-                slot.HasNozzleAngle = true;
-            }
-            if (!axis.MoveAbs(carry, GlobalTool.SysIni.ToolCInDownCameraCenterPostition.X3, 1, false)) return UnloadEvidence.Unknown;
-            if (!slot.DryRun && !SetUnLoadCamera(!slot.IsNg)) return UnloadEvidence.Unknown;
-            if (!MoveUnloadCarrier(slot.DieX, slot.DieY, slot.DieTheta)) return UnloadEvidence.Unknown;
-            if (!WaitForUnloadMotion(AxisNameType.UnLoad_X, AxisNameType.UnLoad_Y)) return UnloadEvidence.Unknown;
+            UnLoadStageH = slot.Height;
+            string operationKey = UnloadVisionOperation(slot, "location");
+            var kind = slot.LocateAttempted ? UnloadVisionKind.Retry : UnloadVisionKind.Locate;
+            slot.LocateAttempted = true;
+            bool prepareUnconfirmed = false;
+            // The production vision gate owns the reply channel before any preparation moves run.
+            var location = GlobalTool.BeginUnloadVision(kind, slot.IsNg ? (UnLoadLoactionType?)slot.Location : null,
+                operationKey, 30000, () =>
+                {
+                    if (!UnloadVisionOwnerValid(slot, UnloadStagePhase.LocalizationUnconfirmed)) return false;
+                    prepareUnconfirmed = true;
+                    if (!OnUnloadSelectionUi(() =>
+                    {
+                        lock (UnloadOwner.Sync)
+                        {
+                            if (!ValidateUnloadMotionIdentity(slot.ExecutionLease, slot, UnloadStagePhase.LocalizationUnconfirmed) ||
+                                !ReadQueuedUnloadInput(InPutNameType.下料锁螺丝气缸上位) || ReadQueuedUnloadInput(InPutNameType.下料锁螺丝气缸下位) ||
+                                !slot.ExecutionLease.TryAdmitMotion()) return false;
+                            try { return axis.MoveAbs(z, GlobalTool.SysIni.CarryZ3SafePostition, 1, true); }
+                            finally { slot.ExecutionLease.FinishMotion(); }
+                        }
+                    })) return false;
+                    if (slot.HasNozzleAngle)
+                    {
+                        if (!axis.MoveAbs(nozzleAngle, slot.NozzleAngle, 1, true)) return false;
+                    }
+                    else
+                    {
+                        if (!axis.GetCommandPos(nozzleAngle, ref slot.NozzleAngle)) return false;
+                        slot.HasNozzleAngle = true;
+                    }
+                    if (!axis.MoveAbs(carry, GlobalTool.SysIni.ToolCInDownCameraCenterPostition.X3, 1, false) ||
+                        (!slot.DryRun && !SetUnLoadCamera(!slot.IsNg)) || !MoveUnloadCarrier(slot.DieX, slot.DieY, slot.DieTheta) ||
+                        !WaitForUnloadMotion(AxisNameType.UnLoad_X, AxisNameType.UnLoad_Y) ||
+                        !UnloadVisionOwnerValid(slot, UnloadStagePhase.LocalizationUnconfirmed)) return false;
+                    GlobalTool.unloadOCR = !slot.IsNg ? item.SN ?? string.Empty : string.Empty;
+                    prepareUnconfirmed = false;
+                    return true;
+                });
+            if (prepareUnconfirmed) return UnloadEvidence.Unknown;
+            var located = TakeUnloadPosition(location, slot, kind, operationKey, slot.Location.ToString(), 30000, out var carrierResult);
+            if (located != UnloadEvidence.Confirmed) return located;
+            if (!slot.DryRun && !WithUnloadVisionOwner(slot, UnloadStagePhase.LocalizationUnconfirmed, () =>
+                axis.MoveRel(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_X), -carrierResult.X) &&
+                axis.MoveRel(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_Y), -carrierResult.Y))) return UnloadEvidence.Unknown;
 
-            if (!slot.DryRun)
+            UnloadVisionResult downResult = null;
+            if (!slot.DryRun && GlobalTool.SysIni.IsDownCameraByPass)
             {
-                if (!UnloadMayContinue()) return UnloadEvidence.Unknown;
-                GlobalTool.unloadOCR = item.SN ?? string.Empty;
-                return UnloadEvidenceRules.LegacyCameraSend(slot.IsNg
-                    ? GlobalTool.UnloadInspect(UnLoadLoactionType.Waffle_Pack) : GlobalTool.UnloadInspect());
+                string downKey = UnloadVisionOperation(slot, "down");
+                prepareUnconfirmed = false;
+                var down = GlobalTool.BeginDownVision(downKey, 10000, () =>
+                {
+                    if (!UnloadVisionOwnerValid(slot, UnloadStagePhase.LocalizationUnconfirmed)) return false;
+                    prepareUnconfirmed = true;
+                    double viewZ = GlobalTool.ProductIni.DownCameraViewToolCPos == 0
+                        ? GlobalTool.SysIni.ToolCInDownCameraCenterPostition.Z3 : GlobalTool.ProductIni.DownCameraViewToolCPos;
+                    if (!WithUnloadVisionOwner(slot, UnloadStagePhase.LocalizationUnconfirmed, () => axis.MoveAbs(z, viewZ, 1, true)) ||
+                        !WaitForUnloadMotion(AxisNameType.Carry_X3, AxisNameType.Tool_C_Z)) return false;
+                    prepareUnconfirmed = false;
+                    return true;
+                });
+                if (prepareUnconfirmed) return UnloadEvidence.Unknown;
+                var downEvidence = TakeUnloadPosition(down, slot, UnloadVisionKind.Locate, downKey, "DownCamera", 10000, out downResult);
+                if (downEvidence != UnloadEvidence.Confirmed) return downEvidence;
+                if (downResult.Angle <= GlobalTool.SysIni.DownCameraAnlgeSpecLower || downResult.Angle >= GlobalTool.SysIni.DownCameraAnlgeSpecUpper)
+                    return UnloadEvidence.Refused;
+                if (!WithUnloadVisionOwner(slot, UnloadStagePhase.LocalizationUnconfirmed, () => axis.MoveRel(nozzleAngle, -downResult.Angle)))
+                    return UnloadEvidence.Unknown;
             }
 
             if (!WaitForUnloadMotion(AxisNameType.Carry_X3, AxisNameType.Tool_C_Z)) return UnloadEvidence.Unknown;
@@ -3013,6 +3107,9 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
                 if (!MoveUnloadCarrier(UnLoadStageX, UnLoadStageY, UnLoadStageT)) return UnloadEvidence.Unknown;
             }
             if (!axis.MoveAbs(carry, GetUnLoadNoolzeXOffset() + GlobalTool.SysIni.ToolCPlaceOffset + GlobalTool.ProductIni.ToolCPlaceOffset, 1, false))
+                return UnloadEvidence.Unknown;
+            if (downResult != null && !WithUnloadVisionOwner(slot, UnloadStagePhase.LocalizationUnconfirmed, () =>
+                axis.MoveRel(carry, -downResult.X) && axis.MoveRel(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_Y), downResult.Y)))
                 return UnloadEvidence.Unknown;
             if (!WaitForUnloadMotion(AxisNameType.Carry_X3, AxisNameType.UnLoad_X, AxisNameType.UnLoad_Y, AxisNameType.Tool_C_θ))
                 return UnloadEvidence.Unknown;
@@ -3039,9 +3136,62 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
                 !ReferenceEquals(QueuedUnloadParts.Peek(), item) ||
                 !lease.CanExecute(item, item.Index, item.SN, item.SlotNo, phase, slot.ReservationId, slot.UnitTarget) ||
                 !slot.Matches(item) || !CurrentUnloadStage.TryGetReservedSlot(item, out var reserved) ||
-                !ReferenceEquals(reserved, slot) || !IsCurrentUnloadSlot(slot, true)) return false;
+                !ReferenceEquals(reserved, slot) ||
+                !IsCurrentUnloadSlot(slot, slot.DryRun || phase != UnloadStagePhase.PostCaptureUnconfirmed)) return false;
             if (UnloadOwner.OwnsManual(lease)) return lease.Running && !GlobalTool.IsAutoRun && GlobalTool.RunStatus != MachineRunStatu.EStop;
             return unloadActionThread != null && GlobalTool.IsAutoRun && UnloadOwner.DispatchEnabled && GlobalTool.RunStatus == MachineRunStatu.Running;
+        }
+
+        private static string UnloadVisionOperation(QueuedUnloadSlot slot, string step) =>
+            $"{slot.ExecutionLease.OperationId:N}/{slot.ReservationId:N}/{slot.Fixture}:{slot.Row}:{slot.Column}:{slot.DestinationSlotNo}/{step}";
+
+        private static bool WithUnloadVisionOwner(QueuedUnloadSlot slot, UnloadStagePhase phase, Func<bool> action)
+        {
+            return OnUnloadSelectionUi(() =>
+            {
+                lock (UnloadOwner.Sync)
+                {
+                    var lease = slot.ExecutionLease;
+                    if (!ValidateUnloadMotionIdentity(lease, slot, phase) || !lease.TryAdmitMotion()) return false;
+                    try { return action(); }
+                    finally { lease.FinishMotion(); }
+                }
+            });
+        }
+
+        private static bool UnloadVisionOwnerValid(QueuedUnloadSlot slot, UnloadStagePhase phase) =>
+            WithUnloadVisionOwner(slot, phase, () => true);
+
+        private static UnloadEvidence TakeUnloadPosition(UnloadVisionStart start, QueuedUnloadSlot slot, UnloadVisionKind kind,
+            string operation, string target, int timeout, out UnloadVisionResult result)
+        {
+            result = null;
+            if (start.Status == UnloadVisionStatus.NotSent || start.Status == UnloadVisionStatus.Busy) return UnloadEvidence.Refused;
+            var request = start.Request;
+            if (request == null || (start.Status != UnloadVisionStatus.Pending && start.Status != UnloadVisionStatus.Ready))
+                return UnloadEvidence.Unknown;
+
+            // A local ID proves which application request owns the one result. It is not a wire-frame sequence number.
+            using (request)
+            {
+                if (request.Kind != kind || request.Operation != operation || request.Target != target) return UnloadEvidence.Unknown;
+                var elapsed = Stopwatch.StartNew();
+                while (request.Status == UnloadVisionStatus.Pending && elapsed.ElapsedMilliseconds < timeout && UnloadMayContinue())
+                    Thread.Sleep(10);
+                if (request.Status != UnloadVisionStatus.Ready || elapsed.ElapsedMilliseconds >= timeout || !UnloadMayContinue())
+                    return UnloadEvidence.Unknown;
+                UnloadVisionResult taken = null;
+                if (!WithUnloadVisionOwner(slot, UnloadStagePhase.LocalizationUnconfirmed, () => request.TryTakeResult(out taken)) ||
+                    taken == null || taken.Kind != kind || !UnloadPositionReceipt.Matches(request.LocalId, taken.LocalId,
+                        operation, taken.Operation, target, taken.Target, taken.X, taken.Y, taken.Angle)) return UnloadEvidence.Unknown;
+                if (!taken.Success) return UnloadEvidence.Refused;
+                // 83446b3 provides peer/channel isolation and local IDs, not an echoed wire request number.
+                // Do not enable real placement until the deployment can affirm its one-terminal/no-replay contract.
+                if (!UnloadPositionReceipt.MayApplyOffsets(slot.DryRun, remoteAssociationConfirmed: false))
+                    return UnloadEvidence.Unknown;
+                result = taken;
+                return UnloadEvidence.Confirmed;
+            }
         }
 
         internal static bool TryIssueUnloadZ(UnloadControlLease lease, UnloadMotionTarget target, out string reason)
@@ -3103,6 +3253,110 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
         // The general IO helper folds a missing mapping or read error into false. For
         // the release check, false is only valid when the sensor actually replied empty.
         private static bool ReadQueuedUnloadNozzleSensor() => ReadQueuedUnloadInput(InPutNameType.Tool_C_Sensor);
+
+        private static bool ReadVerifiedSamplingOutput(OutPutNameType sensor)
+        {
+            var output = GlobalTool.EquipSetting.OutPutList.Find(entry => entry.DoName == sensor);
+            if (output == null) throw new InvalidOperationException("Vacuum output not mapped: " + sensor);
+            if (output.CanNode > 0)
+            {
+                ushort value = 0;
+                if (CanIO.nmc_read_outbit((ushort)output.CardNo, (ushort)output.CanNode, (ushort)output.OutPutNo, ref value) == 0 && value <= 1)
+                    return value == 1;
+                throw new InvalidOperationException("Vacuum output read failed: " + sensor);
+            }
+            if (output.OutPutNo > 15) throw new InvalidOperationException("No verified extended vacuum output read: " + sensor);
+            // The local API is bool-only: only affirmative readback permits a sample.
+            return GlobalTool.AxisContorl.GetOutStatusValue(output.CardNo, output.OutPutNo);
+        }
+
+        internal static bool TryCheckUpstreamIdleForManualClear(UnloadControlLease lease, out UpstreamIdleCheck check, out string reason)
+        {
+            lock (UnloadOwner.Sync)
+            {
+                string ownershipError = null;
+                try
+                {
+                    if (lease == null || !UnloadOwner.OwnsManual(lease) || lease.StopRequested || !ManualClearIsQuiescent())
+                        ownershipError = "Manual clear ownership or stopped upstream workers cannot be verified";
+                    else if (!ManualClearCandidateStillMatches(lease))
+                        ownershipError = "Bound left carrier/unload candidate, destination or stage changed";
+                }
+                catch (Exception ex) { ownershipError = ex.Message; }
+                if (ownershipError != null)
+                {
+                    reason = ownershipError;
+                    UpstreamIdleReading Unknown(string position) => new UpstreamIdleReading(UpstreamIdleState.Unknown, "WorkFlow lease", position, ownershipError);
+                    check = new UpstreamIdleCheck(Unknown("Mouth A"), Unknown("Mouth B"), Unknown("Right carrier"));
+                    return false;
+                }
+                Func<bool> Sampling(OutPutNameType output)
+                {
+                    try
+                    {
+                        bool on = ReadVerifiedSamplingOutput(output);
+                        return () => on && ReadVerifiedSamplingOutput(output);
+                    }
+                    catch (Exception ex) { return () => throw new InvalidOperationException(ex.Message, ex); }
+                }
+                var a = Sampling(OutPutNameType.Tool_A_Vaccuum);
+                var b = Sampling(OutPutNameType.Tool_B_Vaccuum);
+                var right = Sampling(OutPutNameType.Materiel_A_Vaccuum_1);
+                Thread.Sleep(250); // Read-only dwell; never energize upstream vacuum as part of a test.
+                UpstreamIdleReading Read(InPutNameType sensor, string position, bool tracked, Func<bool> sampling)
+                {
+                    return UpstreamIdleCheck.Read(sensor.ToString(), position, () => ReadQueuedUnloadInput(sensor), tracked, sampling);
+                }
+                check = new UpstreamIdleCheck(
+                    Read(InPutNameType.Tool_A_Sensor, "Mouth A", GlobalTool.RightLoadToolAStatus.IsInCurrentStation, a),
+                    Read(InPutNameType.Tool_B_Sensor, "Mouth B", GlobalTool.MidLoadToolBStatus.IsInCurrentStation, b),
+                    Read(InPutNameType.右平台载台流量表, "Right carrier", GlobalTool.RightRoationFront.IsInCurrentStation || GlobalTool.RightRoationRear.IsInCurrentStation, right));
+                reason = check.State == UpstreamIdleState.Idle ? null : $"{check.ReadPosition} ({check.Source}): {check.Reason}";
+                return check.State == UpstreamIdleState.Idle;
+            }
+        }
+
+        private static bool ManualClearCandidateStillMatches(UnloadControlLease lease)
+        {
+            if (lease.ExpectedRef == null) return lease.BoundDestination == null && CurrentUnloadStage.CanClear(QueuedUnloadParts);
+            if (!(lease.ExpectedRef is cPartInformation expected) ||
+                !lease.Matches(expected, expected.Index, expected.SN, expected.SlotNo) || lease.Stage != CurrentUnloadStage.Phase ||
+                lease.SelectionInvalidated) return false;
+            if (lease.BoundDestination is QueuedUnloadSlot bound && !lease.PickStarted)
+                return CurrentUnloadStage.CanClear(QueuedUnloadParts) && GlobalTool.LeftRoationFront.IsInCurrentStation &&
+                    LeftATestInfor.Count == 1 && ReferenceEquals(LeftATestInfor.Peek(), expected) &&
+                    bound.ReservationId == lease.ReservationId && IsCurrentUnloadSlot(bound, true);
+            bool unplaced = CurrentUnloadStage.Phase == UnloadStagePhase.Empty || CurrentUnloadStage.Phase == UnloadStagePhase.Reserved ||
+                CurrentUnloadStage.Phase == UnloadStagePhase.LocalizationUnconfirmed;
+            return QueuedUnloadParts.Count != 0 && ReferenceEquals(QueuedUnloadParts.Peek(), expected) &&
+                CurrentUnloadStage.ReservedSlotMatches(expected, slot => slot.Matches(expected) &&
+                    slot.ReservationId == lease.ReservationId && IsCurrentUnloadSlot(slot, unplaced));
+        }
+
+        internal static bool TryAcquireStartupUnloadClear(out UnloadControlLease lease, out string reason)
+        {
+            lease = null;
+            reason = "Cannot reset ownership while a source carrier record is outstanding";
+            try
+            {
+                lock (UnloadOwner.Sync)
+                {
+                    if (LeftATestInfor.Count != 0 || LeftBTestInfor.Count != 0 ||
+                        GlobalTool.LeftRoationFront.IsInCurrentStation || GlobalTool.LeftRoationRear.IsInCurrentStation) return false;
+                    if (!TryClearPendingUnload(null, out reason) || !UnloadOwner.TryAcquireManual(null, QueuedUnloadParts, CurrentUnloadStage,
+                        ManualClearIsQuiescent, ReadQueuedUnloadNozzleSensor, () => GlobalTool.LeftUnLoadToolCStatus.IsInCurrentStation,
+                        (item, slot) => false, item => item.Index, item => item.SN, item => item.SlotNo, out lease, out reason)) return false;
+                    if (TryCheckUpstreamIdleForManualClear(lease, out _, out reason)) return true;
+                    UnloadOwner.TryRelease(lease, () => true, () => false); // This read-only startup probe did not claim any piece.
+                    lease = null;
+                    return false;
+                }
+            }
+            catch (Exception ex) { reason = ex.Message; return false; }
+        }
+
+        internal static void ReleaseStartupUnloadClear(UnloadControlLease lease) =>
+            UnloadOwner.TryRelease(lease, () => CurrentUnloadStage.CanClear(QueuedUnloadParts), () => false);
 
         private static bool ReadQueuedUnloadInput(InPutNameType sensor)
         {
@@ -3177,21 +3431,34 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
         {
             if (!UnloadMayContinue() || !slot.Matches(item) || !IsCurrentUnloadSlot(slot, slot.DryRun) || !GlobalTool.CheckUnLoadScrewInUp())
                 return UnloadEvidence.Refused;
-            if (!WaitForUnloadMotion(AxisNameType.Tool_C_Z)) return UnloadEvidence.Unknown;
-            if (!GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Tool_C_θ), slot.NozzleAngle, 1, false))
-                return UnloadEvidence.Unknown;
-            if (!GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Carry_X3), GlobalTool.SysIni.CarryX3SafePostition, 1, true))
-                return UnloadEvidence.Unknown;
-            if (slot.DryRun) return UnloadEvidence.Confirmed;
-
-            // Restore the reserved position after required fixture work moved the carrier.
-            if (!MoveUnloadCarrier(slot.PostX, slot.PostY, slot.PostAngle)) return UnloadEvidence.Unknown;
-            if (!WaitForUnloadMotion(AxisNameType.UnLoad_X, AxisNameType.UnLoad_Y)) return UnloadEvidence.Unknown;
-            Thread.Sleep(1000);
-            if (!UnloadMayContinue() || !IsCurrentUnloadSlot(slot, slot.DryRun)) return UnloadEvidence.Unknown;
             GoToNgBox = slot.IsNg;
-            GlobalTool.unloadOCR = slot.IsNg ? item.SN ?? string.Empty : string.Empty;
-            return UnloadEvidenceRules.LegacyCameraSend(GlobalTool.UnloadInspect());
+            bool preparationUnconfirmed = false;
+            var start = GlobalTool.BeginUnloadVision(UnloadVisionKind.PostCapture, null, UnloadVisionOperation(slot, "post"), 30000, () =>
+            {
+                if (!UnloadVisionOwnerValid(slot, UnloadStagePhase.PostCaptureUnconfirmed)) return false;
+                preparationUnconfirmed = true;
+                if (!WaitForUnloadMotion(AxisNameType.Tool_C_Z) ||
+                    !GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Tool_C_θ), slot.NozzleAngle, 1, false) ||
+                    !GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Carry_X3), GlobalTool.SysIni.CarryX3SafePostition, 1, true)) return false;
+                if (!slot.DryRun)
+                {
+                    // Required fixture work completed first; restore the reservation and allow the original settling time.
+                    if (!MoveUnloadCarrier(slot.PostX, slot.PostY, slot.PostAngle) ||
+                        !WaitForUnloadMotion(AxisNameType.UnLoad_X, AxisNameType.UnLoad_Y)) return false;
+                    Thread.Sleep(1000);
+                }
+                if (!UnloadVisionOwnerValid(slot, UnloadStagePhase.PostCaptureUnconfirmed)) return false;
+                GlobalTool.unloadOCR = slot.IsNg ? item.SN ?? string.Empty : string.Empty;
+                preparationUnconfirmed = false;
+                return true;
+            });
+            if (preparationUnconfirmed || start.Request != null) return UnloadEvidence.Unknown;
+            // Submission alone is required for post-place documentation. The gate drains its own reply;
+            // never wait, consume, dispose, or repeat a submitted post shot here.
+            if (start.Status == UnloadVisionStatus.Pending || start.Status == UnloadVisionStatus.Success)
+                return UnloadEvidence.Confirmed;
+            return start.Status == UnloadVisionStatus.NotSent || start.Status == UnloadVisionStatus.Busy
+                ? UnloadEvidence.Refused : UnloadEvidence.Unknown;
         }
 
         private static void MarkQueuedUnloadSlotOccupied(QueuedUnloadSlot slot)
@@ -3236,10 +3503,17 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
                 if (actual == null || !ReferenceEquals(unloadActionThread, Thread.CurrentThread) ||
                     !ReferenceEquals(actual, verifiedUnloadPick) || QueuedUnloadOperations.ContainsKey(actual)) return false;
                 lease = ManualClearOwner.Value ?? new UnloadControlLease();
-                lease.Bind(actual, actual.Index, actual.SN, actual.SlotNo);
+                var boundDestination = lease.BoundDestination as QueuedUnloadSlot;
+                if (ManualClearOwner.Value == null) lease.Bind(actual, actual.Index, actual.SN, actual.SlotNo);
+                else if (boundDestination == null || !lease.Matches(actual, actual.Index, actual.SN, actual.SlotNo)) return false;
                 lease.Stage = CurrentUnloadStage.Phase;
                 QueuedUnloadOperations.Add(actual, lease);
                 QueuedUnloadParts.Enqueue(actual);
+                if (boundDestination != null)
+                {
+                    if (!CurrentUnloadStage.TryReserve(QueuedUnloadParts, actual, actual.Index, boundDestination)) return false;
+                    lease.Stage = CurrentUnloadStage.Phase;
+                }
                 verifiedUnloadPick = null;
                 reason = null;
                 return true;
@@ -9328,93 +9602,13 @@ $"Rotate Axis Record：{AxisNameType.UnLoad_θ} move to {GlobalTool.SysIni.UnLoa
         }
 
         public static double PreToolCAngle = 0;
+        // Legacy manual caller has no request/placement owner. It must migrate to the clear lease,
+        // rather than trigger an unowned shot or consume global offsets used by another request.
         public static bool DownCameraViewPart()
         {
-            if (GlobalTool.IsDryRunMode)
-            {
-                GlobalTool.UnLoadCameraInformation.IsRecvieData = true;
-                return true;
-            }
-            if (GlobalTool.SysIni.IsDownCameraByPass == false)
-            {
-                GlobalTool.DownCameraInformation.OffSetAngle = 0;
-                GlobalTool.DownCameraInformation.OffSetX = 0;
-                GlobalTool.DownCameraInformation.OffSetY = 0;
-                GlobalTool.AxisContorl.GetCommandPos(GlobalTool.GetAxisIdByAxisName(AxisNameType.Tool_C_θ), ref PreToolCAngle);
-                return true;
-            }
-
-
-            GlobalTool.DownCameraInformation.IsRecvieData = false;
-            GlobalTool.DownCameraInformation.IsPreRun = false;
-            if (!GlobalTool.TryTriggerWithLightScene("DownCameraViewPart", () =>
-            {
-                GlobalTool.DownSever.Write("Inspection");//Brain20241126
-            },
-                new GlobalTool.LightSceneSetting(LightControllerName.下相机环形光源, GlobalTool.ProductIni.DownCameraViewPartRingLightValue),
-                new GlobalTool.LightSceneSetting(LightControllerName.下相机点光源, GlobalTool.ProductIni.DownCameraViewPartSpotLightValue)))
-            {
-                GlobalTool.LogView.LogInfor("下相机光源未就绪，禁止拍照", "Down camera light is not ready", Color.Red);
-                TriggerPause?.Invoke("下相机光源未就绪，禁止拍照", "Down camera light is not ready");
-                return false;
-            }
-
-            DateTime StartTime = DateTime.Now;
-            while (true)
-            {
-                Application.DoEvents();
-                if (GlobalTool.RunStatus == MachineRunStatu.EStop)
-                    break;
-                if (GlobalTool.DownCameraInformation.IsRecvieData == true)
-                {
-                    break;
-                }
-
-                if (DateTime.Now.Subtract(StartTime).TotalSeconds > 10)
-                {
-                    GlobalTool.LogView.LogInfor("下相机指令反馈超时！", "DownCamera NoReply", Color.Red);
-                    if (TriggerPause != null)
-                    {
-                        TriggerPause("下相机指令反馈超时！", "DownCamera NoReply");
-                    }
-
-                    return false;
-                }
-            }
-            if (GlobalTool.DownCameraInformation.IsVisionReslut)
-            {
-                GlobalTool.AxisContorl.GetCommandPos(GlobalTool.GetAxisIdByAxisName(AxisNameType.Tool_C_θ), ref PreToolCAngle);
-                if (GlobalTool.DownCameraInformation.OffSetAngle < GlobalTool.SysIni.DownCameraAnlgeSpecUpper && GlobalTool.DownCameraInformation.OffSetAngle > GlobalTool.SysIni.DownCameraAnlgeSpecLower)
-                {
-                    GlobalTool.AxisContorl.MoveRel(GlobalTool.GetAxisIdByAxisName(AxisNameType.Tool_C_θ), -GlobalTool.DownCameraInformation.OffSetAngle); // zxf 20241130
-                    Thread.Sleep(100);
-                }
-                else
-                {
-                    GlobalTool.LogView.LogInfor("下相机识别物料角度异常！" + GlobalTool.DownCameraInformation.OffSetAngle, "Abnormal material angle detected by the camera！" + GlobalTool.DownCameraInformation.OffSetAngle, Color.Red);
-                }
-
-                DownCamerViewErrorCount = 0;
-            }
-            else
-            {
-                if (DownCamUnloadInfor.Count > 0)
-                {
-                    if (DownCamUnloadInfor.Peek().IsLost) return false;
-                }
-
-                GlobalTool.LogView.LogInfor("下相机识别物料失败！", "Chip-Locate error[DownCamera]", Color.Red);
-                DownCamerViewErrorCount++;
-                if (DownCamerViewErrorCount >= GlobalTool.SysIni.DownCameraAlarmCount)
-                {
-                    if (TriggerPause != null)
-                    {
-                        TriggerPause("下相机识别物料失败！", "Chip-Locate error[DownCamera]");
-                    }
-                }
-                return false;
-            }
-            return true;
+            if (GlobalTool.IsDryRunMode) return true;
+            ActionTriggerPause("Down-camera inspection requires an owned unload request", "Down-camera inspection requires an owned unload request");
+            return false;
         }
 
         #endregion

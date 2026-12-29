@@ -2002,21 +2002,23 @@ namespace Smart_Die_Test
                 {
 
                 }
+                if (tmp == null) return receipt.Result;
+                byte[] ddd = ObjectToBytes(tmp);
+                if (ddd == null || ddd.Length == 0) return receipt.Result;
                 using (OleDbConnection conn = new OleDbConnection("Provider=Microsoft.Jet.OLEDB.4.0;Data Source=" + dbfilepath))
                 {
                     conn.Open();
-                    byte[] ddd = ObjectToBytes(tmp);
-                    OleDbCommand command = new OleDbCommand("INSERT INTO 生产数据 ([测试数据],[序列号],[开始时间],[Lot],[Wafer],[Type]) VALUES(@测试数据,@序列,@开始时间,@Lot,@Wafer,@Type)", conn);
-                    command.Parameters.Add("@测试数据", OleDbType.Binary, ddd.Length).Value = ddd;
-                    command.Parameters.Add("@序列", OleDbType.Char, 50).Value = Math.Round(GlobalTool.AutoRunTotoalLsCount).ToString();
-                    command.Parameters.Add("@开始时间", OleDbType.Char, 50).Value = SystemFileStarTime;
-                    command.Parameters.Add("@Lot", OleDbType.Char, 250).Value = LotNo;
-                    command.Parameters.Add("@Wafer", OleDbType.Char, 250).Value = Wafer;
-                    command.Parameters.Add("@Type", OleDbType.Char, 250).Value = TypeString;
-                    // The existing single INSERT is auto-committed; a provider receipt of one affected row is required.
-                    receipt.Execute(command.ExecuteNonQuery);
-                    conn.Close();
-                    conn.Dispose();
+                    using (OleDbTransaction transaction = conn.BeginTransaction())
+                    using (OleDbCommand command = new OleDbCommand("INSERT INTO 生产数据 ([测试数据],[序列号],[开始时间],[Lot],[Wafer],[Type]) VALUES(@测试数据,@序列,@开始时间,@Lot,@Wafer,@Type)", conn, transaction))
+                    {
+                        command.Parameters.Add("@测试数据", OleDbType.Binary, ddd.Length).Value = ddd;
+                        command.Parameters.Add("@序列", OleDbType.Char, 50).Value = Math.Round(GlobalTool.AutoRunTotoalLsCount).ToString();
+                        command.Parameters.Add("@开始时间", OleDbType.Char, 50).Value = SystemFileStarTime;
+                        command.Parameters.Add("@Lot", OleDbType.Char, 250).Value = LotNo;
+                        command.Parameters.Add("@Wafer", OleDbType.Char, 250).Value = Wafer;
+                        command.Parameters.Add("@Type", OleDbType.Char, 250).Value = TypeString;
+                        receipt.Execute(command.ExecuteNonQuery, transaction.Commit, transaction.Rollback);
+                    }
                 }
 
                 if (receipt.Result == Hardware.Composition.ProductionLogWriteResult.Confirmed)
@@ -2025,7 +2027,7 @@ namespace Smart_Die_Test
                         string.Format("{0} Data WriteDataBase SucessFully FilePath={1}", new object[] { tmp.Index, dbfilepath }), Color.Black);
                 }
                 else
-                    WorkFlow.ActionTriggerPause("下料写库未收到单行写入确认", "Unload database insert did not confirm one affected row");
+                    WorkFlow.ActionTriggerPause("下料写库未收到单行提交确认", "Unload database insert did not confirm one committed row");
             }
             catch (Exception exp)
             {
