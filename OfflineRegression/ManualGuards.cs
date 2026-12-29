@@ -1,0 +1,662 @@
+// ManualGuards.py adds the production members to these partial classes in a temporary build.
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using Smart_Die_Test.Hardware.Composition;
+
+namespace Smart_Die_Test
+{
+    enum eFishBoneFunType { Load, UnLoad }
+    enum TransportStationStatus { 手动去放料 }
+    enum DATAStation { LeftStage }
+    enum MachineRunStatu { Stop, Running }
+    enum UnLoadLoactionType { Waffle_Pack, Fishbone }
+    enum AxisNameType { UnLoad_X, UnLoad_Y, UnLoad_θ, UnLoad_Z, Carry_X3, Tool_C_Z, Load_X, Load_Y, Material_Z, BlueTape_θ, Tool_C_θ }
+    enum LightControllerName { 上料相机点光源 = 1, 蓝魔条形光源, 下料相机点光源, 收纳光源 }
+    enum OutPutNameType { 右平台除尘电磁阀, 左平台除尘电磁阀 }
+    enum InPutNameType
+    {
+        上料锁螺丝右电机1BUSY, 上料锁螺丝左电机2BUSY, 下料锁螺丝右电机3BUSY, 下料锁螺丝左电机4BUSY,
+        上料锁螺丝右电机1OK, 上料锁螺丝左电机2OK, 下料锁螺丝右电机3OK, 下料锁螺丝左电机4OK
+    }
+    enum CTAnalysisStep
+    {
+        LoadStageMoveToScaneBarcodePos1, LoadStageMoveToScaneBarcodePos2, LoadStageMoveToScaneBarcodePos3, LoadStageMoveToScaneBarcodePos4,
+        UnLoadStageMoveToScaneBarcode1, UnLoadStageMoveToScaneBarcode2, UnLoadStageMoveToScaneBarcode3, UnLoadStageMoveToScaneBarcode4,
+        LoadStageScrewTight1, LoadStageScrewTight2, LoadStageScrewTight3, LoadStageScrewTight4,
+        UnLoadStageScrewTight1, UnLoadStageScrewTight2, UnLoadStageScrewTight3, UnLoadStageScrewTight4
+    }
+    enum DialogResult { Yes, No }
+    enum MessageBoxButtons { YesNo }
+    class Control
+    {
+        int value = 1;
+        public event EventHandler ValueChanged;
+        public int Value { get { return value; } set { if (this.value != value) { this.value = value; ValueChanged?.Invoke(this, EventArgs.Empty); } } }
+        public bool Checked, Enabled = true;
+        public string Text = "previous";
+        public Color ForeColor;
+        public void Clear() { Text = ""; }
+    }
+    static class MyMessageBox
+    {
+        public static int RejectAt, Prompts;
+        public static Action AfterPrompt;
+        public static string LastMessage;
+        public static DialogResult Show(string message, string title = "", MessageBoxButtons buttons = MessageBoxButtons.YesNo)
+        { LastMessage = message; AfterPrompt?.Invoke(); return ++Prompts == RejectAt ? DialogResult.No : DialogResult.Yes; }
+    }
+    static class Application { public static void DoEvents() { } }
+    class Stopwatch
+    {
+        public static Stopwatch StartNew() { return new Stopwatch(); }
+        long elapsed;
+        public long ElapsedMilliseconds { get { return elapsed += 1000; } }
+    }
+    static class Thread
+    {
+        public static void Sleep(int ms) { if (ms == 1000) Rig.Calls.Add("delay"); }
+    }
+    sealed class CancellationTokenSource : IDisposable
+    {
+        readonly System.Threading.CancellationTokenSource source = new System.Threading.CancellationTokenSource();
+        public CancellationToken Token { get { return source.Token; } }
+        public bool IsCancellationRequested { get { return source.IsCancellationRequested; } }
+        public void Cancel() { source.Cancel(); }
+        public void CancelAfter(TimeSpan duration)
+        {
+            if (duration != TimeSpan.FromSeconds(60)) throw new InvalidOperationException("Unexpected clear timeout");
+            if (Rig.Fail == "timeout-still-running") source.CancelAfter(30);
+        }
+        public void Dispose() { source.Dispose(); }
+    }
+    sealed class cPartInformation
+    {
+        public string SN = "part-SN";
+        public int Index = 12, SlotNo = 5;
+    }
+    sealed class Station { public bool IsInCurrentStation = true; }
+    class FixtureDieInfor
+    {
+        public int RowIndex = 0, ColIndex = 0;
+        public double DiePosX = 1, DiePosY = 2, DiePosθ = 3, HieghtZ = 40;
+    }
+    class Pack
+    {
+        public bool FixtureEnableUse = true;
+        public readonly List<FixtureDieInfor> fixtureDieInfors;
+        public Pack(int height) { fixtureDieInfors = new List<FixtureDieInfor> { new FixtureDieInfor { HieghtZ = height } }; }
+    }
+    partial class UcFinshBone
+    {
+        static int timeGetTime() { return 0; }
+        public int FishBoneIndex = 0;
+        public eFishBoneFunType FishBoneFunType;
+        public Pack FishBoneInfor = new Pack(40);
+        public eScrewType ScrewType;
+        public string FishBoneBarcode = "fixture";
+        public double FishBoneHeight_L = 0, FishBoneHeight_R = 0;
+        readonly Control groupBox1 = new Control();
+    }
+    class FrmFixtureInfo
+    {
+        public static FrmFixtureInfo Instance;
+        public List<UcFinshBone> LoadFishBoneInfor = new List<UcFinshBone> { new UcFinshBone() };
+        public List<UcFinshBone> UnLoadFishBoneInfor = new List<UcFinshBone> { new UcFinshBone { FishBoneFunType = eFishBoneFunType.UnLoad } };
+        public List<Pack> UnLoadWafflePackInfor = new List<Pack> { new Pack(50) }, UnLoadWafflePack_NG = new List<Pack> { new Pack(60) };
+    }
+    class Honywell
+    {
+        public string StartRead(string command)
+        {
+            Rig.Calls.Add(command);
+            switch (Rig.Fail)
+            {
+                case "start": throw new Exception();
+                case "null": return null;
+                case "empty": return "\r\n";
+                case "noRead": return "NoRead\r\n";
+                default: return "123456";
+            }
+        }
+        public void StopRead() { Rig.Calls.Add("stop"); if (Rig.Fail == "stop") throw new Exception(); }
+    }
+    class ScrewDriver_CH100
+    {
+        readonly int number;
+        public ScrewDriver_CH100(int number) { this.number = number; }
+        public bool SwitchTask(int task) { Rig.Calls.Add("switch" + number); return Rig.Fail != "switch" + number; }
+        public bool Tighten() { Rig.Calls.Add("tighten" + number); return Rig.Fail != "tighten" + number; }
+    }
+    class Rig : ILightController, ILightControllerConnection
+    {
+        public static string Fail;
+        public static readonly List<string> Calls = new List<string>();
+        public readonly HashSet<int> Lamps = new HashSet<int>();
+        public ILightController ChannelController { get { return this; } }
+        public bool Open(string address) { return true; }
+        public void Close() { }
+        public bool ReadChannel(int channel, ref double value) { return false; }
+        public bool OpenChannel(int channel, int value)
+        {
+            if (Fail == "lamp" && channel % 2 == 0) return false;
+            Calls.Add("borrow");
+            return Lamps.Add(channel);
+        }
+        public bool CloseChannel(int channel) { Calls.Add("release"); return Lamps.Remove(channel); }
+        public void LogInfor(string zh, string en, Color color) { }
+        public void UpdateWorkTime(CTAnalysisStep step, string a, string b) { }
+        public bool MoveRel(int id, double offset, double speed, bool wait)
+        {
+            Calls.Add("offset:" + (AxisNameType)id);
+            if (Fail != "offset:" + (AxisNameType)id) Position[id] += offset;
+            return Fail != "offset:" + (AxisNameType)id;
+        }
+        readonly double[] Position = new double[11];
+        public bool ConfirmPosition(double x, double y, double angle)
+        {
+            return Fail != "positionRead" && Position[(int)AxisNameType.UnLoad_X] == x &&
+                Position[(int)AxisNameType.UnLoad_Y] == y && Position[(int)AxisNameType.UnLoad_θ] == angle;
+        }
+        public bool MoveAbs(int id, double pos, double speed, bool wait, double start = 0)
+        {
+            var axis = (AxisNameType)id;
+            Calls.Add(axis == AxisNameType.Tool_C_Z ? "z:" + pos : "move:" + axis);
+            if (Fail == "moveException") throw new Exception();
+            Position[id] = pos;
+            return Fail != "move:" + axis && Fail != "move";
+        }
+        public bool MotionReady(int id, ref bool done) { done = Fail != "notReady"; return Fail != "readAxis"; }
+        public bool IsVisionReslut, IsRecvieData, EnableScanFun = true;
+        public bool EnableSrcew = true;
+        public int LoadSrewCount, UnLoadSrewCount;
+        public double OffSetX = 1, OffSetY = 2, ToolCPlaceOffset = 3, CarryZ3SafePostition = 4;
+        public double OffSetAngle = 0, DownCameraAnlgeSpecLower = -1, DownCameraAnlgeSpecUpper = 1;
+        public int DownCameraViewPartExpValue = 500;
+        public bool IsDownCameraByPass = true;
+        public void Write(string command) { Rig.Calls.Add("parameter:" + command); }
+        public double Soft_Landing_Dis = 2, Soft_LandingFullSpeed = 2, Soft_LandingStartSpeed = 1;
+        public Rig ToolCSoftLanding { get { return this; } }
+        public int FixtureSlotCount = 5, FixtureLoadSpacing = 1, FixtureUnLoadSpacing = 1;
+        public int LoadθScanBarcodePos = 1, LoadXScanBarcodePos = 2, LoadYScanBarcodePos = 3, LoadZScanBarcodePos = 4;
+        public int UnLoadθScanBarcodePos = 5, UnLoadXScanBarcodePos = 6, UnLoadYScanBarcodePos = 7, UnLoadZScanBarcodePos = 8;
+        public UnLoadLoactionType unLoadLoactionType = UnLoadLoactionType.Fishbone;
+    }
+    class FrmMain
+    {
+        public static FrmMain Instance = new FrmMain();
+        public Rig ucCTAnalysis1 { get { return GlobalTool.AxisContorl; } }
+    }
+    static class WorkFlow
+    {
+        public static double UnLoadStageX, UnLoadStageY, UnLoadStageH;
+        public static int CurrentLoadRowIndex, CurrentLoadColIndex, CurrentLoadNo;
+        public static bool GoToNgBox = true;
+        public static readonly Queue<cPartInformation> LeftATestInfor = new Queue<cPartInformation>();
+        public static readonly Queue<cPartInformation> Queue = new Queue<cPartInformation>();
+        public static cPartInformation GetManualClearCandidate() { return Queue.Count == 0 ? null : Queue.Peek(); }
+        public static UnloadControlLease Lease;
+        public static int Acquisitions;
+        public static Action BeforeRun;
+        public static TaskCompletionSource<bool> Running;
+        public static TaskCompletionSource<bool> CanExit;
+        public static bool TryAcquireManualClear(cPartInformation part, out UnloadControlLease lease, out string error)
+        {
+            Acquisitions++;
+            lease = null;
+            error = "refused";
+            if (Rig.Fail == "acquire") return false;
+            Lease = lease = new UnloadControlLease { CanPick = part == null };
+            if (part != null)
+            {
+                lease.Bind(part, part.Index, part.SN, part.SlotNo);
+                lease.Stage = Rig.Fail == "wrong-stage" ? UnloadStagePhase.Empty : UnloadStagePhase.Reserved;
+            }
+            return true;
+        }
+        public static bool TryReleaseManualClear(UnloadControlLease lease)
+        {
+            if (lease.Running) throw new InvalidOperationException("Released during unload");
+            Rig.Calls.Add("lease-release");
+            return Rig.Fail != "unconfirmed-stop";
+        }
+        public static void CarrierGoTestPos(DATAStation station) { Rig.Calls.Add("stage-test"); }
+        public static bool LeftLastLocation() { Rig.Calls.Add("locate"); return Rig.Fail != "clear-locate"; }
+        public static void CarrierBackToLoadPosOnlyY(DATAStation station) { Rig.Calls.Add("stage-load"); }
+        public static bool TryPickManualClear(UnloadControlLease lease, cPartInformation expected)
+        {
+            Rig.Calls.Add("pick");
+            if (Rig.Fail == "pick" || !ReferenceEquals(LeftATestInfor.Peek(), expected)) return false;
+            lease.Bind(expected, expected.Index, expected.SN, expected.SlotNo);
+            Queue.Enqueue(LeftATestInfor.Dequeue());
+            return true;
+        }
+        public static async Task<UnloadOutcome> RunClearUnloadAsync(cPartInformation part, CancellationToken stop)
+        {
+            Rig.Calls.Add("unload");
+            var lease = Lease;
+            if (!ReferenceEquals(part, Queue.Peek())) throw new InvalidOperationException("Wrong part requested");
+            lease.Running = true;
+            try
+            {
+                BeforeRun?.Invoke();
+                if (CanExit != null)
+                {
+                    using (stop.Register(lease.RequestStop))
+                    {
+                        Running.TrySetResult(true);
+                        await CanExit.Task;
+                    }
+                }
+                if (Rig.Fail == "incomplete") return new UnloadOutcome(lease, UnloadOutcomeStatus.Failed, "incomplete");
+                if (Rig.Fail == "old-receipt")
+                {
+                    var other = new UnloadControlLease { Stage = UnloadStagePhase.Completed };
+                    other.Bind(part, part.Index, part.SN, part.SlotNo);
+                    return new UnloadOutcome(other, UnloadOutcomeStatus.Completed, null);
+                }
+                if (Rig.Fail == "wrong-part") part.Index++;
+                lease.Stage = UnloadStagePhase.Completed;
+                return new UnloadOutcome(lease, UnloadOutcomeStatus.Completed, null);
+            }
+            finally { lease.Running = false; }
+        }
+        public static void LeftTransportGantryRun() { Rig.Calls.Add("z:" + UnLoadStageH); }
+        public static void UnloadToRotateSafe(double pos) { }
+        public static void LoadToRotateSafe(double pos) { }
+        public static double GetUnLoadNoolzeXOffset() { return 1; }
+        public static bool SetUnLoadCamera(bool ok) { Rig.Calls.Add("camera:" + ok); return Rig.Fail != "light"; }
+    }
+    static class GlobalTool
+    {
+        public static bool IsLoadProductConfig = true, IsOffLine = false;
+        public static bool IsAutoRun, IsDryRunMode;
+        public static MachineRunStatu RunStatus;
+        public static readonly Station LeftRoationFront = new Station();
+        public static TransportStationStatus UnLoadLeftGantryStatus;
+        public static Action OnInspect;
+        public static Rig AxisContorl, ProductIni, LogView, EquipSetting, UnLoadCameraInformation, LoadFishBoneParam, UnLoadFishBoneParam, SysIni;
+        public static Rig DownCameraInformation, ParmeterSever;
+        public static Honywell LoadHonyWellHandler, UnLoadHonyWellHandler;
+        public static ScrewDriver_CH100 LoadScrewHandler, UnLoadScrewHandler, LoadScrewHandler2, UnLoadScrewHandler2;
+        public static Rig HardWareCount;
+        public static LightSceneManager LightScenes;
+        public static int GetAxisIdByAxisName(AxisNameType axis) { return (int)axis; }
+        public static bool EQGoToSafePostion() { Rig.Calls.Add("safe"); return Rig.Fail != "safe"; }
+        public static bool GetEQAxisSafe() { return Rig.Fail != "unsafe"; }
+        public static bool LoadScrewHandlerUp() { Rig.Calls.Add("up"); return Rig.Fail != "screw"; }
+        public static bool UnLoadScrewHandlerUp() { Rig.Calls.Add("up"); return Rig.Fail != "up"; }
+        public static bool LoadScrewHandlerDown() { return UnLoadScrewHandlerDown(); }
+        public static bool UnLoadScrewHandlerDown() { Rig.Calls.Add("down"); return Rig.Fail != "down"; }
+        public static void SetOutPut(OutPutNameType output, bool state) { Rig.Calls.Add("dust:" + state); }
+        public static bool WaitInputDone(InPutNameType input)
+        { Rig.Calls.Add(input.ToString()); return Rig.Fail != input.ToString(); }
+        public static bool ReadInPutStatus(InPutNameType input)
+        { Rig.Calls.Add(input.ToString()); return Rig.Fail != input.ToString(); }
+        public static UnloadVisionGate Vision;
+        public static UnloadVisionGate DownVision;
+        public static UnloadVisionStart BeginDownVision(string operation, int timeout, Func<bool> prepare)
+        {
+            var peer = new object();
+            return DownVision.Begin(UnloadVisionKind.Locate, Rig.Fail == "wrong-operation" ? "different" : operation, timeout, start =>
+            {
+                Rig.Calls.Add("down-inspect");
+                if (Rig.Fail == "trigger") return UnloadVisionSend.NotSent;
+                if (!start(peer)) return UnloadVisionSend.NotSent;
+                OnInspect?.Invoke();
+                if (Rig.Fail != "timeout" && Rig.Fail != "cancel-pending")
+                    DownVision.Receive(Rig.Fail == "wrong-peer" ? new object() : peer,
+                        Rig.Fail == "vision" ? "CNO" : "CYES,1_2_0.25");
+                return UnloadVisionSend.Sent;
+            }, prepare: prepare, target: Rig.Fail == "wrong-target" ? "other" : "DownCamera");
+        }
+        public static UnloadVisionStart BeginUnloadVision(UnloadVisionKind kind, UnLoadLoactionType destination, string operation, int timeout, Func<bool> prepare)
+        {
+            var peer = new object();
+            return Vision.Begin(kind, Rig.Fail == "wrong-operation" ? "different" : operation, timeout, start =>
+            {
+                Rig.Calls.Add("inspect:" + destination);
+                if (Rig.Fail == "trigger") return UnloadVisionSend.NotSent;
+                if (!start(peer)) return UnloadVisionSend.NotSent;
+                OnInspect?.Invoke();
+                if (Rig.Fail == "exception") throw new Exception();
+                if (Rig.Fail != "timeout" && Rig.Fail != "cancel-pending")
+                    Vision.Receive(Rig.Fail == "wrong-peer" ? new object() : peer, Rig.Fail == "vision" ? "CNO" :
+                        Rig.Fail == "nonfinite" ? "CYES,NaN_2_0" : "CYES,1_2_0");
+                return UnloadVisionSend.Sent;
+            }, prepare: prepare, target: Rig.Fail == "wrong-target" ? "other" : destination.ToString());
+        }
+    }
+
+    partial class 手动操作
+    {
+        bool IssTOP, _isActive;
+        readonly Control button197 = new Control(), radioButtonOK = new Control { Checked = true }, radioButtonNG = new Control();
+        readonly Control nud_UnLoadTypeNo = new Control(), nud_UnLoadCol = new Control(), nud_UnLoadRow = new Control();
+        readonly Control nud_FixtureNo = new Control(), nud_FixtureCol = new Control(), nud_FixtureRow = new Control();
+        readonly Control textBox43 = new Control(), textBox39 = new Control(), move = new Control(), read = new Control();
+        static int checks;
+        bool Enabled = true;
+        bool IsDisposed { get { return false; } }
+        static bool ConfirmManualUnloadPosition(double x, double y, double angle)
+        {
+            return Rig.Fail == "unverified-production" ? ProductionFeedbackWithoutVerifiedConfiguration(x, y, angle) :
+                GlobalTool.AxisContorl.ConfirmPosition(x, y, angle);
+        }
+        static bool ConfirmManualDownCameraPose()
+        {
+            return Rig.Fail != "unverified-down-pose" || ProductionDownPoseWithoutVerifiedConfiguration();
+        }
+        手动操作() { nud_UnLoadCol.ValueChanged += delegate { InvalidateManualUnloadLocation(); }; }
+        static void Check(bool pass, string scenario)
+        {
+            if (!pass) throw new Exception(scenario + ": " + string.Join(", ", Rig.Calls));
+            checks++;
+            Console.WriteLine("PASS " + scenario);
+        }
+        static 手动操作 Reset(string failure = "")
+        {
+            Rig.Calls.Clear();
+            Rig.Fail = failure;
+            MyMessageBox.Prompts = MyMessageBox.RejectAt = 0;
+            MyMessageBox.AfterPrompt = GlobalTool.OnInspect = null;
+            long now = 0;
+            GlobalTool.Vision = new UnloadVisionGate(() => now += Rig.Fail == "timeout" ? 30001 : 0);
+            long downNow = 0;
+            GlobalTool.DownVision = new UnloadVisionGate(() => downNow += Rig.Fail == "timeout" ? 10001 : 0);
+            GlobalTool.IsAutoRun = GlobalTool.IsDryRunMode = false;
+            GlobalTool.RunStatus = MachineRunStatu.Stop;
+            Volatile.Write(ref manualClearInProgress, 0);
+            WorkFlow.LeftATestInfor.Clear();
+            WorkFlow.Queue.Clear();
+            WorkFlow.Acquisitions = 0;
+            WorkFlow.BeforeRun = null;
+            WorkFlow.Running = WorkFlow.CanExit = null;
+            GlobalTool.LeftRoationFront.IsInCurrentStation = true;
+            FrmFixtureInfo.Instance = new FrmFixtureInfo();
+            var rig = new Rig { IsRecvieData = true, IsVisionReslut = true };
+            GlobalTool.AxisContorl = GlobalTool.ProductIni = GlobalTool.LogView = GlobalTool.EquipSetting = rig;
+            Rig.Fail = "";
+            SetTestPosition(FrmFixtureInfo.Instance.UnLoadFishBoneInfor[0].FishBoneInfor.fixtureDieInfors[0]);
+            Rig.Fail = failure;
+            Rig.Calls.Clear();
+            GlobalTool.UnLoadCameraInformation = GlobalTool.LoadFishBoneParam = GlobalTool.UnLoadFishBoneParam = GlobalTool.SysIni = rig;
+            GlobalTool.ParmeterSever = rig;
+            GlobalTool.DownCameraInformation = new Rig { OffSetX = 999, OffSetY = 888, OffSetAngle = 777, IsRecvieData = true, IsVisionReslut = true };
+            GlobalTool.LoadHonyWellHandler = GlobalTool.UnLoadHonyWellHandler = new Honywell();
+            GlobalTool.LoadScrewHandler = GlobalTool.UnLoadScrewHandler = new ScrewDriver_CH100(1);
+            GlobalTool.LoadScrewHandler2 = GlobalTool.UnLoadScrewHandler2 = new ScrewDriver_CH100(2);
+            GlobalTool.HardWareCount = rig;
+            GlobalTool.LightScenes = new LightSceneManager(definition => rig);
+            GlobalTool.LightScenes.Initialize(new[] { new LightControllerDefinition { Name = "fake", Address = "fake" } },
+                Enum.GetValues(typeof(LightControllerName)).Cast<LightControllerName>().Select(value =>
+                    new LightChannelMapping { ControllerName = "fake", CameraName = value.ToString(), Channel = (int)value }), false);
+            return new 手动操作();
+        }
+        static void SetTestPosition(FixtureDieInfor slot)
+        {
+            GlobalTool.AxisContorl.MoveAbs((int)AxisNameType.UnLoad_X, slot.DiePosX, 1, true);
+            GlobalTool.AxisContorl.MoveAbs((int)AxisNameType.UnLoad_Y, slot.DiePosY, 1, true);
+            GlobalTool.AxisContorl.MoveAbs((int)AxisNameType.UnLoad_θ, slot.DiePosθ, 1, true);
+        }
+        static void Locate()
+        {
+            foreach (var failure in new[] { "light", "trigger", "timeout", "vision", "exception", "offset:UnLoad_X", "offset:UnLoad_Y",
+                "wrong-operation", "wrong-target", "wrong-peer", "nonfinite", "cancel-pending", "unverified-production" })
+            {
+                var form = Reset(failure);
+                if (failure == "cancel-pending") GlobalTool.OnInspect = () => form.InvalidateManualUnloadLocation();
+                form.button130_Click(null, null).GetAwaiter().GetResult();
+                Check(!form.button197.Enabled, "130 revokes previous permission on " + failure);
+                form = Reset(failure);
+                if (failure == "cancel-pending") GlobalTool.OnInspect = () => form.InvalidateManualUnloadLocation();
+                form.button134_Click(null, null).GetAwaiter().GetResult();
+                Check(!form.button197.Enabled && !Rig.Calls.Any(c => c.StartsWith("z:") || c == "move:Carry_X3"), "134 stops on " + failure);
+            }
+            foreach (var failure in new[] { "move:UnLoad_X", "move:Carry_X3", "cancel" })
+            {
+                var form = Reset(failure);
+                if (failure == "cancel") MyMessageBox.RejectAt = 2;
+                form.button134_Click(null, null).GetAwaiter().GetResult();
+                Check(!Rig.Calls.Any(c => c.StartsWith("z:")), "134 no descent on " + failure);
+            }
+            foreach (int height in new[] { 40, 50, 60 })
+            {
+                var form = Reset();
+                GlobalTool.ProductIni.unLoadLoactionType = height == 50 ? UnLoadLoactionType.Waffle_Pack : UnLoadLoactionType.Fishbone;
+                form.radioButtonOK.Checked = WorkFlow.GoToNgBox = height != 60;
+                form.radioButtonNG.Checked = height == 60;
+                form.button134_Click(null, null).GetAwaiter().GetResult();
+                Check(Rig.Calls.Contains(height == 40 ? "inspect:Fishbone" : "inspect:Waffle_Pack") &&
+                    Rig.Calls.Contains("camera:" + (height != 60)) && Rig.Calls.Contains("z:" + height) && WorkFlow.GoToNgBox == (height != 60),
+                    "134 current destination and height, not previous NG: " + height);
+            }
+            foreach (var change in new[] { "A-to-B", "A-to-B-to-A", "during-inspect", "slot-replaced", "axis-moved", "aborted", "position-read-failed" })
+            {
+                var form = Reset();
+                var slots = FrmFixtureInfo.Instance.UnLoadFishBoneInfor[0].FishBoneInfor.fixtureDieInfors;
+                slots.Add(new FixtureDieInfor { ColIndex = 1, DiePosX = 99, HieghtZ = 49 });
+                if (change == "during-inspect") GlobalTool.OnInspect = () => { form.nud_UnLoadCol.Value = 2; form.nud_UnLoadCol.Value = 1; };
+                form.button130_Click(null, null).GetAwaiter().GetResult();
+                if (change != "during-inspect") Check(form.button197.Enabled, "130 confirms original slot before " + change);
+                switch (change)
+                {
+                    case "A-to-B": form.nud_UnLoadCol.Value = 2; break;
+                    case "A-to-B-to-A": form.nud_UnLoadCol.Value = 2; form.nud_UnLoadCol.Value = 1; break;
+                    case "slot-replaced": slots[0] = new FixtureDieInfor(); break;
+                    case "axis-moved": GlobalTool.AxisContorl.MoveAbs((int)AxisNameType.UnLoad_Y, 42, 1, true); break;
+                    case "aborted": form.button50_Click(null, null); break;
+                    case "position-read-failed": Rig.Fail = "positionRead"; break;
+                }
+                form.button149_Click(null, null);
+                form.button197_Click(null, null);
+                Check(!Rig.Calls.Any(c => c.StartsWith("z:")), "149/197 descend zero times on " + change);
+                GlobalTool.OnInspect = null;
+                Rig.Fail = "";
+                GlobalTool.Vision = new UnloadVisionGate(() => 0);
+                SetTestPosition(slots[form.nud_UnLoadCol.Value - 1]);
+                form.button130_Click(null, null).GetAwaiter().GetResult();
+                form.button149_Click(null, null);
+                form.button197_Click(null, null);
+                Check(Rig.Calls.Count(c => c.StartsWith("z:")) == 1 && Rig.Calls.Contains(change == "A-to-B" ? "z:49" : "z:40"),
+                    "149/197 allow only fresh correct slot once after " + change);
+            }
+            var combined = Reset();
+            MyMessageBox.AfterPrompt = () => { if (MyMessageBox.Prompts == 1) { combined.nud_UnLoadCol.Value = 2; combined.nud_UnLoadCol.Value = 1; } };
+            combined.button134_Click(null, null).GetAwaiter().GetResult();
+            Check(!Rig.Calls.Any(c => c.StartsWith("z:")), "134 selection change during confirmation descends zero times");
+            var notMoved = Reset();
+            var targets = FrmFixtureInfo.Instance.UnLoadFishBoneInfor[0].FishBoneInfor.fixtureDieInfors;
+            targets.Add(new FixtureDieInfor { ColIndex = 1, DiePosX = 99 });
+            notMoved.nud_UnLoadCol.Value = 2;
+            notMoved.button130_Click(null, null).GetAwaiter().GetResult();
+            notMoved.button149_Click(null, null);
+            Check(!Rig.Calls.Any(c => c.StartsWith("inspect:") || c.StartsWith("move:") || c.StartsWith("z:")), "130 selected B while physically at A: no preparation, shot, motion or descent");
+            SetTestPosition(targets[1]);
+            notMoved.button130_Click(null, null).GetAwaiter().GetResult();
+            Check(notMoved.button197.Enabled && Rig.Calls.Contains("inspect:Fishbone"), "130 verified B permits fresh location");
+        }
+        void Position(bool load)
+        {
+            if (load) button161_Click(move, null); else button203_Click(move, null);
+        }
+        void Read(bool load)
+        {
+            if (load) button196_Click(read, null); else button198_Click(read, null);
+        }
+        bool Released { get { return move.Enabled && read.Enabled && GlobalTool.AxisContorl.Lamps.Count == 0; } }
+        static void Barcode(bool load)
+        {
+            string command = load ? "LX_LOAD" : "LX_UNLOAD";
+            foreach (var failure in new[] { "safe", "unsafe", "disabled", "lamp", "move", "moveException", "notReady", "readAxis" })
+            {
+                var form = Reset(failure);
+                if (failure == "disabled") GlobalTool.EquipSetting.EnableScanFun = false;
+                form.Position(load);
+                form.Read(load);
+                Check(form.Released && !Rig.Calls.Contains(command), command + " blocks read after " + failure);
+            }
+            foreach (var failure in new[] { "start", "stop", "empty", "noRead", "null" })
+            {
+                var form = Reset(failure);
+                form.Position(load);
+                form.Read(load);
+                Check(form.Released && Rig.Calls.Count(c => c == "stop") == 1 && Rig.Calls.IndexOf("stop") < Rig.Calls.IndexOf("release")
+                    && (load ? form.textBox43 : form.textBox39).Text == "" && !Rig.Calls.Contains("up"), command + " cleanup on " + failure);
+            }
+            foreach (var cancel in new[] { "stop", "leave", "selection", "wrongSide", "fixtureDisabled" })
+            {
+                var form = Reset();
+                form.Position(load);
+                switch (cancel)
+                {
+                    case "stop": form.button50_Click(null, null); break;
+                    case "leave": form.手动操作_Deactivate(null, null); break;
+                    case "selection": form.nud_UnLoadTypeNo_ValueChanged(null, null); break;
+                    case "wrongSide": form.Read(!load); break;
+                    case "fixtureDisabled": form.pendingScanFixture.FishBoneInfor.FixtureEnableUse = false; break;
+                }
+                form.Read(load);
+                Check(form.Released && !Rig.Calls.Contains(command) && (cancel != "stop" || form.IssTOP)
+                    && (cancel != "leave" || !form._isActive), command + " cancel " + cancel);
+            }
+            var ok = Reset();
+            ok.Position(load);
+            ok.Position(load);
+            Check(ok.move.Enabled && GlobalTool.AxisContorl.Lamps.Count == 2 && !Rig.Calls.Contains(command), command + " re-position holds only one scene, no early read");
+            Rig.Calls.Clear();
+            ok.Read(load);
+            Check(ok.Released && (load ? ok.textBox43 : ok.textBox39).Text == "123456" &&
+                string.Join(",", Rig.Calls) == command + ",delay,stop,release,release" + (load ? ",safe,up" : ""), command + " read then stop, release and recover");
+        }
+        static void Main()
+        {
+            Locate();
+            DownCamera();
+            DirectZ();
+            Barcode(true);
+            Barcode(false);
+            Tightening();
+            Clear();
+            Console.WriteLine("Manual guards passed: " + checks);
+        }
+
+        static void DirectZ()
+        {
+            var form = Reset();
+            form.button130_Click(null, null).GetAwaiter().GetResult();
+            Check(form.button197.Enabled, "diagnostic selection alone is not an execution lease");
+            WorkFlow.UnLoadStageH = 123;
+            Rig.Calls.Clear();
+            form.btn_Left_NozzleToPutZPos_Click(null, null);
+            form.btn_Left_NozzleToPutZPos_Click(null, null);
+            Check(!form.button197.Enabled && Rig.Calls.Count == 0 && MyMessageBox.LastMessage.Contains("逐次执行授权"),
+                "standalone Z never consumes cached height or repeats unauthorized descent");
+        }
+
+        static void DownCamera()
+        {
+            foreach (string failure in new[] { "trigger", "vision", "timeout", "wrong-operation", "wrong-target", "wrong-peer", "cancel-pending", "unverified-down-pose" })
+            {
+                foreach (bool diagnostic in new[] { true, false })
+                {
+                    var form = Reset(failure);
+                    if (failure == "cancel-pending") GlobalTool.OnInspect = () => form.InvalidateManualUnloadLocation();
+                    (diagnostic ? form.button97_Click(null, null) : form.btn_Left_NozzleToPutXPos_Click(null, null)).GetAwaiter().GetResult();
+                    Check(!Rig.Calls.Any(c => c.StartsWith("move:") || c.StartsWith("offset:") || c.StartsWith("z:") || c == "safe") &&
+                        GlobalTool.DownCameraInformation.OffSetX == 999 && (failure != "unverified-down-pose" || !Rig.Calls.Contains("down-inspect")),
+                        (diagnostic ? "97" : "X position") + " ignores stored Down offsets and performs no motion on " + failure);
+                }
+            }
+            var good = Reset();
+            good.button97_Click(null, null).GetAwaiter().GetResult();
+            Check(MyMessageBox.LastMessage.Contains("X:1,Y:2") && Rig.Calls.Contains("offset:Tool_C_θ"), "97 displays and uses only fresh Down reply");
+            good = Reset();
+            good.btn_Left_NozzleToPutXPos_Click(null, null).GetAwaiter().GetResult();
+            Check(Rig.Calls.IndexOf("down-inspect") < Rig.Calls.IndexOf("safe") && Rig.Calls.Contains("offset:Carry_X3") &&
+                Rig.Calls.Contains("offset:UnLoad_Y") && GlobalTool.DownCameraInformation.OffSetX == 999, "X position waits for fresh Down reply before moving");
+            good = Reset();
+            GlobalTool.SysIni.IsDownCameraByPass = false;
+            good.btn_Left_NozzleToPutXPos_Click(null, null).GetAwaiter().GetResult();
+            Check(Rig.Calls.Contains("move:Carry_X3") && !Rig.Calls.Any(c => c.StartsWith("offset:") || c == "down-inspect"), "X bypass retains nominal move without consuming stale offsets");
+        }
+
+        static void Clear()
+        {
+            foreach (var failure in new[] { "acquire", "wrong-stage", "unknown-item", "clear-locate", "pick", "old-receipt", "wrong-part", "incomplete", "unconfirmed-stop", "new", "resume" })
+            {
+                var form = Reset(failure);
+                var button = new Control();
+                var item = new cPartInformation();
+                bool resume = failure == "wrong-stage" || failure == "resume";
+                if (failure != "unknown-item")
+                {
+                    if (resume) WorkFlow.Queue.Enqueue(item);
+                    else WorkFlow.LeftATestInfor.Enqueue(item);
+                }
+                form.button217_Click(button, null);
+                if (!SpinWait.SpinUntil(() => form.manualClearStop == null && MyMessageBox.Prompts != 0, 3000)) throw new TimeoutException(failure);
+                if (failure == "acquire" || failure == "wrong-stage" || failure == "unknown-item")
+                    Check(!Rig.Calls.Contains("safe") && !Rig.Calls.Contains("pick") && !Rig.Calls.Contains("unload"), "clear refuses before motion: " + failure);
+                if (failure == "clear-locate" || failure == "pick")
+                    Check(!Rig.Calls.Contains("unload"), "clear won't continue after " + failure);
+                if (failure == "unconfirmed-stop")
+                {
+                    form.button217_Click(button, null);
+                    Check(!form.Enabled && !button.Enabled && WorkFlow.Acquisitions == 1, "clear stays blocked when lease release is unconfirmed");
+                }
+                if (failure == "new" || failure == "resume")
+                    Check(Rig.Calls.Contains("pick") == !resume && Rig.Calls.Count(call => call == "unload") == 1 && button.Enabled,
+                        "clear runs real " + failure + " item exactly once");
+                if (failure == "old-receipt" || failure == "wrong-part" || failure == "incomplete")
+                    Check(MyMessageBox.LastMessage.Contains("结果未确认"), "clear rejects " + failure);
+            }
+
+            foreach (var stop in new[] { "timeout-still-running", "cancel-still-running" })
+            {
+                var form = Reset(stop);
+                WorkFlow.LeftATestInfor.Enqueue(new cPartInformation());
+                WorkFlow.CanExit = new TaskCompletionSource<bool>();
+                WorkFlow.Running = new TaskCompletionSource<bool>();
+                var button = new Control();
+                form.button217_Click(button, null);
+                if (!WorkFlow.Running.Task.Wait(3000)) throw new TimeoutException(stop);
+                if (stop == "cancel-still-running") form.manualClearStop.Cancel();
+                if (!SpinWait.SpinUntil(() => WorkFlow.Lease.StopRequested, 3000)) throw new TimeoutException(stop);
+                var anotherForm = new 手动操作();
+                anotherForm.button217_Click(new Control(), null);
+                Check(WorkFlow.Acquisitions == 1 && !Rig.Calls.Contains("lease-release") && !button.Enabled &&
+                    Rig.Calls.Count(call => call == "pick") == 1 && WorkFlow.Queue.Count == 1,
+                    stop + " blocks reentry across forms with old task still running");
+                WorkFlow.CanExit.SetResult(true); // Even a late Completed receipt is not success.
+                if (!SpinWait.SpinUntil(() => form.manualClearStop == null && MyMessageBox.Prompts != 0, 3000)) throw new TimeoutException(stop);
+                Check(button.Enabled && Rig.Calls.Contains("lease-release") && MyMessageBox.LastMessage.Contains("超时或取消"),
+                    stop + " only releases after exit, no false success");
+            }
+        }
+
+        static void Tightening()
+        {
+            foreach (var fail in new[] { "down", "switch2", "tighten1", "下料锁螺丝右电机3BUSY", "下料锁螺丝左电机4BUSY", "下料锁螺丝左电机4OK", "up" })
+            {
+                Reset(fail);
+                var fixture = FrmFixtureInfo.Instance.UnLoadFishBoneInfor[0];
+                Check(!fixture.ScrewWorkTighten() && !fixture.GetFishBoneEnable() && Rig.Calls.Contains("up") &&
+                    (fail != "down" || !Rig.Calls.Contains("tighten1")) &&
+                    (!fail.EndsWith("BUSY") || (Rig.Calls.Contains("下料锁螺丝右电机3OK") && Rig.Calls.Contains("下料锁螺丝左电机4OK"))),
+                    "last slot unconfirmed on " + fail);
+                Rig.Calls.Clear();
+                Rig.Fail = "";
+                Check(!fixture.ScrewWorkTighten() && Rig.Calls.Count == 0, "last slot does not replay or report success after " + fail);
+            }
+            Reset();
+            var ok = FrmFixtureInfo.Instance.UnLoadFishBoneInfor[0];
+            Check(ok.ScrewWorkTighten() && ok.ScrewType == UcFinshBone.eScrewType.TightenOK && GlobalTool.HardWareCount.UnLoadSrewCount == 1 &&
+                string.Join(",", Rig.Calls) == "dust:False,down,switch1,switch2,tighten1,tighten2,dust:True,下料锁螺丝右电机3BUSY,下料锁螺丝左电机4BUSY,下料锁螺丝右电机3OK,下料锁螺丝左电机4OK,up",
+                "last slot confirmed without reordering output, motors, waits or cylinder");
+        }
+    }
+}

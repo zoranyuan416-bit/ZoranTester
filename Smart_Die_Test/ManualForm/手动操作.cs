@@ -1,5 +1,6 @@
 ﻿using Aspose.Cells;
 using IStelightSMU;
+using Smart_Die_Test.Hardware.Composition;
 using Smart_Die_Test.SubForm;
 using STD_IFrameWork;
 using System;
@@ -40,6 +41,11 @@ namespace Smart_Die_Test
         public 手动操作()
         {
             InitializeComponent();
+            button197.Enabled = false;
+            nud_FixtureNo.ValueChanged += delegate { CancelManualScan(); };
+            nud_UnLoadCol.ValueChanged += delegate { InvalidateManualUnloadLocation(); };
+            VisibleChanged += delegate { if (!Visible) CancelManualScan(); };
+            Disposed += delegate { CancelManualScan(); };
         }
 
         private void button1_Click(object sender, EventArgs e)
@@ -1513,7 +1519,9 @@ namespace Smart_Die_Test
         private void button50_Click(object sender, EventArgs e)
         {
             IssTOP = true;
-            
+            manualClearStop?.Cancel();
+            CancelManualScan();
+            InvalidateManualUnloadLocation();
         }
 
         #region 刷新坐标
@@ -1703,6 +1711,9 @@ namespace Smart_Die_Test
 
         private void 手动操作_FormClosing(object sender, FormClosingEventArgs e)
         {
+            manualClearStop?.Cancel();
+            CancelManualScan();
+            InvalidateManualUnloadLocation();
             IsStopRefresh = false;
             timer1.Enabled = false;
             _instance = null;
@@ -2526,33 +2537,84 @@ namespace Smart_Die_Test
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void button97_Click(object sender, EventArgs e)
+        private async void button97_Click(object sender, EventArgs e)
         {
-            if (GlobalTool.IsLoadProductConfig == false)
+            InvalidateManualUnloadLocation();
+            if (!GlobalTool.IsLoadProductConfig)
             {
                 MyMessageBox.Show("请选择产品后操作！");
                 return;
             }
-            if (!GlobalTool.OpenLightScene("ManualDownCamera",
-                new GlobalTool.LightSceneSetting(LightControllerName.下相机环形光源, GlobalTool.ProductIni.DownCameraViewPartRingLightValue),
-                new GlobalTool.LightSceneSetting(LightControllerName.下相机点光源, GlobalTool.ProductIni.DownCameraViewPartSpotLightValue)))
-            {
-                MyMessageBox.Show("下相机光源未就绪，禁止拍照！");
-                return;
-            }
+            var result = await ReadManualDownVision(manualUnloadRevision);
+            if (result == null) return;
+            double angle = result.Angle;
+            if (angle > GlobalTool.SysIni.DownCameraAnlgeSpecLower && angle < GlobalTool.SysIni.DownCameraAnlgeSpecUpper &&
+                !GlobalTool.AxisContorl.MoveRel(GlobalTool.GetAxisIdByAxisName(AxisNameType.Tool_C_θ), -angle, 1, true)) return;
+            MyMessageBox.Show($"下相机计算出的偏移量为，X:{result.X},Y:{result.Y},θ:{angle}");
+        }
+
+        private bool MayReadManualDownVision(int revision)
+        {
+            return !IsDisposed && manualUnloadRevision == revision && GlobalTool.IsLoadProductConfig &&
+                !GlobalTool.IsAutoRun && !GlobalTool.IsDryRunMode && GlobalTool.RunStatus == MachineRunStatu.Stop;
+        }
+
+        private static bool ConfirmManualDownCameraPose()
+        {
+            // 尚无已确认的 Carry_X3 / Tool_C_Z 真实位置读取和下相机到位判据。
+            // 只核对命令位置或 MotionReady 不能证明吸嘴已在本次拍照位。
+            return false;
+        }
+
+        private async Task<UnloadVisionResult> ReadManualDownVision(int revision)
+        {
+            const int timeout = 10000;
+            string operation = Guid.NewGuid().ToString("N");
+            bool poseUnconfirmed = false;
             try
             {
-                GlobalTool.ParmeterSever.Write("DownCamera," + GlobalTool.ProductIni.DownCameraViewPartExpValue);
+                var start = GlobalTool.BeginDownVision(operation, timeout, () =>
+                {
+                    if (!MayReadManualDownVision(revision) || !GlobalTool.SysIni.IsDownCameraByPass) return false;
+                    if (!ConfirmManualDownCameraPose())
+                    {
+                        poseUnconfirmed = true;
+                        return false;
+                    }
+                    GlobalTool.ParmeterSever.Write("DownCamera," + GlobalTool.ProductIni.DownCameraViewPartExpValue);
+                    return MayReadManualDownVision(revision) && ConfirmManualDownCameraPose();
+                });
+                using (var request = start.Request)
+                {
+                    if (poseUnconfirmed)
+                        MyMessageBox.Show("下相机拍照位未确认：请核对 Carry_X3 / Tool_C_Z 的真实反馈及到位判据。禁止拍照和补偿运动。");
+                    if ((start.Status != UnloadVisionStatus.Pending && start.Status != UnloadVisionStatus.Ready) || request == null ||
+                        request.LocalId == Guid.Empty || request.Operation != operation || request.Target != "DownCamera" ||
+                        request.Kind != UnloadVisionKind.Locate) return null;
+                    var wait = Stopwatch.StartNew();
+                    while (wait.ElapsedMilliseconds < timeout && MayReadManualDownVision(revision))
+                    {
+                        var status = request.Status;
+                        if (status == UnloadVisionStatus.Pending)
+                        {
+                            await Task.Delay(10);
+                            continue;
+                        }
+                        UnloadVisionResult result;
+                        if (status != UnloadVisionStatus.Ready || !request.TryTakeResult(out result) || result == null ||
+                            !result.Success || result.LocalId != request.LocalId || result.Operation != operation ||
+                            result.Target != "DownCamera" || result.Kind != UnloadVisionKind.Locate ||
+                            !IsFiniteManualUnloadPosition(result.X) || !IsFiniteManualUnloadPosition(result.Y) ||
+                            !IsFiniteManualUnloadPosition(result.Angle) || !MayReadManualDownVision(revision) || !ConfirmManualDownCameraPose()) return null;
+                        return result;
+                    }
+                }
             }
-            catch (Exception exp)
+            catch (Exception ex)
             {
-                GlobalTool.LogView.LogInfor(exp.ToString(), exp.ToString(), Color.Red);
+                GlobalTool.LogView.LogInfor(ex.ToString(), ex.ToString(), Color.Red);
             }
-            double PosViewDown = GlobalTool.ProductIni.DownCameraViewToolCPos == 0 ? GlobalTool.SysIni.ToolCInDownCameraCenterPostition.Z3 : GlobalTool.ProductIni.DownCameraViewToolCPos;
-            GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Tool_C_Z), PosViewDown, 1, true);
-            if (!WorkFlow.DownCameraViewPart())
-                return;
-            MyMessageBox.Show($"下相机计算出的偏移量为，X:{GlobalTool.DownCameraInformation.OffSetX},Y:{GlobalTool.DownCameraInformation.OffSetY},θ:{GlobalTool.DownCameraInformation.OffSetAngle}"); // zxf 20241130
+            return null;
         }
 
 
@@ -3269,6 +3331,7 @@ namespace Smart_Die_Test
         private DATAStation Dst = DATAStation.RightStage;
         private void tabControl1_SelectedIndexChanged(object sender, EventArgs e)
         {
+            CancelManualScan();
             try
             {
                 
@@ -7276,63 +7339,133 @@ namespace Smart_Die_Test
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void button130_Click(object sender, EventArgs e)
+        private async void button130_Click(object sender, EventArgs e)
         {
+            InvalidateManualUnloadLocation();
             if (GlobalTool.IsLoadProductConfig == false)
             {
                 MyMessageBox.Show("请选择产品后操作！");
                 return;
             }
-             if (!WorkFlow.SetUnLoadCamera(radioButtonNG.Checked ? false : true))
-                 return;
+            var location = GetManualUnloadLocation();
+            if (location != null && await TryLocateManualUnload(location) && IsCurrentManualUnloadLocation(location, true))
+            {
+                manualUnloadLocation = location;
+                button197.Enabled = true;
+            }
+        }
+
+        private sealed class ManualUnloadLocation
+        {
+            internal int Revision, Fixture, Row, Column;
+            internal bool IsNg;
+            internal UnLoadLoactionType Destination;
+            internal FixtureDieInfor Slot;
+            internal double DieX, DieY, DieAngle, Height, CorrectedX, CorrectedY;
+        }
+
+        private int manualUnloadRevision;
+        private ManualUnloadLocation manualUnloadLocation;
+
+        private void InvalidateManualUnloadLocation()
+        {
+            manualUnloadRevision++;
+            manualUnloadLocation = null;
+            button197.Enabled = false;
+        }
+
+        private bool IsCurrentManualUnloadLocation(ManualUnloadLocation location, bool checkPosition)
+        {
+            if (location == null || location.Revision != manualUnloadRevision || !GlobalTool.IsLoadProductConfig ||
+                radioButtonNG.Checked != location.IsNg || radioButtonOK.Checked == location.IsNg ||
+                location.Fixture != (int)nud_UnLoadTypeNo.Value || location.Row != (int)nud_UnLoadRow.Value ||
+                location.Column != (int)nud_UnLoadCol.Value ||
+                location.Destination != (location.IsNg ? UnLoadLoactionType.Waffle_Pack : GlobalTool.ProductIni.unLoadLoactionType)) return false;
+            var slot = GetManualUnloadSlot(location);
+            if (!ReferenceEquals(slot, location.Slot) || slot.DiePosX != location.DieX || slot.DiePosY != location.DieY ||
+                slot.DiePosθ != location.DieAngle || slot.HieghtZ != location.Height) return false;
+            if (!checkPosition) return true;
+            return ConfirmManualUnloadPosition(location.CorrectedX, location.CorrectedY, location.DieAngle);
+        }
+
+        private static bool ConfirmManualUnloadPosition(double x, double y, double angle)
+        {
+            // 当前尚未核实现场卡型、三轴编码器反馈/单位和到位容差。命令位置或 MotionReady 不能替代实际到位。
+            return false;
+        }
+
+        private bool MayLocateManualUnload(ManualUnloadLocation location)
+        {
+            return !IsDisposed && !GlobalTool.IsAutoRun && !GlobalTool.IsDryRunMode &&
+                GlobalTool.RunStatus == MachineRunStatu.Stop && IsCurrentManualUnloadLocation(location, false);
+        }
+
+        private async Task<bool> TryLocateManualUnload(ManualUnloadLocation location)
+        {
+            const int timeout = 30000;
+            string operation = Guid.NewGuid().ToString("N");
+            bool positionUnconfirmed = false;
             try
             {
-                GlobalTool.UnLoadCameraInformation.IsRecvieData = false;
-                GlobalTool.UnLoadCameraInformation.IsVisionReslut = false;
-                bool triggered;
-                if (radioButtonNG.Checked)
+                var start = GlobalTool.BeginUnloadVision(UnloadVisionKind.Locate, location.Destination, operation, timeout, () =>
                 {
-                    triggered = GlobalTool.UnloadInspect(UnLoadLoactionType.Waffle_Pack);
-                }
-                else if(GlobalTool.ProductIni.unLoadLoactionType== UnLoadLoactionType.Waffle_Pack)
+                    if (!MayLocateManualUnload(location)) return false;
+                    if (!ConfirmManualUnloadPosition(location.DieX, location.DieY, location.DieAngle))
+                    {
+                        positionUnconfirmed = true;
+                        return false;
+                    }
+                    return WorkFlow.SetUnLoadCamera(!location.IsNg) && MayLocateManualUnload(location) &&
+                        ConfirmManualUnloadPosition(location.DieX, location.DieY, location.DieAngle);
+                });
+                using (var request = start.Request)
                 {
-                    triggered = GlobalTool.UnloadInspect(UnLoadLoactionType.Waffle_Pack);
-                }
-                else
-                {
-                    triggered = GlobalTool.UnloadInspect();
-                }
-                if (!triggered) return;
-            }
-            catch { return; }
-            DateTime StartTime = DateTime.Now;
-            while (true)
-            {
-                if (DateTime.Now.Subtract(StartTime).TotalSeconds > 30)
-                {
+                    if (positionUnconfirmed)
+                    {
+                        MyMessageBox.Show("所选槽实际到位未确认：请核对 X/Y/θ 编码器反馈、单位及现场批准的到位容差。禁止拍照和降 Z。");
+                        return false;
+                    }
+                    if ((start.Status != UnloadVisionStatus.Pending && start.Status != UnloadVisionStatus.Ready) ||
+                        request == null || request.LocalId == Guid.Empty || request.Operation != operation ||
+                        request.Target != location.Destination.ToString() || request.Kind != UnloadVisionKind.Locate) return false;
 
-                    GlobalTool.LogView.LogInfor("相机定位反馈超时！", "Camera positioning feedback timeout！", System.Drawing.Color.Red);
-                    return;
+                    var wait = Stopwatch.StartNew();
+                    while (wait.ElapsedMilliseconds < timeout && MayLocateManualUnload(location))
+                    {
+                        var status = request.Status;
+                        if (status == UnloadVisionStatus.Pending)
+                        {
+                            await Task.Delay(10);
+                            continue;
+                        }
+                        UnloadVisionResult result;
+                        if (status != UnloadVisionStatus.Ready || !request.TryTakeResult(out result) || result == null ||
+                            !result.Success || result.LocalId != request.LocalId || result.Operation != operation ||
+                            result.Target != request.Target || result.Kind != UnloadVisionKind.Locate) return false;
 
+                        double x = -result.X, y = -result.Y;
+                        location.CorrectedX = location.DieX + x;
+                        location.CorrectedY = location.DieY + y;
+                        if (!MayLocateManualUnload(location) || !ConfirmManualUnloadPosition(location.DieX, location.DieY, location.DieAngle) ||
+                            !IsFiniteManualUnloadPosition(location.CorrectedX) || !IsFiniteManualUnloadPosition(location.CorrectedY) ||
+                            !GlobalTool.AxisContorl.MoveRel(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_X), x, 1, true) ||
+                            !MayLocateManualUnload(location) ||
+                            !GlobalTool.AxisContorl.MoveRel(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_Y), y, 1, true)) return false;
+                        return MayLocateManualUnload(location) && IsCurrentManualUnloadLocation(location, true);
+                    }
+                    return false; // The owned request is disposed; a late reply cannot authorize another selection.
                 }
-                if (GlobalTool.UnLoadCameraInformation.IsRecvieData == true)
-                    break;
             }
-            if (GlobalTool.UnLoadCameraInformation.IsVisionReslut == true)
+            catch (Exception ex)
             {
-                GlobalTool.UnLoadCameraInformation.IsVisionReslut = false;
-                GlobalTool.AxisContorl.MoveRel(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_X), -1 * GlobalTool.UnLoadCameraInformation.OffSetX);
-                GlobalTool.AxisContorl.MoveRel(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_Y), -1 * GlobalTool.UnLoadCameraInformation.OffSetY);
-                GlobalTool.LogView.LogInfor(string.Format("{0}  {1}", new object[] { -1 * GlobalTool.LoadCameraInformation.OffSetX, -1 * GlobalTool.LoadCameraInformation.OffSetY }),
-                    string.Format("{0}  {1}", new object[] { -1 * GlobalTool.LoadCameraInformation.OffSetX, -1 * GlobalTool.LoadCameraInformation.OffSetY }), System.Drawing.Color.Black);
-                button197.Enabled = true;
+                GlobalTool.LogView.LogInfor(ex.ToString(), ex.ToString(), Color.Red);
+                return false;
+            }
+        }
 
-            }
-            else
-            {
-                MyMessageBox.Show("视觉定位失败!");
-                return;
-            }
+        private static bool IsFiniteManualUnloadPosition(double value)
+        {
+            return !double.IsNaN(value) && !double.IsInfinity(value);
         }
 
         /// <summary>
@@ -7342,6 +7475,7 @@ namespace Smart_Die_Test
         /// <param name="e"></param>
         private void button128_Click(object sender, EventArgs e)
         {
+            InvalidateManualUnloadLocation();
             if (GlobalTool.IsLoadProductConfig == false)
             {
                 MyMessageBox.Show("请选择产品后操作！");
@@ -7420,8 +7554,9 @@ namespace Smart_Die_Test
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void button134_Click(object sender, EventArgs e)
+        private async void button134_Click(object sender, EventArgs e)
         {
+            InvalidateManualUnloadLocation();
             if (GlobalTool.IsLoadProductConfig == false)
             {
                 MyMessageBox.Show("请选择产品后操作！");
@@ -7429,90 +7564,81 @@ namespace Smart_Die_Test
             }
             if (GlobalTool.EQGoToSafePostion() == false) return;
             if (!GlobalTool.GetEQAxisSafe()) return;
-            int VehicleIndex = (int)nud_UnLoadTypeNo.Value;
-            int CurRow = (int)nud_UnLoadRow.Value;
-            int CurCol = (int)nud_UnLoadCol.Value;
-            FixtureDieInfor Tmp = null;
-            if (radioButtonOK.Checked) // OK
+            var location = GetManualUnloadLocation();
+            if (location == null)
             {
-                switch (GlobalTool.ProductIni.unLoadLoactionType)
-                {
-                    case UnLoadLoactionType.Fishbone:
-                        {
-                            if ((CurRow > 2))
-                            {
-
-                                MyMessageBox.Show("请输入正确夹具行列！");
-                                return;
-                            }
-                            if ((CurCol > CurRow * GlobalTool.UnLoadFishBoneParam.FixtureSlotCount))
-                            {
-                                MyMessageBox.Show("请输入正确夹具行列！");
-                                return;
-                            }
-                            Tmp = FrmFixtureInfo.Instance.UnLoadFishBoneInfor[VehicleIndex - 1].FishBoneInfor.fixtureDieInfors.Find(t => t.RowIndex == CurRow - 1 && t.ColIndex == CurCol - 1);
-                            if (Tmp == null)
-                            {
-                                MessageBox.Show($"Row={CurRow} && Col={CurCol} benot select! ");
-                                return;
-                            }
-                            WorkFlow.UnLoadStageX = Tmp.DiePosX;
-                            WorkFlow.UnLoadStageY = Tmp.DiePosY;
-                            WorkFlow.UnloadToRotateSafe(Tmp.DiePosθ);
-                            GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_θ), Tmp.DiePosθ, 1, true);
-                            GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_X), WorkFlow.UnLoadStageX, 1, false);
-                            GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_Y), WorkFlow.UnLoadStageY);
-                        }
-                        break;
-                    case UnLoadLoactionType.Waffle_Pack:
-                        {
-                             Tmp = FrmFixtureInfo.Instance.UnLoadWafflePackInfor[VehicleIndex - 1].fixtureDieInfors.Find(t => t.RowIndex == CurRow - 1 && t.ColIndex == CurCol - 1);
-                            WorkFlow.UnLoadStageX = Tmp.DiePosX;
-                            WorkFlow.UnLoadStageY = Tmp.DiePosY;
-                            WorkFlow.UnloadToRotateSafe(Tmp.DiePosθ);
-                            GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_θ), Tmp.DiePosθ, 1, true);
-                            GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_X), WorkFlow.UnLoadStageX, 1, false);
-                            GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_Y), WorkFlow.UnLoadStageY);
-
-                        }
-                        break;
-                }
-            }
-            else // NG
-            {
-                Tmp = FrmFixtureInfo.Instance.UnLoadWafflePack_NG[VehicleIndex - 1].fixtureDieInfors.Find(t => t.RowIndex == CurRow - 1 && t.ColIndex == CurCol - 1);
-                WorkFlow.UnLoadStageX = Tmp.DiePosX;
-                WorkFlow.UnLoadStageY = Tmp.DiePosY;
-                WorkFlow.UnloadToRotateSafe(Tmp.DiePosθ);
-                GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_θ), Tmp.DiePosθ, 1, true);
-                GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_X), WorkFlow.UnLoadStageX, 1, false);
-                GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_Y), WorkFlow.UnLoadStageY);
-
+                MyMessageBox.Show("请输入正确夹具行列！");
+                return;
             }
 
-            // 以下为新加 zxf 20241207
-            if (MyMessageBox.Show("下料载台已到视觉位置，是否到放料位置？", "提示", MessageBoxButtons.YesNo) == DialogResult.No) return;
+            WorkFlow.UnloadToRotateSafe(location.DieAngle);
+            if (!IsCurrentManualUnloadLocation(location, false) || !MoveManualUnloadStage(location.Slot)) return;
 
-            WorkFlow.UnLoadStageX = Tmp.DiePosX;
-            WorkFlow.UnLoadStageY = Tmp.DiePosY;
-            // 下料载台到放料位置
-            GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_θ), Tmp.DiePosθ, 1, true);
-            GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_X), WorkFlow.UnLoadStageX, 1, true);
-            GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_Y), WorkFlow.UnLoadStageY);
-            button130_Click(null, null); //执行拍照定位
+            if (MyMessageBox.Show("下料载台已到视觉位置，是否到放料位置？", "提示", MessageBoxButtons.YesNo) != DialogResult.Yes) return;
+            if (!IsCurrentManualUnloadLocation(location, false) || !MoveManualUnloadStage(location.Slot) || !await TryLocateManualUnload(location)) return;
 
-            // 下料吸嘴到放料位置
-            GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Carry_X3), WorkFlow.GetUnLoadNoolzeXOffset() + GlobalTool.SysIni.ToolCPlaceOffset + GlobalTool.ProductIni.ToolCPlaceOffset, 1, false);
+            // 下料吸嘴确认到位后才允许降 Z。
+            if (!GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Carry_X3),
+                WorkFlow.GetUnLoadNoolzeXOffset() + GlobalTool.SysIni.ToolCPlaceOffset + GlobalTool.ProductIni.ToolCPlaceOffset, 1, true)) return;
 
-            if (MyMessageBox.Show("是否将产品放到下料载台？", "提示", MessageBoxButtons.YesNo) == DialogResult.No) return;
-            GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Tool_C_Z), Tmp.HieghtZ - GlobalTool.SysIni.ToolCSoftLanding.Soft_Landing_Dis, 1, true);
-            GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Tool_C_Z), Tmp.HieghtZ, GlobalTool.SysIni.ToolCSoftLanding.Soft_LandingFullSpeed, true, GlobalTool.SysIni.ToolCSoftLanding.Soft_LandingStartSpeed);
+            if (MyMessageBox.Show("是否将产品放到下料载台？", "提示", MessageBoxButtons.YesNo) != DialogResult.Yes) return;
+            if (!GlobalTool.GetEQAxisSafe() || !IsCurrentManualUnloadLocation(location, true)) return;
+            int z = GlobalTool.GetAxisIdByAxisName(AxisNameType.Tool_C_Z);
+            if (!GlobalTool.AxisContorl.MoveAbs(z, location.Height - GlobalTool.SysIni.ToolCSoftLanding.Soft_Landing_Dis, 1, true)) return;
+            if (!IsCurrentManualUnloadLocation(location, true) ||
+                !GlobalTool.AxisContorl.MoveAbs(z, location.Height, GlobalTool.SysIni.ToolCSoftLanding.Soft_LandingFullSpeed, true, GlobalTool.SysIni.ToolCSoftLanding.Soft_LandingStartSpeed)) return;
 
-            if (MyMessageBox.Show("是否Z回到安全位置？", "提示", MessageBoxButtons.YesNo) == DialogResult.No) return;
-            GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Tool_C_Z), GlobalTool.SysIni.CarryZ3SafePostition, 1, false);
-       
-
+            if (MyMessageBox.Show("是否Z回到安全位置？", "提示", MessageBoxButtons.YesNo) != DialogResult.Yes) return;
+            GlobalTool.AxisContorl.MoveAbs(z, GlobalTool.SysIni.CarryZ3SafePostition, 1, false);
         }
+
+        private ManualUnloadLocation GetManualUnloadLocation()
+        {
+            bool isNg = radioButtonNG.Checked;
+            if (radioButtonOK.Checked == isNg) return null;
+            var location = new ManualUnloadLocation
+            {
+                Revision = manualUnloadRevision, IsNg = isNg,
+                Fixture = (int)nud_UnLoadTypeNo.Value, Row = (int)nud_UnLoadRow.Value, Column = (int)nud_UnLoadCol.Value,
+                Destination = isNg ? UnLoadLoactionType.Waffle_Pack : GlobalTool.ProductIni.unLoadLoactionType
+            };
+            var slot = GetManualUnloadSlot(location);
+            if (slot == null) return null;
+            location.Slot = slot;
+            location.DieX = slot.DiePosX;
+            location.DieY = slot.DiePosY;
+            location.DieAngle = slot.DiePosθ;
+            location.Height = slot.HieghtZ;
+            return location;
+        }
+
+        private static FixtureDieInfor GetManualUnloadSlot(ManualUnloadLocation location)
+        {
+            if (location.Fixture < 1 || location.Row < 1 || location.Column < 1) return null;
+            var info = FrmFixtureInfo.Instance;
+            if (location.Destination == UnLoadLoactionType.Fishbone)
+            {
+                int columns = GlobalTool.UnLoadFishBoneParam.FixtureSlotCount;
+                if (location.Row > 2 || location.Column <= (location.Row - 1) * columns || location.Column > location.Row * columns) return null;
+                return info.UnLoadFishBoneInfor.ElementAtOrDefault(location.Fixture - 1)?
+                    .FishBoneInfor.fixtureDieInfors.Find(t => t.RowIndex == location.Row - 1 && t.ColIndex == location.Column - 1);
+            }
+            if (location.Destination != UnLoadLoactionType.Waffle_Pack) return null;
+            var packs = location.IsNg ? info.UnLoadWafflePack_NG : info.UnLoadWafflePackInfor;
+            return packs.ElementAtOrDefault(location.Fixture - 1)?
+                .fixtureDieInfors.Find(t => t.RowIndex == location.Row - 1 && t.ColIndex == location.Column - 1);
+        }
+
+        private static bool MoveManualUnloadStage(FixtureDieInfor target)
+        {
+            WorkFlow.UnLoadStageX = target.DiePosX;
+            WorkFlow.UnLoadStageY = target.DiePosY;
+            WorkFlow.UnLoadStageH = target.HieghtZ;
+            return GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_θ), target.DiePosθ, 1, true)
+                && GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_X), target.DiePosX, 1, true)
+                && GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_Y), target.DiePosY, 1, true);
+        }
+
         private void button153_Click(object sender, EventArgs e)
         {
             if (GlobalTool.EQGoToSafePostion() == false) return;
@@ -7680,34 +7806,92 @@ namespace Smart_Die_Test
              (sender as Control).Enabled = true;
         }
 
+        private UcFinshBone pendingScanFixture;
+        private IDisposable pendingScanLight;
+
+        private void CancelManualScan()
+        {
+            pendingScanFixture = null;
+            Interlocked.Exchange(ref pendingScanLight, null)?.Dispose();
+        }
+
+        private void ManualScanStep(Control button, bool load, bool position)
+        {
+            button.Enabled = false;
+            bool prepared = false;
+            try
+            {
+                if (position) CancelManualScan();
+                var output = load ? textBox43 : textBox39;
+                output.Clear();
+                int number = (int)(load ? nud_FixtureNo.Value : nud_UnLoadTypeNo.Value);
+                var fixtures = load ? FrmFixtureInfo.Instance.LoadFishBoneInfor : FrmFixtureInfo.Instance.UnLoadFishBoneInfor;
+                var fixture = fixtures.ElementAtOrDefault(number - 1);
+                if (number < 1 || number > 4 || fixture == null || fixture.FishBoneIndex != number - 1 ||
+                    fixture.FishBoneFunType != (load ? eFishBoneFunType.Load : eFishBoneFunType.UnLoad) ||
+                    !GlobalTool.EquipSetting.EnableScanFun || !fixture.GetFishBoneEnable())
+                {
+                    MyMessageBox.Show("请确认扫码功能和夹具选择！");
+                    return;
+                }
+
+                if (position)
+                {
+                    if (!GlobalTool.EQGoToSafePostion() || !GlobalTool.GetEQAxisSafe()) return;
+                    if (load)
+                    {
+                        WorkFlow.CurrentLoadRowIndex = (int)nud_FixtureRow.Value;
+                        WorkFlow.CurrentLoadColIndex = (int)nud_FixtureCol.Value;
+                        WorkFlow.CurrentLoadNo = number;
+                    }
+                    if (!fixture.GoToScanBarcodePos(out pendingScanLight))
+                    {
+                        MyMessageBox.Show("扫码光源或轴到位未确认，禁止读码！");
+                        return;
+                    }
+                    pendingScanFixture = fixture;
+                    prepared = true; // 持有本次租约，等操作者单独点击扫码。
+                    return;
+                }
+
+                if (!ReferenceEquals(pendingScanFixture, fixture) || (!GlobalTool.IsOffLine && pendingScanLight == null))
+                {
+                    MyMessageBox.Show("请先到当前夹具扫码位置！");
+                    return;
+                }
+                string code = fixture.ReadBarcode();
+                CancelManualScan();
+                if (string.IsNullOrWhiteSpace(code) || code.Contains("NoRead"))
+                {
+                    MyMessageBox.Show("扫码失败！");
+                    return;
+                }
+                output.Text = code;
+                if (load)
+                {
+                    if (!GlobalTool.EQGoToSafePostion() || !GlobalTool.GetEQAxisSafe()) return;
+                    if (!GlobalTool.LoadScrewHandlerUp()) return;
+                }
+            }
+            catch (Exception ex)
+            {
+                GlobalTool.LogView.LogInfor(ex.ToString(), ex.ToString(), Color.Red);
+            }
+            finally
+            {
+                try { if (!prepared) CancelManualScan(); }
+                finally { button.Enabled = true; }
+            }
+        }
+
         private void button161_Click(object sender, EventArgs e)
         {
-            if (GlobalTool.EQGoToSafePostion() == false) return;
-            if (!GlobalTool.GetEQAxisSafe()) return;
-            //if (!GlobalTool.LoadScrewHandlerUp()) return;
-            WorkFlow.CurrentLoadRowIndex = (int)nud_FixtureRow.Value;
-            WorkFlow.CurrentLoadColIndex = (int)nud_FixtureCol.Value;
-            WorkFlow.CurrentLoadNo = (int)nud_FixtureNo.Value;
-            if (WorkFlow.CurrentLoadNo > 4)
-            {
-                (sender as Control).Enabled = true;
-                MyMessageBox.Show("输入错误");
-                return;
-            }
-           FrmFixtureInfo.Instance.LoadFishBoneInfor[WorkFlow.CurrentLoadNo - 1].GoToScanBarcodePos();
+            ManualScanStep((Control)sender, true, true);
         }
 
         private void button196_Click(object sender, EventArgs e)
         {
-            Honywell tmp = GlobalTool.LoadHonyWellHandler;
-            string ReadSN = string.Empty;
-            ReadSN = tmp.StartRead("LX_LOAD");
-            System.Threading.Thread.Sleep(1000);
-            tmp.StopRead();
-            textBox43.Text = (ReadSN);
-            if (GlobalTool.EQGoToSafePostion() == false) return;
-            if (!GlobalTool.GetEQAxisSafe()) return;
-            if (!GlobalTool.LoadScrewHandlerUp()) return;
+            ManualScanStep((Control)sender, true, false);
         }
 
         private void button172_Click(object sender, EventArgs e)
@@ -7732,22 +7916,19 @@ namespace Smart_Die_Test
         /// <param name="e"></param>
         private void button197_Click(object sender, EventArgs e)
         {
-            if (GlobalTool.IsLoadProductConfig == false)
-            {
-                MyMessageBox.Show("请选择产品后操作！");
-                return;
-            }
-            if (radioButtonNG.Checked)
-            {
-                WorkFlow.GoToNgBox = true;
-            }
-            else
-            {
-                WorkFlow.GoToNgBox = false;
-            }
+            // button149 也会直接调用此处理器；定位凭据限同一槽位和同一次操作。
+            var location = manualUnloadLocation;
+            manualUnloadLocation = null;
+            button197.Enabled = false;
+            if (!IsCurrentManualUnloadLocation(location, true)) return;
             if (GlobalTool.EQGoToSafePostion() == false) return;
             if (!GlobalTool.GetEQAxisSafe()) return;
+            if (!IsCurrentManualUnloadLocation(location, true)) return;
 
+            WorkFlow.GoToNgBox = location.IsNg;
+            WorkFlow.UnLoadStageX = location.CorrectedX;
+            WorkFlow.UnLoadStageY = location.CorrectedY;
+            WorkFlow.UnLoadStageH = location.Height;
             GlobalTool.UnLoadLeftGantryStatus = TransportStationStatus.手动去放料;
           
             System.Threading.Thread task = new System.Threading.Thread(new System.Threading.ThreadStart(WorkFlow.LeftTransportGantryRun));
@@ -7756,10 +7937,9 @@ namespace Smart_Die_Test
             while (true)
             {
                 Application.DoEvents();
-                if (task.ThreadState == System.Threading.ThreadState.Stopped)
+                if (!task.IsAlive)
                     break;
             }
-            button197.Enabled = false;
         }
 
         private void button195_Click(object sender, EventArgs e)
@@ -7782,17 +7962,7 @@ namespace Smart_Die_Test
 
         private void button203_Click(object sender, EventArgs e)
         {
-            if (GlobalTool.EQGoToSafePostion() == false) return;
-            if (!GlobalTool.GetEQAxisSafe()) return;
-            //if (!GlobalTool.LoadScrewHandlerUp()) return;
-            int VehicleIndex = (int)nud_UnLoadTypeNo.Value;
-            if (VehicleIndex > 4)
-            {
-                (sender as Control).Enabled = true;
-                MyMessageBox.Show("输入错误");
-                return;
-            }
-            FrmFixtureInfo.Instance.UnLoadFishBoneInfor[VehicleIndex - 1].GoToScanBarcodePos();
+            ManualScanStep((Control)sender, false, true);
         }
 
         private void button199_Click(object sender, EventArgs e)
@@ -7828,13 +7998,7 @@ namespace Smart_Die_Test
 
         private void button198_Click(object sender, EventArgs e)
         {
-
-            Honywell tmp = GlobalTool.UnLoadHonyWellHandler;
-            string ReadSN = string.Empty;
-            ReadSN = tmp.StartRead("LX_UNLOAD");
-            System.Threading.Thread.Sleep(1000);
-            tmp.StopRead();
-            textBox39.Text=(ReadSN);
+            ManualScanStep((Control)sender, false, false);
         }
 
         /// <summary>
@@ -7945,6 +8109,7 @@ namespace Smart_Die_Test
 
         private void nud_UnLoadRow_ValueChanged(object sender, EventArgs e)
         {
+            InvalidateManualUnloadLocation();
             if (GlobalTool.ProductIni.unLoadLoactionType == UnLoadLoactionType.Fishbone && radioButtonOK.Checked)
             {
                 nud_UnLoadCol.Maximum = nud_UnLoadRow.Value * GlobalTool.UnLoadFishBoneParam.FixtureSlotCount;
@@ -7954,6 +8119,8 @@ namespace Smart_Die_Test
 
         private void nud_UnLoadTypeNo_ValueChanged(object sender, EventArgs e)
         {
+            InvalidateManualUnloadLocation();
+            CancelManualScan();
             //GlobalTool.UnLoadFixtrueInfor[Convert.ToInt32(nud_UnLoadTypeNo.Value) - 1].IsAllVisionOver = false;
         }
 
@@ -8402,6 +8569,7 @@ namespace Smart_Die_Test
 
         private void 手动操作_Deactivate(object sender, EventArgs e)
         {
+            CancelManualScan();
             _isActive = false;
         }
 
@@ -8414,6 +8582,7 @@ namespace Smart_Die_Test
         /// <param name="e"></param>
         private void radioButtonOK_CheckedChanged(object sender, EventArgs e)
         {
+            InvalidateManualUnloadLocation();
             if (GlobalTool.ProductIni.unLoadLoactionType == UnLoadLoactionType.Fishbone)
             {
                 nud_UnLoadTypeNo.Maximum = 3;
@@ -8435,6 +8604,7 @@ namespace Smart_Die_Test
         /// <param name="e"></param>
         private void radioButtonNG_CheckedChanged(object sender, EventArgs e)
         {
+            InvalidateManualUnloadLocation();
             nud_UnLoadTypeNo.Maximum = 2;
             nud_UnLoadRow.Maximum = 6;
             nud_UnLoadCol.Maximum = 6;
@@ -8442,442 +8612,113 @@ namespace Smart_Die_Test
 
         #region 一键清料
 
-        /// <summary>
-        /// 一键清料
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
-        private void button217_Click(object sender, EventArgs e)
+        private static int manualClearInProgress;
+        private CancellationTokenSource manualClearStop;
+
+        private async void button217_Click(object sender, EventArgs e)
         {
-            if (GlobalTool.IsLoadProductConfig == false)
-            {
-                MyMessageBox.Show("请选择产品后操作！");
-                return;
-            }
-
-            if (GlobalTool.EQGoToSafePostion() == false) return;
-            if (!GlobalTool.GetEQAxisSafe()) return;
-            if (FrmFixtureInfo.Instance.UnLoadWafflePack_NG.Count == 0)
-            {
-                MessageBox.Show(this, "NgBox isn't Checked, Please confirm!");
-                return;
-            }
-            if (FrmFixtureInfo.Instance.UnLoadWafflePack_NG[0].FixtureEnableUse && !FrmFixtureInfo.Instance.UnLoadWafflePack_NG[1].FixtureEnableUse)
-            {
-                if (FrmFixtureInfo.Instance.UnLoadWafflePack_NG[0].fixtureDieInfors.Count(x => x.NeedTest) < 5)
-                {
-                    MessageBox.Show(this, "NgBox1 area isn't enough, Please confirm!");
-                    return;
-                }
-            }
-            if (!FrmFixtureInfo.Instance.UnLoadWafflePack_NG[0].FixtureEnableUse && FrmFixtureInfo.Instance.UnLoadWafflePack_NG[1].FixtureEnableUse)
-            {
-                if (FrmFixtureInfo.Instance.UnLoadWafflePack_NG[1].fixtureDieInfors.Count(x => x.NeedTest) < 5)
-                {
-                    MessageBox.Show(this, "NgBox2 area isn't enough, Please confirm!");
-                    return;
-                }
-            }
-            if (FrmFixtureInfo.Instance.UnLoadWafflePack_NG[0].FixtureEnableUse && FrmFixtureInfo.Instance.UnLoadWafflePack_NG[1].FixtureEnableUse)
-            {
-                if ((FrmFixtureInfo.Instance.UnLoadWafflePack_NG[1].fixtureDieInfors.Count(x => x.NeedTest)+ FrmFixtureInfo.Instance.UnLoadWafflePack_NG[0].fixtureDieInfors.Count(x => x.NeedTest)) < 5)
-                {
-                    MessageBox.Show(this, "NgBox area isn't enough, Please confirm!");
-                    return;
-                }
-            }
-            Button btn = sender as Button;
-            btn.Enabled = false;
-            GlobalTool.IsClearAllChips = true;
-
+            if (Interlocked.CompareExchange(ref manualClearInProgress, 1, 0) != 0) return;
+            var button = (Control)sender;
+            var stop = new CancellationTokenSource();
+            manualClearStop = stop;
+            UnloadControlLease lease = null;
+            string message = null;
+            bool completed = false;
+            bool wasEnabled = Enabled;
+            button.Enabled = false;
             try
             {
-                // 下料吸嘴有料
-                OpenNozzleVacuum(3);
-                Thread.Sleep(1000);
-
-                if (GlobalTool.ReadInPutStatus(InPutNameType.Tool_C_Sensor))
+                if (!GlobalTool.IsLoadProductConfig)
                 {
-                    if (!Unload()) return;
-                }
-
-                #region 左载台有料
-
-                // 到拍照位
-                WorkFlow.CarrierGoTestPos(DATAStation.LeftStage);
-
-                // 拍照定位
-                bool ret = WorkFlow.LeftLastLocation();
-                if (!ret)
-                {
-                    GlobalTool.RunStatus = MachineRunStatu.Alarm;
-                    WorkFlow.ActionTriggerPause("清料定位失败，保留当前物料并停止后续取放", "Clear-stage location failed; current material is retained");
+                    message = "请选择产品后操作！";
                     return;
                 }
-                if (ret)
+                var expected = WorkFlow.GetManualClearCandidate();
+                if (!WorkFlow.TryAcquireManualClear(expected, out lease, out message)) return;
+                InvalidateManualUnloadLocation();
+                CancelManualScan();
+                Enabled = false;
+                if (expected == null)
                 {
-                    // 移到送料位
-                    WorkFlow.CarrierBackToLoadPosOnlyY(DATAStation.LeftStage);
-
-                    GlobalTool.UnLoadLeftGantryStatus = TransportStationStatus.移动轴去取料;
-                    System.Threading.Thread task = new System.Threading.Thread(new System.Threading.ThreadStart(WorkFlow.LeftTransportGantryRun));
-                    task.IsBackground = true;
-                    task.Start();
-                    while (true)
+                    // 没有原始记录，或其他位置有料但无法核对本次转运，不得启动盲取。
+                    if (!GlobalTool.LeftRoationFront.IsInCurrentStation || WorkFlow.LeftATestInfor.Count != 1)
                     {
-                        System.Threading.Thread.Sleep(10);
-                        Application.DoEvents();
-                        if (task.ThreadState == System.Threading.ThreadState.Stopped)
-                            break;
-                    }
-
-                    if (!Unload()) return;
-                }
-
-                #endregion
-
-                // 中转吸嘴有料
-                OpenNozzleVacuum(2);
-                Thread.Sleep(1000);
-
-                if (GlobalTool.ReadInPutStatus(InPutNameType.Tool_B_Sensor))
-                {
-                    // 左载台到接料位置
-                    WorkFlow.CarrierGoLoadPos(DATAStation.LeftStage);
-
-                    // 中转吸嘴放料
-                    GlobalTool.MidGantryStatus = TransportStationStatus.移动轴去放料;
-                    System.Threading.Thread task1 = new System.Threading.Thread(new System.Threading.ThreadStart(WorkFlow.MidTransportRun));
-                    task1.IsBackground = true;
-                    task1.Start();
-                    while (true)
-                    {
-                        System.Threading.Thread.Sleep(10);
-                        Application.DoEvents();
-                        if (task1.ThreadState == System.Threading.ThreadState.Stopped)
-                            break;
-                    }
-
-                    // 到拍照位
-                    WorkFlow.CarrierGoTestPos(DATAStation.LeftStage);
-
-                    // 拍照定位
-                    bool ret1 = WorkFlow.LeftLastLocation();
-                    if (!ret1)
-                    {
-                        GlobalTool.RunStatus = MachineRunStatu.Alarm;
-                        WorkFlow.ActionTriggerPause("清料定位失败，保留当前物料并停止后续取放", "Clear-stage location failed; current material is retained");
+                        message = "未确认左载台在途物料，请保留物料并人工核对；不会执行盲取。";
                         return;
                     }
-                    if (ret1)
-                    {
-                        // 移到送料位
-                        WorkFlow.CarrierBackToLoadPosOnlyY(DATAStation.LeftStage);
-
-                        GlobalTool.UnLoadLeftGantryStatus = TransportStationStatus.移动轴去取料;
-                        System.Threading.Thread task2 = new System.Threading.Thread(new System.Threading.ThreadStart(WorkFlow.LeftTransportGantryRun));
-                        task2.IsBackground = true;
-                        task2.Start();
-                        while (true)
-                        {
-                            System.Threading.Thread.Sleep(10);
-                            Application.DoEvents();
-                            if (task2.ThreadState == System.Threading.ThreadState.Stopped)
-                                break;
-                        }
-
-                        Unload();
-                    }
+                    expected = WorkFlow.LeftATestInfor.Peek();
                 }
-
-                #region 右载台有料
-
-                // 到拍照位
-                WorkFlow.CarrierGoTestPos(DATAStation.RightStage);
-
-                // 拍照定位
-                ret = WorkFlow.RightLastLocation();
-                if (!ret)
+                else if (lease.Stage != UnloadStagePhase.Reserved && lease.Stage != UnloadStagePhase.PostCapturePending)
                 {
-                    GlobalTool.RunStatus = MachineRunStatu.Alarm;
-                    WorkFlow.ActionTriggerPause("清料定位失败，保留当前物料并停止后续取放", "Clear-stage location failed; current material is retained");
+                    message = "在途阶段或预留槽位无法确认，请保留物料并人工核对。";
                     return;
                 }
-                if (ret)
+                if (expected == null || string.IsNullOrWhiteSpace(expected.SN))
                 {
-                    // 移到送料位
-                    WorkFlow.CarrierBackToLoadPosOnlyY(DATAStation.RightStage);
-
-                    WorkFlow.SrcapPickAction(false, DATAStation.RightStage);
-                    GlobalTool.MidGantryStatus = TransportStationStatus.移动轴去取料;
-                    System.Threading.Thread task = new System.Threading.Thread(new System.Threading.ThreadStart(WorkFlow.MidTransportRun));
-                    task.IsBackground = true;
-                    task.Start();
-                    while (true)
-                    {
-                        System.Threading.Thread.Sleep(10);
-                        Application.DoEvents();
-                        if (task.ThreadState == System.Threading.ThreadState.Stopped)
-                            break;
-                    }
-
-                    // 中转吸嘴有料
-                    if (GlobalTool.ReadInPutStatus(InPutNameType.Tool_B_Sensor))
-                    {
-                        // 左载台到接料位置
-                        WorkFlow.CarrierGoLoadPos(DATAStation.LeftStage);
-
-                        // 中转吸嘴放料
-                        GlobalTool.MidGantryStatus = TransportStationStatus.移动轴去放料;
-                        System.Threading.Thread task1 = new System.Threading.Thread(new System.Threading.ThreadStart(WorkFlow.MidTransportRun));
-                        task1.IsBackground = true;
-                        task1.Start();
-                        while (true)
-                        {
-                            System.Threading.Thread.Sleep(10);
-                            Application.DoEvents();
-                            if (task1.ThreadState == System.Threading.ThreadState.Stopped)
-                                break;
-                        }
-
-                        // 到拍照位
-                        WorkFlow.CarrierGoTestPos(DATAStation.LeftStage);
-
-                        // 拍照定位
-                        bool ret1 = WorkFlow.LeftLastLocation();
-                        if (!ret1)
-                        {
-                            GlobalTool.RunStatus = MachineRunStatu.Alarm;
-                            WorkFlow.ActionTriggerPause("清料定位失败，保留当前物料并停止后续取放", "Clear-stage location failed; current material is retained");
-                            return;
-                        }
-                        if (ret1)
-                        {
-                            // 移到送料位
-                            WorkFlow.CarrierBackToLoadPosOnlyY(DATAStation.LeftStage);
-
-                            GlobalTool.UnLoadLeftGantryStatus = TransportStationStatus.移动轴去取料;
-                            System.Threading.Thread task2 = new System.Threading.Thread(new System.Threading.ThreadStart(WorkFlow.LeftTransportGantryRun));
-                            task2.IsBackground = true;
-                            task2.Start();
-                            while (true)
-                            {
-                                System.Threading.Thread.Sleep(10);
-                                Application.DoEvents();
-                                if (task2.ThreadState == System.Threading.ThreadState.Stopped)
-                                    break;
-                            }
-
-                            if (!Unload()) return;
-                        }
-                    }
+                    message = "无可信的在途物料标识，请保留物料并人工核对。";
+                    return;
                 }
 
-                #endregion
-
-                // 上料吸嘴有料
-                OpenNozzleVacuum(1);
-                Thread.Sleep(1000);
-                if (GlobalTool.ReadInPutStatus(InPutNameType.Tool_A_Sensor))
-                {
-                    // 右载台到接料位
-                    WorkFlow.CarrierGoLoadPos(DATAStation.RightStage);
-                    GlobalTool.LoadRightGantryStatus = TransportStationStatus.半自动移动轴去放料;
-                    System.Threading.Thread task = new System.Threading.Thread(new System.Threading.ThreadStart(WorkFlow.LoadRightGantryRun));
-                    task.IsBackground = true;
-                    task.Start();
-                    while (true)
-                    {
-                        System.Threading.Thread.Sleep(10);
-                        Application.DoEvents();
-                        if (task.ThreadState == System.Threading.ThreadState.Stopped)
-                            break;
-                    }
-
-                    #region 右载台有料
-
-                    // 到拍照位
-                    WorkFlow.CarrierGoTestPos(DATAStation.RightStage);
-
-                    // 拍照定位
-                    ret = WorkFlow.RightLastLocation();
-                    if (!ret)
-                    {
-                        GlobalTool.RunStatus = MachineRunStatu.Alarm;
-                        WorkFlow.ActionTriggerPause("清料定位失败，保留当前物料并停止后续取放", "Clear-stage location failed; current material is retained");
-                        return;
-                    }
-                    if (ret)
-                    {
-                        // 移到送料位
-                        WorkFlow.CarrierBackToLoadPosOnlyY(DATAStation.RightStage);
-
-                        WorkFlow.SrcapPickAction(false, DATAStation.RightStage);
-                        GlobalTool.MidGantryStatus = TransportStationStatus.移动轴去取料;
-                        System.Threading.Thread task4 = new System.Threading.Thread(new System.Threading.ThreadStart(WorkFlow.MidTransportRun));
-                        task4.IsBackground = true;
-                        task4.Start();
-                        while (true)
-                        {
-                            System.Threading.Thread.Sleep(10);
-                            Application.DoEvents();
-                            if (task4.ThreadState == System.Threading.ThreadState.Stopped)
-                                break;
-                        }
-
-                        // 中转吸嘴有料
-                        if (GlobalTool.ReadInPutStatus(InPutNameType.Tool_B_Sensor))
-                        {
-                            // 左载台到接料位置
-                            WorkFlow.CarrierGoLoadPos(DATAStation.LeftStage);
-
-                            // 中转吸嘴放料
-                            GlobalTool.MidGantryStatus = TransportStationStatus.移动轴去放料;
-                            System.Threading.Thread task1 = new System.Threading.Thread(new System.Threading.ThreadStart(WorkFlow.MidTransportRun));
-                            task1.IsBackground = true;
-                            task1.Start();
-                            while (true)
-                            {
-                                System.Threading.Thread.Sleep(10);
-                                Application.DoEvents();
-                                if (task1.ThreadState == System.Threading.ThreadState.Stopped)
-                                    break;
-                            }
-
-                            // 到拍照位
-                            WorkFlow.CarrierGoTestPos(DATAStation.LeftStage);
-
-                            // 拍照定位
-                            bool ret1 = WorkFlow.LeftLastLocation();
-                            if (!ret1)
-                            {
-                                GlobalTool.RunStatus = MachineRunStatu.Alarm;
-                                WorkFlow.ActionTriggerPause("清料定位失败，保留当前物料并停止后续取放", "Clear-stage location failed; current material is retained");
-                                return;
-                            }
-                            if (ret1)
-                            {
-                                // 移到送料位
-                                WorkFlow.CarrierBackToLoadPosOnlyY(DATAStation.LeftStage);
-
-                                GlobalTool.UnLoadLeftGantryStatus = TransportStationStatus.移动轴去取料;
-                                System.Threading.Thread task2 = new System.Threading.Thread(new System.Threading.ThreadStart(WorkFlow.LeftTransportGantryRun));
-                                task2.IsBackground = true;
-                                task2.Start();
-                                while (true)
-                                {
-                                    System.Threading.Thread.Sleep(10);
-                                    Application.DoEvents();
-                                    if (task2.ThreadState == System.Threading.ThreadState.Stopped)
-                                        break;
-                                }
-
-                                if (!Unload()) return;
-                            }
-                        }
-                    }
-
-                    #endregion
-
-                }
-
+                // 逾时只发出停止请求；等待真实任务退出，不能早退或解释为成功。
+                stop.CancelAfter(TimeSpan.FromSeconds(60));
+                var work = Task.Run(() => ExecuteManualClearAsync(lease, expected, stop.Token));
+                message = await work;
+                completed = message == null && !stop.IsCancellationRequested;
+                if (stop.IsCancellationRequested)
+                    message = "清料已超时或取消，保留当前物料，禁止自动重放。";
             }
             catch (Exception ex)
             {
-
+                message = "清料未确认，保留当前物料：" + ex.Message;
             }
             finally
             {
-                GlobalTool.IsClearAllChips = false;
-                btn.Enabled = true;
+                manualClearStop = null;
+                stop.Dispose();
+                bool released = lease == null || WorkFlow.TryReleaseManualClear(lease);
+                if (released) Interlocked.Exchange(ref manualClearInProgress, 0);
+                else message = "清料所有权未安全解除，禁止再取或清队，请人工核对。";
+                if (!IsDisposed)
+                {
+                    Enabled = wasEnabled && released;
+                    button.Enabled = released;
+                    if (released && completed)
+                        MyMessageBox.Show("本次确认的物料已完成下料。其余位置请核对后另行处理。");
+                    else if (!string.IsNullOrWhiteSpace(message))
+                        MyMessageBox.Show(message);
+                }
             }
-            MessageBox.Show(this, "Already auto clear all chips, Please check by yourself again !", "Tips:");
         }
 
-        private bool Unload()
+        private static async Task<string> ExecuteManualClearAsync(UnloadControlLease lease, cPartInformation expected, CancellationToken stop)
         {
-            try
+            if (stop.IsCancellationRequested) return "清料已取消。";
+            if (lease.CanPick)
             {
-                if (GlobalTool.ReadInPutStatus(InPutNameType.Tool_C_Sensor))
+                using (stop.Register(lease.RequestStop))
                 {
-                    GlobalTool.RunStatus = MachineRunStatu.Alarm;
-                    WorkFlow.ActionTriggerPause("下料嘴仍持料，禁止继续清料", "Unload nozzle still holds material");
-                    return false;
+                    if (!GlobalTool.EQGoToSafePostion() || !GlobalTool.GetEQAxisSafe() || stop.IsCancellationRequested)
+                        return "清料安全位未确认。";
+                    WorkFlow.CarrierGoTestPos(DATAStation.LeftStage);
+                    if (stop.IsCancellationRequested || !WorkFlow.LeftLastLocation() || stop.IsCancellationRequested)
+                        return "清料定位失败或取消，请保留当前物料。";
+                    WorkFlow.CarrierBackToLoadPosOnlyY(DATAStation.LeftStage);
+                    if (stop.IsCancellationRequested || !WorkFlow.TryPickManualClear(lease, expected))
+                        return "清料实际取料未确认，请保留当前物料。";
                 }
-                GlobalTool.UnLoadLeftGantryStatus = TransportStationStatus.移动轴去放料;
-                WorkFlow.UnLoadInfor.Clear();
-                WorkFlow.UnLoadInfor.Enqueue(new cPartInformation());
-                WorkFlow.UnLoadInfor.Peek().RightTestReslut = eTestReslut.Pass;
-                WorkFlow.UnLoadInfor.Peek().LeftTestReslut = eTestReslut.Pass;
-                WorkFlow.UnLoadInfor.Peek().TotalRank = "NG";
-                WorkFlow.SaveEvent.Set();
-
-                GlobalTool.ProductIni.fixtureUnLoadType = FixtureUnLoadType.Mixed_Placement;
-                System.Threading.Thread task = new System.Threading.Thread(new System.Threading.ThreadStart(WorkFlow.LeftTransportGantryRun));
-                task.IsBackground = true;
-                task.Start();
-                DateTime start = DateTime.Now;
-                while (true)
-                {
-                    System.Threading.Thread.Sleep(10);
-                    Application.DoEvents();
-                    if (task.ThreadState == System.Threading.ThreadState.Stopped)
-                        break;
-                    if (DateTime.Now.Subtract(start).TotalSeconds > 60)
-                    {
-                        GlobalTool.RunStatus = MachineRunStatu.Alarm;
-                        WorkFlow.ActionTriggerPause("清料放料流程超时，保留当前物料", "Clear-stage placement timed out");
-                        return false;
-                    }
-                }
-                if (GlobalTool.ReadInPutStatus(InPutNameType.Tool_C_Sensor) || WorkFlow.UnLoadInfor.Count > 0)
-                {
-                    GlobalTool.RunStatus = MachineRunStatu.Alarm;
-                    WorkFlow.ActionTriggerPause("清料放料结果无法确认，保留当前物料", "Clear-stage placement result is unconfirmed");
-                    return false;
-                }
-                return true;
-            }
-            catch (Exception ex)
-            {
-                GlobalTool.RunStatus = MachineRunStatu.Alarm;
-                WorkFlow.ActionTriggerPause("清料放料异常，保留当前物料", "Clear-stage placement failed");
-                return false;
-            }
-        }
-             
-        /// <summary>
-        /// 打开吸嘴真空：1-上料吸嘴，2-中转吸嘴，3-下料吸嘴
-        /// </summary>
-        /// <param name="nozzleType"></param>
-        private void OpenNozzleVacuum(int nozzleType)
-        {
-            switch (nozzleType)
-            {
-                case 1:
-                    {
-                        GlobalTool.SetOutPut(OutPutNameType.Tool_A_Air, false);
-                        Thread.Sleep(10);
-                        GlobalTool.SetOutPut(OutPutNameType.Tool_A_Vaccuum, true);
-                    }
-                    break;
-                case 2:
-                    {
-                        GlobalTool.SetOutPut(OutPutNameType.Tool_B_Air, false);
-                        Thread.Sleep(10);
-                        GlobalTool.SetOutPut(OutPutNameType.Tool_B_Vaccuum, true);
-                    }
-                    break;
-                case 3:
-                    {
-                        GlobalTool.SetOutPut(OutPutNameType.Tool_C_Air, false);
-                        Thread.Sleep(10);
-                        GlobalTool.SetOutPut(OutPutNameType.Tool_C_Vaccuum, true);
-                    }
-                    break;
             }
 
-            Thread.Sleep(50);
+            var operation = lease.OperationId;
+            var partKey = lease.PartKey;
+            int index = lease.Index, inputSlot = lease.SlotNo;
+            if (operation == Guid.Empty || string.IsNullOrWhiteSpace(partKey) || !lease.Matches(expected, expected.Index, expected.SN, expected.SlotNo))
+                return "清料在途物料身份无法确认。";
+            var outcome = await WorkFlow.RunClearUnloadAsync(expected, stop);
+            if (stop.IsCancellationRequested || outcome == null || !outcome.Completed || outcome.Stage != UnloadStagePhase.Completed ||
+                outcome.OperationId != operation || outcome.PartKey != partKey || outcome.Index != index || outcome.SlotNo != inputSlot ||
+                !lease.Matches(expected, expected.Index, expected.SN, expected.SlotNo))
+                return "本次同一物料下料结果未确认。" + (outcome?.Reason ?? "");
+            return null;
         }
 
         #endregion
@@ -9489,23 +9330,30 @@ namespace Smart_Die_Test
          
         }
 
-        private void btn_Left_NozzleToPutXPos_Click(object sender, EventArgs e)
+        private async void btn_Left_NozzleToPutXPos_Click(object sender, EventArgs e)
         {
+            InvalidateManualUnloadLocation();
             if (GlobalTool.IsLoadProductConfig == false)
             {
                 MyMessageBox.Show("请选择产品后操作！");
                 return;
             }
-            if (GlobalTool.EQGoToSafePostion() == false) return;
+            int revision = manualUnloadRevision;
+            if (!MayReadManualDownVision(revision)) return;
+            bool compensate = GlobalTool.SysIni.IsDownCameraByPass;
+            var result = compensate ? await ReadManualDownVision(revision) : null;
+            if (!MayReadManualDownVision(revision) || GlobalTool.SysIni.IsDownCameraByPass != compensate ||
+                (compensate && result == null) || !GlobalTool.EQGoToSafePostion() || !GlobalTool.GetEQAxisSafe() ||
+                !MayReadManualDownVision(revision)) return;
 
-            if (GlobalTool.SysIni.IsDownCameraByPass)//移动下相机补偿
+            if (result != null)
             {
-                //x
-                GlobalTool.AxisContorl.MoveRel(GlobalTool.GetAxisIdByAxisName(AxisNameType.Carry_X3), -GlobalTool.DownCameraInformation.OffSetX);
-                //y
-                GlobalTool.AxisContorl.MoveRel(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_Y), GlobalTool.DownCameraInformation.OffSetY);
+                if (!GlobalTool.AxisContorl.MoveRel(GlobalTool.GetAxisIdByAxisName(AxisNameType.Carry_X3), -result.X, 1, true) ||
+                    !MayReadManualDownVision(revision) ||
+                    !GlobalTool.AxisContorl.MoveRel(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_Y), result.Y, 1, true)) return;
             }
 
+            if (!MayReadManualDownVision(revision)) return;
             GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Carry_X3), WorkFlow. GetUnLoadNoolzeXOffset() + GlobalTool.SysIni.ToolCPlaceOffset + GlobalTool.ProductIni.ToolCPlaceOffset, 1, false);
 
 
@@ -9513,19 +9361,9 @@ namespace Smart_Die_Test
 
         private void btn_Left_NozzleToPutZPos_Click(object sender, EventArgs e)
         {
-
-            try
-            {
-                GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Tool_C_Z), WorkFlow.UnLoadStageH - GlobalTool.SysIni.ToolCSoftLanding.Soft_Landing_Dis, 1, true);
-                GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Tool_C_Z), WorkFlow.UnLoadStageH, GlobalTool.SysIni.ToolCSoftLanding.Soft_LandingFullSpeed, true, GlobalTool.SysIni.ToolCSoftLanding.Soft_LandingStartSpeed);
-            }
-            catch (Exception)
-            {
-
-            }
-
-
-
+            InvalidateManualUnloadLocation();
+            // 此入口没有与当前下相机回执、实物及预留槽绑定的执行授权，不能用全局高度降 Z。
+            MyMessageBox.Show("独立放料降 Z 已禁止：未确认本次下相机结果、实物槽位和实际到位，且无逐次执行授权。请使用受保护的放料流程或人工核对。");
         }
 
         private void btn_DoorLock_Click(object sender, EventArgs e)
