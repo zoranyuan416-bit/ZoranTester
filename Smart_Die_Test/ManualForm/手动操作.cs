@@ -8498,7 +8498,7 @@ namespace Smart_Die_Test
 
                 if (GlobalTool.ReadInPutStatus(InPutNameType.Tool_C_Sensor))
                 {
-                    Unload();
+                    if (!Unload()) return;
                 }
 
                 #region 左载台有料
@@ -8531,7 +8531,7 @@ namespace Smart_Die_Test
                             break;
                     }
 
-                    Unload();
+                    if (!Unload()) return;
                 }
 
                 #endregion
@@ -8668,7 +8668,7 @@ namespace Smart_Die_Test
                                     break;
                             }
 
-                            Unload();
+                            if (!Unload()) return;
                         }
                     }
                 }
@@ -8772,7 +8772,7 @@ namespace Smart_Die_Test
                                         break;
                                 }
 
-                                Unload();
+                                if (!Unload()) return;
                             }
                         }
                     }
@@ -8789,9 +8789,8 @@ namespace Smart_Die_Test
             finally
             {
                 GlobalTool.IsClearAllChips = false;
+                btn.Enabled = true;
             }
-
-            btn.Enabled = true;
             MessageBox.Show(this, "Already auto clear all chips, Please check by yourself again !", "Tips:");
         }
 
@@ -8799,6 +8798,12 @@ namespace Smart_Die_Test
         {
             try
             {
+                if (GlobalTool.ReadInPutStatus(InPutNameType.Tool_C_Sensor))
+                {
+                    GlobalTool.RunStatus = MachineRunStatu.Alarm;
+                    WorkFlow.ActionTriggerPause("下料嘴仍持料，禁止继续清料", "Unload nozzle still holds material");
+                    return false;
+                }
                 GlobalTool.UnLoadLeftGantryStatus = TransportStationStatus.移动轴去放料;
                 WorkFlow.UnLoadInfor.Clear();
                 WorkFlow.UnLoadInfor.Enqueue(new cPartInformation());
@@ -8811,19 +8816,34 @@ namespace Smart_Die_Test
                 System.Threading.Thread task = new System.Threading.Thread(new System.Threading.ThreadStart(WorkFlow.LeftTransportGantryRun));
                 task.IsBackground = true;
                 task.Start();
+                DateTime start = DateTime.Now;
                 while (true)
                 {
                     System.Threading.Thread.Sleep(10);
                     Application.DoEvents();
                     if (task.ThreadState == System.Threading.ThreadState.Stopped)
                         break;
+                    if (DateTime.Now.Subtract(start).TotalSeconds > 60)
+                    {
+                        GlobalTool.RunStatus = MachineRunStatu.Alarm;
+                        WorkFlow.ActionTriggerPause("清料放料流程超时，保留当前物料", "Clear-stage placement timed out");
+                        return false;
+                    }
                 }
+                if (GlobalTool.ReadInPutStatus(InPutNameType.Tool_C_Sensor) || WorkFlow.UnLoadInfor.Count > 0)
+                {
+                    GlobalTool.RunStatus = MachineRunStatu.Alarm;
+                    WorkFlow.ActionTriggerPause("清料放料结果无法确认，保留当前物料", "Clear-stage placement result is unconfirmed");
+                    return false;
+                }
+                return true;
             }
             catch (Exception ex)
             {
+                GlobalTool.RunStatus = MachineRunStatu.Alarm;
+                WorkFlow.ActionTriggerPause("清料放料异常，保留当前物料", "Clear-stage placement failed");
+                return false;
             }
-
-            return true;
         }
              
         /// <summary>
