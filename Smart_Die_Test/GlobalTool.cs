@@ -15962,6 +15962,8 @@ namespace Smart_Die_Test
         /// <param name="isLoad"></param>
         public static bool  WaitScrewDone(int screw)
         {
+            // Legacy unload callers provide no per-operation receipt. Low BUSY and old OK cannot acknowledge a new command.
+            if (screw == 2) return WorkFlow.TryConfirmUnloadScrewReceipt(null);
             System.Threading.Thread.Sleep(100);//等待状态切换
             bool Status = false;
             if (screw == 1)
@@ -15974,20 +15976,6 @@ namespace Smart_Die_Test
                     $"上料锁螺丝左电机2OK={GlobalTool.ReadInPutStatus(InPutNameType.上料锁螺丝左电机2OK)}", $"上料锁螺丝右电机1OK={GlobalTool.ReadInPutStatus(InPutNameType.上料锁螺丝右电机1OK)}" +
                     $"上料锁螺丝左电机2OK={GlobalTool.ReadInPutStatus(InPutNameType.上料锁螺丝左电机2OK)}", Color.Black);
                 if (GlobalTool.ReadInPutStatus(InPutNameType.上料锁螺丝右电机1OK) && GlobalTool.ReadInPutStatus(InPutNameType.上料锁螺丝左电机2OK))
-                {
-                    Status = true;
-                }
-            }
-            else if (screw == 2)
-            {
-                HardWareCount.UnLoadSrewCount++;
-                GlobalTool.WaitInputDone(InPutNameType.下料锁螺丝右电机3BUSY);
-                GlobalTool.WaitInputDone(InPutNameType.下料锁螺丝左电机4BUSY);
-                System.Threading.Thread.Sleep(100);
-                LogView.LogInfor($"下料锁螺丝右电机3OK={GlobalTool.ReadInPutStatus(InPutNameType.下料锁螺丝右电机3OK)}" +
-                    $"下料锁螺丝左电机4OK={GlobalTool.ReadInPutStatus(InPutNameType.下料锁螺丝左电机4OK)}", $"下料锁螺丝右电机3OK={GlobalTool.ReadInPutStatus(InPutNameType.下料锁螺丝右电机3OK)}" +
-                    $"下料锁螺丝左电机4OK={GlobalTool.ReadInPutStatus(InPutNameType.下料锁螺丝左电机4OK)}", Color.Black);
-                if (GlobalTool.ReadInPutStatus(InPutNameType.下料锁螺丝右电机3OK) && GlobalTool.ReadInPutStatus(InPutNameType.下料锁螺丝左电机4OK))
                 {
                     Status = true;
                 }

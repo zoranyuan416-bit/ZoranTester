@@ -165,6 +165,8 @@ namespace LightSceneOfflineRegression
             UnitUnloadRankResolutionAndRevocation();
             UnloadMotionUsesActualFeedbackAndConfirmedVacuum();
             UnloadScrewsRequireFreshEdgesForBothMotors();
+            FixtureSafetyRequiresMatchingOwnerAndConfirmedPosition();
+            SelectionRevocationWinsWithoutUiNotification();
             OfflineIsExplicit();
             Console.WriteLine("Light scene offline regression passed: " + _passed + " checks");
             return SharedLightFaultRegression.RunAll() | UnloadVisionRegression.RunAll();
@@ -916,6 +918,8 @@ namespace LightSceneOfflineRegression
             var wrong = new UnitUnloadTarget("BIN7", "UP", "OTHER", 1, 0, 2, 2, 7, true);
             Check(UnloadDestinationPolicy.RanksResolveToBin(requested, ranks) && !UnloadDestinationPolicy.RanksResolveToBin(wrong, ranks),
                 "both configured ranks must resolve to the requested BinCode even for a valid physical slot");
+            Check(UnloadDestinationPolicy.InConfiguredArea(1, 2, 2, 3) && !UnloadDestinationPolicy.InConfiguredArea(1, 2, 2, 2),
+                "stale UI slot outside the current recipe area is not an eligible physical destination");
             Check(!UnloadDestinationPolicy.RanksResolveToBin(requested, ranks.Concat(new[] { ranks[0] })), "duplicate rank route is ambiguous");
             var a = new object(); var b = new object();
             Check(UnloadDestinationPolicy.UniqueEnabled(new[] { a, b }, _ => true) == null &&
@@ -978,6 +982,92 @@ namespace LightSceneOfflineRegression
             Check(cycle.Begin(op, false, false, false, false) && !cycle.Observe(op, true, false, false, false) &&
                 !cycle.Observe(op, false, true, true, false) && cycle.Observe(op, false, true, false, true),
                 "each motor independently proves BUSY-high/OK-low then BUSY-low/OK-high for the same operation");
+            Check(cycle.ConfirmedFor(op) && !cycle.ConfirmedFor(Guid.NewGuid()), "only the same operation can acknowledge the owned pair receipt");
+        }
+
+        private static void FixtureSafetyRequiresMatchingOwnerAndConfirmedPosition()
+        {
+            var lease = new UnloadControlLease { ReservationId = Guid.NewGuid(), Stage = UnloadStagePhase.FixtureServiceRunning };
+            lease.Bind(new object(), 7, "fixture-part", 2);
+            var frozen = new FixtureMotionTarget(lease, 0, new object(), 30, 10, 20, screwPosition: true);
+            var calls = new List<string>();
+            var guard = new FixtureSafetyGate();
+            bool Record(string axis) { calls.Add(axis); return true; }
+            FixtureSafetyResult Run(FixtureSafetyGate gate, int caller, Func<bool> x, Func<bool> y, Func<bool, bool> reached)
+            {
+                var result = gate.Advance(lease, frozen, caller, () => true, () => true, x, y, reached);
+                if (result.Accepted && result.Reached && result.OperationId == lease.OperationId && result.Stage == lease.Stage)
+                    Record("theta");
+                return result;
+            }
+            var wrong = Run(guard, 1, () => Record("safe-X"), () => Record("safe-Y"), _ => true);
+            Check(!wrong.Accepted && !wrong.Reached && wrong.Reason == "FixtureMismatch" && calls.Count == 0,
+                "active fixture A cannot authorize fixture B or issue any axis command");
+            var right = Run(guard, 0, () => Record("safe-X"), () => Record("safe-Y"), _ => true);
+            Check(right.Accepted && right.Reached && calls.SequenceEqual(new[] { "safe-X", "safe-Y", "theta" }),
+                "matching fixture A reaches the original safety position before theta");
+            Check(!Run(guard, 0, () => Record("safe-X"), () => Record("safe-Y"), _ => true).Accepted && calls.Count == 3,
+                "duplicate fixture safety attempt cannot move again");
+            calls.Clear();
+            var refused = Run(new FixtureSafetyGate(), 0, () => { Record("safe-X"); return false; }, () => Record("safe-Y"), _ => true);
+            Check(!refused.Accepted && !refused.Reached && calls.SequenceEqual(new[] { "safe-X" }),
+                "X rejection propagates without Y or theta");
+            calls.Clear();
+            var failed = Run(new FixtureSafetyGate(), 0, () => Record("safe-X"), () => throw new InvalidOperationException("driver"), _ => true);
+            Check(!failed.Accepted && !failed.Reached && calls.SequenceEqual(new[] { "safe-X" }), "driver exception cannot authorize theta");
+            calls.Clear();
+            var notReached = Run(new FixtureSafetyGate(), 0, () => Record("safe-X"), () => Record("safe-Y"), _ => false);
+            Check(notReached.Accepted && !notReached.Reached && calls.SequenceEqual(new[] { "safe-X", "safe-Y" }),
+                "controller acceptance without actual arrival does not rotate");
+            calls.Clear();
+            lease.SelectionInvalidated = true;
+            Check(!Run(new FixtureSafetyGate(), 0, () => Record("safe-X"), () => Record("safe-Y"), _ => true).Accepted && calls.Count == 0,
+                "revoked fixture owner has zero motion even with the correct index");
+        }
+
+        private static void SelectionRevocationWinsWithoutUiNotification()
+        {
+            var part = new object();
+            var destination = new object();
+            var gate = new object();
+            var selection = new UnitUnloadTarget("BIN", "UP", "DOWN", 1, 2, 3, 4, 7, true);
+            var old = new UnloadControlLease { ReservationId = Guid.NewGuid(), UnitTarget = selection, Stage = UnloadStagePhase.PlacementPending };
+            old.Bind(part, 1, "SN", 2);
+            var stale = new UnloadSelectionSnapshot(part, 1, "SN", 2, destination, old.ReservationId, selection, true);
+            int commands = 0;
+            bool Issue(UnloadControlLease lease, UnloadSelectionSnapshot snapshot, Guid reservation)
+            {
+                lock (gate)
+                {
+                    if (!snapshot.Matches(lease, part, 1, "SN", 2, destination, reservation) || !lease.TryAdmitMotion()) return false;
+                    try { commands++; return true; }
+                    finally { lease.FinishMotion(); }
+                }
+            }
+            using (var invalidated = new ManualResetEventSlim())
+            using (var releaseNotification = new ManualResetEventSlim())
+            {
+                var notified = Task.Run(() =>
+                {
+                    lock (gate) Check(old.TryInvalidateSelection(old.OperationId, old.ReservationId, 7, 8), "UI edit revokes the old selection synchronously");
+                    invalidated.Set();
+                    return releaseNotification.Wait(TimeSpan.FromSeconds(5));
+                });
+                try
+                {
+                    Check(invalidated.Wait(TimeSpan.FromSeconds(5)) && !notified.IsCompleted, "notification is deliberately blocked after revocation");
+                    Check(!Issue(old, stale, old.ReservationId) && !Issue(old, stale, old.ReservationId) && commands == 0,
+                        "snapshot captured before the edit cannot issue or repeat a command while notification is blocked");
+                }
+                finally { releaseNotification.Set(); }
+                Check(notified.GetAwaiter().GetResult(), "notification completes without holding the command gate");
+            }
+            var freshSelection = new UnitUnloadTarget("BIN", "UP", "DOWN", 1, 2, 3, 4, 8, true);
+            var fresh = new UnloadControlLease { ReservationId = Guid.NewGuid(), UnitTarget = freshSelection };
+            fresh.Bind(part, 1, "SN", 2);
+            var snapshot = new UnloadSelectionSnapshot(part, 1, "SN", 2, destination, fresh.ReservationId, freshSelection, true);
+            Check(!Issue(fresh, stale, fresh.ReservationId) && Issue(fresh, snapshot, fresh.ReservationId) && commands == 1,
+                "only the new owner with a matching new revision can issue a command");
         }
 
         private static void OfflineIsExplicit()

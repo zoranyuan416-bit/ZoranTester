@@ -311,7 +311,7 @@ namespace Smart_Die_Test
         internal static Action AccountingWhileWriting;
         internal static UnloadStagePhase AccountingPhase => CurrentUnloadStage.Phase;
         static T OnUnloadSelectionUi<T>(Func<T> action) => action();
-        static bool IsCurrentUnloadSlot(QueuedUnloadSlot slot, bool available) => slot.SlotStillOccupied && !available;
+        static bool ReadUnloadSlotOnUi(QueuedUnloadSlot slot, bool available) => slot.SlotStillOccupied && !available;
         static UnloadEvidence PersistQueuedUnload(cPartInformation part, QueuedUnloadSlot slot, bool notifyAlarm, Func<bool> accountingStillMatches)
         {
             if (notifyAlarm || !slot.Matches(part)) throw new InvalidOperationException("Unsafe accounting callback");
