@@ -300,6 +300,7 @@ namespace Smart_Die_Test
         private static readonly UnloadStageDecision<cPartInformation, QueuedUnloadSlot> CurrentUnloadStage =
             new UnloadStageDecision<cPartInformation, QueuedUnloadSlot>();
         private static readonly UnloadControl UnloadOwner = new UnloadControl();
+        private static readonly ControlledUnloadIo ManualControlledIo = new ControlledUnloadIo(UnloadOwner);
         private static readonly AsyncLocal<UnloadControlLease> ManualClearOwner = new AsyncLocal<UnloadControlLease>();
         static int TotoalCount = 0;
         public static int FinalPick = 0;
@@ -3687,6 +3688,220 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
             return false;
         }
 
+        private static OutPutNameType ControlledOutputName(ControlledIoChannel channel)
+        {
+            switch (channel)
+            {
+                case ControlledIoChannel.AVacuum: return OutPutNameType.Tool_A_Vaccuum;
+                case ControlledIoChannel.AAir: return OutPutNameType.Tool_A_Air;
+                case ControlledIoChannel.BVacuum: return OutPutNameType.Tool_B_Vaccuum;
+                case ControlledIoChannel.BAir: return OutPutNameType.Tool_B_Air;
+                case ControlledIoChannel.CVacuum: return OutPutNameType.Tool_C_Vaccuum;
+                case ControlledIoChannel.CAir: return OutPutNameType.Tool_C_Air;
+                default: throw new ArgumentOutOfRangeException(nameof(channel));
+            }
+        }
+
+        private static S_Do ResolveUniqueControlledOutput(OutPutNameType name)
+        {
+            var mappings = GlobalTool.EquipSetting?.OutPutList;
+            var candidates = mappings?.Where(candidate => candidate.DoName == name).Take(2).ToArray();
+            if (candidates?.Length != 1 || GlobalTool.AxisContorl == null) return null;
+            var row = candidates[0];
+            if (row.CardNo < 0 || row.CardNo > ushort.MaxValue || row.OutPutNo < 0 || row.OutPutNo > ushort.MaxValue ||
+                row.CanNode < -1 || row.CanNode > ushort.MaxValue) return null;
+            // Node -1 and 0 are aliases for non-CAN in the installed SetOutPut path.
+            if (mappings.Count(other => other.CardNo == row.CardNo && other.OutPutNo == row.OutPutNo &&
+                Math.Max(other.CanNode, 0) == Math.Max(row.CanNode, 0)) != 1) return null;
+            return row;
+        }
+
+        private static ControlledIoAddress ResolveControlledOutput(ControlledIoChannel channel)
+        {
+            // FrmIO displays these four configuration fields; none of its raw grid cells authorizes a write.
+            var row = ResolveUniqueControlledOutput(ControlledOutputName(channel));
+            if (row == null || (row.CanNode <= 0 && row.OutPutNo <= 15)) return null;
+            return new ControlledIoAddress(channel, row.CanNode > 0 ? ControlledIoBackend.CanActiveLow : ControlledIoBackend.ExtensionActiveHigh,
+                (ushort)row.CardNo, (ushort)Math.Max(row.CanNode, 0), (ushort)row.OutPutNo);
+        }
+
+        private static bool? ReadControlledOutput(ControlledIoAddress address)
+        {
+            if (address == null || !address.Supported) return null;
+            if (address.Backend == ControlledIoBackend.CanActiveLow)
+            {
+                ushort value = 2;
+                if (CanIO.nmc_read_outbit(address.Card, address.Node, address.Bit, ref value) == 0 && value <= 1) return value == 0;
+                return null;
+            }
+            short raw = CanIO.dmc_read_outbit_append(address.Card, address.Bit);
+            return raw == 0 || raw == 1 ? (bool?)(raw == 1) : null;
+        }
+
+        private static bool WriteControlledOutput(ControlledIoAddress address, bool enabled)
+        {
+            if (address == null || !address.Supported) return false;
+            ushort raw = address.Raw(enabled);
+            var accepted = address.Backend == ControlledIoBackend.CanActiveLow
+                ? CanIO.nmc_write_outbit(address.Card, address.Node, address.Bit, raw)
+                : CanIO.dmc_write_outbit_append(address.Card, address.Bit, raw);
+            return accepted == 0 && ReadControlledOutput(address) == enabled;
+        }
+
+        private static bool? ReadControlledCarrierOutput(OutPutNameType name)
+        {
+            var row = ResolveUniqueControlledOutput(name);
+            if (row == null || (row.CanNode <= 0 && row.OutPutNo <= 15)) return null;
+            // Read-only probe, intentionally absent from ControlledIoChannel and the write allowlist.
+            if (row.CanNode > 0)
+            {
+                ushort value = 2;
+                if (CanIO.nmc_read_outbit((ushort)row.CardNo, (ushort)row.CanNode, (ushort)row.OutPutNo, ref value) == 0 && value <= 1)
+                    return value == 0;
+                return null;
+            }
+            short raw = CanIO.dmc_read_outbit_append((ushort)row.CardNo, (ushort)row.OutPutNo);
+            return raw == 0 || raw == 1 ? (bool?)(raw == 1) : null;
+        }
+
+        private static bool ReadControlledPartInput(InPutNameType sensor)
+        {
+            var mappings = GlobalTool.EquipSetting.InPutList;
+            var rows = mappings.Where(row => row.DiName == sensor).Take(2).ToArray();
+            if (rows.Length != 1 || rows[0].CardNo < 0 || rows[0].CardNo > ushort.MaxValue || rows[0].InPutNo < 0 ||
+                rows[0].InPutNo > ushort.MaxValue || rows[0].CanNode < -1 || rows[0].CanNode > ushort.MaxValue ||
+                mappings.Count(row => row.CardNo == rows[0].CardNo && row.InPutNo == rows[0].InPutNo &&
+                    Math.Max(row.CanNode, 0) == Math.Max(rows[0].CanNode, 0)) != 1)
+                throw new InvalidOperationException("No unique controlled input mapping: " + sensor);
+            return ReadQueuedUnloadInput(sensor);
+        }
+
+        private static string ControlledIoIdleReason(ControlledIoTarget target)
+        {
+            // Called under the synchronous unload owner gate; no UI access, delays, or UI state inference.
+            if (GlobalTool.RunStatus != MachineRunStatu.Stop || !UnloadOwner.DispatcherExited || UnloadOwner.DispatchEnabled ||
+                !CurrentUnloadStage.CanClear(QueuedUnloadParts) || QueuedUnloadOperations.Count != 0 || unloadPickupUnconfirmed ||
+                unloadActionThread != null || LeftATestInfor.Count != 0 || LeftBTestInfor.Count != 0 || RightATestInfor.Count != 0 ||
+                RightBTestInfor.Count != 0 || LoadInfor.Count != 0 || MidUnLoad_LoadInfor.Count != 0 ||
+                GlobalTool.LeftRoationFront.IsInCurrentStation || GlobalTool.LeftRoationRear.IsInCurrentStation || !ManualClearIsQuiescent())
+                return "Machine or transfer is not confirmed idle";
+            if (target == ControlledIoTarget.LowTempThreeNozzleBatch && !GlobalTool.SysIni.IsPutAutoBlow)
+                return "The configured low-temperature three-nozzle function is disabled";
+
+            bool Empty(InPutNameType sensor, bool tracked, ControlledIoChannel vacuum, ControlledIoChannel air, out string reason)
+            {
+                var sample = UpstreamIdleCheck.Read(sensor.ToString(), vacuum.ToString(), () => ReadControlledPartInput(sensor), tracked,
+                    () => ReadControlledOutput(ResolveControlledOutput(vacuum)) == true && ReadControlledOutput(ResolveControlledOutput(air)) == false);
+                reason = sample.State == UpstreamIdleState.Idle ? null : $"{sample.Source}: {sample.State} ({sample.Reason})";
+                return reason == null;
+            }
+            if (!Empty(InPutNameType.Tool_A_Sensor, GlobalTool.RightLoadToolAStatus.IsInCurrentStation, ControlledIoChannel.AVacuum, ControlledIoChannel.AAir, out string blocked) ||
+                !Empty(InPutNameType.Tool_B_Sensor, GlobalTool.MidLoadToolBStatus.IsInCurrentStation, ControlledIoChannel.BVacuum, ControlledIoChannel.BAir, out blocked) ||
+                !Empty(InPutNameType.Tool_C_Sensor, GlobalTool.LeftUnLoadToolCStatus.IsInCurrentStation, ControlledIoChannel.CVacuum, ControlledIoChannel.CAir, out blocked)) return blocked;
+            var carrier = UpstreamIdleCheck.Read(InPutNameType.右平台载台流量表.ToString(), "Right carrier",
+                () => ReadControlledPartInput(InPutNameType.右平台载台流量表),
+                GlobalTool.RightRoationFront.IsInCurrentStation || GlobalTool.RightRoationRear.IsInCurrentStation,
+                () => ReadControlledCarrierOutput(OutPutNameType.Materiel_A_Vaccuum_1) == true &&
+                    ReadControlledCarrierOutput(OutPutNameType.Meteriel_A_Air_1) == false);
+            return carrier.State == UpstreamIdleState.Idle ? null : $"{carrier.ReadPosition}: {carrier.State} ({carrier.Reason})";
+        }
+
+        internal static bool TryAcquireManualControlledIo(UnloadControlLease lease, ControlledIoTarget target,
+            out ControlledIoLease ioLease, out string reason)
+        {
+            if (Monitor.IsEntered(UnloadOwner.Sync))
+            {
+                ioLease = null;
+                reason = "Controlled IO probe must start outside the unload monitor";
+                return false;
+            }
+            if (!ManualControlledIo.TryAcquire(lease, target, () => ControlledIoIdleReason(target), ResolveControlledOutput,
+                ReadControlledOutput, out ioLease, out reason)) return false;
+            if (ConfirmControlledIoProbe(ioLease, out reason)) return true;
+            ioLease = null;
+            return false;
+        }
+
+        private static bool ConfirmControlledIoProbe(ControlledIoLease ioLease, out string reason)
+        {
+            // Keep logical ownership, but never hold the monitor during the existing vacuum sampling dwell.
+            Thread.Sleep(250);
+            return ManualControlledIo.TryConfirmProbe(ioLease, () => ControlledIoIdleReason(ioLease.Target),
+                ResolveControlledOutput, ReadControlledOutput, out reason);
+        }
+
+        internal static bool TryIssueControlledIo(ControlledIoLease ioLease, IoAction action, out ControlledIoResult result) =>
+            ManualControlledIo.TryIssue(ioLease, action, () => ControlledIoIdleReason(ioLease.Target), ResolveControlledOutput,
+                ReadControlledOutput, WriteControlledOutput, out result);
+
+        internal static bool TryIssueControlledVacuum(ControlledIoLease lease, VacuumTarget target, VacuumTransition transition,
+            out ControlledIoResult result)
+        {
+            ControlledIoTarget expected;
+            switch (target)
+            {
+                case VacuumTarget.A: expected = ControlledIoTarget.A; break;
+                case VacuumTarget.B: expected = ControlledIoTarget.B; break;
+                case VacuumTarget.C: expected = ControlledIoTarget.C; break;
+                default: expected = (ControlledIoTarget)(-1); break;
+            }
+            if (lease == null || lease.Target != expected || !Enum.IsDefined(typeof(VacuumTransition), transition))
+            {
+                result = new ControlledIoResult(lease, ControlledIoStatus.NotWritten, 0, 0, "Vacuum target or transition is not authorized");
+                return false;
+            }
+            return TryIssueControlledIo(lease, (IoAction)transition, out result);
+        }
+
+        internal static bool TryIssueUnloadVacuum(UnloadControlLease lease, UnloadVacuumAction action, out UnloadVacuumResult result)
+        {
+            // Compatibility entry is idle C-nozzle only, never the production left-carrier handoff.
+            var ioLease = lease?.ControlledIo;
+            if (ioLease?.Target != ControlledIoTarget.C || !Enum.IsDefined(typeof(UnloadVacuumAction), action))
+            {
+                result = new UnloadVacuumResult(new ControlledIoResult(ioLease, ControlledIoStatus.NotWritten, 0, 0, "Acquire the idle C controlled-IO lease first"));
+                return false;
+            }
+            bool issued = TryIssueControlledIo(ioLease, action == UnloadVacuumAction.EnableBlow ? IoAction.Blow : IoAction.Release, out var receipt);
+            result = new UnloadVacuumResult(receipt);
+            return issued;
+        }
+
+        internal static bool TryReleaseControlledIo(ControlledIoLease ioLease) => ManualControlledIo.TryRelease(ioLease);
+        internal static bool TryCancelUnissuedControlledIo(ControlledIoLease ioLease) => ManualControlledIo.TryCancelUnissued(ioLease);
+
+        internal static bool TryAcquireControlledDiagnosticIo(OutPutNameType logicalName, int cardNo, int outPutNo, int canNode,
+            out ControlledIoLease ioLease, out VacuumTarget vacuumTarget, out string reason)
+        {
+            lock (UnloadOwner.Sync)
+            {
+                ioLease = null;
+                vacuumTarget = default;
+                reason = "Only a uniquely configured A/B/C nozzle row is allowed; no raw or SafeReturn DO is authorized";
+                var channels = Enum.GetValues(typeof(ControlledIoChannel)).Cast<ControlledIoChannel>()
+                    .Where(channel => ControlledOutputName(channel) == logicalName).ToArray();
+                if (channels.Length != 1 || canNode < -1) return false;
+                var configured = ResolveControlledOutput(channels[0]);
+                if (configured == null || configured.Card != cardNo || configured.Bit != outPutNo || configured.Node != Math.Max(0, canNode)) return false;
+                ControlledIoTarget target;
+                switch (channels[0])
+                {
+                    case ControlledIoChannel.AVacuum:
+                    case ControlledIoChannel.AAir: target = ControlledIoTarget.A; vacuumTarget = VacuumTarget.A; break;
+                    case ControlledIoChannel.BVacuum:
+                    case ControlledIoChannel.BAir: target = ControlledIoTarget.B; vacuumTarget = VacuumTarget.B; break;
+                    case ControlledIoChannel.CVacuum:
+                    case ControlledIoChannel.CAir: target = ControlledIoTarget.C; vacuumTarget = VacuumTarget.C; break;
+                    default: return false;
+                }
+                if (!ManualControlledIo.TryAcquire(null, target, () => ControlledIoIdleReason(target),
+                    ResolveControlledOutput, ReadControlledOutput, out ioLease, out reason)) return false;
+            }
+            if (ConfirmControlledIoProbe(ioLease, out reason)) return true;
+            ioLease = null;
+            return false;
+        }
+
         private static bool UnloadPickupAxisAt(AxisNameType axis, double expected) =>
             TryReadReadyFixtureAxis(axis, out double actual) &&
             UnloadDescentGuard.ActualAt(true, true, actual, expected, GlobalTool.SysIni.SevroAllowLosPulse);
@@ -3977,7 +4192,7 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
             {
                 bool safe = !unloadPickupUnconfirmed && CurrentUnloadStage.CanClear(QueuedUnloadParts) && UnloadOwner.DispatcherExited &&
                     GlobalTool.LeftUnLoadToolCStatus.IsInCurrentStation == false &&
-                    (!UnloadOwner.IsOwned || (lease != null && UnloadOwner.OwnsManual(lease) && !lease.Running));
+                    (!UnloadOwner.IsOwned || (lease != null && lease.Mode == UnloadControlMode.PartWorkflow && UnloadOwner.OwnsManual(lease) && !lease.Running));
                 if (safe && !GlobalTool.IsDryRunMode)
                 {
                     try { safe = !ReadQueuedUnloadNozzleSensor(); }
