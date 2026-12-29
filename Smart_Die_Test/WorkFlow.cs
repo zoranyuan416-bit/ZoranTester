@@ -2702,6 +2702,18 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
                 return GlobalTool.GetUnloadVisionBlock(UnloadVisionPreflight.RequiresVisionBeforeCompletion(CurrentUnloadStage.Phase));
         }
 
+        internal static string GetManualUnloadAdmissionBlock()
+        {
+            lock (UnloadOwner.Sync)
+            {
+                var phase = CurrentUnloadStage.Phase;
+                var visionBlock = GetManualUnloadVisionBlock();
+                return visionBlock ?? UnloadFeedbackPreflight.BlockReason(
+                    phase == UnloadStagePhase.Empty || phase == UnloadStagePhase.Reserved || phase == UnloadStagePhase.PlacementPending,
+                    null, () => ReadUnloadFeedbackBlock(phase == UnloadStagePhase.Empty));
+            }
+        }
+
         internal static cPartInformation GetManualClearLeftCandidate()
         {
             lock (UnloadOwner.Sync)
@@ -2713,7 +2725,7 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
             out UnloadControlLease lease, out string reason)
         {
             lease = null;
-            reason = GlobalTool.GetUnloadVisionBlock();
+            reason = GetAutomaticUnloadAdmissionBlock();
             if (reason != null) return false;
             reason = "Left carrier candidate or its destination cannot be verified";
             try
@@ -2794,7 +2806,7 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
                     throw new InvalidOperationException("Acquire the manual selection on its owning UI thread");
                 lock (UnloadOwner.Sync)
                 {
-                    reason = GetManualUnloadVisionBlock();
+                    reason = GetManualUnloadAdmissionBlock();
                     if (reason != null) { lease = null; return false; }
                     UnloadControlLease original = null;
                     if ((expected == null && operationId.HasValue) || (expected != null &&
@@ -2891,7 +2903,7 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
             try
             {
                 if (lease == null || !ReferenceEquals(ManualClearOwner.Value, lease) || expected == null) return false;
-                if (GlobalTool.GetUnloadVisionBlock() != null) return false;
+                if (GetAutomaticUnloadAdmissionBlock() != null) return false;
                 if (!TryCheckUpstreamIdleForManualClear(lease, out _, out _)) return false;
                 started = UnloadOwner.TryStart(lease, () => lease.CanPick && !lease.PickStarted && ManualClearIsQuiescent() &&
                     QueuedUnloadParts.Count == 0 && !ReadQueuedUnloadNozzleSensor() &&
@@ -2921,8 +2933,8 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
                 lease?.RequestStop();
                 return Task.FromResult(new UnloadOutcome(lease, UnloadOutcomeStatus.Cancelled, "Unload stop requested"));
             }
-            string visionBlock = GetManualUnloadVisionBlock();
-            if (visionBlock != null) return Task.FromResult(new UnloadOutcome(lease, UnloadOutcomeStatus.Failed, visionBlock));
+            string admissionBlock = GetManualUnloadAdmissionBlock();
+            if (admissionBlock != null) return Task.FromResult(new UnloadOutcome(lease, UnloadOutcomeStatus.Failed, admissionBlock));
             try
             {
                 if (!TryCheckUpstreamIdleForManualClear(lease, out var upstream, out string upstreamReason))
@@ -3706,7 +3718,7 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
             }
         }
 
-        internal static bool TryEnableAutomaticUnloadDispatch() => GlobalTool.GetUnloadVisionBlock() == null &&
+        internal static bool TryEnableAutomaticUnloadDispatch() => GetAutomaticUnloadAdmissionBlock() == null &&
             UnloadOwner.TryEnableDispatch(() => !unloadPickupUnconfirmed && !CurrentUnloadStage.RequiresReconciliation);
         internal static void PauseAutomaticUnloadDispatch() => UnloadOwner.PauseDispatch();
         internal static void StopAutomaticUnloadDispatch() => UnloadOwner.StopDispatch();
@@ -4197,11 +4209,86 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
             finally { GlobalTool.SetOutPut(OutPutNameType.Tool_C_Air, false); }
         }
 
+        internal static string GetAutomaticUnloadAdmissionBlock(bool requiresPickup = true) =>
+            UnloadFeedbackPreflight.BlockReason(requiresPickup, GlobalTool.GetUnloadVisionBlock(requiresPickup), () => ReadUnloadFeedbackBlock(true));
+
+        private static string ReadUnloadFeedbackBlock(bool includesPickup)
+        {
+            const string prefix = "下料反馈能力未确认，禁止首次取放动作。请保留物料并核对：";
+            string channel = "到位容差";
+            try
+            {
+                // No target or held state is requested here. In particular,
+                // OFF from an empty, readable nozzle is a successful read.
+                if (!UnloadFeedbackPreflight.ValidTolerance(GlobalTool.SysIni.SevroAllowLosPulse)) return prefix + channel;
+                var axes = new List<AxisNameType> { AxisNameType.Tool_C_Z, AxisNameType.Carry_X3, AxisNameType.Tool_C_θ,
+                    AxisNameType.UnLoad_X, AxisNameType.UnLoad_Y, AxisNameType.UnLoad_θ };
+                if (includesPickup) axes.AddRange(new[] { AxisNameType.Chip_B_X1, AxisNameType.Chip_B_Y1, AxisNameType.Chip_B_θ1 });
+                var mappedAxes = new HashSet<int>();
+                foreach (var axis in axes)
+                {
+                    channel = "实际轴位置 " + axis;
+                    double actual = 0;
+                    int id = GlobalTool.GetAxisIdByAxisName(axis);
+                    if (!UnloadFeedbackPreflight.ValidPosition(id >= 0 && mappedAxes.Add(id) && GlobalTool.AxisContorl.GetCurrentPos(id, ref actual), actual))
+                        return prefix + channel;
+                }
+
+                channel = "C 嘴真空输入";
+                if (!HasStrictUnloadInputReadback(InPutNameType.Tool_C_Sensor)) return prefix + channel;
+                if (includesPickup)
+                {
+                    channel = "源载台真空输入";
+                    if (!HasStrictUnloadInputReadback(InPutNameType.左平台载台流量表)) return prefix + channel;
+                }
+
+                var outputs = new List<OutPutNameType> { OutPutNameType.Tool_C_Vaccuum, OutPutNameType.Tool_C_Air };
+                if (includesPickup) outputs.AddRange(new[] { OutPutNameType.Materiel_B_Vaccuum_1, OutPutNameType.Meteriel_B_Air_1 });
+                foreach (var output in outputs)
+                {
+                    channel = "输出回读 " + output;
+                    if (!HasStrictUnloadOutputReadback(output)) return prefix + channel;
+                }
+                return null;
+            }
+            catch (Exception) { return prefix + channel; }
+        }
+
+        private static bool HasStrictUnloadInputReadback(InPutNameType name)
+        {
+            var matches = GlobalTool.EquipSetting.InPutList.FindAll(entry => entry != null && entry.DiName == name);
+            if (matches.Count != 1) return false;
+            var input = matches[0];
+            if (input.CardNo < 0 || input.CardNo > ushort.MaxValue || input.InPutNo < 0 || input.InPutNo > ushort.MaxValue ||
+                input.CanNode < 0 || input.CanNode > ushort.MaxValue) return false;
+            ReadQueuedUnloadInput(name); // Both ON and OFF are valid. Failure throws.
+            return true;
+        }
+
+        private static bool HasStrictUnloadOutputReadback(OutPutNameType name)
+        {
+            var matches = GlobalTool.EquipSetting.OutPutList.FindAll(entry => entry != null && entry.DoName == name);
+            if (matches.Count != 1) return false;
+            var output = matches[0];
+            if (output.CardNo < 0 || output.CardNo > ushort.MaxValue || output.OutPutNo < 0 ||
+                output.OutPutNo > ushort.MaxValue || output.CanNode < 0 || output.CanNode > ushort.MaxValue) return false;
+            if (output.CanNode > 0)
+            {
+                ushort raw = 2;
+                bool read = CanIO.nmc_read_outbit((ushort)output.CardNo, (ushort)output.CanNode, (ushort)output.OutPutNo, ref raw) == 0;
+                return UnloadFeedbackPreflight.ValidOutputBit(read, raw);
+            }
+            // The local bool-only API cannot distinguish OFF from read failure.
+            // Check the extended provider's raw bit without assuming polarity.
+            return output.OutPutNo > 15 && UnloadFeedbackPreflight.ValidOutputBit(true,
+                CanIO.dmc_read_outbit_append((ushort)output.CardNo, (ushort)output.OutPutNo));
+        }
+
         private static bool CanApproachUnloadPickup()
         {
-            string reason = GlobalTool.GetUnloadVisionBlock();
+            string reason = GetAutomaticUnloadAdmissionBlock();
             if (reason == null) return true;
-            PauseQueuedUnload(reason, "Unload pickup blocked: vision remote reply association has not been verified");
+            PauseQueuedUnload(reason, "Unload pickup blocked: required vision or feedback could not be verified");
             return false;
         }
 

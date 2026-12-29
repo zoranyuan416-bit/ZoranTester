@@ -14,13 +14,14 @@ namespace Smart_Die_Test
     enum DATAStation { LeftStage }
     enum MachineRunStatu { Stop, Running }
     enum UnLoadLoactionType { Waffle_Pack, Fishbone }
-    enum AxisNameType { UnLoad_X, UnLoad_Y, UnLoad_θ, UnLoad_Z, Carry_X3, Tool_C_Z, Load_X, Load_Y, Material_Z, BlueTape_θ, Tool_C_θ, Carry_X1, Tool_A_Z }
+    enum AxisNameType { UnLoad_X, UnLoad_Y, UnLoad_θ, UnLoad_Z, Carry_X3, Tool_C_Z, Load_X, Load_Y, Material_Z, BlueTape_θ, Tool_C_θ, Carry_X1, Tool_A_Z,
+        Chip_B_X1, Chip_B_Y1, Chip_B_θ1 }
     enum LightControllerName { 上料相机点光源 = 1, 蓝魔条形光源, 下料相机点光源, 收纳光源 }
-    enum OutPutNameType { 右平台除尘电磁阀, 左平台除尘电磁阀 }
+    enum OutPutNameType { 右平台除尘电磁阀, 左平台除尘电磁阀, Tool_C_Vaccuum, Tool_C_Air, Materiel_B_Vaccuum_1, Meteriel_B_Air_1 }
     enum InPutNameType
     {
         上料锁螺丝右电机1BUSY, 上料锁螺丝左电机2BUSY, 下料锁螺丝右电机3BUSY, 下料锁螺丝左电机4BUSY,
-        上料锁螺丝右电机1OK, 上料锁螺丝左电机2OK, 下料锁螺丝右电机3OK, 下料锁螺丝左电机4OK
+        上料锁螺丝右电机1OK, 上料锁螺丝左电机2OK, 下料锁螺丝右电机3OK, 下料锁螺丝左电机4OK, Tool_C_Sensor, 左平台载台流量表
     }
     enum CTAnalysisStep
     {
@@ -152,14 +153,32 @@ namespace Smart_Die_Test
         public InPutNameType DiName;
         public int CardNo = 0, CanNode = 0, InPutNo;
     }
+    class Do
+    {
+        public OutPutNameType DoName;
+        public int CardNo = 0, CanNode = 1, OutPutNo = 0;
+    }
     static class CanIO
     {
         public static short nmc_read_inbit(ushort card, ushort node, ushort input, ref ushort value) { throw new NotSupportedException(); }
         public static short dmc_read_inbit_append(ushort card, ushort input) { throw new NotSupportedException(); }
+        public static short nmc_read_outbit(ushort card, ushort node, ushort output, ref ushort value)
+        {
+            Rig.FeedbackReads++;
+            value = (ushort)(Rig.Fail == "invalid-output-feedback" ? 2 : 0);
+            return (short)(Rig.Fail == "lost-output-feedback" ? -1 : 0);
+        }
+        public static short dmc_read_outbit_append(ushort card, ushort output)
+        {
+            Rig.FeedbackReads++;
+            return (short)(Rig.Fail == "lost-output-feedback" ? -1 : 0);
+        }
     }
     partial class Rig : ILightController, ILightControllerConnection
     {
         public static string Fail;
+        public static bool UseFeedbackProbe;
+        public static int FeedbackReads;
         public static readonly List<string> Calls = new List<string>();
         public readonly HashSet<int> Lamps = new HashSet<int>();
         public ILightController ChannelController { get { return this; } }
@@ -181,12 +200,26 @@ namespace Smart_Die_Test
             if (Fail != "offset:" + (AxisNameType)id) Position[id] += offset;
             return Fail != "offset:" + (AxisNameType)id;
         }
-        readonly double[] Position = new double[13];
+        readonly double[] Position = new double[Enum.GetValues(typeof(AxisNameType)).Length];
+        public double SevroAllowLosPulse = 0.25;
+        public readonly List<Do> OutPutList = Enum.GetValues(typeof(OutPutNameType)).Cast<OutPutNameType>().Select(o => new Do { DoName = o }).ToList();
+        public bool GetCurrentPos(int id, ref double actual)
+        {
+            FeedbackReads++;
+            actual = Fail == "nonfinite-feedback" ? Double.NaN : Position[id];
+            return Fail != "lost-axis-feedback";
+        }
         public readonly HLG2 HLG_LoadSensor = new HLG2(), HLG_UnloadSensor = new HLG2();
         public readonly List<Di> InPutList = Enum.GetValues(typeof(InPutNameType)).Cast<InPutNameType>().Select(i => new Di { DiName = i, InPutNo = (int)i }).ToList();
         readonly Dictionary<int, int> reads = new Dictionary<int, int>();
         public bool GetIOValue(int card, int input, ref bool state)
         {
+            if (input == (int)InPutNameType.Tool_C_Sensor || input == (int)InPutNameType.左平台载台流量表)
+            {
+                FeedbackReads++;
+                state = false; // Empty but readable is a valid capability sample.
+                return Fail != "lost-input-feedback";
+            }
             var name = ((InPutNameType)input).ToString();
             if (!reads.ContainsKey(input)) reads[input] = 0;
             int count = ++reads[input];
@@ -254,7 +287,7 @@ namespace Smart_Die_Test
             if (comboBox1.Text != rank) throw new InvalidOperationException("Changed selected rank on refusal");
         }
     }
-    static class WorkFlow
+    static partial class WorkFlow
     {
         public static double UnLoadStageX, UnLoadStageY, UnLoadStageH;
         public static int CurrentLoadRowIndex, CurrentLoadColIndex, CurrentLoadNo;
@@ -262,7 +295,11 @@ namespace Smart_Die_Test
         public static readonly Queue<cPartInformation> LeftATestInfor = new Queue<cPartInformation>();
         public static readonly Queue<cPartInformation> Queue = new Queue<cPartInformation>();
         public static cPartInformation GetManualClearCandidate() { return Queue.Count == 0 ? null : Queue.Peek(); }
-        public static string GetManualUnloadVisionBlock() => GlobalTool.GetUnloadVisionBlock();
+        public static string GetAutomaticUnloadAdmissionBlock(bool requiresPickup = true) => Rig.UseFeedbackProbe
+            ? ProbeAutomaticUnloadAdmissionBlock(requiresPickup) : GlobalTool.GetUnloadVisionBlock(requiresPickup);
+        public static string GetManualUnloadAdmissionBlock() => GetAutomaticUnloadAdmissionBlock();
+        public static string PickupAlarm;
+        private static void PauseQueuedUnload(string reason, string english) { PickupAlarm = reason; }
         public static cPartInformation GetManualClearLeftCandidate() { return LeftATestInfor.Count == 1 ? LeftATestInfor.Peek() : null; }
         public static UnloadControlLease Lease;
         public static int Acquisitions;
@@ -461,6 +498,9 @@ namespace Smart_Die_Test
         static 手动操作 Reset(string failure = "")
         {
             Rig.Calls.Clear();
+            Rig.UseFeedbackProbe = false;
+            Rig.FeedbackReads = 0;
+            WorkFlow.PickupAlarm = null;
             Rig.Fail = failure;
             MyMessageBox.Prompts = MyMessageBox.RejectAt = 0;
             MyMessageBox.AfterPrompt = GlobalTool.OnInspect = null;
@@ -634,6 +674,12 @@ namespace Smart_Die_Test
         }
         static void Main(string[] args)
         {
+            if (args.Length == 1 && args[0] == "--feedback-preflight")
+            {
+                FeedbackPreflight();
+                Console.WriteLine("Feedback preflight checks passed: " + checks);
+                return;
+            }
             if (args.Length == 1 && args[0] == "--vision-preflight")
             {
                 VisionPreflight();
@@ -649,6 +695,7 @@ namespace Smart_Die_Test
             Locate();
             DownCamera();
             VisionPreflight();
+            FeedbackPreflight();
             DirectZ();
             Barcode(true);
             Barcode(false);
@@ -797,6 +844,69 @@ namespace Smart_Die_Test
             FrmMain.Instance.PressStartButton(MultiLanguangeButtonText.MBT_Start);
             Check(Rig.Calls.SequenceEqual(new[] { "start-button-body" }), "dry-run startup retains its normal admission path");
             GlobalTool.IsDryRunMode = false;
+        }
+
+        static void FeedbackPreflight()
+        {
+            foreach (string failure in new[] { "lost-axis-feedback", "nonfinite-feedback", "lost-input-feedback",
+                "missing-source-input", "ambiguous-input", "missing-output", "ambiguous-output", "local-bool-output",
+                "lost-output-feedback", "invalid-output-feedback", "invalid-tolerance" })
+            {
+                var form = Reset(failure);
+                // Simulate the remote prerequisite independently of the hardware samples.
+                Rig.UseFeedbackProbe = true;
+                var hardware = GlobalTool.EquipSetting;
+                if (failure == "missing-source-input") hardware.InPutList.RemoveAll(entry => entry.DiName == InPutNameType.左平台载台流量表);
+                if (failure == "ambiguous-input") hardware.InPutList.Add(new Di { DiName = InPutNameType.Tool_C_Sensor });
+                if (failure == "missing-output") hardware.OutPutList.RemoveAll(entry => entry.DoName == OutPutNameType.Meteriel_B_Air_1);
+                if (failure == "ambiguous-output") hardware.OutPutList.Add(new Do { DoName = OutPutNameType.Tool_C_Air });
+                if (failure == "local-bool-output") hardware.OutPutList.Find(entry => entry.DoName == OutPutNameType.Tool_C_Vaccuum).CanNode = 0;
+                if (failure == "invalid-tolerance") GlobalTool.SysIni.SevroAllowLosPulse = Double.PositiveInfinity;
+                var part = new cPartInformation();
+                WorkFlow.LeftATestInfor.Enqueue(part);
+                var bound = new UnloadControlLease { CanPick = true, ReservationId = Guid.NewGuid() };
+                bound.Bind(part, part.Index, part.SN, part.SlotNo);
+
+                string blocked = WorkFlow.ProbeAutomaticUnloadAdmissionBlock();
+                Check(blocked != null, "read-only feedback rejects " + failure);
+                FrmMain.Instance.PressStartButton(MultiLanguangeButtonText.MBT_Start);
+                FrmMain.Instance.PressStartButton(MultiLanguangeButtonText.MBT_Resume);
+                var clear = new Control();
+                form.button217_Click(clear, null);
+                Check(PrepareAndPickManualClear(bound, part, default(CancellationToken)) == blocked &&
+                    !WorkFlow.ProbeCanApproachUnloadPickup() && WorkFlow.PickupAlarm == blocked && MyMessageBox.LastMessage == blocked &&
+                    Rig.Calls.Count == 0 && clear.Enabled && WorkFlow.Acquisitions == 0 && WorkFlow.Queue.Count == 0 &&
+                    ReferenceEquals(WorkFlow.LeftATestInfor.Peek(), part) && GlobalTool.LeftRoationFront.IsInCurrentStation &&
+                    bound.Matches(part, part.Index, part.SN, part.SlotNo) && !bound.PickStarted,
+                    "no start, output, approach, bind or transfer when feedback is insufficient: " + failure);
+            }
+
+            Reset("live-vision-unverified");
+            Rig.UseFeedbackProbe = true;
+            Check(WorkFlow.ProbeAutomaticUnloadAdmissionBlock() == UnloadVisionPreflight.MissingAssociation && Rig.FeedbackReads == 0,
+                "missing remote evidence rejects without probing feedback");
+
+            var nominal = Reset("lost-axis-feedback");
+            Rig.UseFeedbackProbe = true;
+            FrmMain.Instance.PressStartButton(MultiLanguangeButtonText.MBT_Pause);
+            Check(Rig.Calls.SequenceEqual(new[] { "start-button-body" }) && Rig.FeedbackReads == 0,
+                "pause does not depend on pickup feedback");
+            Rig.Calls.Clear();
+            GlobalTool.SysIni.IsDownCameraByPass = false;
+            nominal.btn_Left_NozzleToPutXPos_Click(null, null).GetAwaiter().GetResult();
+            Check(Rig.Calls.Contains("move:Carry_X3") && Rig.FeedbackReads == 0, "nominal X without Down does not use pickup feedback");
+            Rig.Calls.Clear();
+            GlobalTool.IsDryRunMode = true;
+            FrmMain.Instance.PressStartButton(MultiLanguangeButtonText.MBT_Start);
+            Check(Rig.Calls.Count == 0 && Rig.FeedbackReads > 0, "dry-run with physical pickup does not bypass feedback");
+
+            Reset();
+            Rig.UseFeedbackProbe = true;
+            var extended = GlobalTool.EquipSetting.OutPutList.Find(entry => entry.DoName == OutPutNameType.Tool_C_Air);
+            extended.CanNode = 0;
+            extended.OutPutNo = 16;
+            Check(WorkFlow.ProbeAutomaticUnloadAdmissionBlock() == null && WorkFlow.ProbeCanApproachUnloadPickup() &&
+                Rig.FeedbackReads > 0 && Rig.Calls.Count == 0, "readable empty nozzle and OFF outputs prove capability without commanding anything");
         }
 
         static void DirectZ()

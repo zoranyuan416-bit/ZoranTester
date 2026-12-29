@@ -158,6 +158,19 @@ namespace Smart_Die_Test.Hardware.Composition
         }
     }
 
+    internal static class UnloadFeedbackPreflight
+    {
+        // A read proves capability, not that an axis is at its target or a nozzle holds material.
+        internal static string BlockReason(bool requiresFeedback, string visionBlock, Func<string> readFeedback) =>
+            requiresFeedback ? visionBlock ?? readFeedback() : null;
+
+        internal static bool ValidTolerance(double tolerance) => tolerance > 0 && !Double.IsInfinity(tolerance);
+        internal static bool ValidPosition(bool read, double actual) => read && !Double.IsNaN(actual) && !Double.IsInfinity(actual);
+
+        // A false state is valid only with an independent success indication.
+        internal static bool ValidOutputBit(bool read, int raw) => read && (raw == 0 || raw == 1);
+    }
+
     internal sealed class UpstreamIdleCheck
     {
         internal UpstreamIdleCheck(UpstreamIdleReading a, UpstreamIdleReading b, UpstreamIdleReading right)
@@ -296,9 +309,9 @@ namespace Smart_Die_Test.Hardware.Composition
 
         internal bool Completed(UnloadDescent step) => completed.Contains(step);
         internal static bool ActualAt(bool ready, bool feedbackRead, double actual, double expected, double configuredTolerance) =>
-            ready && feedbackRead && !double.IsNaN(actual) && !double.IsInfinity(actual) &&
-            !double.IsNaN(expected) && !double.IsInfinity(expected) && configuredTolerance > 0 &&
-            !double.IsInfinity(configuredTolerance) && Math.Abs(actual - expected) <= configuredTolerance;
+            ready && UnloadFeedbackPreflight.ValidPosition(feedbackRead, actual) &&
+                UnloadFeedbackPreflight.ValidPosition(true, expected) && UnloadFeedbackPreflight.ValidTolerance(configuredTolerance) &&
+                Math.Abs(actual - expected) <= configuredTolerance;
     }
 
     internal static class UnloadFixtureObligation

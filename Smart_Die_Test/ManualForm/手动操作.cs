@@ -8659,10 +8659,10 @@ namespace Smart_Die_Test
         private async void button217_Click(object sender, EventArgs e)
         {
             if (Volatile.Read(ref manualClearInProgress) != 0) return;
-            string visionBlock = WorkFlow.GetManualUnloadVisionBlock();
-            if (visionBlock != null)
+            string admissionBlock = WorkFlow.GetManualUnloadAdmissionBlock();
+            if (admissionBlock != null)
             {
-                MyMessageBox.Show(visionBlock);
+                MyMessageBox.Show(admissionBlock);
                 return;
             }
             if (Interlocked.CompareExchange(ref manualClearInProgress, 1, 0) != 0) return;
@@ -8768,8 +8768,8 @@ namespace Smart_Die_Test
             using (stop.Register(lease.RequestStop))
             {
                 if (stop.IsCancellationRequested) return "清料已取消。";
-                string visionBlock = GlobalTool.GetUnloadVisionBlock();
-                if (visionBlock != null) return visionBlock;
+                string admissionBlock = WorkFlow.GetAutomaticUnloadAdmissionBlock();
+                if (admissionBlock != null) return admissionBlock;
                 if (!WorkFlow.TryCheckUpstreamIdleForManualClear(lease, out _, out string reason)) return reason;
                 if (!GlobalTool.EQGoToSafePostion() || !GlobalTool.GetEQAxisSafe() || stop.IsCancellationRequested)
                     return "清料安全位未确认。";

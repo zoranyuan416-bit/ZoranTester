@@ -1296,10 +1296,10 @@ namespace Smart_Die_Test.SubForm
             // Pause is a different action on the same button; never gate it.
             bool startsOrResumesProduction = btnStart.Text == MultiLanguangeButtonText.Instance.GetBtnText(nameof(MultiLanguangeButtonText.MBT_Start)) ||
                 btnStart.Text == MultiLanguangeButtonText.Instance.GetBtnText(nameof(MultiLanguangeButtonText.MBT_Resume));
-            string visionBlock = GlobalTool.GetUnloadVisionBlock(startsOrResumesProduction);
-            if (visionBlock != null)
+            string unloadBlock = WorkFlow.GetAutomaticUnloadAdmissionBlock(startsOrResumesProduction);
+            if (unloadBlock != null)
             {
-                MyMessageBox.Show(visionBlock);
+                MyMessageBox.Show(unloadBlock);
                 return;
             }
             new Task(() => { WorkFlow.MpsDgv.DELETEiNOR(); }).Start();

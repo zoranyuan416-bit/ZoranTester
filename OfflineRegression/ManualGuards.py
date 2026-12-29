@@ -18,11 +18,12 @@ fixture = (app / 'UCContorls/UcFinshBone.cs').read_text(encoding='utf-8-sig')
 unit = (app / 'ManualForm/单元操作.cs').read_text(encoding='utf-8-sig')
 main = (app / 'SubForm/FrmMain.cs').read_text(encoding='utf-8-sig')
 global_tool = (app / 'GlobalTool.cs').read_text(encoding='utf-8-sig')
+workflow = (app / 'WorkFlow.cs').read_text(encoding='utf-8-sig')
 designer = (app / 'ManualForm/手动操作.Designer.cs').read_text(encoding='utf-8-sig')
 if 'this.btn_Left_NozzleToPutZPos.Click += new System.EventHandler(this.btn_Left_NozzleToPutZPos_Click);' not in designer:
     raise ValueError('Update the regression to extract the Designer-bound standalone Z handler')
-if sys.argv[1:] not in ([], ['--direct-z'], ['--vision-preflight']):
-    raise SystemExit('Usage: python OfflineRegression/ManualGuards.py [--direct-z | --vision-preflight]')
+if sys.argv[1:] not in ([], ['--direct-z'], ['--vision-preflight'], ['--feedback-preflight']):
+    raise SystemExit('Usage: python OfflineRegression/ManualGuards.py [--direct-z | --vision-preflight | --feedback-preflight]')
 
 
 def method(source, name):
@@ -40,7 +41,7 @@ def section(source, start, stop):
 
 
 parts = [
-    'using System; using System.Drawing; using System.Linq; using System.Threading; using System.Threading.Tasks; using Smart_Die_Test.Hardware.Composition;',
+    'using System; using System.Collections.Generic; using System.Drawing; using System.Linq; using System.Threading; using System.Threading.Tasks; using Smart_Die_Test.Hardware.Composition;',
     'namespace Smart_Die_Test { partial class 手动操作 {',
     *(method(manual, name).replace('async void', 'async Task') for name in (
         'button130_Click', 'TryLocateManualUnload', 'button134_Click', 'MoveManualUnloadStage',
@@ -73,6 +74,11 @@ parts = [
     section(global_tool, 'public static Hardware.Composition.UnloadVisionStart BeginDownVision(', '    // The existing down-camera trigger')
         .replace('BeginDownVision(', 'ProbeBeginDownVision(')
         + '            prepare?.Invoke();\n            Rig.Calls.Add("down-send-boundary");\n            return new UnloadVisionStart(UnloadVisionStatus.Success);\n        }',
+    '} static partial class WorkFlow {',
+    section(workflow, 'internal static string GetAutomaticUnloadAdmissionBlock(', 'private static string ReadUnloadFeedbackBlock(')
+        .replace('GetAutomaticUnloadAdmissionBlock(', 'ProbeAutomaticUnloadAdmissionBlock('),
+    *(method(workflow, name) for name in ('ReadUnloadFeedbackBlock', 'HasStrictUnloadInputReadback', 'HasStrictUnloadOutputReadback', 'ReadQueuedUnloadInput')),
+    method(workflow, 'CanApproachUnloadPickup').replace('private static bool CanApproachUnloadPickup', 'internal static bool ProbeCanApproachUnloadPickup'),
     '} partial class 单元操作 {', method(unit, 'button3_Click'),
     '} partial class UcFinshBone {',
     section(fixture, 'private IDisposable _barcodeLightLease;', 'public bool ScanFishBoneBarcode('),
