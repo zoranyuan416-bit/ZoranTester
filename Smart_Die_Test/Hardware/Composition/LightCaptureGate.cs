@@ -50,7 +50,6 @@ namespace Smart_Die_Test.Hardware.Composition
             }
 
             LightSceneOperation operation = null;
-            bool leaseReleased = false;
             try
             {
                 operation = _sceneManager.TryOpenCaptureScene(sceneName, requests);
@@ -66,20 +65,15 @@ namespace Smart_Die_Test.Hardware.Composition
             }
             catch
             {
-                // The camera was not accepted by the caller; release only
-                // channels this operation newly opened.
+                // Hand off the failed capture's holds and rollback to the
+                // manager, even if another channel currently owns the port.
                 if (operation != null && operation.Lease != null)
-                {
                     operation.Lease.Dispose();
-                    leaseReleased = true;
-                }
                 status = LightSceneStatus.OperationFailed;
                 return false;
             }
             finally
             {
-                if (operation != null && operation.Succeeded && !leaseReleased)
-                    _sceneManager.ClearCaptureActive(operation.Lease);
                 _sceneManager.EndCapture();
             }
         }

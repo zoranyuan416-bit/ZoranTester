@@ -29,6 +29,15 @@ namespace LightSceneOfflineRegression
                 ScanCannotDimWhilePrelightAndCaptureBothHold,
                 ScanCannotDimDuringSingleHolderCapture,
                 CaptureExceptionKeepsSecondHolder,
+                SuccessfulCaptureCleansUpAfterPortContention,
+                FailedCaptureCleansUpAfterPortContention,
+                DeferredCaptureReleaseKeepsSecondCapture,
+                PartialCleanupKeepsNewSameNameOwner,
+                PartialCleanupKeepsNewForeignOwner,
+                QueuedCleanupIgnoresReplacementGeneration,
+                CleanupIgnoresExplicitlyConsumedHold,
+                DeferredWriteFailureStaysUnknown,
+                ShutdownOwnsContendedPortCleanup,
                 RepeatedPrelightDoesNotLeaveOwnershipAfterClose,
                 UnknownSceneChannelRejectsForeignCamera,
                 UnknownLegacyChannelRejectsForeignCamera
@@ -118,6 +127,187 @@ namespace LightSceneOfflineRegression
                 releaseSecond.Set();
                 Require(second.Wait(TimeSpan.FromSeconds(10)) && second.Result && secondStatus == LightSceneStatus.Success,
                     "second capture completes after first exception");
+            }
+        }
+
+        private static void SuccessfulCaptureCleansUpAfterPortContention() { CheckContendedCapture(false); }
+        private static void FailedCaptureCleansUpAfterPortContention() { CheckContendedCapture(true); }
+
+        private static void CheckContendedCapture(bool throws)
+        {
+            using (var rig = new Rig(Map("camera", "a", 1), Map("blocker", "b", 2)))
+            using (OpenPersistent(rig.Manager, "prelight", Request("camera", 60)))
+            {
+                int callbacks = 0;
+                using (var blocked = new BlockedRead(rig.Manager, rig.Driver, 2))
+                {
+                    LightSceneStatus status;
+                    bool fired = new LightCaptureGate(rig.Manager, 0).TryTrigger("capture", new[] { Request("camera", 60) },
+                        () =>
+                        {
+                            callbacks++;
+                            blocked.Start("blocker");
+                            if (throws) throw new InvalidOperationException("camera callback");
+                        }, out status);
+                    Require(callbacks == 1 && fired == !throws && status == (throws ? LightSceneStatus.OperationFailed : LightSceneStatus.Success),
+                        "one callback and original outcome while port stays locked");
+                }
+                LightSceneOperation scan = rig.Manager.TryOpenScene("scan", new[] { Request("camera", 0) });
+                Require(scan.Succeeded, "scan after port unlock without second Dispose: " + scan.Status + " / " + scan.Message);
+                scan.Lease.Dispose();
+                Require(rig.Driver.Level(1) == 60 && rig.Manager.CloseCamera("camera") && rig.Driver.Level(1) == null,
+                    "scan restores prelight and one manual close releases it");
+                rig.Driver.Expect("open:1:60", "open:1:0", "open:1:60", "close:1");
+            }
+        }
+
+        private static void PartialCleanupKeepsNewSameNameOwner() { CheckPartialCleanup(false); }
+        private static void PartialCleanupKeepsNewForeignOwner() { CheckPartialCleanup(true); }
+
+        private static void DeferredCaptureReleaseKeepsSecondCapture()
+        {
+            using (var rig = new Rig(Map("camera", "a", 1), Map("blocker", "b", 2)))
+            using (var secondReady = new ManualResetEventSlim(false))
+            using (var resume = new ManualResetEventSlim(false))
+            using (OpenPersistent(rig.Manager, "prelight", Request("camera", 60)))
+            {
+                var secondClock = new ControlledClock(() => { secondReady.Set(); Wait(resume, "release second capture"); });
+                Task<bool> second = Task.Run(() => new LightCaptureGate(rig.Manager, 20, secondClock).TryTrigger(
+                    "other-capture", new[] { Request("camera", 60) }, () => { }, out _));
+                try
+                {
+                    Wait(secondReady, "second capture owns its hold");
+                    using (var blocked = new BlockedRead(rig.Manager, rig.Driver, 2))
+                    {
+                        bool fired = new LightCaptureGate(rig.Manager, 0).TryTrigger("failed-capture", new[] { Request("camera", 60) },
+                            () => { blocked.Start("blocker"); throw new InvalidOperationException("camera callback"); }, out _);
+                        Require(!fired, "contended callback exception must propagate");
+                    }
+                    LightSceneOperation scan = rig.Manager.TryOpenScene("scan", new[] { Request("camera", 0) });
+                    using (scan.Lease)
+                        Require(scan.Status == LightSceneStatus.ChannelConflict && scan.Message.Contains("active capture"),
+                            "deferred cleanup must leave the other capture reservation intact");
+                }
+                finally
+                {
+                    resume.Set();
+                    Require(second.Wait(TimeSpan.FromSeconds(10)) && second.Result, "second capture completed");
+                }
+                using (Open(rig.Manager, "scan", Request("camera", 0))) { }
+                Require(rig.Driver.Level(1) == 60 && rig.Manager.CloseCamera("camera") && rig.Driver.Level(1) == null,
+                    "both capture holds were dropped exactly once");
+                rig.Driver.Expect("open:1:60", "open:1:0", "open:1:60", "close:1");
+            }
+        }
+
+        private static void CheckPartialCleanup(bool addedHold)
+        {
+            using (var rig = new Rig(Map("first", "a", 1), Map("foreign", "b", 1), Map("third", "c", 3), Map("blocker", "c", 4)))
+            {
+                // If channel 1 started with an extra holder, keep the old lease's
+                // AddedHold path in play. The remaining base is explicitly retired.
+                if (addedHold) OpenPersistent(rig.Manager, "base", Request("first", 60));
+                LightSceneLease old = Open(rig.Manager, "old", Request("first", 60), Request("third", 60));
+                using (var blocked = new BlockedRead(rig.Manager, rig.SecondDriver, 4))
+                {
+                    blocked.Start("blocker");
+                    old.Dispose();
+                    if (addedHold) Require(rig.Manager.CloseCamera("first"), "retire original base after partial release");
+                    Require(rig.Driver.Level(1) == null, "channel 1 completed while channel 3 was blocked");
+                    using (Open(rig.Manager, addedHold ? "new-foreign" : "old", Request(addedHold ? "foreign" : "first", 72)))
+                    {
+                        blocked.Release();
+                        // Observe automatic cleanup first, then exercise a redundant Dispose
+                        // without masking either failure in the baseline run.
+                        bool autoClosed = rig.SecondDriver.Level(3) == null;
+                        old.Dispose();
+                        Require(autoClosed && rig.Driver.Level(1) == 72 && rig.SecondDriver.Level(3) == null,
+                            "autoClosed=" + autoClosed + ", surviving level=" + rig.Driver.Level(1) + ", I/O=" + rig.Driver.Trace);
+                        rig.SecondDriver.Expect("open:3:60", "close:3");
+                    }
+                }
+                rig.Driver.Expect("open:1:60", "close:1", "open:1:72", "close:1");
+            }
+        }
+
+        private static void QueuedCleanupIgnoresReplacementGeneration()
+        {
+            using (var rig = new Rig(Map("first", "a", 1), Map("third", "c", 3), Map("replacement", "c", 3), Map("blocker", "c", 4)))
+            {
+                OpenPersistent(rig.Manager, "base", Request("third", 60));
+                LightSceneLease retired = Open(rig.Manager, "old", Request("first", 60), Request("third", 60));
+                Require(rig.Manager.CloseCamera("third") && rig.Manager.CloseCamera("third"), "close both prior holds");
+                using (Open(rig.Manager, "replacement", Request("replacement", 75)))
+                using (var blocked = new BlockedRead(rig.Manager, rig.SecondDriver, 4))
+                {
+                    blocked.Start("blocker");
+                    retired.Dispose();
+                    Require(rig.Driver.Level(1) == null, "the unblocked channel closes");
+                    blocked.Release();
+                    Require(rig.SecondDriver.Level(3) == 75, "deferred AddedHold cannot close a replacement generation");
+                    rig.SecondDriver.Expect("open:3:60", "close:3", "open:3:75");
+                }
+            }
+        }
+
+        private static void CleanupIgnoresExplicitlyConsumedHold()
+        {
+            using (var rig = new Rig(Map("camera", "a", 1)))
+            using (Open(rig.Manager, "base", Request("camera", 60)))
+            {
+                LightSceneLease retired = Open(rig.Manager, "retired", Request("camera", 60));
+                Require(rig.Manager.CloseCamera("camera"), "manual close consumes the extra hold");
+                using (Open(rig.Manager, "live", Request("camera", 60)))
+                {
+                    retired.Dispose();
+                    rig.Driver.Expect("open:1:60");
+                }
+                Require(rig.Driver.Level(1) == 60, "retired lease did not consume the later holder or base");
+            }
+        }
+
+        private static void DeferredWriteFailureStaysUnknown()
+        {
+            using (var rig = new Rig(Map("camera", "a", 1), Map("foreign", "b", 1), Map("blocker", "b", 2)))
+            {
+                rig.Driver.FailClose(1);
+                using (var blocked = new BlockedRead(rig.Manager, rig.Driver, 2))
+                {
+                    LightSceneStatus status;
+                    bool fired = new LightCaptureGate(rig.Manager, 0).TryTrigger("failed", new[] { Request("camera", 60) },
+                        () => { blocked.Start("blocker"); throw new InvalidOperationException("camera callback"); }, out status);
+                    Require(!fired && status == LightSceneStatus.OperationFailed, "callback fails while port is locked");
+                }
+                LightSceneOperation failure = rig.Manager.LastCleanupFailure;
+                Require(failure != null && failure.Status == LightSceneStatus.OperationFailed
+                    && failure.Message.Contains("channel 1") && rig.Driver.Level(1) == 60, "failed close is observable and light remains on");
+                Require(rig.Manager.TryOpenScene("foreign", new[] { Request("foreign", 60) }).Status == LightSceneStatus.ChannelConflict,
+                    "failed cleanup preserves unknown ownership");
+                rig.Driver.Expect("open:1:60", "close:1!");
+                using (Open(rig.Manager, "recovery", Request("camera", 60)))
+                    rig.Driver.Expect("open:1:60", "close:1!", "open:1:60");
+            }
+        }
+
+        private static void ShutdownOwnsContendedPortCleanup()
+        {
+            using (var rig = new Rig(Map("camera", "a", 1), Map("blocker", "b", 2)))
+            {
+                LightSceneLease old = Open(rig.Manager, "base", Request("camera", 60));
+                using (var blocked = new BlockedRead(rig.Manager, rig.Driver, 2))
+                {
+                    blocked.Start("blocker");
+                    old.Dispose();
+                    rig.Manager.Shutdown();
+                    Require(rig.Driver.CloseCount == 0, "shutdown must not close a port inside another driver's command");
+                    Require(!rig.Manager.TryOpenScene("new", new[] { Request("camera", 60) }).Succeeded,
+                        "shutdown rejects new commands before retirement completes");
+                }
+                old.Dispose();
+                rig.Manager.Shutdown();
+                Require(rig.Driver.CloseCount == 1 && rig.Driver.CallsAfterClose == 0,
+                    "port is retired once on unlock with no later driver commands");
+                rig.Driver.Expect("open:1:60", "close:1");
             }
         }
 
@@ -269,22 +459,61 @@ namespace LightSceneOfflineRegression
         private sealed class Rig : IDisposable
         {
             internal readonly FakePort Driver = new FakePort();
+            internal readonly FakePort SecondDriver = new FakePort();
             internal readonly LightSceneManager Manager;
 
             internal Rig(params LightChannelMapping[] mappings)
             {
                 int factoryCalls = 0;
-                Manager = new LightSceneManager(_ => { factoryCalls++; return Driver; });
+                bool secondPort = mappings.Any(m => m.ControllerName == "c");
+                Manager = new LightSceneManager(def => { factoryCalls++; return def.Name == "c" ? SecondDriver : Driver; }, 100);
                 var failures = Manager.Initialize(new[]
                 {
                     new LightControllerDefinition { Name = "a", Address = "FAKE-PORT" },
-                    new LightControllerDefinition { Name = "b", Address = " fake-port ", Protocol = LightControllerProtocol.Jiali }
+                    new LightControllerDefinition { Name = "b", Address = " fake-port ", Protocol = LightControllerProtocol.Jiali },
+                    secondPort ? new LightControllerDefinition { Name = "c", Address = "SECOND-PORT" } : null
                 }, mappings, false);
-                Require(failures.Count == 0 && factoryCalls == 1 && Driver.OpenCount == 1,
+                Require(failures.Count == 0 && factoryCalls == (secondPort ? 2 : 1) && Driver.OpenCount == 1,
                     "both aliases must share exactly one fake port");
             }
 
             public void Dispose() { Manager.Shutdown(); }
+        }
+
+        private sealed class BlockedRead : IDisposable
+        {
+            private readonly ManualResetEventSlim _entered = new ManualResetEventSlim(false);
+            private readonly ManualResetEventSlim _release = new ManualResetEventSlim(false);
+            private readonly LightSceneManager _manager;
+            private readonly FakePort _port;
+            private Task _read;
+
+            internal BlockedRead(LightSceneManager manager, FakePort port, int channel)
+            {
+                _manager = manager;
+                _port = port;
+                _port.OnRead = actual => { if (actual == channel) { _entered.Set(); Wait(_release, "blocked read release"); } };
+            }
+
+            internal void Start(string camera)
+            {
+                _read = Task.Run(() => _manager.ReadCamera(camera));
+                Wait(_entered, "read holds physical port");
+            }
+
+            internal void Release()
+            {
+                _release.Set();
+                if (_read != null) Require(_read.Wait(TimeSpan.FromSeconds(10)), "blocked read completed");
+            }
+
+            public void Dispose()
+            {
+                Release();
+                _port.OnRead = null;
+                _entered.Dispose();
+                _release.Dispose();
+            }
         }
 
         private sealed class ControlledClock : ILightCaptureClock
@@ -308,6 +537,9 @@ namespace LightSceneOfflineRegression
             private readonly HashSet<int> _failedCloses = new HashSet<int>();
             private readonly List<string> _calls = new List<string>();
             internal int OpenCount;
+            internal int CloseCount;
+            internal int CallsAfterClose;
+            internal Action<int> OnRead;
 
             // The test's event handoff sequences fake I/O between threads; no
             // fake lock serializes the manager operations being tested.
@@ -322,11 +554,17 @@ namespace LightSceneOfflineRegression
 
             public ILightController ChannelController { get { return this; } }
             public bool Open(string address) { OpenCount++; return true; }
-            public void Close() { }
-            public bool ReadChannel(int channel, ref double lightValue) { return false; }
+            public void Close() { CloseCount++; }
+            public bool ReadChannel(int channel, ref double lightValue)
+            {
+                CheckConnected();
+                OnRead?.Invoke(channel);
+                return false;
+            }
 
             public bool OpenChannel(int channel, int lightValue)
             {
+                CheckConnected();
                 string call = OpenCall(channel, lightValue);
                 bool failed = _failedOpens.TryGetValue(call, out bool appliesValue);
                 if (failed) _failedOpens.Remove(call);
@@ -337,6 +575,7 @@ namespace LightSceneOfflineRegression
 
             public bool CloseChannel(int channel)
             {
+                CheckConnected();
                 bool failed = _failedCloses.Remove(channel);
                 if (!failed) _levels.Remove(channel);
                 _calls.Add("close:" + channel + (failed ? "!" : ""));
@@ -344,6 +583,15 @@ namespace LightSceneOfflineRegression
             }
 
             private static string OpenCall(int channel, int value) { return "open:" + channel + ":" + value; }
+
+            private void CheckConnected()
+            {
+                if (CloseCount != 0)
+                {
+                    CallsAfterClose++;
+                    throw new InvalidOperationException("driver call after physical close");
+                }
+            }
         }
     }
 }

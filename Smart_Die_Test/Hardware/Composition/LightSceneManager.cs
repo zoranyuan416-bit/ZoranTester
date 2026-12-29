@@ -118,7 +118,10 @@ namespace Smart_Die_Test.Hardware.Composition
         {
             public bool Active;
             public bool Unknown;
-            public int HoldCount;
+            // The state object is the channel generation. Holds are individual
+            // lease entries, not interchangeable counts or scene names.
+            public readonly List<OpenedChannel> Holders = new List<OpenedChannel>();
+            public OpenedChannel Adjustment;
             public int CaptureHolds;
             public int Value;
             public string Owner;
@@ -128,11 +131,14 @@ namespace Smart_Die_Test.Hardware.Composition
         internal sealed class ControllerBinding
         {
             public readonly object Gate = new object();
+            public readonly object InboxGate = new object();
+            public readonly Queue<OpenedChannel> Cleanup = new Queue<OpenedChannel>();
             public readonly string Name;
             public readonly string Address;
             public readonly ILightControllerConnection Connection;
             public readonly Dictionary<int, ChannelState> Channels = new Dictionary<int, ChannelState>();
-            public bool Connected;
+            public volatile bool Connected;
+            public volatile bool Retiring;
 
             public ControllerBinding(string name, string address, ILightControllerConnection connection)
             {
@@ -154,23 +160,27 @@ namespace Smart_Die_Test.Hardware.Composition
         {
             public ControllerBinding Binding;
             public int Channel;
-            public string Owner;
+            public ChannelState Generation;
             public bool WasActive;
+            public bool PreviousHadHolders;
             public int PreviousValue;
             public string PreviousOwner;
             public string PreviousOwnerCamera;
             public bool AddedHold;
             public bool CaptureHold;
+            public bool KeepPersistent;
         }
 
         private readonly Func<LightControllerDefinition, ILightControllerConnection> _connectionFactory;
         private readonly Dictionary<string, ControllerBinding> _controllers = new Dictionary<string, ControllerBinding>(StringComparer.OrdinalIgnoreCase);
         private readonly List<LightChannelMapping> _mappings = new List<LightChannelMapping>();
         private readonly object _managerGate = new object();
+        private readonly List<ControllerBinding> _retiring = new List<ControllerBinding>();
+        private volatile LightSceneOperation _lastCleanupFailure;
         private int _operationTimeoutMilliseconds;
         private int _sceneSequence;
-        private bool _offline;
-        private bool _shuttingDown;
+        private volatile bool _offline;
+        private volatile bool _shuttingDown;
         private bool _shutdownPending;
         private int _activeCaptures;
 
@@ -182,6 +192,7 @@ namespace Smart_Die_Test.Hardware.Composition
         }
 
         public bool IsOffline { get { return _offline; } }
+        public LightSceneOperation LastCleanupFailure { get { return _lastCleanupFailure; } }
 
         public IList<LightControllerInitializationFailure> Initialize(
             IEnumerable<LightControllerDefinition> definitions,
@@ -191,7 +202,18 @@ namespace Smart_Die_Test.Hardware.Composition
             var failures = new List<LightControllerInitializationFailure>();
             lock (_managerGate)
             {
+                if (_activeCaptures > 0)
+                {
+                    failures.Add(new LightControllerInitializationFailure(null, null, "Cannot reinitialize during capture"));
+                    return failures;
+                }
                 ShutdownLocked();
+                _retiring.RemoveAll(binding => !binding.Connected);
+                if (_retiring.Count > 0)
+                {
+                    failures.Add(new LightControllerInitializationFailure(null, null, "Previous light controllers are still shutting down"));
+                    return failures;
+                }
                 _shuttingDown = false;
                 _shutdownPending = false;
                 _activeCaptures = 0;
@@ -259,7 +281,7 @@ namespace Smart_Die_Test.Hardware.Composition
             {
                 foreach (KeyValuePair<string, ControllerBinding> item in _controllers)
                 {
-                    if (item.Value.Connected && item.Value.Connection != null)
+                    if (item.Value.Connected && !item.Value.Retiring && item.Value.Connection != null)
                         result[item.Key] = item.Value.Connection.ChannelController;
                 }
             }
@@ -297,14 +319,14 @@ namespace Smart_Die_Test.Hardware.Composition
             foreach (EndpointRequest endpoint in endpoints)
             {
                 bool entered = false;
+                bool accepted = false;
                 try
                 {
                     entered = Monitor.TryEnter(endpoint.Binding.Gate, _operationTimeoutMilliseconds);
                     if (!entered)
-                    {
-                        Rollback(opened);
                         return new LightSceneOperation(LightSceneStatus.Timeout, "Light controller operation timed out", null);
-                    }
+                    if (endpoint.Binding.Retiring)
+                        return new LightSceneOperation(LightSceneStatus.ControllerUnavailable, "Light controller is shutting down", null);
 
                     ChannelState existing;
                     if (endpoint.Binding.Channels.TryGetValue(endpoint.Channel, out existing) && existing.Active)
@@ -314,25 +336,17 @@ namespace Smart_Die_Test.Hardware.Composition
                             if (!String.IsNullOrEmpty(existing.OwnerCamera)
                                 && !String.Equals(existing.OwnerCamera, endpoint.CameraName, StringComparison.OrdinalIgnoreCase))
                             {
-                                Rollback(opened);
                                 return new LightSceneOperation(LightSceneStatus.ChannelConflict, "Unknown channel belongs to another camera", null);
                             }
+                            if (existing.CaptureHolds > 0)
+                                return new LightSceneOperation(LightSceneStatus.ChannelConflict, "Unknown channel is still in an active capture", null);
                             // Do not trust the cached value after a partial
                             // protocol write. Recovery must issue a fresh
                             // complete command and succeed before reuse.
                             if (!endpoint.Binding.Connection.ChannelController.OpenChannel(endpoint.Channel, endpoint.Value))
-                            {
-                                Rollback(opened);
                                 return new LightSceneOperation(LightSceneStatus.OperationFailed, "Light channel recovery failed", null);
-                            }
-                            existing.Unknown = false;
-                            existing.Active = true;
-                            existing.Value = endpoint.Value;
-                            existing.Owner = owner;
-                            existing.OwnerCamera = endpoint.CameraName;
-                            existing.HoldCount = 1;
-                            existing.CaptureHolds = reserveCapture ? 1 : 0;
-                            opened.Add(new OpenedChannel { Binding = endpoint.Binding, Channel = endpoint.Channel, Owner = owner, WasActive = false, CaptureHold = reserveCapture });
+                            TrackNewChannel(endpoint, owner, reserveCapture, opened);
+                            accepted = true;
                             continue;
                         }
                         // Multiple cameras/scenes may depend on the same
@@ -343,19 +357,20 @@ namespace Smart_Die_Test.Hardware.Composition
                             || String.Equals(existing.OwnerCamera, endpoint.CameraName, StringComparison.OrdinalIgnoreCase);
                         if (!sameCamera)
                         {
-                            Rollback(opened);
                             return new LightSceneOperation(LightSceneStatus.ChannelConflict, "Light channel is already owned", null);
                         }
+                        // A reversible brightness change cannot be shared: its
+                        // lease might otherwise restore underneath another user.
+                        if (existing.Adjustment != null)
+                            return new LightSceneOperation(LightSceneStatus.ChannelConflict, "Light channel has a temporary brightness adjustment", null);
                         if (existing.Value != endpoint.Value)
                         {
                             if (existing.CaptureHolds > 0)
                             {
-                                Rollback(opened);
                                 return new LightSceneOperation(LightSceneStatus.ChannelConflict, "Light channel is in an active capture", null);
                             }
-                            if (existing.HoldCount > 1)
+                            if (existing.Holders.Count > 1)
                             {
-                                Rollback(opened);
                                 return new LightSceneOperation(LightSceneStatus.ChannelConflict, "Light channel has multiple holders", null);
                             }
                             int previousValue = existing.Value;
@@ -371,44 +386,46 @@ namespace Smart_Die_Test.Hardware.Composition
                             {
                                 if (reserveCapture && existing.CaptureHolds > 0) existing.CaptureHolds--;
                                 existing.Unknown = true;
-                                Rollback(opened);
                                 return new LightSceneOperation(LightSceneStatus.OperationFailed, "Open channel command threw", null);
                             }
                             if (!updateSucceeded)
                             {
                                 if (reserveCapture && existing.CaptureHolds > 0) existing.CaptureHolds--;
                                 existing.Unknown = true;
-                                Rollback(opened);
                                 return new LightSceneOperation(LightSceneStatus.OperationFailed, "Open channel command failed", null);
                             }
                             existing.Value = endpoint.Value;
                             existing.Owner = owner;
                             existing.OwnerCamera = endpoint.CameraName;
-                            opened.Add(new OpenedChannel
+                            existing.Adjustment = new OpenedChannel
                             {
                                 Binding = endpoint.Binding,
                                 Channel = endpoint.Channel,
-                                Owner = owner,
+                                Generation = existing,
                                 WasActive = true,
+                                PreviousHadHolders = existing.Holders.Count > 0,
                                 PreviousValue = previousValue,
                                 PreviousOwner = previousOwner,
                                 PreviousOwnerCamera = previousOwnerCamera,
                                 CaptureHold = reserveCapture
-                            });
+                            };
+                            opened.Add(existing.Adjustment);
                         }
                         else
                         {
-                            existing.HoldCount++;
                             if (reserveCapture) existing.CaptureHolds++;
-                            opened.Add(new OpenedChannel
+                            var hold = new OpenedChannel
                             {
                                 Binding = endpoint.Binding,
                                 Channel = endpoint.Channel,
-                                Owner = owner,
+                                Generation = existing,
                                 AddedHold = true,
                                 CaptureHold = reserveCapture
-                            });
+                            };
+                            existing.Holders.Add(hold);
+                            opened.Add(hold);
                         }
+                        accepted = true;
                         continue;
                     }
 
@@ -425,10 +442,8 @@ namespace Smart_Die_Test.Hardware.Composition
                             Unknown = true,
                             Owner = owner,
                             OwnerCamera = endpoint.CameraName,
-                            HoldCount = 1,
                             CaptureHolds = 0
                         };
-                        Rollback(opened);
                         return new LightSceneOperation(LightSceneStatus.OperationFailed, "Open channel command threw", null);
                     }
                     if (!commandSucceeded)
@@ -439,35 +454,41 @@ namespace Smart_Die_Test.Hardware.Composition
                             Unknown = true,
                             Owner = owner,
                             OwnerCamera = endpoint.CameraName,
-                            HoldCount = 1,
                             CaptureHolds = 0
                         };
-                        Rollback(opened);
                         return new LightSceneOperation(LightSceneStatus.OperationFailed, "Open channel command failed", null);
                     }
-                    endpoint.Binding.Channels[endpoint.Channel] = new ChannelState
-                    {
-                        Active = true,
-                        Value = endpoint.Value,
-                        Owner = owner,
-                        OwnerCamera = endpoint.CameraName,
-                        HoldCount = 1,
-                        CaptureHolds = reserveCapture ? 1 : 0
-                    };
-                    opened.Add(new OpenedChannel { Binding = endpoint.Binding, Channel = endpoint.Channel, Owner = owner, WasActive = false, CaptureHold = reserveCapture });
+                    TrackNewChannel(endpoint, owner, reserveCapture, opened);
+                    accepted = true;
                 }
                 catch (Exception exception)
                 {
-                    Rollback(opened);
                     return new LightSceneOperation(LightSceneStatus.OperationFailed, exception.Message, null);
                 }
                 finally
                 {
-                    if (entered) Monitor.Exit(endpoint.Binding.Gate);
+                    if (entered) ExitBinding(endpoint.Binding);
+                    if (!accepted) Rollback(opened);
                 }
             }
 
             return new LightSceneOperation(LightSceneStatus.Success, "Light scene is ready", new LightSceneLease(this, opened));
+        }
+
+        private static void TrackNewChannel(EndpointRequest endpoint, string owner, bool capture, List<OpenedChannel> opened)
+        {
+            var state = new ChannelState
+            {
+                Active = true, Value = endpoint.Value, Owner = owner, OwnerCamera = endpoint.CameraName,
+                CaptureHolds = capture ? 1 : 0
+            };
+            var hold = new OpenedChannel
+            {
+                Binding = endpoint.Binding, Channel = endpoint.Channel, Generation = state, CaptureHold = capture
+            };
+            state.Holders.Add(hold);
+            endpoint.Binding.Channels[endpoint.Channel] = state;
+            opened.Add(hold);
         }
 
         public bool OpenLegacy(string cameraName, int lightValue)
@@ -484,7 +505,7 @@ namespace Smart_Die_Test.Hardware.Composition
                 try
                 {
                     entered = Monitor.TryEnter(endpoint.Binding.Gate, _operationTimeoutMilliseconds);
-                    if (!entered) return false;
+                    if (!entered || endpoint.Binding.Retiring) return false;
                     ChannelState existing;
                     if (endpoint.Binding.Channels.TryGetValue(endpoint.Channel, out existing)
                         && existing.Active
@@ -497,10 +518,10 @@ namespace Smart_Die_Test.Hardware.Composition
                             return false;
                         if (!endpoint.Binding.Connection.ChannelController.OpenChannel(endpoint.Channel, endpoint.Value))
                             return false;
-                        existing.Unknown = false;
-                        existing.Value = endpoint.Value;
-                        existing.Owner = null;
-                        existing.OwnerCamera = endpoint.CameraName;
+                        endpoint.Binding.Channels[endpoint.Channel] = new ChannelState
+                        {
+                            Active = true, Value = endpoint.Value, OwnerCamera = endpoint.CameraName
+                        };
                         continue;
                     }
                     if (endpoint.Binding.Channels.TryGetValue(endpoint.Channel, out existing)
@@ -539,8 +560,7 @@ namespace Smart_Die_Test.Hardware.Composition
                         {
                             Active = true,
                             Unknown = true,
-                            OwnerCamera = endpoint.CameraName,
-                            HoldCount = 0
+                            OwnerCamera = endpoint.CameraName
                         };
                         return false;
                     }
@@ -549,8 +569,7 @@ namespace Smart_Die_Test.Hardware.Composition
                         Active = true,
                         Value = endpoint.Value,
                         Owner = null,
-                        OwnerCamera = endpoint.CameraName,
-                        HoldCount = 0
+                        OwnerCamera = endpoint.CameraName
                     };
                 }
                 catch
@@ -559,7 +578,7 @@ namespace Smart_Die_Test.Hardware.Composition
                 }
                 finally
                 {
-                    if (entered) Monitor.Exit(endpoint.Binding.Gate);
+                    if (entered) ExitBinding(endpoint.Binding);
                 }
             }
             return true;
@@ -575,7 +594,7 @@ namespace Smart_Die_Test.Hardware.Composition
             foreach (LightChannelMapping mapping in mappings)
             {
                 ControllerBinding binding;
-                if (!_controllers.TryGetValue(mapping.ControllerName ?? String.Empty, out binding) || !binding.Connected)
+                if (!TryGetController(mapping.ControllerName, out binding))
                 {
                     result = false;
                     continue;
@@ -583,18 +602,19 @@ namespace Smart_Die_Test.Hardware.Composition
                 string key = binding.Name + "\u001f" + mapping.Channel;
                 if (!unique.Add(key)) continue;
                 bool entered = false;
+                ChannelState state = null;
                 try
                 {
                     entered = Monitor.TryEnter(binding.Gate, _operationTimeoutMilliseconds);
-                    ChannelState state;
-                    if (!entered || !binding.Channels.TryGetValue(mapping.Channel, out state))
+                    if (!entered || binding.Retiring || !binding.Channels.TryGetValue(mapping.Channel, out state)
+                        || state.CaptureHolds > 0)
                     {
                         result = false;
                         continue;
                     }
-                    if (state.HoldCount > 1)
+                    if (state.Holders.Count > 1)
                     {
-                        state.HoldCount--;
+                        state.Holders.RemoveAt(state.Holders.Count - 1);
                         continue;
                     }
                     if (!binding.Connection.ChannelController.CloseChannel(mapping.Channel))
@@ -607,11 +627,12 @@ namespace Smart_Die_Test.Hardware.Composition
                 }
                 catch
                 {
+                    if (state != null) state.Unknown = true;
                     result = false;
                 }
                 finally
                 {
-                    if (entered) Monitor.Exit(binding.Gate);
+                    if (entered) ExitBinding(binding);
                 }
             }
             return result;
@@ -626,7 +647,7 @@ namespace Smart_Die_Test.Hardware.Composition
                 return new LightReadResult(LightSceneStatus.MissingMapping, 0, false, "No camera light mapping");
             LightChannelMapping mapping = mappings[0];
             ControllerBinding binding;
-            if (!_controllers.TryGetValue(mapping.ControllerName ?? String.Empty, out binding) || !binding.Connected)
+            if (!TryGetController(mapping.ControllerName, out binding))
                 return new LightReadResult(LightSceneStatus.ControllerUnavailable, 0, false, "Controller is unavailable");
             bool entered = false;
             try
@@ -634,6 +655,8 @@ namespace Smart_Die_Test.Hardware.Composition
                 entered = Monitor.TryEnter(binding.Gate, _operationTimeoutMilliseconds);
                 if (!entered)
                     return new LightReadResult(LightSceneStatus.Timeout, 0, false, "Light controller operation timed out");
+                if (binding.Retiring)
+                    return new LightReadResult(LightSceneStatus.ControllerUnavailable, 0, false, "Controller is shutting down");
                 double value = 0;
                 bool measured = binding.Connection.ChannelController.ReadChannel(mapping.Channel, ref value);
                 if (!measured)
@@ -646,7 +669,7 @@ namespace Smart_Die_Test.Hardware.Composition
             }
             finally
             {
-                if (entered) Monitor.Exit(binding.Gate);
+                if (entered) ExitBinding(binding);
             }
         }
 
@@ -674,48 +697,6 @@ namespace Smart_Die_Test.Hardware.Composition
             }
         }
 
-        internal void MarkCaptureActive(LightSceneLease lease)
-        {
-            if (lease == null) return;
-            foreach (OpenedChannel opened in lease.OpenedChannels)
-            {
-                bool entered = false;
-                try
-                {
-                    entered = Monitor.TryEnter(opened.Binding.Gate, _operationTimeoutMilliseconds);
-                    if (!entered) continue;
-                    ChannelState state;
-                    if (opened.Binding.Channels.TryGetValue(opened.Channel, out state) && state.Active)
-                        state.CaptureHolds++;
-                }
-                finally
-                {
-                    if (entered) Monitor.Exit(opened.Binding.Gate);
-                }
-            }
-        }
-
-        internal void ClearCaptureActive(LightSceneLease lease)
-        {
-            if (lease == null) return;
-            foreach (OpenedChannel opened in lease.OpenedChannels)
-            {
-                bool entered = false;
-                try
-                {
-                    entered = Monitor.TryEnter(opened.Binding.Gate, _operationTimeoutMilliseconds);
-                    if (!entered) continue;
-                    ChannelState state;
-                    if (opened.Binding.Channels.TryGetValue(opened.Channel, out state) && state.CaptureHolds > 0)
-                        state.CaptureHolds--;
-                }
-                finally
-                {
-                    if (entered) Monitor.Exit(opened.Binding.Gate);
-                }
-            }
-        }
-
         internal void EndCapture()
         {
             lock (_managerGate)
@@ -729,55 +710,10 @@ namespace Smart_Die_Test.Hardware.Composition
             }
         }
 
-        internal bool Release(LightSceneLease lease)
+        internal void CompleteLease(List<OpenedChannel> opened, bool keepPersistent)
         {
-            if (lease == null) return true;
-            bool complete = true;
-            foreach (OpenedChannel opened in lease.OpenedChannels)
-            {
-                bool entered = false;
-                try
-                {
-                    entered = Monitor.TryEnter(opened.Binding.Gate, _operationTimeoutMilliseconds);
-                    if (!entered) { complete = false; continue; }
-                    ChannelState state;
-                    if (!opened.Binding.Channels.TryGetValue(opened.Channel, out state) || !state.Active
-                        || (!opened.AddedHold && state.Owner != opened.Owner))
-                        continue;
-                    if (!RestoreOpenedChannel(opened, state)) complete = false;
-                }
-                catch
-                {
-                    complete = false;
-                }
-                finally
-                {
-                    if (entered) Monitor.Exit(opened.Binding.Gate);
-                }
-            }
-            return complete;
-        }
-
-        internal void PromotePersistent(LightSceneLease lease)
-        {
-            if (lease == null) return;
-            foreach (OpenedChannel opened in lease.OpenedChannels)
-            {
-                if (!opened.AddedHold) continue;
-                bool entered = false;
-                try
-                {
-                    entered = Monitor.TryEnter(opened.Binding.Gate, _operationTimeoutMilliseconds);
-                    if (!entered) continue;
-                    ChannelState state;
-                    if (opened.Binding.Channels.TryGetValue(opened.Channel, out state) && state.Active && state.HoldCount > 1)
-                        state.HoldCount--;
-                }
-                finally
-                {
-                    if (entered) Monitor.Exit(opened.Binding.Gate);
-                }
-            }
+            foreach (OpenedChannel channel in opened)
+                SubmitCleanup(channel, keepPersistent);
         }
 
         private LightSceneOperation ExpandRequests(IEnumerable<LightSceneRequest> requests, out List<EndpointRequest> endpoints)
@@ -796,7 +732,7 @@ namespace Smart_Die_Test.Hardware.Composition
                 foreach (LightChannelMapping mapping in mappings)
                 {
                     ControllerBinding binding;
-                    if (!_controllers.TryGetValue(mapping.ControllerName ?? String.Empty, out binding) || !binding.Connected)
+                    if (!TryGetController(mapping.ControllerName, out binding))
                         return new LightSceneOperation(LightSceneStatus.ControllerUnavailable, "Controller is unavailable", null);
                     string key = binding.Name + "\u001f" + mapping.Channel;
                     EndpointRequest endpoint;
@@ -822,110 +758,139 @@ namespace Smart_Die_Test.Hardware.Composition
 
         private List<LightChannelMapping> FindMappings(string cameraName)
         {
-            return _mappings.Where(x => x != null && String.Equals(x.CameraName, cameraName, StringComparison.OrdinalIgnoreCase)).ToList();
+            lock (_managerGate)
+                return _mappings.Where(x => x != null && String.Equals(x.CameraName, cameraName, StringComparison.OrdinalIgnoreCase)).ToList();
+        }
+
+        private bool TryGetController(string name, out ControllerBinding binding)
+        {
+            lock (_managerGate)
+                return _controllers.TryGetValue(name ?? String.Empty, out binding) && binding.Connected && !binding.Retiring;
         }
 
         private void Rollback(IEnumerable<OpenedChannel> opened)
         {
-            foreach (OpenedChannel channel in opened.Reverse().ToList())
-            {
-                bool entered = false;
-                try
-                {
-                    entered = Monitor.TryEnter(channel.Binding.Gate, _operationTimeoutMilliseconds);
-                    if (!entered) continue;
-                    ChannelState state;
-                    if (channel.Binding.Channels.TryGetValue(channel.Channel, out state) && state.Active
-                        && (channel.AddedHold || state.Owner == channel.Owner))
-                        RestoreOpenedChannel(channel, state);
-                }
-                catch
-                {
-                }
-                finally
-                {
-                    if (entered) Monitor.Exit(channel.Binding.Gate);
-                }
-            }
+            foreach (OpenedChannel channel in opened.Reverse())
+                SubmitCleanup(channel, false);
         }
 
-        private bool RestoreOpenedChannel(OpenedChannel opened, ChannelState state)
+        private void SubmitCleanup(OpenedChannel opened, bool keepPersistent)
         {
-            if (opened.CaptureHold && state.CaptureHolds > 0)
-                state.CaptureHolds--;
-
-            if (!opened.WasActive && state.HoldCount > 1)
+            ControllerBinding binding = opened.Binding;
+            lock (binding.InboxGate)
             {
-                state.HoldCount--;
-                return true;
+                if (binding.Retiring) return; // Retirement owns all remaining physical cleanup.
+                opened.KeepPersistent = keepPersistent;
+                binding.Cleanup.Enqueue(opened);
+                if (Monitor.IsEntered(binding.Gate) || !Monitor.TryEnter(binding.Gate)) return;
+            }
+            ExitBinding(binding);
+        }
+
+        private void ExitBinding(ControllerBinding binding)
+        {
+            // Enqueue and the empty-queue/unlock decision share InboxGate.
+            // The current port owner drains the handoff before it unlocks,
+            // even when no future API call arrives. Nothing waits for a port
+            // while holding InboxGate, and cleanup never takes another port.
+            while (true)
+            {
+                OpenedChannel opened;
+                lock (binding.InboxGate)
+                {
+                    if (binding.Retiring || binding.Cleanup.Count == 0)
+                    {
+                        if (binding.Retiring && binding.Connected) break;
+                        Monitor.Exit(binding.Gate);
+                        return;
+                    }
+                    opened = binding.Cleanup.Dequeue();
+                }
+                ApplyCleanup(opened);
             }
 
-            if (opened.AddedHold)
+            try
             {
-                if (state.HoldCount > 1)
+                foreach (int channel in binding.Channels.Keys)
+                    try { binding.Connection.ChannelController.CloseChannel(channel); } catch { }
+                binding.Channels.Clear();
+                try { binding.Connection.Close(); } catch { }
+                binding.Connected = false;
+            }
+            finally { Monitor.Exit(binding.Gate); }
+        }
+
+        private void ApplyCleanup(OpenedChannel opened)
+        {
+            ControllerBinding binding = opened.Binding;
+            ChannelState state;
+            if (!binding.Channels.TryGetValue(opened.Channel, out state) || !ReferenceEquals(state, opened.Generation))
+                return; // This lease cannot act on a replacement generation.
+
+            bool matchingHold = opened.WasActive ? ReferenceEquals(state.Adjustment, opened) : state.Holders.Contains(opened);
+            if (!matchingHold) return; // Explicit camera close may have consumed this hold.
+            if (opened.CaptureHold) state.CaptureHolds--;
+
+            try
+            {
+                if (opened.WasActive)
                 {
-                    state.HoldCount--;
-                    return true;
-                }
-                if (opened.Binding.Connection.ChannelController.CloseChannel(opened.Channel))
-                {
-                    opened.Binding.Channels.Remove(opened.Channel);
-                    return true;
+                    state.Adjustment = null;
+                    if (opened.KeepPersistent)
+                    {
+                        // Promotion replaces the previous base; a lease for the
+                        // old brightness must not later close this persistent one.
+                        state.Holders.Clear();
+                        state.Holders.Add(opened);
+                        return;
+                    }
+                    if (!opened.PreviousHadHolders || state.Holders.Count > 0)
+                    {
+                        if (!binding.Connection.ChannelController.OpenChannel(opened.Channel, opened.PreviousValue))
+                            throw new InvalidOperationException("Restore command returned false");
+                        state.Value = opened.PreviousValue;
+                        state.Owner = opened.PreviousOwner;
+                        state.OwnerCamera = opened.PreviousOwnerCamera;
+                        state.Unknown = false;
+                        return;
+                    }
                 }
                 else
                 {
-                    state.Unknown = true;
-                    return false;
+                    if (opened.KeepPersistent && (!opened.AddedHold || state.Holders.Count == 1)) return;
+                    state.Holders.Remove(opened);
+                    if (opened.KeepPersistent || state.Holders.Count > 0 || state.Adjustment != null) return;
                 }
-            }
 
-            if (opened.WasActive)
-            {
-                // A scene may have adjusted a channel that was already on;
-                // rollback restores its prior brightness/owner instead of
-                // turning off an unrelated persistent scene.
-                if (opened.Binding.Connection.ChannelController.OpenChannel(opened.Channel, opened.PreviousValue))
-                {
-                    state.Value = opened.PreviousValue;
-                    state.Owner = opened.PreviousOwner;
-                    state.OwnerCamera = opened.PreviousOwnerCamera;
-                    state.Unknown = false;
-                }
-                else
-                {
-                    state.Unknown = true;
-                    return false;
-                }
+                if (!binding.Connection.ChannelController.CloseChannel(opened.Channel))
+                    throw new InvalidOperationException("Close command returned false");
+                binding.Channels.Remove(opened.Channel);
             }
-
-            // Keep the state on a failed close; assuming it is off would
-            // allow another scene to collide with a live channel.
-            if (opened.Binding.Connection.ChannelController.CloseChannel(opened.Channel))
+            catch (Exception error)
             {
-                opened.Binding.Channels.Remove(opened.Channel);
-                return true;
-            }
-            else
-            {
+                // A transport failure is not lock contention. Do not replay I/O
+                // blindly: retain ownership and require a fresh recovery write.
                 state.Unknown = true;
-                return false;
+                _lastCleanupFailure = new LightSceneOperation(LightSceneStatus.OperationFailed,
+                    binding.Address + " channel " + opened.Channel + ": " + error.Message, null);
             }
         }
 
         private void ShutdownLocked()
         {
-            var closed = new HashSet<ILightControllerConnection>();
-            foreach (ControllerBinding binding in _controllers.Values)
+            _shuttingDown = true;
+            _retiring.RemoveAll(binding => !binding.Connected);
+            foreach (ControllerBinding binding in _controllers.Values.Distinct())
             {
-                if (binding.Connection == null || !closed.Add(binding.Connection)) continue;
-                foreach (KeyValuePair<int, ChannelState> channel in binding.Channels.ToList())
+                bool entered;
+                lock (binding.InboxGate)
                 {
-                    if (!channel.Value.Active) continue;
-                    try { binding.Connection.ChannelController.CloseChannel(channel.Key); } catch { }
+                    binding.Retiring = true;
+                    binding.Cleanup.Clear();
+                    entered = !Monitor.IsEntered(binding.Gate) && Monitor.TryEnter(binding.Gate);
                 }
-                binding.Channels.Clear();
-                try { binding.Connection.Close(); } catch { }
-                binding.Connected = false;
+                if (entered) ExitBinding(binding);
+                if (binding.Connected) _retiring.Add(binding);
             }
             _controllers.Clear();
             _mappings.Clear();
@@ -935,27 +900,28 @@ namespace Smart_Die_Test.Hardware.Composition
     public sealed class LightSceneLease : IDisposable
     {
         private readonly LightSceneManager _manager;
-        private bool _disposed;
-        internal List<LightSceneManager.OpenedChannel> OpenedChannels { get; private set; }
+        private List<LightSceneManager.OpenedChannel> _openedChannels;
 
         internal LightSceneLease(LightSceneManager manager, IEnumerable<LightSceneManager.OpenedChannel> opened)
         {
             _manager = manager;
-            OpenedChannels = opened.ToList();
+            _openedChannels = opened.ToList();
         }
 
         public void Dispose()
         {
-            if (_disposed) return;
-            if (_manager.Release(this))
-                _disposed = true;
+            Complete(false);
         }
 
         public void PromotePersistent()
         {
-            if (_disposed) return;
-            _disposed = true;
-            _manager.PromotePersistent(this);
+            Complete(true);
+        }
+
+        private void Complete(bool keepPersistent)
+        {
+            List<LightSceneManager.OpenedChannel> opened = Interlocked.Exchange(ref _openedChannels, null);
+            if (opened != null) _manager.CompleteLease(opened, keepPersistent);
         }
     }
 }
