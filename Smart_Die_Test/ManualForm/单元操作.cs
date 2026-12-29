@@ -439,11 +439,12 @@ namespace Smart_Die_Test
                 return;
             }
             (sender as Control).Enabled = false;
-
-            WorkFlow.IsMaunalLoadViewInspection = true;
-            WorkFlow.IsNeedClear = false;
-            WorkFlow.IsMaunalOperation = true;
-            WorkFlow.FinalPick = 0;
+            try
+            {
+                WorkFlow.IsMaunalLoadViewInspection = true;
+                WorkFlow.IsNeedClear = false;
+                WorkFlow.IsMaunalOperation = true;
+                WorkFlow.FinalPick = 0;
             if (!GlobalTool.GetEQAxisSafe()) return;
              if (GlobalTool.EQGoToSafePostion() == false) return;
             //GlobalTool.SetOutPut(OutPutNameType.Thimble_Cylinder, false);
@@ -609,8 +610,12 @@ namespace Smart_Die_Test
                 }
             }
 
-            WorkFlow.IsMaunalOperation = false;
-            (sender as Control).Enabled = true;
+            }
+            finally
+            {
+                WorkFlow.IsMaunalOperation = false;
+                (sender as Control).Enabled = true;
+            }
 
         }
 
