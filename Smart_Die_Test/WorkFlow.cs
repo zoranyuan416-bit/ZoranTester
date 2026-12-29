@@ -2565,6 +2565,7 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
             public int SlotNumber;
             public string Barcode, HeightMeasurements;
             public string LastFixtureStep;
+            public UnloadBatchInitialization BatchInitialization;
             public DateTime PlacedAt;
 
             public QueuedUnloadSlot(cPartInformation item, int fixture, FixtureDieInfor die, bool isNg, object fixtureRef, UnitUnloadTarget unit)
@@ -3992,7 +3993,7 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
             item.UnLoadFixtureBarcode = slot.Barcode;
             item.UnLoadFishboneHight = slot.HeightMeasurements;
 
-            var persisted = AccountPlacedUnload(item);
+            var persisted = AccountPlacedUnload(item, slot);
             if (persisted != UnloadEvidence.Confirmed) return persisted;
             TotalLoadInfor.Clear();
             TotalLoadInfor.Enqueue(item);
@@ -4120,7 +4121,13 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
             command.Parameters.Add("@SystemFileStarTime", OleDbType.Char, 50).Value = GlobalTool.SystemFileStarTime;
         }
 
-        private static UnloadEvidence VerifyUnloadBatch()
+        private static bool BatchPathReadable(string path)
+        {
+            using (var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+                return file.Length > 0 && file.ReadByte() >= 0;
+        }
+
+        private static UnloadEvidence VerifyUnloadBatch(QueuedUnloadSlot slot)
         {
             string mainPath = Path.Combine(GlobalTool.DataSavePathString, GlobalTool.DataSavePathString2, "Summary", "TotalSummary");
             if (!File.Exists(UnloadCataloguePath)) return UnloadEvidence.Refused;
@@ -4155,7 +4162,7 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
                     if (!first)
                     {
                         string oldPath = Path.Combine(mainPath, oldName);
-                        if (!File.Exists(oldPath)) return UnloadEvidence.Unknown;
+                        if (!File.Exists(oldPath) || !BatchPathReadable(oldPath)) return UnloadEvidence.Unknown;
                         if (new FileInfo(oldPath).Length <= 1.8 * 1024 * 1024)
                         {
                             TotalDataDBSavePath = oldPath;
@@ -4168,8 +4175,39 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
                     string nextName = $"{GlobalTool.Wafer}_{GlobalTool.TypeString}_{GlobalTool.LotNo}_{GlobalTool.SystemFileStarTime}_{(first ? "" : nextIndex.ToString())}.mdb";
                     if (Path.GetFileName(nextName) != nextName) return UnloadEvidence.Refused;
                     string nextPath = Path.Combine(mainPath, nextName);
+                    // Journal the per-step receipts on the reserved part. Never adopt or delete a partial template on retry.
+                    var initialization = slot.BatchInitialization ?? (slot.BatchInitialization = new UnloadBatchInitialization(nextPath));
+                    if (initialization.Path != nextPath) return UnloadEvidence.Unknown;
+                    var initialized = initialization.Run(step =>
+                    {
+                        switch (step)
+                        {
+                            case UnloadBatchInitStep.Template:
+                                const string template = "C:\\LIV\\Config\\TestData.mdb";
+                                if (!File.Exists(template) || !BatchPathReadable(template)) return ProductionLogWriteResult.NotWritten;
+                                if (File.Exists(nextPath)) return ProductionLogWriteResult.Unknown;
+                                long length = new FileInfo(template).Length;
+                                Directory.CreateDirectory(mainPath);
+                                File.Copy(template, nextPath, false);
+                                return new FileInfo(nextPath).Length == length && BatchPathReadable(nextPath)
+                                    ? ProductionLogWriteResult.Confirmed : ProductionLogWriteResult.Unknown;
+                            case UnloadBatchInitStep.TestCal: return GlobalTool.InsertProductionTestCalChecked(nextPath);
+                            case UnloadBatchInitStep.OtherParameters: return GlobalTool.InsertProductionOthersParameterChecked(nextPath);
+                            case UnloadBatchInitStep.RankSettings: return GlobalTool.UpdateRankSettingToMdbChecked(GlobalTool.AllRankTable, nextPath);
+                            case UnloadBatchInitStep.PathReady:
+                                return BatchPathReadable(nextPath) ? ProductionLogWriteResult.Confirmed : ProductionLogWriteResult.Unknown;
+                            default: return ProductionLogWriteResult.Unknown;
+                        }
+                    });
+                    if (initialized != ProductionLogWriteResult.Confirmed)
+                    {
+                        string detail = string.Join(", ", Enum.GetValues(typeof(UnloadBatchInitStep)).Cast<UnloadBatchInitStep>()
+                            .Select(step => $"{step}={initialization.Status(step)?.ToString() ?? "NotAttempted"}"));
+                        GlobalTool.LogView.LogInfor(detail, $"MDB initialization stopped: {detail}", Color.Red);
+                        return initialized == ProductionLogWriteResult.NotWritten ? UnloadEvidence.Refused : UnloadEvidence.Unknown;
+                    }
                     var receipt = new ProductionLogWriteReceipt();
-                    receipt.Execute(() => UnloadBatchWrite.PrepareNext(first,
+                    receipt.Execute(() => initialization.WriteCatalogue(first,
                         () =>
                         {
                             using (var close = new OleDbCommand("UPDATE [档案记录] SET [IsLotEnd]='1'" + whereLot +
@@ -4183,15 +4221,6 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
                         },
                         () =>
                         {
-                            Directory.CreateDirectory(mainPath);
-                            // No cross-MDB transaction: never silently adopt a file left by an ambiguous attempt.
-                            File.Copy("C:\\LIV\\Config\\TestData.mdb", nextPath, false);
-                            GlobalTool.InsertProductionTestCal(nextPath);
-                            GlobalTool.InsertProductionOthersParameter(nextPath);
-                            GlobalTool.UpdateRankSettingToMdb(GlobalTool.AllRankTable, nextPath);
-                        },
-                        () =>
-                        {
                             using (var insert = new OleDbCommand("INSERT INTO [档案记录] ([Wafer],[TypeString],[LotNo],[SystemFileStarTime],[IsLotEnd],[FileIndex],[FilePath]) VALUES(?,?,?,?,?,?,?)", conn, transaction))
                             {
                                 AddUnloadLotKey(insert);
@@ -4201,20 +4230,22 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
                                 return insert.ExecuteNonQuery();
                             }
                         }), transaction.Commit, transaction.Rollback);
-                    if (receipt.Result != ProductionLogWriteResult.Confirmed) return UnloadEvidence.Unknown;
-                    TotalDataDBSavePath = nextPath;
-                    MdbFileIndex = nextIndex;
-                    return UnloadEvidence.Confirmed;
+                    if (receipt.Result != ProductionLogWriteResult.Confirmed || !BatchPathReadable(nextPath)) return UnloadEvidence.Unknown;
+                    return initialization.TryPublish(receipt.Result, path =>
+                    {
+                        TotalDataDBSavePath = path;
+                        MdbFileIndex = nextIndex;
+                    }) ? UnloadEvidence.Confirmed : UnloadEvidence.Unknown;
                 }
             }
         }
 
-        private static UnloadEvidence AccountPlacedUnload(cPartInformation item)
+        private static UnloadEvidence AccountPlacedUnload(cPartInformation item, QueuedUnloadSlot slot)
         {
             byte[] payload = null;
             try
             {
-                return UnloadBatchWrite.Run(() => GlobalTool.TryPrepareProductionLog(item, out payload), VerifyUnloadBatch, () =>
+                return UnloadBatchWrite.Run(() => GlobalTool.TryPrepareProductionLog(item, out payload), () => VerifyUnloadBatch(slot), () =>
                 {
                     var write = GlobalTool.InsertPreparedProductionLogChecked(item, TotalDataDBSavePath, payload);
                     if (write == ProductionLogWriteResult.Confirmed) return UnloadEvidence.Confirmed;

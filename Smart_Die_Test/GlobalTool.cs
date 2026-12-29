@@ -1870,113 +1870,114 @@ namespace Smart_Die_Test
             { }
 
         }
-        public static void UpdateRankSettingToMdb(DataTable dt_input1, string accdbFilename)
-        {
-            try
-            {
-                DataTable dt_input = new DataTable();
-                dt_input = dt_input1.Copy();
-                string sqlString = "SELECT *  FROM  RankSetting";
-                using (OleDbConnection conn = new OleDbConnection("Provider=Microsoft.Jet.OLEDB.4.0;Data Source=" + accdbFilename))
-                {
-                    conn.Open();
-                    OleDbDataAdapter Bada = new OleDbDataAdapter("select * from RankSetting", conn);//建立一个DataAdapter对象
-                    OleDbCommandBuilder cb = new OleDbCommandBuilder(Bada);//这里的CommandBuilder对象一定不要忘了,一般就是写在DataAdapter定义的后面
-                    cb.QuotePrefix = "[";
-                    cb.QuoteSuffix = "]";
-                    DataSet ds = new DataSet();//建立DataSet对象
-                    Bada.Fill(ds, "demo");//填充DataSet
-                    DataTable dt = ds.Tables["demo"];//建立一个DataTable对象，方便操作
-                    foreach (DataRow tempRow in dt_input.Rows)
-                    {
-                        DataRow dr = dt.NewRow();
-                        dr.ItemArray = tempRow.ItemArray;//行复制
-                        dt.Rows.Add(dr);
-                    }
-                    Bada.Update(ds, "demo");//用DataAdapter的Update()方法进行数据库的更新
-                }
+        public static void UpdateRankSettingToMdb(DataTable dt_input1, string accdbFilename) =>
+            UpdateRankSettingToMdbChecked(dt_input1, accdbFilename);
 
-                dt_input.Dispose();
-            }
-            catch (Exception exp)
-            {
-            }
+        internal static Hardware.Composition.ProductionLogWriteResult UpdateRankSettingToMdbChecked(DataTable input, string dbfilepath)
+        {
+            // Freeze the row payload before any SQL is issued.
+            return WriteMdbInitializationRows(dbfilepath, "SELECT * FROM RankSetting", "RankSetting", () =>
+                input?.Rows.Cast<DataRow>().Select(row => row.ItemArray).ToArray());
         }
-        public static void InsertProductionOthersParameter(string dbfilepath)
+
+        public static void InsertProductionTestCal(string dbfilepath) => InsertProductionTestCalChecked(dbfilepath);
+
+        internal static Hardware.Composition.ProductionLogWriteResult InsertProductionTestCalChecked(string dbfilepath)
         {
-            try
+            return WriteMdbInitializationRows(dbfilepath, "SELECT * FROM testcal", "TestCal", () =>
             {
-                using (OleDbConnection conn = new OleDbConnection("Provider=Microsoft.Jet.OLEDB.4.0;Data Source=" + dbfilepath))
+                var rows = new List<object[]>();
+                for (int i = 0; i < CurrentTestPlanParameter.TestItemList.Count; i++)
                 {
-                    conn.Open();
-                    OleDbCommand command = new OleDbCommand("INSERT INTO Others ([LayOutCfg],[RelativeCorre],[收纳配置],[CurrentPlanCfg],[RankCfg]" + ") VALUES(@LayOutCfg,@RelativeCorre,@收纳配置,@CurrentPlanCfg,@RankCfg)", conn);
-                    byte[] ddd = File2Bytes(CurrentTestPlanParameter.LayoutFilePath);
-                    byte[] tt = File2Bytes(CurrentTestPlanParameter.TestItemCorrraltionFile);
-                    byte[] gg = File2Bytes(CurrentTestPlanParameter.UnLoadCollectFilePath);
-                    byte[] gg1 = File2Bytes(CurrentTestPlanParameter.RankCfgFile);
-                    byte[] gg2 = File2Bytes(TestPlanFullName);
-                    command.Parameters.Add("@LayOutCfg", OleDbType.Binary, ddd.Length).Value = ddd;
-                    command.Parameters.Add("@RelativeCorre", OleDbType.Binary, tt.Length).Value = tt;
-                    command.Parameters.Add("@收纳配置", OleDbType.Binary, gg.Length).Value = gg;
-                    command.Parameters.Add("@CurrentPlanCfg", OleDbType.Binary, gg2.Length).Value = gg2;
-                    command.Parameters.Add("@RankCfg", OleDbType.Binary, gg1.Length).Value = gg1;
-                    command.ExecuteNonQuery();
-                    conn.Close();
-                    conn.Dispose();
+                    var values = CurrentTestPlanParameter.TestItemList[i].Split(',');
+                    if (values.Length <= 3) continue; // Same test-plan row selection as the legacy writer.
+                    values[0] = (i + 1).ToString();
+                    rows.Add(values);
                 }
-
-                GlobalTool.LogView.LogInfor(string.Format("OtherParameter写入数据库成功 文件路径={0}", new object[] { dbfilepath }),
-                    string.Format("OtherParameter WriteDataBase Sucessfully FilePath={0}", new object[] { dbfilepath }), Color.Black);
-            }
-            catch (Exception exp)
-            {
-                GlobalTool.LogView.LogInfor(string.Format("第{0}OtherParameter写入数据库失败  {0}-{1}", new object[] { dbfilepath, exp.ToString() }),
-                    string.Format("第{0}OtherParameter  WriteDataBase unSucessfully  {0}-{1}", new object[] { dbfilepath, exp.ToString() }), Color.Black);
-                WorkFlow.ActionTriggerPause("OtherParameter写入数据库失败" + exp.ToString(),
-                     string.Format("第{0}OtherParameter  WriteDataBase unSucessfully  {0}-{1}", new object[] { dbfilepath, exp.ToString() }));
-            }
-
-
+                return rows.ToArray();
+            });
         }
-        public static void InsertProductionTestCal(string dbfilepath)
+
+        private static Hardware.Composition.ProductionLogWriteResult WriteMdbInitializationRows(string dbfilepath, string sql,
+            string step, Func<object[][]> prepareRows)
         {
+            var receipt = new Hardware.Composition.ProductionLogWriteReceipt();
             try
             {
-                using (OleDbConnection conn = new OleDbConnection("Provider=Microsoft.Jet.OLEDB.4.0;Data Source=" + dbfilepath))
+                object[][] rows = prepareRows();
+                if (rows == null || rows.Length == 0) return receipt.Result;
+                using (var conn = new OleDbConnection("Provider=Microsoft.Jet.OLEDB.4.0;Data Source=" + dbfilepath))
                 {
-                    string sqlString = "SELECT *  FROM  testcal";
                     conn.Open();
-                    OleDbDataAdapter Bada = new OleDbDataAdapter(sqlString, conn); //建立一个DataAdapter对象
-                    OleDbCommandBuilder cb = new OleDbCommandBuilder(Bada); //这里的CommandBuilder对象一定不要忘了,一般就是写在DataAdapter定义的后面
-                    cb.QuotePrefix = "[";
-                    cb.QuoteSuffix = "]";
-                    DataSet ds = new DataSet(); //建立DataSet对象
-                    Bada.Fill(ds, "demo"); //填充DataSet
-                    DataTable dt = ds.Tables["demo"]; //建立一个DataTable对象，方便操作
-                    dt.Rows.Clear();
-                    for (int i = 0; i < GlobalTool.CurrentTestPlanParameter.TestItemList.Count; i++)
+                    using (var transaction = conn.BeginTransaction())
+                    using (var select = new OleDbCommand(sql, conn, transaction))
+                    using (var adapter = new OleDbDataAdapter(select))
+                    using (var builder = new OleDbCommandBuilder(adapter) { QuotePrefix = "[", QuoteSuffix = "]" })
+                    using (var table = new DataTable())
                     {
-                        string[] ItemArray = GlobalTool.CurrentTestPlanParameter.TestItemList[i].Split(',');
-                        if (ItemArray.Length > 3)
+                        adapter.Fill(table);
+                        if (table.Rows.Count != 0) return Hardware.Composition.ProductionLogWriteResult.Unknown;
+                        foreach (var values in rows)
                         {
-                            ItemArray[0] = (i + 1).ToString();
-                            DataRow dr = dt.NewRow();
-                            dr.ItemArray = ItemArray; //行复制
-                            dt.Rows.Add(dr);
+                            var row = table.NewRow();
+                            row.ItemArray = values;
+                            table.Rows.Add(row);
+                        }
+
+                        using (var insert = builder.GetInsertCommand())
+                        {
+                            insert.Transaction = transaction;
+                            adapter.InsertCommand = insert;
+                            int verifiedRows = 0;
+                            adapter.RowUpdated += (sender, args) =>
+                            {
+                                if (args.StatementType == StatementType.Insert && args.RecordsAffected == 1 && args.Errors == null)
+                                    verifiedRows++;
+                            };
+                            receipt.Execute(() => adapter.Update(table) == rows.Length ? verifiedRows : -1,
+                                transaction.Commit, transaction.Rollback, rows.Length);
                         }
                     }
-                    Bada.Update(ds, "demo"); //用DataAdapter的Update()方法进行数据库的更新
                 }
-
-                GlobalTool.LogView.LogInfor(string.Format("TestCal写入数据库成功 文件路径={0}", new object[] { dbfilepath }),
-                   string.Format("TestCal WriteData SucessFully FilePath={0}", new object[] { dbfilepath }), Color.Black);
             }
-            catch (Exception exp)
-            {
-                GlobalTool.LogView.LogInfor(string.Format("第{0}TestCal写入数据库失败  {0},{1}", new object[] { dbfilepath, exp.Message }),
-                    string.Format("第{0}TestCal WriteData unSucessFully  {0},{1}", new object[] { dbfilepath, exp.Message }), Color.Black);
-            }
+            catch (Exception ex) { ReportMdbInitializationFailure(step, ex); }
+            return receipt.Result;
         }
+
+        public static void InsertProductionOthersParameter(string dbfilepath) => InsertProductionOthersParameterChecked(dbfilepath);
+
+        internal static Hardware.Composition.ProductionLogWriteResult InsertProductionOthersParameterChecked(string dbfilepath)
+        {
+            var receipt = new Hardware.Composition.ProductionLogWriteReceipt();
+            try
+            {
+                string[] paths = { CurrentTestPlanParameter.LayoutFilePath, CurrentTestPlanParameter.TestItemCorrraltionFile,
+                    CurrentTestPlanParameter.UnLoadCollectFilePath, TestPlanFullName, CurrentTestPlanParameter.RankCfgFile };
+                var values = paths.Select(File.ReadAllBytes).ToArray();
+                if (values.Any(value => value.Length == 0)) return receipt.Result;
+                using (var conn = new OleDbConnection("Provider=Microsoft.Jet.OLEDB.4.0;Data Source=" + dbfilepath))
+                {
+                    conn.Open();
+                    using (var transaction = conn.BeginTransaction())
+                    using (var plan = new OleDbCommand("SELECT COUNT(*) FROM [Others]", conn, transaction))
+                    using (var command = new OleDbCommand("INSERT INTO [Others] ([LayOutCfg],[RelativeCorre],[收纳配置],[CurrentPlanCfg],[RankCfg]) VALUES(?,?,?,?,?)", conn, transaction))
+                    {
+                        if (Convert.ToInt32(plan.ExecuteScalar()) != 0) return Hardware.Composition.ProductionLogWriteResult.Unknown;
+                        for (int i = 0; i < values.Length; i++)
+                            command.Parameters.Add("@file" + i, OleDbType.Binary, values[i].Length).Value = values[i];
+                        receipt.Execute(command.ExecuteNonQuery, transaction.Commit, transaction.Rollback);
+                    }
+                }
+            }
+            catch (Exception ex) { ReportMdbInitializationFailure("Others", ex); }
+            return receipt.Result;
+        }
+
+        private static void ReportMdbInitializationFailure(string step, Exception error)
+        {
+            LogView.LogInfor($"{step} 初始化失败：{error}", $"{step} MDB initialization failed: {error}", Color.Red);
+        }
+
         public static void InsertProductionLog(cPartInformation tmp, string dbfilepath)
         {
             InsertProductionLogChecked(tmp, dbfilepath);
