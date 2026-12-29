@@ -296,6 +296,7 @@ namespace Smart_Die_Test
         public static AutoResetEvent SaveEvent = new AutoResetEvent(false);
         public static int LoadLocationFailCount = 0;
         public static int LoadLocationNoChipCount = 0;
+        private static int UnLoadAccountingInFlightIndex = -1;
         static int TotoalCount = 0;
         public static int FinalPick = 0;
         public static Dictionary<SheetAreaName, int> FinPlaceIndex = new Dictionary<SheetAreaName, int>();
@@ -2520,20 +2521,30 @@ $"Rotate Axis Record：{AxisNameType.UnLoad_θ} move to { TmpFixture.DiePosθ}",
 
                                 #region 下料相机识别
 
-                                try
-                                {
-                                    GlobalTool.UnLoadCameraInformation.IsRecvieData = false;
-                                    GlobalTool.UnloadInspect();
-                                }
-                                catch { GlobalTool.UnLoadCameraInformation.IsRecvieData = true; }
+                                 try
+                                 {
+                                     GlobalTool.UnLoadCameraInformation.IsRecvieData = false;
+                                     GlobalTool.UnLoadCameraInformation.IsVisionReslut = false;
+                                     if (!GlobalTool.UnloadInspect())
+                                     {
+                                         ActionTriggerPause("下料相机光源未就绪，禁止拍照", "Unload camera light is not ready");
+                                         return false;
+                                     }
+                                 }
+                                 catch
+                                 {
+                                     ActionTriggerPause("下料相机触发异常，禁止拍照", "Unload camera trigger failed");
+                                     return false;
+                                 }
                                 DateTime StartTime = DateTime.Now;
                                 while (true)
                                 {
-                                    if (DateTime.Now.Subtract(StartTime).TotalSeconds > 30)
-                                    {
+                                     if (DateTime.Now.Subtract(StartTime).TotalSeconds > 30)
+                                     {
 
-                                        GlobalTool.LogView.LogInfor("相机定位反馈超时！", "UnLoadUpCamera NoReply", System.Drawing.Color.Red);
-                                        break;
+                                         GlobalTool.LogView.LogInfor("相机定位反馈超时！", "UnLoadUpCamera NoReply", System.Drawing.Color.Red);
+                                         ActionTriggerPause("下料相机反馈超时，禁止放料", "Unload camera timeout");
+                                         return false;
 
                                     }
                                     if (GlobalTool.UnLoadCameraInformation.IsRecvieData == true)
@@ -2651,20 +2662,30 @@ $"Rotate Axis Record：{AxisNameType.UnLoad_θ} move to {fixtureDieInfor.DiePos�
 
                                 #region 下料相机识别
 
-                                try
-                                {
-                                    GlobalTool.UnLoadCameraInformation.IsRecvieData = false;
-                                    GlobalTool.UnloadInspect();
-                                }
-                                catch { GlobalTool.UnLoadCameraInformation.IsRecvieData = true; }
+                                 try
+                                 {
+                                     GlobalTool.UnLoadCameraInformation.IsRecvieData = false;
+                                     GlobalTool.UnLoadCameraInformation.IsVisionReslut = false;
+                                     if (!GlobalTool.UnloadInspect())
+                                     {
+                                         ActionTriggerPause("下料相机光源未就绪，禁止拍照", "Unload camera light is not ready");
+                                         return false;
+                                     }
+                                 }
+                                 catch
+                                 {
+                                     ActionTriggerPause("下料相机触发异常，禁止拍照", "Unload camera trigger failed");
+                                     return false;
+                                 }
                                 DateTime StartTime = DateTime.Now;
                                 while (true)
                                 {
-                                    if (DateTime.Now.Subtract(StartTime).TotalSeconds > 30)
-                                    {
+                                     if (DateTime.Now.Subtract(StartTime).TotalSeconds > 30)
+                                     {
 
-                                        GlobalTool.LogView.LogInfor("相机定位反馈超时！", "UnLoadUpCamera NoReply", System.Drawing.Color.Red);
-                                        break;
+                                         GlobalTool.LogView.LogInfor("相机定位反馈超时！", "UnLoadUpCamera NoReply", System.Drawing.Color.Red);
+                                         ActionTriggerPause("下料相机反馈超时，禁止放料", "Unload camera timeout");
+                                         return false;
 
                                     }
                                     if (GlobalTool.UnLoadCameraInformation.IsRecvieData == true)
@@ -2773,20 +2794,30 @@ $"Rotate Axis Record：{AxisNameType.UnLoad_θ} move to {fixtureDieInfor.DiePos�
 
                         #region 下料相机识别
 
-                        try
-                        {
-                            GlobalTool.UnLoadCameraInformation.IsRecvieData = false;
-                            GlobalTool.UnloadInspect(UnLoadLoactionType.Waffle_Pack);
-                        }
-                        catch { GlobalTool.UnLoadCameraInformation.IsRecvieData = true; }
+                         try
+                         {
+                             GlobalTool.UnLoadCameraInformation.IsRecvieData = false;
+                             GlobalTool.UnLoadCameraInformation.IsVisionReslut = false;
+                             if (!GlobalTool.UnloadInspect(UnLoadLoactionType.Waffle_Pack))
+                             {
+                                 ActionTriggerPause("NG下料相机光源未就绪，禁止拍照", "NG unload camera light is not ready");
+                                 return false;
+                             }
+                         }
+                         catch
+                         {
+                             ActionTriggerPause("NG下料相机触发异常，禁止拍照", "NG unload camera trigger failed");
+                             return false;
+                         }
                         DateTime StartTime = DateTime.Now;
                         while (true)
                         {
-                            if (DateTime.Now.Subtract(StartTime).TotalSeconds > 30)
-                            {
-                                GlobalTool.LogView.LogInfor("相机定位反馈超时！", "UnLoadUpCamera NoReply", System.Drawing.Color.Red);
-                                break;
-                            }
+                             if (DateTime.Now.Subtract(StartTime).TotalSeconds > 30)
+                             {
+                                 GlobalTool.LogView.LogInfor("相机定位反馈超时！", "UnLoadUpCamera NoReply", System.Drawing.Color.Red);
+                                 ActionTriggerPause("NG下料相机反馈超时，禁止放料", "NG unload camera timeout");
+                                 return false;
+                             }
                             if (GlobalTool.UnLoadCameraInformation.IsRecvieData == true)
                                 break;
                         }
@@ -3283,6 +3314,18 @@ $"Rotate Axis Record：{AxisNameType.UnLoad_θ} move to {GlobalTool.SysIni.UnLoa
 
                         DownCamUnloadInfor.Clear();
 
+                        if (UnLoadInfor.Count == 0)
+                        {
+                            GlobalTool.RunStatus = MachineRunStatu.Alarm;
+                            ActionTriggerPause("下料在途队列为空，禁止继续放料", "Unload in-flight queue is empty");
+                            return;
+                        }
+                        if (UnLoadAccountingInFlightIndex == UnLoadInfor.Peek().Index)
+                        {
+                            GlobalTool.RunStatus = MachineRunStatu.Alarm;
+                            ActionTriggerPause("同一片下料流程已入账但未完成放料，等待人工恢复", "Same unload item is already accounted and awaiting placement");
+                            return;
+                        }
                         if (UnLoadInfor.Count > 0)
                         {
                             DownCamUnloadInfor.Enqueue(new cPartInformation()
@@ -3354,7 +3397,8 @@ $"Rotate Axis Record：{AxisNameType.UnLoad_θ} move to {GlobalTool.SysIni.UnLoa
                         GlobalTool.LogView.LogInfor(string.Format("第{0}笔数据记入汇总缓存", new object[] { UnLoadInfor.Peek().Index }),
                             string.Format("The {0} th data is recorded in the summary cache", new object[] { UnLoadInfor.Peek().Index }), Color.Black);
                         TotalLoadInfor.Clear();
-                        TotalLoadInfor.Enqueue(UnLoadInfor.Dequeue());
+                        TotalLoadInfor.Enqueue(UnLoadInfor.Peek());
+                        UnLoadAccountingInFlightIndex = UnLoadInfor.Peek().Index;
                         try
                         {
                             #region db
@@ -3850,7 +3894,11 @@ $"Rotate Axis Record：{AxisNameType.UnLoad_θ} move to {UnLoadStageT}", Color.B
                         catch
                         { }
                         #endregion
-                        if (UnLoadInfor.Count > 0) UnLoadInfor.Dequeue();
+                        if (UnLoadInfor.Count > 0 && UnLoadAccountingInFlightIndex == UnLoadInfor.Peek().Index)
+                        {
+                            UnLoadInfor.Dequeue();
+                            UnLoadAccountingInFlightIndex = -1;
+                        }
                         if (GlobalTool.RunStatus == MachineRunStatu.Pause)
                         {
                             GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Carry_X3), GlobalTool.SysIni.CarryX3SafePostition, 1, false);
@@ -3890,7 +3938,10 @@ $"Rotate Axis Record：{AxisNameType.UnLoad_θ} move to {UnLoadStageT}", Color.B
 
                         //下相机拍照顺序执行，防止换行导致没拍到
                         Thread.Sleep(1000);
-                        GlobalTool.UnloadInspect();
+                        GlobalTool.UnLoadCameraInformation.IsRecvieData = false;
+                        GlobalTool.UnLoadCameraInformation.IsVisionReslut = false;
+                        if (!GlobalTool.UnloadInspect())
+                            ActionTriggerPause("放料后下料补拍未触发", "Post-place unload capture was not triggered");
                      
                         string EndTimeCT = timeGetTime().ToString();
                         FrmMain.Instance.ucCTAnalysis1.UpdateWorkTime(CTAnalysisStep.LeftGantryToPutPart, StartTimeCT, EndTimeCT);
@@ -4043,11 +4094,14 @@ $"Rotate Axis Record：{AxisNameType.UnLoad_θ} move to {UnLoadStageT}", Color.B
                         GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Tool_C_θ), PreToolCAngle, 1, false);
                         GlobalTool.LeftUnLoadToolCStatus.IsInCurrentStation = false;
                         // 拍照确认
-                        Task.Run(() =>
-                        {
-                            Thread.Sleep(1000);
-                            GlobalTool.UnloadInspect();
-                        });
+                         Task.Run(() =>
+                         {
+                             Thread.Sleep(1000);
+                             GlobalTool.UnLoadCameraInformation.IsRecvieData = false;
+                             GlobalTool.UnLoadCameraInformation.IsVisionReslut = false;
+                             if (!GlobalTool.UnloadInspect())
+                                 ActionTriggerPause("手动放料后下料补拍未触发", "Manual post-place unload capture was not triggered");
+                         });
                         string EndTimeCT = timeGetTime().ToString();
                         FrmMain.Instance.ucCTAnalysis1.UpdateWorkTime(CTAnalysisStep.LeftGantryToPutPart, StartTimeCT, EndTimeCT);
                         break;
