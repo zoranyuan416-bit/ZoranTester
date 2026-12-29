@@ -85,6 +85,31 @@ namespace Smart_Die_Test.Hardware.Composition
 
     internal enum UnloadOutcomeStatus { Pending, Completed, Failed, Cancelled }
 
+    internal sealed class UnloadSelectionSnapshot
+    {
+        internal UnloadSelectionSnapshot(object item, int index, string sn, int sourceSlot, object destination,
+            Guid reservation, UnitUnloadTarget unit, bool valid)
+        {
+            Item = item; Index = index; SN = sn; SourceSlot = sourceSlot; Destination = destination;
+            Reservation = reservation; Unit = unit; Valid = valid;
+        }
+
+        internal object Item { get; }
+        internal int Index { get; }
+        internal string SN { get; }
+        internal int SourceSlot { get; }
+        internal object Destination { get; }
+        internal Guid Reservation { get; }
+        internal UnitUnloadTarget Unit { get; }
+        internal bool Valid { get; }
+
+        internal bool Matches(UnloadControlLease lease, object current, int index, string sn, int sourceSlot, object destination, Guid reservation) =>
+            Valid && lease != null && !lease.SelectionInvalidated && !lease.StopRequested &&
+            ReferenceEquals(Item, current) && Index == index && SN == sn && SourceSlot == sourceSlot &&
+            ReferenceEquals(Destination, destination) && Reservation == reservation && lease.ReservationId == reservation &&
+            lease.Matches(current, index, sn, sourceSlot) && (Unit == null ? lease.UnitTarget == null : Unit.SameSelection(lease.UnitTarget));
+    }
+
     internal enum UpstreamIdleState { Idle, Busy, Unknown }
 
     internal sealed class UpstreamIdleReading
