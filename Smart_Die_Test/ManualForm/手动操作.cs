@@ -9361,19 +9361,9 @@ namespace Smart_Die_Test
 
         private void btn_Left_NozzleToPutZPos_Click(object sender, EventArgs e)
         {
-
-            try
-            {
-                GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Tool_C_Z), WorkFlow.UnLoadStageH - GlobalTool.SysIni.ToolCSoftLanding.Soft_Landing_Dis, 1, true);
-                GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Tool_C_Z), WorkFlow.UnLoadStageH, GlobalTool.SysIni.ToolCSoftLanding.Soft_LandingFullSpeed, true, GlobalTool.SysIni.ToolCSoftLanding.Soft_LandingStartSpeed);
-            }
-            catch (Exception)
-            {
-
-            }
-
-
-
+            InvalidateManualUnloadLocation();
+            // 此入口没有与当前下相机回执、实物及预留槽绑定的执行授权，不能用全局高度降 Z。
+            MyMessageBox.Show("独立放料降 Z 已禁止：未确认本次下相机结果、实物槽位和实际到位，且无逐次执行授权。请使用受保护的放料流程或人工核对。");
         }
 
         private void btn_DoorLock_Click(object sender, EventArgs e)

@@ -37,6 +37,7 @@ parts = [
         'button130_Click', 'TryLocateManualUnload', 'button134_Click', 'MoveManualUnloadStage',
         'MayLocateManualUnload', 'IsFiniteManualUnloadPosition',
         'button97_Click', 'MayReadManualDownVision', 'ReadManualDownVision', 'btn_Left_NozzleToPutXPos_Click',
+        'btn_Left_NozzleToPutZPos_Click',
         'GetManualUnloadLocation', 'GetManualUnloadSlot', 'button197_Click',
         'button203_Click', 'button198_Click', 'button50_Click', '手动操作_Deactivate',
         'nud_UnLoadTypeNo_ValueChanged')),

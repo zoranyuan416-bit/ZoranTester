@@ -536,11 +536,25 @@ namespace Smart_Die_Test
         {
             Locate();
             DownCamera();
+            DirectZ();
             Barcode(true);
             Barcode(false);
             Tightening();
             Clear();
             Console.WriteLine("Manual guards passed: " + checks);
+        }
+
+        static void DirectZ()
+        {
+            var form = Reset();
+            form.button130_Click(null, null).GetAwaiter().GetResult();
+            Check(form.button197.Enabled, "diagnostic selection alone is not an execution lease");
+            WorkFlow.UnLoadStageH = 123;
+            Rig.Calls.Clear();
+            form.btn_Left_NozzleToPutZPos_Click(null, null);
+            form.btn_Left_NozzleToPutZPos_Click(null, null);
+            Check(!form.button197.Enabled && Rig.Calls.Count == 0 && MyMessageBox.LastMessage.Contains("逐次执行授权"),
+                "standalone Z never consumes cached height or repeats unauthorized descent");
         }
 
         static void DownCamera()
