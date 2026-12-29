@@ -11,5 +11,6 @@
     <Compile Include="..\Smart_Die_Test\其他仪表通讯\ILightController.cs" Link="Production\ILightController.cs" />
     <Compile Include="..\Smart_Die_Test\Hardware\Composition\LightCaptureGate.cs" Link="Production\LightCaptureGate.cs" />
     <Compile Include="..\Smart_Die_Test\Hardware\Composition\LightSceneManager.cs" Link="Production\LightSceneManager.cs" />
+    <Compile Include="..\Smart_Die_Test\Hardware\Composition\UnloadStageDecision.cs" Link="Production\UnloadStageDecision.cs" />
   </ItemGroup>
 </Project>

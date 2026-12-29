@@ -143,6 +143,7 @@ namespace LightSceneOfflineRegression
             CaptureGateUsesProductionManager();
             SameValueLeaseReleaseIsSafe();
             ShutdownBlocksNewCaptureAfterCurrentGate();
+            UnloadStageDecisionProductionPath();
             OfflineIsExplicit();
             Console.WriteLine("Light scene offline regression passed: " + _passed + " checks");
         }
@@ -328,6 +329,23 @@ namespace LightSceneOfflineRegression
             Check(!gate.TryTrigger("after-close", new[] { new LightSceneRequest("camera-a", 10) },
                 () => triggerCount++, out status) && status == LightSceneStatus.OperationFailed,
                 "shutdown blocks new captures after the current gate");
+        }
+
+        private static void UnloadStageDecisionProductionPath()
+        {
+            var decision = new UnloadStageDecision();
+            Check(decision.Begin(101, 2, 3, 4), "unload decision reserves one item and slot");
+            Check(decision.MarkAccounted() && decision.BeginPlacement(), "unload decision accounts once before placement");
+            Check(!decision.ConfirmPhysicalPlacement(true) && decision.Phase == UnloadStagePhase.Halted,
+                "residual material halts without marking placed");
+            Check(!decision.Begin(102, 2, 3, 5), "halted item cannot fall through to the next slot");
+            decision.Reset();
+            Check(decision.Begin(101, 2, 3, 4), "same item can be explicitly recovered after reset");
+            Check(decision.MarkAccounted() && decision.BeginPlacement() && decision.ConfirmPhysicalPlacement(false),
+                "confirmed physical placement is the only dequeue permission");
+            Check(decision.CanDequeue && decision.BeginPostCapture(), "placed item enters post-capture without re-placement");
+            decision.Fail();
+            Check(decision.Phase == UnloadStagePhase.Halted, "post-capture failure halts only unfinished post-processing");
         }
 
         private static void OfflineIsExplicit()

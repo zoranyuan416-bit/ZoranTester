@@ -297,6 +297,8 @@ namespace Smart_Die_Test
         public static int LoadLocationFailCount = 0;
         public static int LoadLocationNoChipCount = 0;
         private static int UnLoadAccountingInFlightIndex = -1;
+        private static Smart_Die_Test.Hardware.Composition.UnloadStageDecision CurrentUnloadStage =
+            new Smart_Die_Test.Hardware.Composition.UnloadStageDecision();
         static int TotoalCount = 0;
         public static int FinalPick = 0;
         public static Dictionary<SheetAreaName, int> FinPlaceIndex = new Dictionary<SheetAreaName, int>();
@@ -3399,6 +3401,12 @@ $"Rotate Axis Record：{AxisNameType.UnLoad_θ} move to {GlobalTool.SysIni.UnLoa
                         TotalLoadInfor.Clear();
                         TotalLoadInfor.Enqueue(UnLoadInfor.Peek());
                         UnLoadAccountingInFlightIndex = UnLoadInfor.Peek().Index;
+                        if (!CurrentUnloadStage.MarkAccounted())
+                        {
+                            GlobalTool.RunStatus = MachineRunStatu.Alarm;
+                            ActionTriggerPause("下料记账阶段不一致，禁止继续放料", "Unload accounting stage mismatch");
+                            return;
+                        }
                         try
                         {
                             #region db
@@ -3781,6 +3789,12 @@ $"Rotate Axis Record：{AxisNameType.UnLoad_θ} move to {UnLoadStageT}", Color.B
                             if (MotionDone1 && MotionDone2 && MotionDone3)
                                 break;
                         }
+                        if (!CurrentUnloadStage.BeginPlacement())
+                        {
+                            GlobalTool.RunStatus = MachineRunStatu.Alarm;
+                            ActionTriggerPause("下料放料阶段不一致，禁止动作", "Unload placement stage mismatch");
+                            return;
+                        }
                         double placeHeight = 0;
                         if (GoToNgBox == false)
                         {
@@ -3842,6 +3856,15 @@ $"Rotate Axis Record：{AxisNameType.UnLoad_θ} move to {UnLoadStageT}", Color.B
                         {
                             GlobalTool.LogView.LogInfor("下料吸嘴上有物料！", "Already Exit Chip[Carry_X3]", Color.Red);
                             ActionTriggerPause("下料吸嘴放料后，真空异常！", "Already Exit Chip[Carry_X3]");
+                            GlobalTool.RunStatus = MachineRunStatu.Alarm;
+                            CurrentUnloadStage.ConfirmPhysicalPlacement(true);
+                            return;
+                        }
+                        if (!CurrentUnloadStage.Begin(UnLoadInfor.Peek().Index, UnLoadFixtrueIndex, UnLoadFixtrueRow, UnLoadFixtrueCol))
+                        {
+                            GlobalTool.RunStatus = MachineRunStatu.Alarm;
+                            ActionTriggerPause("下料在途阶段不一致，禁止重复放料", "Unload in-flight stage mismatch");
+                            return;
                         }
                         GlobalTool.SetOutPut(OutPutNameType.Tool_C_Vaccuum, false);
                         while (true)
@@ -3850,6 +3873,12 @@ $"Rotate Axis Record：{AxisNameType.UnLoad_θ} move to {UnLoadStageT}", Color.B
                             GlobalTool.AxisContorl.MotionReady(GlobalTool.GetAxisIdByAxisName(AxisNameType.Tool_C_Z), ref MotionDone);
                             if (MotionDone == true)
                                 break;
+                        }
+                        if (!CurrentUnloadStage.ConfirmPhysicalPlacement(false))
+                        {
+                            GlobalTool.RunStatus = MachineRunStatu.Alarm;
+                            ActionTriggerPause("无法确认下料已实放，保留物料并停机", "Physical placement was not confirmed");
+                            return;
                         }
                         if (GoToNgBox) // NG
                         {
@@ -3894,7 +3923,8 @@ $"Rotate Axis Record：{AxisNameType.UnLoad_θ} move to {UnLoadStageT}", Color.B
                         catch
                         { }
                         #endregion
-                        if (UnLoadInfor.Count > 0 && UnLoadAccountingInFlightIndex == UnLoadInfor.Peek().Index)
+                        if (CurrentUnloadStage.CanDequeue
+                            && UnLoadInfor.Count > 0 && UnLoadAccountingInFlightIndex == UnLoadInfor.Peek().Index)
                         {
                             UnLoadInfor.Dequeue();
                             UnLoadAccountingInFlightIndex = -1;
@@ -3940,8 +3970,20 @@ $"Rotate Axis Record：{AxisNameType.UnLoad_θ} move to {UnLoadStageT}", Color.B
                         Thread.Sleep(1000);
                         GlobalTool.UnLoadCameraInformation.IsRecvieData = false;
                         GlobalTool.UnLoadCameraInformation.IsVisionReslut = false;
-                        if (!GlobalTool.UnloadInspect())
+                        if (!CurrentUnloadStage.BeginPostCapture())
+                        {
+                            GlobalTool.RunStatus = MachineRunStatu.Alarm;
+                            ActionTriggerPause("放料后补拍阶段不一致", "Post-place capture stage mismatch");
+                        }
+                        else if (!GlobalTool.UnloadInspect())
+                        {
+                            CurrentUnloadStage.Fail();
                             ActionTriggerPause("放料后下料补拍未触发", "Post-place unload capture was not triggered");
+                        }
+                        else if (CurrentUnloadStage.CompletePostCapture())
+                        {
+                            CurrentUnloadStage.Reset();
+                        }
                      
                         string EndTimeCT = timeGetTime().ToString();
                         FrmMain.Instance.ucCTAnalysis1.UpdateWorkTime(CTAnalysisStep.LeftGantryToPutPart, StartTimeCT, EndTimeCT);
@@ -4082,6 +4124,9 @@ $"Rotate Axis Record：{AxisNameType.UnLoad_θ} move to {UnLoadStageT}", Color.B
                         {
                             GlobalTool.LogView.LogInfor("下料吸嘴上有物料！", "Already Exit Chip[Carry_X3]", Color.Red);
                             ActionTriggerPause("下料吸嘴放料后，真空异常！", "Already Exit Chip[Carry_X3]");
+                            GlobalTool.RunStatus = MachineRunStatu.Alarm;
+                            CurrentUnloadStage.ConfirmPhysicalPlacement(true);
+                            return;
                         }
                         GlobalTool.SetOutPut(OutPutNameType.Tool_C_Vaccuum, false);
                         while (true)
