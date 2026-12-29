@@ -43,13 +43,19 @@ namespace Smart_Die_Test.Hardware.Composition
                 return false;
             }
 
-            LightSceneOperation operation = _sceneManager.TryOpenScene(sceneName, requests);
-            status = operation.Status;
-            if (!operation.Succeeded)
+            if (!_sceneManager.TryBeginCapture())
+            {
+                status = LightSceneStatus.OperationFailed;
                 return false;
+            }
 
+            LightSceneOperation operation = null;
             try
             {
+                operation = _sceneManager.TryOpenScene(sceneName, requests);
+                status = operation.Status;
+                if (!operation.Succeeded)
+                    return false;
                 if (_stabilizationMilliseconds > 0)
                     _clock.Delay(_stabilizationMilliseconds);
                 trigger();
@@ -59,10 +65,14 @@ namespace Smart_Die_Test.Hardware.Composition
             {
                 // The camera was not accepted by the caller; release only
                 // channels this operation newly opened.
-                if (operation.Lease != null)
+                if (operation != null && operation.Lease != null)
                     operation.Lease.Dispose();
                 status = LightSceneStatus.OperationFailed;
                 return false;
+            }
+            finally
+            {
+                _sceneManager.EndCapture();
             }
         }
     }

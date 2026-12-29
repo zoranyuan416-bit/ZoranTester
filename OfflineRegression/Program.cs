@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Smart_Die_Test;
@@ -83,6 +84,21 @@ namespace LightSceneOfflineRegression
         }
     }
 
+    internal sealed class ShutdownClock : ILightCaptureClock
+    {
+        private readonly LightSceneManager _manager;
+
+        internal ShutdownClock(LightSceneManager manager)
+        {
+            _manager = manager;
+        }
+
+        public void Delay(int milliseconds)
+        {
+            _manager.Shutdown();
+        }
+    }
+
     internal static class Program
     {
         private static int _passed;
@@ -126,6 +142,7 @@ namespace LightSceneOfflineRegression
             TimeoutDoesNotHangOrTrigger();
             CaptureGateUsesProductionManager();
             SameValueLeaseReleaseIsSafe();
+            ShutdownBlocksNewCaptureAfterCurrentGate();
             OfflineIsExplicit();
             Console.WriteLine("Light scene offline regression passed: " + _passed + " checks");
         }
@@ -288,7 +305,29 @@ namespace LightSceneOfflineRegression
             Check(!connection.Controller.Calls.Contains("close:1"), "secondary same-value release does not turn light off");
             first.Lease.Dispose();
             Check(connection.Controller.Calls.Contains("close:1"), "primary lease releases the shared light once");
+            LightSceneOperation firstReverse = manager.TryOpenScene("first-reverse", new[] { new LightSceneRequest("camera-a", 33) });
+            LightSceneOperation secondReverse = manager.TryOpenScene("second-reverse", new[] { new LightSceneRequest("camera-a", 33) });
+            int closeCount = connection.Controller.Calls.Count(x => x == "close:1");
+            firstReverse.Lease.Dispose();
+            Check(connection.Controller.Calls.Count(x => x == "close:1") == closeCount, "primary-first release keeps secondary holder on");
+            secondReverse.Lease.Dispose();
+            Check(connection.Controller.Calls.Count(x => x == "close:1") == closeCount + 1, "secondary-last release turns shared light off once");
             manager.Shutdown();
+        }
+
+        private static void ShutdownBlocksNewCaptureAfterCurrentGate()
+        {
+            var connection = new FakeConnection();
+            LightSceneManager manager = NewManager(connection, Mapping("camera-a", "shared", 1));
+            var gate = new LightCaptureGate(manager, 20, new ShutdownClock(manager));
+            int triggerCount = 0;
+            LightSceneStatus status;
+            Check(gate.TryTrigger("close-race", new[] { new LightSceneRequest("camera-a", 10) },
+                () => triggerCount++, out status) && triggerCount == 1,
+                "in-progress capture completes while shutdown is deferred");
+            Check(!gate.TryTrigger("after-close", new[] { new LightSceneRequest("camera-a", 10) },
+                () => triggerCount++, out status) && status == LightSceneStatus.OperationFailed,
+                "shutdown blocks new captures after the current gate");
         }
 
         private static void OfflineIsExplicit()
