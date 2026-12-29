@@ -145,6 +145,10 @@ namespace LightSceneOfflineRegression
             PersistentSceneDoesNotAccumulateHolds();
             ShutdownBlocksNewCaptureAfterCurrentGate();
             UnloadStageDecisionProductionPath();
+            UnloadPreCaptureRefusalRetainsHeadAndSlot();
+            UnloadPostCaptureAndFixtureFailureResumeByPhase();
+            UnloadRejectsReplacedQueueHead();
+            UnloadAmbiguousCallbacksAreNotReplayed();
             OfflineIsExplicit();
             Console.WriteLine("Light scene offline regression passed: " + _passed + " checks");
             return SharedLightFaultRegression.RunAll();
@@ -346,21 +350,157 @@ namespace LightSceneOfflineRegression
                 "shutdown blocks new captures after the current gate");
         }
 
+        private sealed class UnloadPart
+        {
+            internal readonly int Index;
+            internal UnloadPart(int index) { Index = index; }
+        }
+
+        private sealed class UnloadSlot
+        {
+            internal readonly int Column;
+            internal bool Occupied;
+            internal UnloadSlot(int column) { Column = column; }
+        }
+
+        private sealed class SimulatedUnload
+        {
+            internal readonly UnloadPart First = new UnloadPart(101);
+            internal readonly UnloadPart Second = new UnloadPart(102);
+            internal readonly UnloadSlot[] Slots = { new UnloadSlot(4), new UnloadSlot(5) };
+            internal readonly Queue<UnloadPart> Queue = new Queue<UnloadPart>();
+            internal readonly List<string> Calls = new List<string>();
+            internal readonly UnloadStageDecision<UnloadPart, UnloadSlot> Decision = new UnloadStageDecision<UnloadPart, UnloadSlot>();
+            internal bool RejectPreCapture, RejectPostCapture, Residual, FailFixture, ThrowOnRelease, ThrowOnCommit;
+
+            internal SimulatedUnload()
+            {
+                Queue.Enqueue(First);
+                Queue.Enqueue(Second);
+            }
+
+            internal UnloadStageResult Run()
+            {
+                return Decision.Advance(Queue, item => item.Index,
+                    item =>
+                    {
+                        var slot = Slots.FirstOrDefault(candidate => !candidate.Occupied);
+                        Calls.Add($"select:{item.Index}:{slot?.Column}");
+                        return slot;
+                    },
+                    (item, slot) =>
+                    {
+                        Calls.Add($"prepare:{item.Index}:{slot.Column}:{Decision.Phase}");
+                        return !RejectPreCapture;
+                    },
+                    slot =>
+                    {
+                        Calls.Add($"release:{slot.Column}:{Decision.Phase}");
+                        if (ThrowOnRelease) throw new InvalidOperationException("vacuum sensor unavailable");
+                        return Residual;
+                    },
+                    (item, slot) =>
+                    {
+                        Calls.Add($"capture:{item.Index}:{slot.Column}");
+                        return !RejectPostCapture;
+                    },
+                    slot =>
+                    {
+                        Calls.Add($"occupy:{slot.Column}");
+                        slot.Occupied = true;
+                    },
+                    slot =>
+                    {
+                        Calls.Add($"service:{slot.Column}");
+                        return !FailFixture;
+                    },
+                    (item, slot) =>
+                    {
+                        Calls.Add($"commit:{item.Index}:{slot.Column}");
+                        if (ThrowOnCommit) throw new InvalidOperationException("writer failed after partial commit");
+                    });
+            }
+        }
+
         private static void UnloadStageDecisionProductionPath()
         {
-            var decision = new UnloadStageDecision();
-            Check(decision.Begin(101, 2, 3, 4), "unload decision reserves one item and slot");
-            Check(decision.MarkAccounted() && decision.BeginPlacement(), "unload decision accounts once before placement");
-            Check(!decision.ConfirmPhysicalPlacement(true) && decision.Phase == UnloadStagePhase.Halted,
-                "residual material halts without marking placed");
-            Check(!decision.Begin(102, 2, 3, 5), "halted item cannot fall through to the next slot");
-            decision.Reset();
-            Check(decision.Begin(101, 2, 3, 4), "same item can be explicitly recovered after reset");
-            Check(decision.MarkAccounted() && decision.BeginPlacement() && decision.ConfirmPhysicalPlacement(false),
-                "confirmed physical placement is the only dequeue permission");
-            Check(decision.CanDequeue && decision.BeginPostCapture(), "placed item enters post-capture without re-placement");
-            decision.Fail();
-            Check(decision.Phase == UnloadStagePhase.Halted, "post-capture failure halts only unfinished post-processing");
+            var sim = new SimulatedUnload();
+            Check(sim.Run() == UnloadStageResult.Completed, "first unload completes from Empty");
+            Check(sim.Calls.SequenceEqual(new[] { "select:101:4", "prepare:101:4:Reserved", "release:4:PlacementPending",
+                "occupy:4", "capture:101:4", "service:4", "commit:101:4" }),
+                "first slot begins before camera/release and is accounted only after verified placement");
+            Check(sim.Queue.SequenceEqual(new[] { sim.Second }) && !sim.Slots[1].Occupied,
+                "first call dequeues only the first item even with a second item queued");
+            Check(sim.Run() == UnloadStageResult.Completed && sim.Queue.Count == 0 && sim.Slots[1].Occupied &&
+                sim.Calls.Last() == "commit:102:5", "second item takes the next available slot only after the first completes");
+            Check(sim.Run() == UnloadStageResult.EmptyQueue && sim.Calls.Count == 14, "empty queue cannot replay release or accounting");
+
+            var residual = new SimulatedUnload { Residual = true };
+            Check(residual.Run() == UnloadStageResult.ResidualDetected && residual.Decision.Phase == UnloadStagePhase.Halted,
+                "residual material halts without marking the slot placed");
+            residual.Residual = false;
+            Check(residual.Run() == UnloadStageResult.UnsafeToRetry && residual.Calls.Count == 3 &&
+                residual.Queue.SequenceEqual(new[] { residual.First, residual.Second }) && residual.Slots.All(slot => !slot.Occupied),
+                "resuming after residual cannot repeat placement, account, consume the slot, or process the second chip");
+        }
+
+        private static void UnloadPreCaptureRefusalRetainsHeadAndSlot()
+        {
+            var sim = new SimulatedUnload { RejectPreCapture = true };
+            Check(sim.Run() == UnloadStageResult.PrepareFailed && sim.Decision.Phase == UnloadStagePhase.Reserved &&
+                sim.Queue.SequenceEqual(new[] { sim.First, sim.Second }) && sim.Slots.All(slot => !slot.Occupied) &&
+                sim.Calls.SequenceEqual(new[] { "select:101:4", "prepare:101:4:Reserved" }),
+                "pre-place capture refusal retains head and reserved slot without release or accounting");
+            sim.RejectPreCapture = false;
+            Check(sim.Run() == UnloadStageResult.Completed && sim.Calls[2] == "prepare:101:4:Reserved" &&
+                sim.Calls.Count(call => call.StartsWith("select:")) == 1 && sim.Queue.Peek() == sim.Second,
+                "pre-place retry reuses the reserved slot and finishes the same part");
+        }
+
+        private static void UnloadPostCaptureAndFixtureFailureResumeByPhase()
+        {
+            var sim = new SimulatedUnload { RejectPostCapture = true, FailFixture = true };
+            Check(sim.Run() == UnloadStageResult.PostCaptureFailed && sim.Decision.Phase == UnloadStagePhase.PostCapturePending &&
+                sim.Queue.SequenceEqual(new[] { sim.First, sim.Second }) && sim.Slots[0].Occupied && sim.Calls.Count == 5,
+                "post-place refusal holds the physically released part and occupied slot without committing or running screws");
+            Check(sim.Run() == UnloadStageResult.PostCaptureFailed && sim.Calls.Last() == "capture:101:4" && sim.Calls.Count == 6,
+                "post-place refusal retries only capture at the same slot, not prepare or release");
+            sim.RejectPostCapture = false;
+            Check(sim.Run() == UnloadStageResult.FixtureServiceFailed && sim.Decision.Phase == UnloadStagePhase.FixtureServicePending &&
+                sim.Calls.Skip(6).SequenceEqual(new[] { "capture:101:4", "service:4" }) &&
+                sim.Queue.SequenceEqual(new[] { sim.First, sim.Second }) && sim.Slots[0].Occupied && !sim.Slots[1].Occupied,
+                "post-place screw failure retains first item and its occupied slot, and does not start second item or account");
+            sim.FailFixture = false;
+            Check(sim.Run() == UnloadStageResult.Completed && sim.Calls.Skip(8).SequenceEqual(new[] { "service:4", "commit:101:4" }) &&
+                sim.Queue.SequenceEqual(new[] { sim.Second }), "screw recovery does not recapture, release, re-mark or account twice");
+            Check(sim.Run() == UnloadStageResult.Completed && sim.Calls.Last() == "commit:102:5" && sim.Queue.Count == 0,
+                "second chip still uses exactly the next slot after both retries");
+        }
+
+        private static void UnloadRejectsReplacedQueueHead()
+        {
+            var sim = new SimulatedUnload { RejectPreCapture = true };
+            Check(sim.Run() == UnloadStageResult.PrepareFailed, "same-index replacement test reserves the original object");
+            sim.Queue.Clear();
+            sim.Queue.Enqueue(new UnloadPart(101));
+            sim.RejectPreCapture = false;
+            Check(sim.Run() == UnloadStageResult.HeadMismatch && sim.Calls.Count == 2 && !sim.Slots[0].Occupied,
+                "same-index replacement is not the reserved queue head and cannot release or account");
+        }
+
+        private static void UnloadAmbiguousCallbacksAreNotReplayed()
+        {
+            var release = new SimulatedUnload { ThrowOnRelease = true };
+            try { release.Run(); }
+            catch (InvalidOperationException) { }
+            Check(release.Run() == UnloadStageResult.UnsafeToRetry && release.Calls.Count == 3 && release.Queue.Count == 2,
+                "sensor failure after starting release cannot be mistaken for physical placement or replayed");
+
+            var commit = new SimulatedUnload { ThrowOnCommit = true };
+            try { commit.Run(); }
+            catch (InvalidOperationException) { }
+            Check(commit.Run() == UnloadStageResult.UnsafeToRetry && commit.Calls.Count == 7 && commit.Queue.Count == 2 &&
+                commit.Slots[0].Occupied, "an ambiguous commit is not attempted a second time and cannot dequeue another chip");
         }
 
         private static void OfflineIsExplicit()

@@ -1,103 +1,112 @@
 using System;
+using System.Collections.Generic;
 
 namespace Smart_Die_Test.Hardware.Composition
 {
-    public enum UnloadStagePhase
+    internal enum UnloadStagePhase
     {
         Empty,
         Reserved,
-        Accounted,
         PlacementPending,
-        Placed,
+        SlotUpdatePending,
         PostCapturePending,
-        Completed,
+        FixtureServicePending,
+        CommitPending,
         Halted
     }
 
-    /// <summary>
-    /// Small production stage guard for one in-flight item. It deliberately
-    /// does not infer a physical placement signal; callers must confirm it.
-    /// </summary>
-    public sealed class UnloadStageDecision
+    internal enum UnloadStageResult
     {
-        public int ItemIndex { get; private set; } = -1;
-        public int FixtureIndex { get; private set; } = -1;
-        public int Row { get; private set; } = -1;
-        public int Column { get; private set; } = -1;
+        Completed,
+        EmptyQueue,
+        HeadMismatch,
+        NoSlot,
+        PrepareFailed,
+        ResidualDetected,
+        PostCaptureFailed,
+        FixtureServiceFailed,
+        UnsafeToRetry
+    }
+
+    /// <summary>Executes one unload against the real FIFO; hardware is supplied by the caller.</summary>
+    internal sealed class UnloadStageDecision<TItem, TSlot> where TItem : class where TSlot : class
+    {
+        private TItem item;
+        private TSlot slot;
+        private int itemIndex;
         public UnloadStagePhase Phase { get; private set; }
 
-        public bool Begin(int itemIndex, int fixtureIndex, int row, int column)
+        private void Begin(TItem head, int index, TSlot selected)
         {
-            if (Phase == UnloadStagePhase.Halted)
-                return false;
-            if (Phase != UnloadStagePhase.Empty && ItemIndex != itemIndex)
-                return false;
+            item = head;
+            itemIndex = index;
+            slot = selected;
+            Phase = UnloadStagePhase.Reserved;
+        }
+
+        private bool IsSameHead(Queue<TItem> queue, Func<TItem, int> getIndex)
+        {
+            return queue.Count != 0 && ReferenceEquals(queue.Peek(), item) && getIndex(item) == itemIndex;
+        }
+
+        // The station serializes calls. Reversible preparation can retry on the same slot;
+        // once the release/commit callbacks have started, an exception is ambiguous and must not replay.
+        public UnloadStageResult Advance(Queue<TItem> queue, Func<TItem, int> getIndex,
+            Func<TItem, TSlot> selectSlot, Func<TItem, TSlot, bool> prepare,
+            Func<TSlot, bool> releaseAndCheckResidual, Func<TItem, TSlot, bool> postCapture,
+            Action<TSlot> markOccupied, Func<TSlot, bool> serviceFixture, Action<TItem, TSlot> commit)
+        {
+            if (Phase == UnloadStagePhase.Halted || Phase == UnloadStagePhase.PlacementPending ||
+                Phase == UnloadStagePhase.SlotUpdatePending || Phase == UnloadStagePhase.CommitPending)
+                return UnloadStageResult.UnsafeToRetry;
+
             if (Phase == UnloadStagePhase.Empty)
             {
-                ItemIndex = itemIndex;
-                FixtureIndex = fixtureIndex;
-                Row = row;
-                Column = column;
-                Phase = UnloadStagePhase.Reserved;
+                if (queue.Count == 0) return UnloadStageResult.EmptyQueue;
+                TItem head = queue.Peek();
+                int index = getIndex(head);
+                TSlot selected = selectSlot(head);
+                if (selected == null) return UnloadStageResult.NoSlot;
+                Begin(head, index, selected);
             }
-            return true;
-        }
 
-        public bool MarkAccounted()
-        {
-            if (Phase != UnloadStagePhase.Reserved) return false;
-            Phase = UnloadStagePhase.Accounted;
-            return true;
-        }
+            if (!IsSameHead(queue, getIndex)) return UnloadStageResult.HeadMismatch;
 
-        public bool BeginPlacement()
-        {
-            if (Phase != UnloadStagePhase.Accounted) return false;
-            Phase = UnloadStagePhase.PlacementPending;
-            return true;
-        }
-
-        public bool ConfirmPhysicalPlacement(bool residualDetected)
-        {
-            if (Phase != UnloadStagePhase.PlacementPending) return false;
-            if (residualDetected)
+            if (Phase == UnloadStagePhase.Reserved)
             {
-                Phase = UnloadStagePhase.Halted;
-                return false;
+                if (!prepare(item, slot)) return UnloadStageResult.PrepareFailed;
+                if (!IsSameHead(queue, getIndex)) return UnloadStageResult.HeadMismatch;
+                Phase = UnloadStagePhase.PlacementPending;
+                if (releaseAndCheckResidual(slot))
+                {
+                    Phase = UnloadStagePhase.Halted;
+                    return UnloadStageResult.ResidualDetected;
+                }
+                if (!IsSameHead(queue, getIndex)) return UnloadStageResult.HeadMismatch;
+                Phase = UnloadStagePhase.SlotUpdatePending;
+                markOccupied(slot);
+                Phase = UnloadStagePhase.PostCapturePending;
             }
-            Phase = UnloadStagePhase.Placed;
-            return true;
-        }
 
-        public bool CanDequeue { get { return Phase == UnloadStagePhase.Placed; } }
+            if (!IsSameHead(queue, getIndex)) return UnloadStageResult.HeadMismatch;
+            if (Phase == UnloadStagePhase.PostCapturePending)
+            {
+                if (!postCapture(item, slot)) return UnloadStageResult.PostCaptureFailed;
+                Phase = UnloadStagePhase.FixtureServicePending;
+            }
 
-        public bool BeginPostCapture()
-        {
-            if (Phase != UnloadStagePhase.Placed) return false;
-            Phase = UnloadStagePhase.PostCapturePending;
-            return true;
-        }
+            if (!IsSameHead(queue, getIndex)) return UnloadStageResult.HeadMismatch;
+            if (!serviceFixture(slot)) return UnloadStageResult.FixtureServiceFailed;
+            if (!IsSameHead(queue, getIndex)) return UnloadStageResult.HeadMismatch;
 
-        public bool CompletePostCapture()
-        {
-            if (Phase != UnloadStagePhase.PostCapturePending) return false;
-            Phase = UnloadStagePhase.Completed;
-            return true;
-        }
-
-        public void Fail()
-        {
-            if (Phase != UnloadStagePhase.Completed)
-                Phase = UnloadStagePhase.Halted;
-        }
-
-        public void Reset()
-        {
-            ItemIndex = -1;
-            FixtureIndex = -1;
-            Row = -1;
-            Column = -1;
+            Phase = UnloadStagePhase.CommitPending;
+            commit(item, slot);
+            if (!IsSameHead(queue, getIndex)) return UnloadStageResult.HeadMismatch;
+            queue.Dequeue();
+            item = null;
+            slot = null;
             Phase = UnloadStagePhase.Empty;
+            return UnloadStageResult.Completed;
         }
     }
 }
