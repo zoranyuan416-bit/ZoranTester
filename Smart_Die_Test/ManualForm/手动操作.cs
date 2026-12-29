@@ -7543,9 +7543,16 @@ namespace Smart_Die_Test
         {           
             Button btn = (Button)sender;
             btn.Enabled = false;
-            WorkFlow.SetLoadCamera();
+            if (!WorkFlow.SetLoadCamera())
+            {
+                btn.Enabled = true;
+                GlobalTool.RunStatus = MachineRunStatu.Alarm;
+                WorkFlow.ActionTriggerPause("上料相机光源未就绪，禁止手动拍照", "Load camera light is not ready");
+                return;
+            }
             DateTime StartTime = DateTime.Now;
             GlobalTool.LoadCameraInformation.IsRecvieData = false;
+            GlobalTool.LoadCameraInformation.IsVisionReslut = false;
             try
             {
                 GlobalTool.LoadInspect();
@@ -8481,6 +8488,12 @@ namespace Smart_Die_Test
 
                 // 拍照定位
                 bool ret = WorkFlow.LeftLastLocation();
+                if (!ret)
+                {
+                    GlobalTool.RunStatus = MachineRunStatu.Alarm;
+                    WorkFlow.ActionTriggerPause("清料定位失败，保留当前物料并停止后续取放", "Clear-stage location failed; current material is retained");
+                    return;
+                }
                 if (ret)
                 {
                     // 移到送料位
@@ -8530,6 +8543,12 @@ namespace Smart_Die_Test
 
                     // 拍照定位
                     bool ret1 = WorkFlow.LeftLastLocation();
+                    if (!ret1)
+                    {
+                        GlobalTool.RunStatus = MachineRunStatu.Alarm;
+                        WorkFlow.ActionTriggerPause("清料定位失败，保留当前物料并停止后续取放", "Clear-stage location failed; current material is retained");
+                        return;
+                    }
                     if (ret1)
                     {
                         // 移到送料位
@@ -8558,6 +8577,12 @@ namespace Smart_Die_Test
 
                 // 拍照定位
                 ret = WorkFlow.RightLastLocation();
+                if (!ret)
+                {
+                    GlobalTool.RunStatus = MachineRunStatu.Alarm;
+                    WorkFlow.ActionTriggerPause("清料定位失败，保留当前物料并停止后续取放", "Clear-stage location failed; current material is retained");
+                    return;
+                }
                 if (ret)
                 {
                     // 移到送料位
@@ -8600,6 +8625,12 @@ namespace Smart_Die_Test
 
                         // 拍照定位
                         bool ret1 = WorkFlow.LeftLastLocation();
+                        if (!ret1)
+                        {
+                            GlobalTool.RunStatus = MachineRunStatu.Alarm;
+                            WorkFlow.ActionTriggerPause("清料定位失败，保留当前物料并停止后续取放", "Clear-stage location failed; current material is retained");
+                            return;
+                        }
                         if (ret1)
                         {
                             // 移到送料位
@@ -8650,6 +8681,12 @@ namespace Smart_Die_Test
 
                     // 拍照定位
                     ret = WorkFlow.RightLastLocation();
+                    if (!ret)
+                    {
+                        GlobalTool.RunStatus = MachineRunStatu.Alarm;
+                        WorkFlow.ActionTriggerPause("清料定位失败，保留当前物料并停止后续取放", "Clear-stage location failed; current material is retained");
+                        return;
+                    }
                     if (ret)
                     {
                         // 移到送料位
@@ -8692,6 +8729,12 @@ namespace Smart_Die_Test
 
                             // 拍照定位
                             bool ret1 = WorkFlow.LeftLastLocation();
+                            if (!ret1)
+                            {
+                                GlobalTool.RunStatus = MachineRunStatu.Alarm;
+                                WorkFlow.ActionTriggerPause("清料定位失败，保留当前物料并停止后续取放", "Clear-stage location failed; current material is retained");
+                                return;
+                            }
                             if (ret1)
                             {
                                 // 移到送料位

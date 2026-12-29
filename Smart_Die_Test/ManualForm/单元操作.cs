@@ -501,7 +501,12 @@ namespace Smart_Die_Test
             {
                 System.Diagnostics.Stopwatch wt = new System.Diagnostics.Stopwatch();
                 wt.Restart();
-                WorkFlow.SetLoadCamera();
+                if (!WorkFlow.SetLoadCamera())
+                {
+                    GlobalTool.RunStatus = MachineRunStatu.Alarm;
+                    WorkFlow.ActionTriggerPause("上料相机光源未就绪，禁止手动拍照", "Load camera light is not ready");
+                    return;
+                }
                 GlobalTool.LoadCameraStatus = LoadStationStatus.Ilde;
                 StartTime = DateTime.Now;
 

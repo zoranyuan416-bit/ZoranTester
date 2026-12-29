@@ -150,6 +150,30 @@ $"SetFishBoneStatus：SetFishBoneStatus异常{ex.ToString()}", Color.Red);
         }
 
         #region 0.读码器
+        private Smart_Die_Test.Hardware.Composition.LightSceneLease _barcodeLightLease;
+
+        private bool BeginBarcodeLightScene()
+        {
+            if (GlobalTool.IsOffLine) return true;
+            LightControllerName[] lights = FishBoneFunType == eFishBoneFunType.Load
+                ? new[] { LightControllerName.上料相机点光源, LightControllerName.蓝魔条形光源 }
+                : new[] { LightControllerName.下料相机点光源, LightControllerName.收纳光源 };
+            var requests = lights.Select(light =>
+                new Smart_Die_Test.Hardware.Composition.LightSceneRequest(light.ToString(), 0)).ToList();
+            Smart_Die_Test.Hardware.Composition.LightSceneOperation operation =
+                GlobalTool.LightScenes.TryOpenScene("BarcodeTemporaryOff-" + FishBoneFunType, requests);
+            if (!operation.Succeeded) return false;
+            _barcodeLightLease = operation.Lease;
+            return true;
+        }
+
+        private void EndBarcodeLightScene()
+        {
+            if (_barcodeLightLease == null) return;
+            _barcodeLightLease.Dispose();
+            _barcodeLightLease = null;
+        }
+
         public bool GoToScanBarcodePos()
         {
             string StartTimeCT = timeGetTime().ToString();
@@ -160,8 +184,7 @@ $"SetFishBoneStatus：SetFishBoneStatus异常{ex.ToString()}", Color.Red);
             {
                 case eFishBoneFunType.Load:
                     {
-                        GlobalTool.OpenLight(LightControllerName.上料相机点光源, 0);
-                        GlobalTool.OpenLight(LightControllerName.蓝魔条形光源, 0);
+                        if (!BeginBarcodeLightScene()) return false;
                         WorkFlow. LoadToRotateSafe(GlobalTool.LoadFishBoneParam.LoadθScanBarcodePos);//add_by_yxg_20250606：增加上料旋转安全X位置
                         GlobalTool.LogView.LogInfor($"旋转轴运动记录：{AxisNameType.BlueTape_θ} 移动到 {GlobalTool.LoadFishBoneParam.LoadθScanBarcodePos}", $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {GlobalTool.LoadFishBoneParam.LoadθScanBarcodePos}",Color.Black);
                         GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.BlueTape_θ), GlobalTool.LoadFishBoneParam.LoadθScanBarcodePos, 1, true);
@@ -186,8 +209,7 @@ $"SetFishBoneStatus：SetFishBoneStatus异常{ex.ToString()}", Color.Red);
                     }
                 case eFishBoneFunType.UnLoad:
                     {
-                        GlobalTool.OpenLight(LightControllerName.下料相机点光源, 0);
-                        GlobalTool.OpenLight(LightControllerName.收纳光源, 0);
+                        if (!BeginBarcodeLightScene()) return false;
                         WorkFlow.UnloadToRotateSafe(GlobalTool.UnLoadFishBoneParam.UnLoadθScanBarcodePos);
                         GlobalTool.LogView.LogInfor($"旋转轴运动记录：{AxisNameType.UnLoad_θ} 移动到 {GlobalTool.UnLoadFishBoneParam.UnLoadθScanBarcodePos}",
                             $"Rotate Axis Record：{AxisNameType.UnLoad_θ} move to {GlobalTool.UnLoadFishBoneParam.UnLoadθScanBarcodePos}", Color.Black);
@@ -277,6 +299,7 @@ $"SetFishBoneStatus：SetFishBoneStatus异常{ex.ToString()}", Color.Red);
             ReadSN = tmp.StartRead(FishBoneFunType == eFishBoneFunType.Load ? "LX_LOAD" : "LX_UNLOAD");
             System.Threading.Thread.Sleep(1000);
             tmp.StopRead();
+            EndBarcodeLightScene();
             GlobalTool.LogView.LogInfor($"Station={FishBoneFunType} FixtureIndex={FishBoneIndex+1} ReadSN={ReadSN}", 
                 $"StationIndex={FishBoneFunType} FixtureIndex={FishBoneIndex+1} ReadSN={ReadSN}", Color.Black);
             GlobalTool.LogView.LogInfor($"{FishBoneFunType}  夹具 FixtureIndex={FishBoneIndex + 1} 读取条码为 {ReadSN} ！",
