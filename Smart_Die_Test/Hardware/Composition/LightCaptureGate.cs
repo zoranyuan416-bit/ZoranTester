@@ -52,11 +52,10 @@ namespace Smart_Die_Test.Hardware.Composition
             LightSceneOperation operation = null;
             try
             {
-                operation = _sceneManager.TryOpenScene(sceneName, requests);
+                operation = _sceneManager.TryOpenCaptureScene(sceneName, requests);
                 status = operation.Status;
                 if (!operation.Succeeded)
                     return false;
-                _sceneManager.MarkCaptureActive(operation.Lease);
                 if (_stabilizationMilliseconds > 0)
                     _clock.Delay(_stabilizationMilliseconds);
                 trigger();

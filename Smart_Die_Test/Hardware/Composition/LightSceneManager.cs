@@ -160,6 +160,7 @@ namespace Smart_Die_Test.Hardware.Composition
             public string PreviousOwner;
             public string PreviousOwnerCamera;
             public bool AddedHold;
+            public bool CaptureHold;
         }
 
         private readonly Func<LightControllerDefinition, ILightControllerConnection> _connectionFactory;
@@ -267,6 +268,16 @@ namespace Smart_Die_Test.Hardware.Composition
 
         public LightSceneOperation TryOpenScene(string sceneName, IEnumerable<LightSceneRequest> requests)
         {
+            return TryOpenSceneCore(sceneName, requests, false);
+        }
+
+        internal LightSceneOperation TryOpenCaptureScene(string sceneName, IEnumerable<LightSceneRequest> requests)
+        {
+            return TryOpenSceneCore(sceneName, requests, true);
+        }
+
+        private LightSceneOperation TryOpenSceneCore(string sceneName, IEnumerable<LightSceneRequest> requests, bool reserveCapture)
+        {
             if (_shuttingDown)
                 return new LightSceneOperation(LightSceneStatus.OperationFailed, "Light control is shutting down", null);
             if (_offline)
@@ -320,7 +331,8 @@ namespace Smart_Die_Test.Hardware.Composition
                             existing.Owner = owner;
                             existing.OwnerCamera = endpoint.CameraName;
                             existing.HoldCount = 1;
-                            opened.Add(new OpenedChannel { Binding = endpoint.Binding, Channel = endpoint.Channel, Owner = owner, WasActive = false });
+                            existing.CaptureHolds = reserveCapture ? 1 : 0;
+                            opened.Add(new OpenedChannel { Binding = endpoint.Binding, Channel = endpoint.Channel, Owner = owner, WasActive = false, CaptureHold = reserveCapture });
                             continue;
                         }
                         // Multiple cameras/scenes may depend on the same
@@ -349,9 +361,11 @@ namespace Smart_Die_Test.Hardware.Composition
                             int previousValue = existing.Value;
                             string previousOwner = existing.Owner;
                             string previousOwnerCamera = existing.OwnerCamera;
+                            if (reserveCapture) existing.CaptureHolds++;
                             bool updateSucceeded = endpoint.Binding.Connection.ChannelController.OpenChannel(endpoint.Channel, endpoint.Value);
                             if (!updateSucceeded)
                             {
+                                if (reserveCapture && existing.CaptureHolds > 0) existing.CaptureHolds--;
                                 existing.Unknown = true;
                                 Rollback(opened);
                                 return new LightSceneOperation(LightSceneStatus.OperationFailed, "Open channel command failed", null);
@@ -367,18 +381,21 @@ namespace Smart_Die_Test.Hardware.Composition
                                 WasActive = true,
                                 PreviousValue = previousValue,
                                 PreviousOwner = previousOwner,
-                                PreviousOwnerCamera = previousOwnerCamera
+                                PreviousOwnerCamera = previousOwnerCamera,
+                                CaptureHold = reserveCapture
                             });
                         }
                         else
                         {
                             existing.HoldCount++;
+                            if (reserveCapture) existing.CaptureHolds++;
                             opened.Add(new OpenedChannel
                             {
                                 Binding = endpoint.Binding,
                                 Channel = endpoint.Channel,
                                 Owner = owner,
-                                AddedHold = true
+                                AddedHold = true,
+                                CaptureHold = reserveCapture
                             });
                         }
                         continue;
@@ -393,7 +410,8 @@ namespace Smart_Die_Test.Hardware.Composition
                             Unknown = true,
                             Owner = owner,
                             OwnerCamera = endpoint.CameraName,
-                            HoldCount = 1
+                            HoldCount = 1,
+                            CaptureHolds = reserveCapture ? 1 : 0
                         };
                         Rollback(opened);
                         return new LightSceneOperation(LightSceneStatus.OperationFailed, "Open channel command failed", null);
@@ -404,9 +422,10 @@ namespace Smart_Die_Test.Hardware.Composition
                         Value = endpoint.Value,
                         Owner = owner,
                         OwnerCamera = endpoint.CameraName,
-                        HoldCount = 1
+                        HoldCount = 1,
+                        CaptureHolds = reserveCapture ? 1 : 0
                     };
-                    opened.Add(new OpenedChannel { Binding = endpoint.Binding, Channel = endpoint.Channel, Owner = owner, WasActive = false });
+                    opened.Add(new OpenedChannel { Binding = endpoint.Binding, Channel = endpoint.Channel, Owner = owner, WasActive = false, CaptureHold = reserveCapture });
                 }
                 catch (Exception exception)
                 {
@@ -800,6 +819,9 @@ namespace Smart_Die_Test.Hardware.Composition
 
         private void RestoreOpenedChannel(OpenedChannel opened, ChannelState state)
         {
+            if (opened.CaptureHold && state.CaptureHolds > 0)
+                state.CaptureHolds--;
+
             if (!opened.WasActive && state.HoldCount > 1)
             {
                 state.HoldCount--;
