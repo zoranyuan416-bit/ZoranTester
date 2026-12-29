@@ -8016,6 +8016,8 @@ namespace Smart_Die_Test
             IssTOP = false;
             Task.Run(() =>
             {
+                try
+                {
                 // 先回到初始位置
                 GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Load_X), GlobalTool.SysIni.BlueTapLoadX, 1, false);
                 GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Load_Y), GlobalTool.SysIni.BlueTapLoadY, 1, false);
@@ -8042,9 +8044,9 @@ namespace Smart_Die_Test
                         {
                             if (FrmFixtureInfo.Instance.LoadFishBoneInfor[i].GetFishBoneEnable())
                             {
-                                FrmFixtureInfo.Instance.LoadFishBoneInfor[i].GoToScanBarcodePos();
-
-                                FrmFixtureInfo.Instance.LoadFishBoneInfor[i].ScanFishBoneBarcode();
+                                if (!FrmFixtureInfo.Instance.LoadFishBoneInfor[i].GoToScanBarcodePos()
+                                    || !FrmFixtureInfo.Instance.LoadFishBoneInfor[i].ScanFishBoneBarcode())
+                                    return;
                                 sb.Append($"{j + 1},{  FrmFixtureInfo.Instance.LoadFishBoneInfor[i].FishBoneBarcode},\n");
                             }
                         }
@@ -8088,11 +8090,11 @@ namespace Smart_Die_Test
                 }
 
                 GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.BlueTape_θ), GlobalTool.SysIni.BlueTapLoadInitR, 1, true);
-                this.Invoke(new Action(() =>
+                }
+                finally
                 {
-                    btn.Enabled = true;
-                    MessageBox.Show("done");
-                }));
+                    this.Invoke(new Action(() => { btn.Enabled = true; }));
+                }
             });
         }
 
@@ -8203,6 +8205,8 @@ namespace Smart_Die_Test
 
             Task.Run(() =>
             {
+                try
+                {
                 // 到初始位置
                 WorkFlow.UnloadToRotateSafe(GlobalTool.SysIni.UnLoadInitialθ);
                 GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_θ), GlobalTool.SysIni.UnLoadInitialθ, 1, true);
@@ -8230,8 +8234,9 @@ namespace Smart_Die_Test
                         {
                             if (FrmFixtureInfo.Instance.UnLoadFishBoneInfor[i].GetFishBoneEnable())
                             {
-                                FrmFixtureInfo.Instance.UnLoadFishBoneInfor[i].GoToScanBarcodePos();
-                                FrmFixtureInfo.Instance.UnLoadFishBoneInfor[i].ScanFishBoneBarcode();
+                                if (!FrmFixtureInfo.Instance.UnLoadFishBoneInfor[i].GoToScanBarcodePos()
+                                    || !FrmFixtureInfo.Instance.UnLoadFishBoneInfor[i].ScanFishBoneBarcode())
+                                    return;
                                 sb.Append($"{j + 1},{ FrmFixtureInfo.Instance.UnLoadFishBoneInfor[i].FishBoneBarcode},\n");
                             }
                         }
@@ -8275,11 +8280,11 @@ namespace Smart_Die_Test
                         break;
                 }
 
-                this.Invoke(new Action(() =>
+                }
+                finally
                 {
-                    btn.Enabled = true;
-                    MessageBox.Show("done");
-                }));
+                    this.Invoke(new Action(() => { btn.Enabled = true; }));
+                }
             });
 
         }
@@ -8300,6 +8305,8 @@ namespace Smart_Die_Test
 
             Task.Run(() =>
             {
+                try
+                {
                 // 到初始位置
                 WorkFlow.UnloadToRotateSafe(GlobalTool.SysIni.UnLoadInitialθ);
                 GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_X), GlobalTool.SysIni.UnLoadInitialX, 1, false);
@@ -8369,11 +8376,11 @@ namespace Smart_Die_Test
                         break;
                 }
 
-                this.Invoke(new Action(() =>
+                }
+                finally
                 {
-                    btn.Enabled = true;
-                    MessageBox.Show("done");
-                }));
+                    this.Invoke(new Action(() => { btn.Enabled = true; }));
+                }
             });
         }
 
