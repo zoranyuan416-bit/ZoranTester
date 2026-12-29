@@ -5,9 +5,11 @@
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <ImplicitUsings>disable</ImplicitUsings>
     <Nullable>disable</Nullable>
+    <StartupObject>LightSceneOfflineRegression.Program</StartupObject>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="Program.cs" />
+    <Compile Include="SharedLightFaultRegression.cs" />
     <Compile Include="..\Smart_Die_Test\其他仪表通讯\ILightController.cs" Link="Production\ILightController.cs" />
     <Compile Include="..\Smart_Die_Test\Hardware\Composition\LightCaptureGate.cs" Link="Production\LightCaptureGate.cs" />
     <Compile Include="..\Smart_Die_Test\Hardware\Composition\LightSceneManager.cs" Link="Production\LightSceneManager.cs" />

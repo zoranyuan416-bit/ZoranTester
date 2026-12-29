@@ -131,7 +131,7 @@ namespace LightSceneOfflineRegression
                 .AlsoInitialize(new[] { Definition("shared") }, mappings);
         }
 
-        private static void Main()
+        private static int Main()
         {
             OneCameraMultipleChannels();
             FailureRollsBackAndDoesNotTrigger();
@@ -147,6 +147,7 @@ namespace LightSceneOfflineRegression
             UnloadStageDecisionProductionPath();
             OfflineIsExplicit();
             Console.WriteLine("Light scene offline regression passed: " + _passed + " checks");
+            return SharedLightFaultRegression.RunAll();
         }
 
         private static void OneCameraMultipleChannels()

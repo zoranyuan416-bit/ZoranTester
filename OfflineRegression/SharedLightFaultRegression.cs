@@ -95,7 +95,7 @@ namespace LightSceneOfflineRegression
             using (var rig = new Rig(Map("camera", "a", 1), Map("camera", "b", 1)))
             using (var atStabilization = new ManualResetEventSlim(false))
             using (var resumeCapture = new ManualResetEventSlim(false))
-            using (prelight ? Open(rig.Manager, "constant-on", Request("camera", 60)) : null)
+            using (prelight ? OpenPersistent(rig.Manager, "constant-on", Request("camera", 60)) : null)
             {
                 // Match barcode scanning's temporary zero-brightness scene. Hold
                 // that lease through the exposure if it is incorrectly accepted.
@@ -140,8 +140,12 @@ namespace LightSceneOfflineRegression
             {
                 // GlobalTool.OpenLightScene returns only success and discards its
                 // lease. Recreate those calls without loading GlobalTool or a UI.
-                Require(rig.Manager.TryOpenScene("prelight", new[] { Request("camera", 60) }).Succeeded, "first prelight");
-                Require(rig.Manager.TryOpenScene("prelight", new[] { Request("camera", 60) }).Succeeded, "repeated prelight");
+                LightSceneOperation first = rig.Manager.TryOpenScene("prelight", new[] { Request("camera", 60) });
+                Require(first.Succeeded, "first prelight");
+                first.Lease.PromotePersistent(); // GlobalTool.OpenLightScene discards a persistent lease this way.
+                LightSceneOperation second = rig.Manager.TryOpenScene("prelight", new[] { Request("camera", 60) });
+                Require(second.Succeeded, "repeated prelight");
+                second.Lease.PromotePersistent();
                 rig.Driver.Expect("open:1:60");
                 Require(rig.Manager.CloseCamera("camera"), "camera cleanup returned false");
                 int? levelAfterClose = rig.Driver.Level(1);
@@ -211,6 +215,13 @@ namespace LightSceneOfflineRegression
             LightSceneOperation result = manager.TryOpenScene(name, requests);
             Require(result.Succeeded && result.Lease != null, name + " should open (status=" + result.Status + ")");
             return result.Lease;
+        }
+
+        private static LightSceneLease OpenPersistent(LightSceneManager manager, string name, params LightSceneRequest[] requests)
+        {
+            LightSceneLease lease = Open(manager, name, requests);
+            lease.PromotePersistent();
+            return lease;
         }
 
         private static void Wait(ManualResetEventSlim signal, string phase)

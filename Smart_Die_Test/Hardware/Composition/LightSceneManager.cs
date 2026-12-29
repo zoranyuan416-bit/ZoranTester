@@ -119,6 +119,7 @@ namespace Smart_Die_Test.Hardware.Composition
             public bool Active;
             public bool Unknown;
             public int HoldCount;
+            public int CaptureHolds;
             public int Value;
             public string Owner;
             public string OwnerCamera;
@@ -335,6 +336,11 @@ namespace Smart_Die_Test.Hardware.Composition
                         }
                         if (existing.Value != endpoint.Value)
                         {
+                            if (existing.CaptureHolds > 0)
+                            {
+                                Rollback(opened);
+                                return new LightSceneOperation(LightSceneStatus.ChannelConflict, "Light channel is in an active capture", null);
+                            }
                             if (existing.HoldCount > 1)
                             {
                                 Rollback(opened);
@@ -438,6 +444,9 @@ namespace Smart_Die_Test.Hardware.Composition
                     {
                         if (existing.Owner != null)
                             return false;
+                        if (!String.IsNullOrEmpty(existing.OwnerCamera)
+                            && !String.Equals(existing.OwnerCamera, endpoint.CameraName, StringComparison.OrdinalIgnoreCase))
+                            return false;
                         if (!endpoint.Binding.Connection.ChannelController.OpenChannel(endpoint.Channel, endpoint.Value))
                             return false;
                         existing.Unknown = false;
@@ -460,6 +469,9 @@ namespace Smart_Die_Test.Hardware.Composition
                             continue;
                         return false;
                     }
+                    if (endpoint.Binding.Channels.TryGetValue(endpoint.Channel, out existing)
+                        && existing.Active && existing.CaptureHolds > 0)
+                        return false;
                     if (endpoint.Binding.Channels.TryGetValue(endpoint.Channel, out existing)
                         && existing.Active
                         && !String.IsNullOrEmpty(existing.OwnerCamera)
@@ -611,6 +623,48 @@ namespace Smart_Die_Test.Hardware.Composition
                 if (_shuttingDown || _offline) return false;
                 _activeCaptures++;
                 return true;
+            }
+        }
+
+        internal void MarkCaptureActive(LightSceneLease lease)
+        {
+            if (lease == null) return;
+            foreach (OpenedChannel opened in lease.OpenedChannels)
+            {
+                bool entered = false;
+                try
+                {
+                    entered = Monitor.TryEnter(opened.Binding.Gate, _operationTimeoutMilliseconds);
+                    if (!entered) continue;
+                    ChannelState state;
+                    if (opened.Binding.Channels.TryGetValue(opened.Channel, out state) && state.Active)
+                        state.CaptureHolds++;
+                }
+                finally
+                {
+                    if (entered) Monitor.Exit(opened.Binding.Gate);
+                }
+            }
+        }
+
+        internal void ClearCaptureActive(LightSceneLease lease)
+        {
+            if (lease == null) return;
+            foreach (OpenedChannel opened in lease.OpenedChannels)
+            {
+                bool entered = false;
+                try
+                {
+                    entered = Monitor.TryEnter(opened.Binding.Gate, _operationTimeoutMilliseconds);
+                    if (!entered) continue;
+                    ChannelState state;
+                    if (opened.Binding.Channels.TryGetValue(opened.Channel, out state) && state.CaptureHolds > 0)
+                        state.CaptureHolds--;
+                }
+                finally
+                {
+                    if (entered) Monitor.Exit(opened.Binding.Gate);
+                }
             }
         }
 

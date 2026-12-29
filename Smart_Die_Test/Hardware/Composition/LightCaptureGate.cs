@@ -56,6 +56,7 @@ namespace Smart_Die_Test.Hardware.Composition
                 status = operation.Status;
                 if (!operation.Succeeded)
                     return false;
+                _sceneManager.MarkCaptureActive(operation.Lease);
                 if (_stabilizationMilliseconds > 0)
                     _clock.Delay(_stabilizationMilliseconds);
                 trigger();
@@ -74,6 +75,8 @@ namespace Smart_Die_Test.Hardware.Composition
             }
             finally
             {
+                if (operation != null && operation.Succeeded)
+                    _sceneManager.ClearCaptureActive(operation.Lease);
                 _sceneManager.EndCapture();
             }
         }
