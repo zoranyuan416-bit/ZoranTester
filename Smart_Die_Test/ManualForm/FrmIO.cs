@@ -13,13 +13,17 @@ namespace Smart_Die_Test
 {
     public partial class FrmIO : Form
     {
+        // Closing/reopening the diagnostic window must not discard an active idle IO owner.
+        private static ControlledIoLease diagnosticLease;
         public FrmIO()
         {
             InitializeComponent();
             var nozzleActions = new ContextMenuStrip(components);
             nozzleActions.Items.Add("Nozzle: acquire vacuum", null, (sender, e) => IssueNozzleTransition(VacuumTransition.Acquire));
             nozzleActions.Items.Add("Nozzle: blow", null, (sender, e) => IssueNozzleTransition(VacuumTransition.Blow));
+            nozzleActions.Items.Add("Nozzle: stop blowing", null, (sender, e) => IssueNozzleTransition(VacuumTransition.StopBlow));
             nozzleActions.Items.Add("Nozzle: close vacuum and air", null, (sender, e) => IssueNozzleTransition(VacuumTransition.Release));
+            nozzleActions.Items.Add("Nozzle: retreat Z only", null, (sender, e) => IssueNozzleTransition(null));
             dgv_doList.ContextMenuStrip = nozzleActions;
             dgv_doList.CellMouseDown += (sender, e) =>
             {
@@ -46,26 +50,58 @@ namespace Smart_Die_Test
             // A grid click has only a diagnostic address. Never infer an output action or toggle from it.
         }
 
-        private void IssueNozzleTransition(VacuumTransition transition)
+        private void IssueNozzleTransition(VacuumTransition? transition)
         {
             if (dgv_doList.SelectedRows.Count != 1) return;
             var cells = dgv_doList.SelectedRows[0].Cells;
             if (!(cells[0].Value is int card) || !(cells[1].Value is int output) || !(cells[2].Value is int node) ||
                 !(cells[3].Value is OutPutNameType logical)) return;
-            if (!WorkFlow.TryAcquireControlledDiagnosticIo(logical, card, output, node, out var lease, out var target, out var reason))
+            var lease = diagnosticLease;
+            VacuumTarget target;
+            if (lease == null)
             {
-                MessageBox.Show(this, reason);
+                if (!WorkFlow.TryAcquireControlledDiagnosticIo(logical, card, output, node, out lease, out target, out var reason))
+                {
+                    MessageBox.Show(this, reason);
+                    return;
+                }
+                diagnosticLease = lease;
+            }
+            else if (!WorkFlow.TryMatchControlledDiagnosticIo(lease, logical, card, output, node, out target))
+            {
+                MessageBox.Show(this, "Finish the already owned nozzle before selecting a different output");
                 return;
             }
-            if (!WorkFlow.TryIssueControlledVacuum(lease, target, transition, out var result))
+
+            string failure = null;
+            bool issued = transition.HasValue
+                ? TryIssueNozzleTransition(lease, target, transition.Value, out failure)
+                : TryRetreatNozzle(lease, out failure);
+            if (!issued)
             {
-                // Cancellation only applies when the operation never issued a write. Unknown writes stay fenced.
-                if (result.Status == ControlledIoStatus.NotWritten) WorkFlow.TryCancelUnissuedControlledIo(lease);
-                MessageBox.Show(this, result.Reason);
+                if (!lease.Consumed && (WorkFlow.TryCancelUnissuedControlledIo(lease) || lease.Owner.StopRequested))
+                    diagnosticLease = null;
+                MessageBox.Show(this, failure);
                 return;
             }
-            if (!WorkFlow.TryReleaseControlledIo(lease))
+            if (lease.State != ControlledNozzleState.Vacuum) return; // Keep the original empty proof through StopBlow and recovery.
+            if (WorkFlow.TryReleaseControlledIo(lease)) diagnosticLease = null;
+            else
                 MessageBox.Show(this, "The output was confirmed but ownership could not be released");
+        }
+
+        private static bool TryIssueNozzleTransition(ControlledIoLease lease, VacuumTarget target, VacuumTransition transition, out string reason)
+        {
+            bool success = WorkFlow.TryIssueControlledVacuum(lease, target, transition, out var result);
+            reason = result.Reason;
+            return success;
+        }
+
+        private static bool TryRetreatNozzle(ControlledIoLease lease, out string reason)
+        {
+            bool success = WorkFlow.TryControlledSafeReturn(lease, out var result);
+            reason = result.Reason;
+            return success;
         }
 
         private void FrmIO_Load(object sender, EventArgs e)
