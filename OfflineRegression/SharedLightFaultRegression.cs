@@ -38,6 +38,9 @@ namespace LightSceneOfflineRegression
                 CleanupIgnoresExplicitlyConsumedHold,
                 DeferredWriteFailureStaysUnknown,
                 ShutdownOwnsContendedPortCleanup,
+                CancelledScanRestoresPersistentBrightness,
+                FailedScanRestorePreservesUnknownOwner,
+                ContendedScanCancellationRestoresOnUnlock,
                 RepeatedPrelightDoesNotLeaveOwnershipAfterClose,
                 UnknownSceneChannelRejectsForeignCamera,
                 UnknownLegacyChannelRejectsForeignCamera
@@ -308,6 +311,68 @@ namespace LightSceneOfflineRegression
                 Require(rig.Driver.CloseCount == 1 && rig.Driver.CallsAfterClose == 0,
                     "port is retired once on unlock with no later driver commands");
                 rig.Driver.Expect("open:1:60", "close:1");
+            }
+        }
+
+        private static void CancelledScanRestoresPersistentBrightness()
+        {
+            using (var rig = new Rig(Map("camera", "a", 1), Map("foreign", "b", 1)))
+            {
+                OpenPersistent(rig.Manager, "prelight", Request("camera", 64));
+                LightSceneLease scan = Open(rig.Manager, "barcode", Request("camera", 0));
+                try
+                {
+                    using (scan)
+                    {
+                        Require(rig.Driver.Level(1) == 0, "idle persistent light may be borrowed for barcode");
+                        throw new OperationCanceledException("simulated reader cancellation");
+                    }
+                }
+                catch (OperationCanceledException) { }
+                scan.Dispose();
+                Require(rig.Driver.Level(1) == 64, "cancellation restores the prior brightness, without closing");
+                Require(!rig.Manager.OpenLegacy("camera", 40), "prelight scene ownership was restored rather than reset to legacy");
+                using (var foreign = rig.Manager.TryOpenScene("prelight", new[] { Request("foreign", 64) }).Lease)
+                    Require(foreign == null, "same scene name does not transfer camera ownership");
+                rig.Driver.Expect("open:1:64", "open:1:0", "open:1:64");
+                Require(rig.Manager.CloseCamera("camera") && rig.Driver.Level(1) == null, "only explicit owner cleanup closes the prelight");
+            }
+        }
+
+        private static void FailedScanRestorePreservesUnknownOwner()
+        {
+            using (var rig = new Rig(Map("camera", "a", 1), Map("foreign", "b", 1)))
+            {
+                OpenPersistent(rig.Manager, "prelight", Request("camera", 64));
+                LightSceneLease scan = Open(rig.Manager, "barcode", Request("camera", 0));
+                rig.Driver.FailOpen(1, 64, appliesValue: false);
+                scan.Dispose();
+                scan.Dispose();
+                Require(rig.Driver.Level(1) == 0 && rig.Manager.LastCleanupFailure?.Message.Contains("Restore command") == true,
+                    "restore write failure is observable, with neither a blind replay nor a close");
+                Require(rig.Manager.TryOpenScene("foreign", new[] { Request("foreign", 0) }).Status == LightSceneStatus.ChannelConflict,
+                    "the uncertain physical channel remains assigned to its camera");
+                rig.Driver.Expect("open:1:64", "open:1:0", "open:1:64!");
+                using (Open(rig.Manager, "owner-recovery", Request("camera", 64)))
+                    rig.Driver.Expect("open:1:64", "open:1:0", "open:1:64!", "open:1:64");
+            }
+        }
+
+        private static void ContendedScanCancellationRestoresOnUnlock()
+        {
+            using (var rig = new Rig(Map("camera", "a", 1), Map("blocker", "b", 2)))
+            {
+                OpenPersistent(rig.Manager, "prelight", Request("camera", 64));
+                LightSceneLease scan = Open(rig.Manager, "barcode", Request("camera", 0));
+                using (var blocked = new BlockedRead(rig.Manager, rig.Driver, 2))
+                {
+                    blocked.Start("blocker");
+                    scan.Dispose();
+                    Require(rig.Driver.Level(1) == 0, "contended restore is deferred, not run concurrently on port");
+                }
+                Require(rig.Driver.Level(1) == 64, "restore happens on port unlock without a second Dispose");
+                scan.Dispose();
+                rig.Driver.Expect("open:1:64", "open:1:0", "open:1:64");
             }
         }
 
