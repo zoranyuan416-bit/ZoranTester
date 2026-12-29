@@ -927,6 +927,8 @@ namespace Smart_Die_Test
         public static Hardware.Composition.LightSceneManager LightScenes =
             new Hardware.Composition.LightSceneManager(definition =>
                 Hardware.Composition.LightControllerFactory.CreateManaged(definition.Protocol));
+        public static Hardware.Composition.LightCaptureGate LightCaptureGate =
+            new Hardware.Composition.LightCaptureGate(LightScenes);
         public static cMovetemControl LensControl = new cMovetemControl();
 
         public static Dictionary<DATAStation, IOSA> OSADriver = new Dictionary<DATAStation, IOSA>();
@@ -11927,6 +11929,15 @@ namespace Smart_Die_Test
                 new Hardware.Composition.LightSceneRequest(setting.LightName.ToString(), setting.LightValue)).ToList();
             Hardware.Composition.LightSceneOperation operation = LightScenes.TryOpenScene(sceneName, requests);
             return operation.Succeeded;
+        }
+
+        public static bool TryTriggerWithLightScene(string sceneName, Action trigger, params LightSceneSetting[] settings)
+        {
+            if (settings == null || settings.Length == 0) return false;
+            var requests = settings.Select(setting =>
+                new Hardware.Composition.LightSceneRequest(setting.LightName.ToString(), setting.LightValue)).ToList();
+            Hardware.Composition.LightSceneStatus status;
+            return LightCaptureGate.TryTrigger(sceneName, requests, trigger, out status);
         }
 
         public static bool OpenLight(LightControllerName LightName, int LightValue)

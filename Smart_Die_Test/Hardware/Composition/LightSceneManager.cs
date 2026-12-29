@@ -353,6 +353,17 @@ namespace Smart_Die_Test.Hardware.Composition
                 {
                     entered = Monitor.TryEnter(endpoint.Binding.Gate, _operationTimeoutMilliseconds);
                     if (!entered) return false;
+                    ChannelState existing;
+                    if (endpoint.Binding.Channels.TryGetValue(endpoint.Channel, out existing)
+                        && existing.Active
+                        && !String.IsNullOrEmpty(existing.OwnerCamera)
+                        && !String.Equals(existing.OwnerCamera, endpoint.CameraName, StringComparison.OrdinalIgnoreCase))
+                    {
+                        // Manual compatibility calls may adjust their own
+                        // camera, but cannot take over another camera's
+                        // active channel.
+                        return false;
+                    }
                     // OpenLight is the deliberate manual/legacy override
                     // path. Scene-to-scene conflicts are still rejected by
                     // TryOpenScene, while this path retains direct control.

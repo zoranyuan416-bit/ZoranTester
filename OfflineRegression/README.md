@@ -6,4 +6,4 @@ This executable reuses `LightSceneManager` and `ILightController` with a recordi
 dotnet run --project OfflineRegression\LightSceneOfflineRegression.csproj --configuration Release
 ```
 
-The checks cover sequential multi-channel scenes, shot gating and rollback, shared-controller isolation, same-channel conflicts and lock timeout, missing mappings, one-port initialization, idempotent cleanup, measured readback, and offline behavior (21 checks).
+The checks cover sequential multi-channel scenes, shot gating and rollback, shared-controller isolation, same-channel conflicts and lock timeout, missing mappings, one-port initialization, idempotent cleanup, measured readback, offline behavior, and the production capture gate's zero-trigger failure path (26 checks).

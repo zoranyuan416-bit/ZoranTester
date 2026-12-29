@@ -105,6 +105,7 @@ namespace LightSceneOfflineRegression
             ConnectionIsOpenedOnceAndCleanupIsIdempotent();
             ReadMustBeMeasured();
             TimeoutDoesNotHangOrTrigger();
+            CaptureGateUsesProductionManager();
             OfflineIsExplicit();
             Console.WriteLine("Light scene offline regression passed: " + _passed + " checks");
         }
@@ -205,6 +206,33 @@ namespace LightSceneOfflineRegression
             connection.Controller.ReleaseOpen.Set();
             first.Wait(1000);
             if (first.Result.Lease != null) first.Result.Lease.Dispose();
+            manager.Shutdown();
+        }
+
+        private static void CaptureGateUsesProductionManager()
+        {
+            var connection = new FakeConnection();
+            connection.Controller.FailedOpenChannels.Add(2);
+            LightSceneManager manager = NewManager(connection,
+                Mapping("camera-a", "shared", 1), Mapping("camera-a", "shared", 2),
+                Mapping("camera-b", "shared", 1));
+            var gate = new LightCaptureGate(manager);
+            int triggerCount = 0;
+            LightSceneStatus status;
+            bool triggered = gate.TryTrigger("camera-a-shot",
+                new[] { new LightSceneRequest("camera-a", 70) },
+                () => triggerCount++, out status);
+            Check(!triggered && triggerCount == 0 && status == LightSceneStatus.OperationFailed,
+                "production capture gate blocks trigger when a light fails");
+            Check(connection.Controller.Calls.Contains("close:1"), "capture gate rolls back only this scene");
+
+            connection.Controller.FailedOpenChannels.Clear();
+            Check(gate.TryTrigger("camera-a-shot", new[] { new LightSceneRequest("camera-a", 70) },
+                () => triggerCount++, out status) && triggerCount == 1,
+                "production capture gate triggers after all lights succeed");
+            Check(!manager.OpenLegacy("camera-b", 80), "manual compatibility cannot take another camera channel");
+            Check(manager.OpenLegacy("camera-a", 80), "manual compatibility keeps its own camera control");
+            manager.CloseCamera("camera-a");
             manager.Shutdown();
         }
 
