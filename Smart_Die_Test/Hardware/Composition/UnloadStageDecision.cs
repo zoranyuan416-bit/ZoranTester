@@ -96,6 +96,21 @@ namespace Smart_Die_Test.Hardware.Composition
         public string Reason { get; }
     }
 
+    internal static class UnloadPositionReceipt
+    {
+        internal static bool Matches(Guid requestId, Guid resultId, string operation, string resultOperation,
+            string target, string resultTarget, double x, double y, double angle)
+        {
+            return requestId != Guid.Empty && requestId == resultId && operation != null && operation == resultOperation &&
+                target != null && target == resultTarget && Finite(x) && Finite(y) && Finite(angle);
+        }
+
+        // The integrated transport has no remote request number. Local ownership is necessary but not a wire proof.
+        internal static bool MayApplyOffsets(bool dryRun, bool remoteAssociationConfirmed) => dryRun || remoteAssociationConfirmed;
+
+        private static bool Finite(double value) => !double.IsNaN(value) && !double.IsInfinity(value);
+    }
+
     internal sealed class UpstreamIdleCheck
     {
         internal UpstreamIdleCheck(UpstreamIdleReading a, UpstreamIdleReading b, UpstreamIdleReading right)

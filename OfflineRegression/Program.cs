@@ -158,6 +158,8 @@ namespace LightSceneOfflineRegression
             UnloadFixtureDisableDoesNotClearObligation();
             UpstreamSensorsCannotTurnReadFailureIntoIdle();
             UnloadTwoPartsUseDistinctCommittedReceipts();
+            UnloadVisionLocalOwnershipIsNotRemoteEvidence();
+            UnloadTwoPartVisionToWriteOrder();
             OfflineIsExplicit();
             Console.WriteLine("Light scene offline regression passed: " + _passed + " checks");
             return SharedLightFaultRegression.RunAll();
@@ -394,7 +396,8 @@ namespace LightSceneOfflineRegression
             }
 
             internal UnloadStageResult Run(Func<bool> stop = null, Action beforeRelease = null,
-                Func<UnloadPart, bool> identity = null, Action beforeCommit = null, Func<UnloadPart, UnloadEvidence> writer = null)
+                Func<UnloadPart, bool> identity = null, Action beforeCommit = null, Func<UnloadPart, UnloadEvidence> writer = null,
+                Func<UnloadPart, UnloadEvidence> locate = null, Func<UnloadPart, UnloadEvidence> post = null)
             {
                 return Decision.Advance(Queue, item => item.Index,
                     item =>
@@ -406,7 +409,7 @@ namespace LightSceneOfflineRegression
                     (item, slot) =>
                     {
                         Calls.Add($"prepare:{item.Index}:{slot.Column}:{Decision.Phase}");
-                        return RejectPreCapture ? UnloadEvidence.Refused : PreEvidence;
+                        return RejectPreCapture ? UnloadEvidence.Refused : locate == null ? PreEvidence : locate(item);
                     },
                     slot =>
                     {
@@ -418,7 +421,7 @@ namespace LightSceneOfflineRegression
                     (item, slot) =>
                     {
                         Calls.Add($"capture:{item.Index}:{slot.Column}");
-                        return RejectPostCapture ? UnloadEvidence.Refused : PostEvidence;
+                        return RejectPostCapture ? UnloadEvidence.Refused : post == null ? PostEvidence : post(item);
                     },
                     slot =>
                     {
@@ -794,6 +797,54 @@ namespace LightSceneOfflineRegression
                 }) == UnloadStageResult.CommitUnconfirmed && ambiguous.Run(writer: Writer) == UnloadStageResult.UnsafeToRetry &&
                 attempts == 1 && ambiguous.Queue.Peek() == ambiguous.First && ambiguous.Slots[0].Occupied,
                 "uncertain commit after release retains first part and prevents re-placement or a second SQL attempt");
+        }
+
+        private static void UnloadVisionLocalOwnershipIsNotRemoteEvidence()
+        {
+            Guid id = Guid.NewGuid();
+            const string op = "part-101/slot-4/location";
+            const string target = "Fishbone";
+            Check(UnloadPositionReceipt.Matches(id, id, op, op, target, target, 1, 2, 3), "current request agrees with identity and finite offsets");
+            Check(!UnloadPositionReceipt.Matches(id, Guid.NewGuid(), op, op, target, target, 1, 2, 3) &&
+                !UnloadPositionReceipt.Matches(id, id, op, "part-102/slot-5/location", target, target, 1, 2, 3),
+                "wrong local request or second part cannot consume the first result");
+            Check(!UnloadPositionReceipt.Matches(id, id, op, op, target, "DownCamera", 1, 2, 3) &&
+                !UnloadPositionReceipt.Matches(id, id, op, op, target, target, double.NaN, 2, 3),
+                "transport target mismatch and non-finite offset are rejected");
+            Check(!UnloadPositionReceipt.MayApplyOffsets(false, false) && UnloadPositionReceipt.MayApplyOffsets(true, false) &&
+                UnloadPositionReceipt.MayApplyOffsets(false, true), "local request match alone cannot authorize real offsets; simulation can exercise the confirmed path");
+        }
+
+        private static void UnloadTwoPartVisionToWriteOrder()
+        {
+            var sim = new SimulatedUnload { NeedsService = false };
+            var trace = new List<string>();
+            UnloadEvidence Locate(UnloadPart part)
+            {
+                foreach (string camera in new[] { "fixture", "down" })
+                {
+                    Guid request = Guid.NewGuid();
+                    string operation = part.SN + "/" + camera;
+                    trace.Add($"{part.Index}:{camera}");
+                    if (!UnloadPositionReceipt.Matches(request, request, operation, operation, camera, camera, 0, 0, 0))
+                        return UnloadEvidence.Unknown;
+                }
+                return UnloadEvidence.Confirmed;
+            }
+            UnloadEvidence Post(UnloadPart part) { trace.Add($"{part.Index}:post"); return UnloadEvidence.Confirmed; }
+            UnloadEvidence Write(UnloadPart part)
+            {
+                var receipt = new ProductionLogWriteReceipt();
+                receipt.Execute(() => { trace.Add($"{part.Index}:insert"); return 1; }, () => trace.Add($"{part.Index}:commit"), () => { });
+                return receipt.Result == ProductionLogWriteResult.Confirmed ? UnloadEvidence.Confirmed : UnloadEvidence.Unknown;
+            }
+            UnloadStageResult Run(int part) => sim.Run(locate: Locate, post: Post, writer: Write, beforeRelease: () => trace.Add($"{part}:release"));
+            Check(Run(101) == UnloadStageResult.Completed && ReferenceEquals(sim.Queue.Peek(), sim.Second) &&
+                Run(102) == UnloadStageResult.Completed && sim.Queue.Count == 0 && trace.SequenceEqual(new[]
+                {
+                    "101:fixture", "101:down", "101:release", "101:post", "101:insert", "101:commit",
+                    "102:fixture", "102:down", "102:release", "102:post", "102:insert", "102:commit"
+                }), "simulated positive evidence drives the shared FIFO: both cameras, release, post and one transaction per distinct part");
         }
 
         private static void OfflineIsExplicit()
