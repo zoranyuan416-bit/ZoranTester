@@ -1984,34 +1984,51 @@ namespace Smart_Die_Test
 
         internal static Hardware.Composition.ProductionLogWriteResult InsertProductionLogChecked(cPartInformation tmp, string dbfilepath)
         {
+            return TryPrepareProductionLog(tmp, out var payload)
+                ? InsertPreparedProductionLogChecked(tmp, dbfilepath, payload)
+                : Hardware.Composition.ProductionLogWriteResult.NotWritten;
+        }
+
+        internal static bool TryPrepareProductionLog(cPartInformation tmp, out byte[] payload)
+        {
+            payload = null;
+            if (tmp == null) return false;
+            try
+            {
+                var prepared = tmp;
+                CalVector(ref prepared);
+                if (!ReferenceEquals(tmp, prepared)) return false;
+                payload = ObjectToBytes(tmp);
+                if (payload == null || payload.Length == 0) return false;
+                cLMTDSXml.CurrentPart = tmp;
+                cLMTDSXml.Operator = tmp.Operation;
+                cLMTDSXml.Wafer = Wafer;
+                cLMTDSXml.Lot = LotNo;
+                cLMTDSXml.SaveXmlChecked(CurrentTestPlanParameter.RelativeCorrelation);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                payload = null;
+                GlobalTool.LogView.LogInfor(ex.ToString(), ex.ToString(), Color.Red);
+                WorkFlow.ActionTriggerPause("下料序列化或 XML 准备失败，未写入 MDB", "Unload serialization or XML failed; MDB insert not attempted");
+                return false;
+            }
+        }
+
+        internal static Hardware.Composition.ProductionLogWriteResult InsertPreparedProductionLogChecked(cPartInformation tmp, string dbfilepath, byte[] payload)
+        {
             var receipt = new Hardware.Composition.ProductionLogWriteReceipt();
             try
             {
-                try
-                {
-                    CalVector(ref tmp);
-                    cLMTDSXml.CurrentPart = tmp;
-                    //Brain 20241211
-                    cLMTDSXml.Operator = OpName;
-                    cLMTDSXml.Operator = tmp.Operation;
-                    cLMTDSXml.Wafer = Wafer;
-                    cLMTDSXml.Lot = LotNo;
-                    cLMTDSXml.SaveXml(CurrentTestPlanParameter.RelativeCorrelation);
-                }
-                catch (Exception)
-                {
-
-                }
-                if (tmp == null) return receipt.Result;
-                byte[] ddd = ObjectToBytes(tmp);
-                if (ddd == null || ddd.Length == 0) return receipt.Result;
+                if (tmp == null || payload == null || payload.Length == 0) return receipt.Result;
                 using (OleDbConnection conn = new OleDbConnection("Provider=Microsoft.Jet.OLEDB.4.0;Data Source=" + dbfilepath))
                 {
                     conn.Open();
                     using (OleDbTransaction transaction = conn.BeginTransaction())
                     using (OleDbCommand command = new OleDbCommand("INSERT INTO 生产数据 ([测试数据],[序列号],[开始时间],[Lot],[Wafer],[Type]) VALUES(@测试数据,@序列,@开始时间,@Lot,@Wafer,@Type)", conn, transaction))
                     {
-                        command.Parameters.Add("@测试数据", OleDbType.Binary, ddd.Length).Value = ddd;
+                        command.Parameters.Add("@测试数据", OleDbType.Binary, payload.Length).Value = payload;
                         command.Parameters.Add("@序列", OleDbType.Char, 50).Value = Math.Round(GlobalTool.AutoRunTotoalLsCount).ToString();
                         command.Parameters.Add("@开始时间", OleDbType.Char, 50).Value = SystemFileStarTime;
                         command.Parameters.Add("@Lot", OleDbType.Char, 250).Value = LotNo;

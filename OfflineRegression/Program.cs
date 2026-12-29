@@ -160,6 +160,7 @@ namespace LightSceneOfflineRegression
             UnloadTwoPartsUseDistinctCommittedReceipts();
             UnloadVisionLocalOwnershipIsNotRemoteEvidence();
             UnloadTwoPartVisionToWriteOrder();
+            UnloadBatchRowsAndXmlGateWrites();
             OfflineIsExplicit();
             Console.WriteLine("Light scene offline regression passed: " + _passed + " checks");
             return SharedLightFaultRegression.RunAll();
@@ -845,6 +846,50 @@ namespace LightSceneOfflineRegression
                     "101:fixture", "101:down", "101:release", "101:post", "101:insert", "101:commit",
                     "102:fixture", "102:down", "102:release", "102:post", "102:insert", "102:commit"
                 }), "simulated positive evidence drives the shared FIFO: both cameras, release, post and one transaction per distinct part");
+        }
+
+        private static void UnloadBatchRowsAndXmlGateWrites()
+        {
+            var events = new List<string>();
+            UnloadEvidence Run(bool xml, bool first, int previousRows, bool commitUnknown)
+            {
+                return UnloadBatchWrite.Run(() => { events.Add("xml"); return xml; }, () =>
+                {
+                    var receipt = new ProductionLogWriteReceipt();
+                    receipt.Execute(() => UnloadBatchWrite.PrepareNext(first,
+                        () => { events.Add("close-old"); return previousRows; },
+                        () => events.Add("new-mdb"), () => { events.Add("insert-catalogue"); return 1; }),
+                        () => events.Add("commit-catalogue"), () => events.Add("rollback-catalogue"));
+                    return receipt.Result == ProductionLogWriteResult.Confirmed ? UnloadEvidence.Confirmed : UnloadEvidence.Unknown;
+                }, () =>
+                {
+                    var receipt = new ProductionLogWriteReceipt();
+                    try { receipt.Execute(() => { events.Add("insert-part"); return 1; },
+                        () => { if (commitUnknown) throw new InvalidOperationException(); events.Add("commit-part"); }, () => events.Add("rollback-part")); }
+                    catch (InvalidOperationException) { }
+                    return receipt.Result == ProductionLogWriteResult.Confirmed ? UnloadEvidence.Confirmed : UnloadEvidence.Unknown;
+                });
+            }
+            Check(Run(false, true, 0, false) == UnloadEvidence.Refused && events.SequenceEqual(new[] { "xml" }),
+                "failed XML/payload preparation dispatches neither batch nor part SQL");
+            events.Clear();
+            Check(Run(true, true, 0, false) == UnloadEvidence.Confirmed && events.SequenceEqual(new[]
+                { "xml", "new-mdb", "insert-catalogue", "commit-catalogue", "insert-part", "commit-part" }),
+                "a legitimate first batch skips closing a missing old row");
+            events.Clear();
+            Check(Run(true, false, 0, false) == UnloadEvidence.Unknown && events.SequenceEqual(new[] { "xml", "close-old", "rollback-catalogue" }),
+                "zero affected old rows prevent new file, catalogue row, part insert and counting");
+            events.Clear();
+            var sim = new SimulatedUnload();
+            Check(sim.Run(writer: _ => Run(true, false, 1, false)) == UnloadStageResult.Completed &&
+                events.Count(x => x == "commit-part") == 1 && sim.Queue.Peek() == sim.Second,
+                "catalogue rollover and confirmed insert complete just one part");
+            events.Clear();
+            Check(sim.Run(writer: _ => Run(true, false, 1, true)) == UnloadStageResult.CommitUnconfirmed &&
+                sim.Run(writer: _ => Run(true, false, 1, false)) == UnloadStageResult.UnsafeToRetry &&
+                events.Count(x => x == "insert-part") == 1 && events.Count(x => x == "close-old") == 1 &&
+                sim.Queue.Peek() == sim.Second && sim.Calls.Count(x => x.StartsWith("release:")) == 2,
+                "unknown part commit holds the second part and never repeats confirmed catalogue or release steps");
         }
 
         private static void OfflineIsExplicit()

@@ -3740,154 +3740,122 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
             return result;
         }
 
-        private static UnloadEvidence AccountPlacedUnload(cPartInformation item)
+        private const string UnloadCataloguePath = "C:\\LIV\\Config\\机台运行辅助信息.mdb";
+
+        private static void AddUnloadLotKey(OleDbCommand command)
         {
-            GlobalTool.LogView.LogInfor($"尝试写入下料数据 {item.Index}", $"Attempting unload record write for {item.Index}", Color.Black);
-            try
+            command.Parameters.Add("@Wafer", OleDbType.Char, 250).Value = GlobalTool.Wafer;
+            command.Parameters.Add("@TypeString", OleDbType.Char, 250).Value = GlobalTool.TypeString;
+            command.Parameters.Add("@LotNo", OleDbType.Char, 250).Value = GlobalTool.LotNo;
+            command.Parameters.Add("@SystemFileStarTime", OleDbType.Char, 50).Value = GlobalTool.SystemFileStarTime;
+        }
+
+        private static UnloadEvidence VerifyUnloadBatch()
+        {
+            string mainPath = Path.Combine(GlobalTool.DataSavePathString, GlobalTool.DataSavePathString2, "Summary", "TotalSummary");
+            if (!File.Exists(UnloadCataloguePath)) return UnloadEvidence.Refused;
+            const string whereLot = " WHERE [Wafer]=? AND [TypeString]=? AND [LotNo]=? AND [SystemFileStarTime]=?";
+            using (var conn = new OleDbConnection("Provider=Microsoft.Jet.OLEDB.4.0;Data Source=" + UnloadCataloguePath))
             {
-                #region db
-
-                try
+                conn.Open();
+                using (var transaction = conn.BeginTransaction())
                 {
-                    string MainPath = GlobalTool.DataSavePathString + "\\" + GlobalTool.DataSavePathString2 + "\\" + "Summary\\TotalSummary\\";
-                    if (!Directory.Exists(MainPath))
-                        System.IO.Directory.CreateDirectory(MainPath);
-
-                    string file = "C:\\LIV\\Config\\机台运行辅助信息.mdb";
-                    if (System.IO.File.Exists(file))
+                    int all = 0, open = 0, index = -1;
+                    string oldName = null;
+                    using (var find = new OleDbCommand("SELECT [FileIndex],[FilePath],[IsLotEnd] FROM [档案记录]" + whereLot, conn, transaction))
                     {
-                        if (TotalDataDBSavePath == "")
+                        AddUnloadLotKey(find);
+                        using (var reader = find.ExecuteReader())
                         {
-                            using (OleDbConnection conn = new OleDbConnection("Provider=Microsoft.Jet.OLEDB.4.0;Data Source=" + "C:\\LIV\\Config\\机台运行辅助信息.mdb"))
+                            while (reader.Read())
                             {
-                                DataSet ds1 = new DataSet();
-                                string sql = "SELECT * FROM 档案记录 Where Wafer='" + GlobalTool.Wafer + "' AND TypeString ='" + GlobalTool.TypeString + "'AND LotNo ='" + GlobalTool.LotNo + "'AND SystemFileStarTime ='" + GlobalTool.SystemFileStarTime + "'";
-                                OleDbDataAdapter od = new OleDbDataAdapter(sql, conn);
-                                od.Fill(ds1);
-
-                                if (ds1.Tables[0].Rows.Count != 0)
-                                {
-                                    ds1.Clear();
-                                    sql = "SELECT * FROM 档案记录 Where Wafer='" + GlobalTool.Wafer + "' AND TypeString ='" + GlobalTool.TypeString + "'AND LotNo ='" + GlobalTool.LotNo + "'AND SystemFileStarTime ='" + GlobalTool.SystemFileStarTime + "'AND IsLotEnd ='0'";
-                                    od = new OleDbDataAdapter(sql, conn);
-                                    od.Fill(ds1);
-                                    TotalDataDBSavePath = ds1.Tables[0].Rows[0]["FilePath"].ToString();
-
-                                    TotalDataDBSavePath = MainPath + TotalDataDBSavePath;
-                                    MdbFileIndex = Convert.ToInt16(ds1.Tables[0].Rows[0]["FileIndex"].ToString());
-
-                                    GlobalTool.LogView.LogInfor(string.Format("{0} 文件载入", new object[] { TotalDataDBSavePath }),
-                                        string.Format("{0} File DownLoad", new object[] { TotalDataDBSavePath }), Color.Black);
-                                }
-                                else
-                                {
-                                    MdbFileIndex = 0;
-                                    string CurrentDate = GlobalTool.Wafer + "_" + GlobalTool.TypeString + "_" + GlobalTool.LotNo + "_" + GlobalTool.SystemFileStarTime + "_" + ".mdb";
-
-                                    TotalDataDBSavePath = (MainPath + CurrentDate);
-                                    if (System.IO.File.Exists(TotalDataDBSavePath) == false)
-                                    {
-                                        System.IO.File.Copy("C:\\LIV\\Config\\TestData.mdb", TotalDataDBSavePath);
-                                        System.Threading.Thread.Sleep(100);
-                                        GlobalTool.InsertProductionTestCal(TotalDataDBSavePath);
-                                        GlobalTool.InsertProductionOthersParameter(TotalDataDBSavePath);
-                                        GlobalTool.UpdateRankSettingToMdb(GlobalTool.AllRankTable, TotalDataDBSavePath);
-                                    }
-                                    if (conn.State == ConnectionState.Closed)
-                                        conn.Open();
-                                    OleDbCommand command = new OleDbCommand("INSERT INTO 档案记录 ([Wafer],[TypeString],[LotNo],[SystemFileStarTime],[IsLotEnd],[FileIndex],[FilePath]) VALUES(@Wafer,@TypeString,@LotNo,@SystemFileStarTime,@IsLotEnd,@FileIndex,@FilePath)", conn);
-
-                                    command.Parameters.Add("@Wafer", OleDbType.Char, 250).Value = GlobalTool.Wafer;
-                                    command.Parameters.Add("@TypeString", OleDbType.Char, 250).Value = GlobalTool.TypeString;
-                                    command.Parameters.Add("@LotNo", OleDbType.Char, 250).Value = GlobalTool.LotNo;
-                                    command.Parameters.Add("@SystemFileStarTime", OleDbType.Char, 50).Value = GlobalTool.SystemFileStarTime;
-                                    command.Parameters.Add("@IsLotEnd", OleDbType.Char, 50).Value = "0";
-                                    command.Parameters.Add("@FileIndex", OleDbType.Char, 50).Value = MdbFileIndex;
-                                    command.Parameters.Add("@FilePath", OleDbType.Char, 250).Value = CurrentDate;
-                                    command.ExecuteNonQuery();
-
-                                    GlobalTool.LogView.LogInfor(string.Format("{0} 文件更新", new object[] { TotalDataDBSavePath }),
-                                        string.Format("{0} File Update", new object[] { TotalDataDBSavePath }), Color.Black);
-                                }
-                                conn.Close();
-                            }
-                        }
-                        else
-                        {
-                            if (GlobalTool.GetFileSize(TotalDataDBSavePath) > 1.8 * 1024 * 1024)
-                            {
-                                GlobalTool.LogView.LogInfor(string.Format("{0} 文件大小{1}", new object[] { TotalDataDBSavePath, GlobalTool.GetFileSize(TotalDataDBSavePath) }),
-                                    string.Format("{0} Size Of Flie{1}", new object[] { TotalDataDBSavePath, GlobalTool.GetFileSize(TotalDataDBSavePath) }), Color.Black);
-                                OleDbConnection conn = new OleDbConnection("Provider=Microsoft.Jet.OLEDB.4.0;Data Source=" + "C:\\LIV\\Config\\机台运行辅助信息.mdb");
-                                conn.Open();
-                                string sql = "UPDATE 档案记录 SET IsLotEnd='1' Where Wafer='" + GlobalTool.Wafer + "' AND TypeString ='" + GlobalTool.TypeString + "'AND LotNo ='" + GlobalTool.LotNo + "'AND SystemFileStarTime ='" + GlobalTool.SystemFileStarTime + "'and FileIndex='" + MdbFileIndex + "'";
-
-                                OleDbCommand command = new OleDbCommand(sql, conn);
-                                command.ExecuteNonQuery();
-                                TotalDataDBSavePath = "";
-                                conn.Close();
-
-                                MdbFileIndex++;
-                                string CurrentDate = GlobalTool.Wafer + "_" + GlobalTool.TypeString + "_" + GlobalTool.LotNo + "_" + GlobalTool.SystemFileStarTime + "_" + MdbFileIndex.ToString() + ".mdb";
-
-                                TotalDataDBSavePath = (MainPath + CurrentDate);
-                                if (System.IO.File.Exists(TotalDataDBSavePath) == false)
-                                {
-                                    System.IO.File.Copy("C:\\LIV\\Config\\TestData.mdb", TotalDataDBSavePath);
-                                    System.Threading.Thread.Sleep(100);
-                                    GlobalTool.InsertProductionTestCal(TotalDataDBSavePath);
-                                    GlobalTool.InsertProductionOthersParameter(TotalDataDBSavePath);
-                                    GlobalTool.UpdateRankSettingToMdb(GlobalTool.AllRankTable, TotalDataDBSavePath);
-                                }
-                                if (conn.State == ConnectionState.Closed)
-                                    conn.Open();
-                                command = new OleDbCommand("INSERT INTO 档案记录 ([Wafer],[TypeString],[LotNo],[SystemFileStarTime],[IsLotEnd],[FileIndex],[FilePath]) VALUES(@Wafer,@TypeString,@LotNo,@SystemFileStarTime,@IsLotEnd,@FileIndex,@FilePath)", conn);
-                                command.Parameters.Add("@Wafer", OleDbType.Char, 250).Value = GlobalTool.Wafer;
-                                command.Parameters.Add("@TypeString", OleDbType.Char, 250).Value = GlobalTool.TypeString;
-                                command.Parameters.Add("@LotNo", OleDbType.Char, 250).Value = GlobalTool.LotNo;
-                                command.Parameters.Add("@SystemFileStarTime", OleDbType.Char, 50).Value = GlobalTool.SystemFileStarTime;
-                                command.Parameters.Add("@IsLotEnd", OleDbType.Char, 50).Value = "0";
-                                command.Parameters.Add("@FileIndex", OleDbType.Char, 50).Value = MdbFileIndex;
-                                command.Parameters.Add("@FilePath", OleDbType.Char, 250).Value = CurrentDate;
-                                GlobalTool.LogView.LogInfor(string.Format("{0} 文件更新", new object[] { TotalDataDBSavePath }), string.Format("{0} FileUpdate", new object[] { TotalDataDBSavePath }), Color.Black);
-
-                                command.ExecuteNonQuery();
-                                conn.Close();
+                                all++;
+                                string end = Convert.ToString(reader[2]);
+                                if (end != "0" && end != "1") return UnloadEvidence.Unknown;
+                                if (end != "0") continue;
+                                open++;
+                                index = Convert.ToInt32(reader[0]);
+                                oldName = Convert.ToString(reader[1]);
                             }
                         }
                     }
+                    bool first = all == 0;
+                    if (!first && (open != 1 || index < 0 || string.IsNullOrEmpty(oldName) || Path.GetFileName(oldName) != oldName))
+                        return UnloadEvidence.Unknown;
+                    if (!first)
+                    {
+                        string oldPath = Path.Combine(mainPath, oldName);
+                        if (!File.Exists(oldPath)) return UnloadEvidence.Unknown;
+                        if (new FileInfo(oldPath).Length <= 1.8 * 1024 * 1024)
+                        {
+                            TotalDataDBSavePath = oldPath;
+                            MdbFileIndex = index;
+                            return UnloadEvidence.Confirmed; // Catalog already has one valid open row; no maintenance write.
+                        }
+                    }
 
+                    int nextIndex = checked(index + 1);
+                    string nextName = $"{GlobalTool.Wafer}_{GlobalTool.TypeString}_{GlobalTool.LotNo}_{GlobalTool.SystemFileStarTime}_{(first ? "" : nextIndex.ToString())}.mdb";
+                    if (Path.GetFileName(nextName) != nextName) return UnloadEvidence.Refused;
+                    string nextPath = Path.Combine(mainPath, nextName);
+                    var receipt = new ProductionLogWriteReceipt();
+                    receipt.Execute(() => UnloadBatchWrite.PrepareNext(first,
+                        () =>
+                        {
+                            using (var close = new OleDbCommand("UPDATE [档案记录] SET [IsLotEnd]='1'" + whereLot +
+                                " AND [FileIndex]=? AND [FilePath]=? AND [IsLotEnd]='0'", conn, transaction))
+                            {
+                                AddUnloadLotKey(close);
+                                close.Parameters.Add("@FileIndex", OleDbType.Char, 50).Value = index.ToString();
+                                close.Parameters.Add("@FilePath", OleDbType.Char, 250).Value = oldName;
+                                return close.ExecuteNonQuery();
+                            }
+                        },
+                        () =>
+                        {
+                            Directory.CreateDirectory(mainPath);
+                            // No cross-MDB transaction: never silently adopt a file left by an ambiguous attempt.
+                            File.Copy("C:\\LIV\\Config\\TestData.mdb", nextPath, false);
+                            GlobalTool.InsertProductionTestCal(nextPath);
+                            GlobalTool.InsertProductionOthersParameter(nextPath);
+                            GlobalTool.UpdateRankSettingToMdb(GlobalTool.AllRankTable, nextPath);
+                        },
+                        () =>
+                        {
+                            using (var insert = new OleDbCommand("INSERT INTO [档案记录] ([Wafer],[TypeString],[LotNo],[SystemFileStarTime],[IsLotEnd],[FileIndex],[FilePath]) VALUES(?,?,?,?,?,?,?)", conn, transaction))
+                            {
+                                AddUnloadLotKey(insert);
+                                insert.Parameters.Add("@IsLotEnd", OleDbType.Char, 50).Value = "0";
+                                insert.Parameters.Add("@FileIndex", OleDbType.Char, 50).Value = nextIndex.ToString();
+                                insert.Parameters.Add("@FilePath", OleDbType.Char, 250).Value = nextName;
+                                return insert.ExecuteNonQuery();
+                            }
+                        }), transaction.Commit, transaction.Rollback);
+                    if (receipt.Result != ProductionLogWriteResult.Confirmed) return UnloadEvidence.Unknown;
+                    TotalDataDBSavePath = nextPath;
+                    MdbFileIndex = nextIndex;
+                    return UnloadEvidence.Confirmed;
                 }
-                catch (Exception expp)
-                {
-                    GlobalTool.LogView.LogInfor("MDB更新失败！" + expp.ToString(), "MDB Update Failed！" + expp.ToString(), Color.Red);
-                    ActionTriggerPause("MDB更新失败！" + expp.ToString(), "Updating MDB Error");
-                    return UnloadEvidence.Unknown;
-                }
+            }
+        }
 
-                try
+        private static UnloadEvidence AccountPlacedUnload(cPartInformation item)
+        {
+            byte[] payload = null;
+            try
+            {
+                return UnloadBatchWrite.Run(() => GlobalTool.TryPrepareProductionLog(item, out payload), VerifyUnloadBatch, () =>
                 {
-                    var write = GlobalTool.InsertProductionLogChecked(item, TotalDataDBSavePath);
-                    // A definite no-write is still latched at CommitPending; it is not retried automatically.
+                    var write = GlobalTool.InsertPreparedProductionLogChecked(item, TotalDataDBSavePath, payload);
                     if (write == ProductionLogWriteResult.Confirmed) return UnloadEvidence.Confirmed;
                     return write == ProductionLogWriteResult.NotWritten ? UnloadEvidence.Refused : UnloadEvidence.Unknown;
-                }
-                catch (Exception expp)
-                {
-                    GlobalTool.LogView.LogInfor("数据记插入数据库失败！" + expp.ToString(), "Data entry into database failed！" + expp.ToString(), Color.Red);
-                    ActionTriggerPause("数据记插入数据库失败！" + expp.ToString(), "Failed to insert the data" );
-                    return UnloadEvidence.Unknown;
-                }
-
-                #endregion
-
+                });
             }
-            catch (Exception exp)
+            catch (Exception ex)
             {
-                GlobalTool.LogView.LogInfor("数据记入汇总缓存失败" + exp.ToString(), "Data entry into the summary cache failed" + exp.ToString(), Color.Red);
-                ActionTriggerPause("数据记入汇总缓存失败" + exp.ToString(), "Failed to write data to summary cache"); // TODO:ZXF
+                GlobalTool.LogView.LogInfor(ex.ToString(), ex.ToString(), Color.Red);
+                return UnloadEvidence.Unknown;
             }
-            return UnloadEvidence.Refused;
         }
 
         private static void UpdatePlacedUnloadStatistics(cPartInformation item)

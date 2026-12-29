@@ -81,6 +81,16 @@ namespace Smart_Die_Test
         }
         public static void SaveXml(RelativeCorrelationCfg relativeCorrelationCfg = null)
         {
+            SaveXmlCore(relativeCorrelationCfg, false);
+        }
+
+        internal static void SaveXmlChecked(RelativeCorrelationCfg relativeCorrelationCfg)
+        {
+            SaveXmlCore(relativeCorrelationCfg, true);
+        }
+
+        private static void SaveXmlCore(RelativeCorrelationCfg relativeCorrelationCfg, bool requirePrimarySave)
+        {
             //Brain 20250605
             //用vector判断是否NG//by yxg ver5.0.0.26
             bool Right_Isok = CurrentPart.FailureCode == string.Empty ? true : false;
@@ -840,29 +850,25 @@ namespace Smart_Die_Test
                         $",Partnumber={GlobalTool.CurrentTestPlanParameter.PartNumber}" +
                         $",Serialnumber={CurrentPart.SN}" +
                         $",Testdate={(GlobalTool.IsOffLine ? CurrentPart.RightEndTime.ToString("yyyy-MM-dd'T'HH.mm.ss") : CurrentPart.RightEndTime.ToString("yyyy-MM-dd'T'HH.mm.ss"))}.xml", System.Drawing.Color.Black);
-                    new Task(new Action(() =>
+                    Action saveBackup = () =>
                     {
-                        try
-                        {
-                            if (System.String.IsNullOrEmpty(GlobalTool.SysIni.TDSBackUpSavePath) == true) return;
-                            if (Directory.Exists(GlobalTool.SysIni.TDSBackUpSavePath) == false) Directory.CreateDirectory(GlobalTool.SysIni.TDSBackUpSavePath);
+                        if (System.String.IsNullOrEmpty(GlobalTool.SysIni.TDSBackUpSavePath) == true) return;
+                        if (Directory.Exists(GlobalTool.SysIni.TDSBackUpSavePath) == false) Directory.CreateDirectory(GlobalTool.SysIni.TDSBackUpSavePath);
 
-                            xmlDoc.Save(
-                                $"{GlobalTool.SysIni.TDSBackUpSavePath}\\" +
-                             /*Brain 20250102*/   $"Site={(string.IsNullOrWhiteSpace(CurrentPart.SiteNo) ? "250" : CurrentPart.SiteNo)}" + ",ProductFamily=CAS_COC" +
-                                $",Operation={CurrentPart.Operation}" +
-                                $",Partnumber={GlobalTool.CurrentTestPlanParameter.PartNumber}" +
-                                $",Serialnumber={CurrentPart.SN}" +
-                                $",Testdate={(GlobalTool.IsOffLine ? CurrentPart.RightEndTime.ToString("yyyy-MM-dd'T'HH.mm.ss") : CurrentPart.RightEndTime.ToString("yyyy-MM-dd'T'HH.mm.ss"))}.xml"); // 保存的路径
-
-
-                    }
-                        catch
-                        { }
-                    })).Start();
+                        xmlDoc.Save(
+                            $"{GlobalTool.SysIni.TDSBackUpSavePath}\\" +
+                         /*Brain 20250102*/   $"Site={(string.IsNullOrWhiteSpace(CurrentPart.SiteNo) ? "250" : CurrentPart.SiteNo)}" + ",ProductFamily=CAS_COC" +
+                            $",Operation={CurrentPart.Operation}" +
+                            $",Partnumber={GlobalTool.CurrentTestPlanParameter.PartNumber}" +
+                            $",Serialnumber={CurrentPart.SN}" +
+                            $",Testdate={(GlobalTool.IsOffLine ? CurrentPart.RightEndTime.ToString("yyyy-MM-dd'T'HH.mm.ss") : CurrentPart.RightEndTime.ToString("yyyy-MM-dd'T'HH.mm.ss"))}.xml"); // 保存的路径
+                    };
+                    if (requirePrimarySave) saveBackup();
+                    else Task.Run(() => { try { saveBackup(); } catch { } });
                 }
                 catch (Exception exp)
                 {
+                    if (requirePrimarySave) throw;
                     GlobalTool.LogView.LogInfor("xmlDoc save NG " + $"{GlobalTool.SysIni.TDSSavePath}\\" +
      /*Brain 20250102*/   $"Site={(string.IsNullOrWhiteSpace(CurrentPart.SiteNo) ? "250" : CurrentPart.SiteNo)}" + ",ProductFamily=CAS_COC" +
         $",Operation={CurrentPart.Operation}" +
@@ -879,10 +885,15 @@ namespace Smart_Die_Test
 
             if (GlobalTool.CurrentTestPlanParameter.LeftStageMeasSequence.SkipTestEnable == "OFF"&& Right_Isok)
             {
-                SaveXmlLeft(relativeCorrelationCfg);
+                SaveXmlLeftCore(relativeCorrelationCfg, requirePrimarySave);
             }
         }
         public static void SaveXmlLeft(RelativeCorrelationCfg relativeCorrelationCfg = null)
+        {
+            SaveXmlLeftCore(relativeCorrelationCfg, false);
+        }
+
+        private static void SaveXmlLeftCore(RelativeCorrelationCfg relativeCorrelationCfg, bool requirePrimarySave)
         {
             try
             {
@@ -1660,29 +1671,25 @@ namespace Smart_Die_Test
                     $",Partnumber={GlobalTool.CurrentTestPlanParameter.PartNumber}" +
                     $",Serialnumber={CurrentPart.SN}" +
                     $",Testdate={(GlobalTool.IsOffLine ? CurrentPart.LeftEndTime.ToString("yyyy-MM-dd'T'HH.mm.ss") : CurrentPart.LeftEndTime.ToString("yyyy-MM-dd'T'HH.mm.ss"))}.xml", System.Drawing.Color.Black);
-                new Task(new Action(() =>
+                Action saveBackup = () =>
                 {
-                    try
-                    {
-                        if (System.String.IsNullOrEmpty(GlobalTool.SysIni.TDSBackUpSavePath) == true) return;
-                        if (Directory.Exists(GlobalTool.SysIni.TDSBackUpSavePath) == false) Directory.CreateDirectory(GlobalTool.SysIni.TDSBackUpSavePath);
+                    if (System.String.IsNullOrEmpty(GlobalTool.SysIni.TDSBackUpSavePath) == true) return;
+                    if (Directory.Exists(GlobalTool.SysIni.TDSBackUpSavePath) == false) Directory.CreateDirectory(GlobalTool.SysIni.TDSBackUpSavePath);
 
-                        xmlDoc.Save(
-                            $"{GlobalTool.SysIni.TDSBackUpSavePath}\\" +
-                         /*Brain 20250102*/   $"Site={(string.IsNullOrWhiteSpace(CurrentPart.SiteNo) ? "250" : CurrentPart.SiteNo)}" + ",ProductFamily=CAS_COC" +
-                            $",Operation={CurrentPart.Operation_L}" +
-                            $",Partnumber={GlobalTool.CurrentTestPlanParameter.PartNumber}" +
-                            $",Serialnumber={CurrentPart.SN}" +
-                            $",Testdate={(GlobalTool.IsOffLine ? CurrentPart.LeftEndTime.ToString("yyyy-MM-dd'T'HH.mm.ss") : CurrentPart.LeftEndTime.ToString("yyyy-MM-dd'T'HH.mm.ss"))}.xml"); // 保存的路径
-
-
-                    }
-                    catch
-                    { }
-                })).Start();
+                    xmlDoc.Save(
+                        $"{GlobalTool.SysIni.TDSBackUpSavePath}\\" +
+                     /*Brain 20250102*/   $"Site={(string.IsNullOrWhiteSpace(CurrentPart.SiteNo) ? "250" : CurrentPart.SiteNo)}" + ",ProductFamily=CAS_COC" +
+                        $",Operation={CurrentPart.Operation_L}" +
+                        $",Partnumber={GlobalTool.CurrentTestPlanParameter.PartNumber}" +
+                        $",Serialnumber={CurrentPart.SN}" +
+                        $",Testdate={(GlobalTool.IsOffLine ? CurrentPart.LeftEndTime.ToString("yyyy-MM-dd'T'HH.mm.ss") : CurrentPart.LeftEndTime.ToString("yyyy-MM-dd'T'HH.mm.ss"))}.xml"); // 保存的路径
+                };
+                if (requirePrimarySave) saveBackup();
+                else Task.Run(() => { try { saveBackup(); } catch { } });
             }
             catch (Exception exp)
             {
+                if (requirePrimarySave) throw;
                 GlobalTool.LogView.LogInfor("xmlDoc save NG " + $"{GlobalTool.SysIni.TDSSavePath}\\" +
  /*Brain 20250102*/   $"Site={(string.IsNullOrWhiteSpace(CurrentPart.SiteNo) ? "250" : CurrentPart.SiteNo)}" + ",ProductFamily=CAS_COC" +
     $",Operation={CurrentPart.Operation_L}" +

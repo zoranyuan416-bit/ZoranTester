@@ -96,6 +96,23 @@ namespace Smart_Die_Test.Hardware.Composition
         public string Reason { get; }
     }
 
+    internal static class UnloadBatchWrite
+    {
+        internal static int PrepareNext(bool firstBatch, Func<int> closePrevious, Action prepareNewFile, Func<int> insertCatalogue)
+        {
+            if (!firstBatch && closePrevious() != 1) return 0;
+            prepareNewFile();
+            return insertCatalogue();
+        }
+
+        internal static UnloadEvidence Run(Func<bool> preparePart, Func<UnloadEvidence> verifyCatalogue, Func<UnloadEvidence> writePart)
+        {
+            if (!preparePart()) return UnloadEvidence.Refused;
+            var catalogue = verifyCatalogue();
+            return catalogue == UnloadEvidence.Confirmed ? writePart() : catalogue;
+        }
+    }
+
     internal static class UnloadPositionReceipt
     {
         internal static bool Matches(Guid requestId, Guid resultId, string operation, string resultOperation,
