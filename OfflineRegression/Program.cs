@@ -160,6 +160,10 @@ namespace LightSceneOfflineRegression
             LightSceneOperation unavailable = manager.TryOpenScene("after-rollback", new[] { new LightSceneRequest("camera-a", 50) });
             Check(unknown.Status == LightSceneStatus.OperationFailed && unavailable.Status == LightSceneStatus.OperationFailed,
                 "failed rollback state is not reported as available");
+            connection.Controller.FailedOpenChannels.Clear();
+            LightSceneOperation recovered = manager.TryOpenScene("explicit-recovery", new[] { new LightSceneRequest("camera-a", 40) });
+            Check(recovered.Succeeded, "unknown channels recover only after a fresh successful write");
+            recovered.Lease.Dispose();
             manager.Shutdown();
         }
 

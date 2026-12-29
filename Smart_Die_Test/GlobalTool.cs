@@ -16354,7 +16354,11 @@ namespace Smart_Die_Test
                 return true;
             }
 
-            UnLoadLoactionType locationType = GlobalTool.ProductIni.unLoadLoactionType;
+            // NG fishbone material is physically sent to the waffle-pack
+            // destination even when the normal recipe location is fishbone.
+            UnLoadLoactionType locationType = WorkFlow.GoToNgBox
+                ? UnLoadLoactionType.Waffle_Pack
+                : GlobalTool.ProductIni.unLoadLoactionType;
             int pointLight = locationType == UnLoadLoactionType.Waffle_Pack
                 ? GlobalTool.ProductIni.UnLoadCameraLightValue_WafflePack
                 : GlobalTool.ProductIni.UnLoadCameraLightValue;

@@ -2178,7 +2178,21 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
                     break;
                 if (DateTime.Now.Subtract(StartTime).TotalSeconds > 10)
                 {
-                    GlobalTool.LoadLocationSever.Write("Inspection");
+                    if (!GlobalTool.TryTriggerWithLightScene("LoadLocation-Retry", () =>
+                    {
+                        GlobalTool.LoadLocationSever.Write("Inspection");
+                    },
+                        new GlobalTool.LightSceneSetting(LightControllerName.蓝魔条形光源, GlobalTool.ProductIni.PreLoadCameraBuleRingLightValue),
+                        new GlobalTool.LightSceneSetting(LightControllerName.上料相机点光源, GlobalTool.ProductIni.SecondLocationLightValue)))
+                    {
+                        RestoreCurrentLoadSlotAfterLightFailure();
+                        GlobalTool.LoadCameraStatus = LoadStationStatus.定位失败;
+                        LocationEvent.Set();
+                        GlobalTool.LogView.LogInfor("蓝膜相机重拍光源未就绪，禁止拍照", "Load camera retry light is not ready", System.Drawing.Color.Red);
+                        if (TriggerPause != null)
+                            TriggerPause("蓝膜相机重拍光源未就绪，禁止拍照", "Load camera retry light is not ready");
+                        return;
+                    }
                     StartTime = DateTime.Now;
                     while (true)
                     {
@@ -2190,12 +2204,13 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
                     }
                     if (GlobalTool.LoadCameraInformation.IsRecvieData == false)
                     {
+                        RestoreCurrentLoadSlotAfterLightFailure();
                         GlobalTool.LoadCameraStatus = LoadStationStatus.定位失败;
                         LocationEvent.Set();
                         GlobalTool.LogView.LogInfor("蓝膜相机指令反馈超时！", "LoadCamera NoReply", System.Drawing.Color.Red);
                         if (TriggerPause != null)
                             TriggerPause("蓝膜相机指令反馈超时！", "LoadCamera NoReply");
-                        break;
+                        return;
                     }
                     else
                         break;
@@ -3639,7 +3654,11 @@ $"Rotate Axis Record：{AxisNameType.UnLoad_θ} move to {GlobalTool.SysIni.UnLoa
                         if (GlobalTool.SysIni.IsDownCameraByPass)//by_yxg_20250603:启用下相机
                         {
                             GlobalTool.LogView.LogInfor("左吸嘴开始识别", "Left suction nozzle begins to recognize", Color.Black);
-                            DownCameraViewPart();
+                             if (!DownCameraViewPart())
+                             {
+                                 GlobalTool.RunStatus = MachineRunStatu.Alarm;
+                                 return;
+                             }
                             GlobalTool.LogView.LogInfor("XY方向补偿{" + GlobalTool.DownCameraInformation.OffSetX + "," + GlobalTool.DownCameraInformation.OffSetY + "}",
                                 "XY Offset{" + GlobalTool.DownCameraInformation.OffSetX + "," + GlobalTool.DownCameraInformation.OffSetY + "}", Color.Black);
                         }
@@ -3922,7 +3941,11 @@ $"Rotate Axis Record：{AxisNameType.UnLoad_θ} move to {UnLoadStageT}", Color.B
                         if (GlobalTool.SysIni.IsDownCameraByPass)//by_yxg_20250603:启用下相机
                         {
                             GlobalTool.LogView.LogInfor("左吸嘴开始识别", "Left suction nozzle begins to recognize", Color.Black);
-                            DownCameraViewPart();
+                             if (!DownCameraViewPart())
+                             {
+                                 GlobalTool.RunStatus = MachineRunStatu.Alarm;
+                                 return;
+                             }
                             GlobalTool.LogView.LogInfor("XY方向补偿{" + GlobalTool.DownCameraInformation.OffSetX + "," + GlobalTool.DownCameraInformation.OffSetY + "}",
                                 "XY Offset{" + GlobalTool.DownCameraInformation.OffSetX + "," + GlobalTool.DownCameraInformation.OffSetY + "}", Color.Black);
                         }
@@ -9139,12 +9162,12 @@ $"Rotate Axis Record：{AxisNameType.UnLoad_θ} move to {UnLoadStageT}", Color.B
         }
 
         public static double PreToolCAngle = 0;
-        public static void DownCameraViewPart()
+        public static bool DownCameraViewPart()
         {
             if (GlobalTool.IsDryRunMode)
             {
                 GlobalTool.UnLoadCameraInformation.IsRecvieData = true;
-                return ;
+                return true;
             }
             if (GlobalTool.SysIni.IsDownCameraByPass == false)
             {
@@ -9152,7 +9175,7 @@ $"Rotate Axis Record：{AxisNameType.UnLoad_θ} move to {UnLoadStageT}", Color.B
                 GlobalTool.DownCameraInformation.OffSetX = 0;
                 GlobalTool.DownCameraInformation.OffSetY = 0;
                 GlobalTool.AxisContorl.GetCommandPos(GlobalTool.GetAxisIdByAxisName(AxisNameType.Tool_C_θ), ref PreToolCAngle);
-                return;
+                return true;
             }
 
 
@@ -9167,7 +9190,7 @@ $"Rotate Axis Record：{AxisNameType.UnLoad_θ} move to {UnLoadStageT}", Color.B
             {
                 GlobalTool.LogView.LogInfor("下相机光源未就绪，禁止拍照", "Down camera light is not ready", Color.Red);
                 TriggerPause?.Invoke("下相机光源未就绪，禁止拍照", "Down camera light is not ready");
-                return;
+                return false;
             }
 
             DateTime StartTime = DateTime.Now;
@@ -9189,7 +9212,7 @@ $"Rotate Axis Record：{AxisNameType.UnLoad_θ} move to {UnLoadStageT}", Color.B
                         TriggerPause("下相机指令反馈超时！", "DownCamera NoReply");
                     }
 
-                    return;
+                    return false;
                 }
             }
             if (GlobalTool.DownCameraInformation.IsVisionReslut)
@@ -9211,7 +9234,7 @@ $"Rotate Axis Record：{AxisNameType.UnLoad_θ} move to {UnLoadStageT}", Color.B
             {
                 if (DownCamUnloadInfor.Count > 0)
                 {
-                    if (DownCamUnloadInfor.Peek().IsLost) return;
+                    if (DownCamUnloadInfor.Peek().IsLost) return false;
                 }
 
                 GlobalTool.LogView.LogInfor("下相机识别物料失败！", "Chip-Locate error[DownCamera]", Color.Red);
@@ -9223,7 +9246,9 @@ $"Rotate Axis Record：{AxisNameType.UnLoad_θ} move to {UnLoadStageT}", Color.B
                         TriggerPause("下相机识别物料失败！", "Chip-Locate error[DownCamera]");
                     }
                 }
+                return false;
             }
+            return true;
         }
 
         #endregion

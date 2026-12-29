@@ -289,8 +289,21 @@ namespace Smart_Die_Test.Hardware.Composition
                     {
                         if (existing.Unknown)
                         {
-                            Rollback(opened);
-                            return new LightSceneOperation(LightSceneStatus.OperationFailed, "Light channel rollback state is unknown", null);
+                            // Do not trust the cached value after a partial
+                            // protocol write. Recovery must issue a fresh
+                            // complete command and succeed before reuse.
+                            if (!endpoint.Binding.Connection.ChannelController.OpenChannel(endpoint.Channel, endpoint.Value))
+                            {
+                                Rollback(opened);
+                                return new LightSceneOperation(LightSceneStatus.OperationFailed, "Light channel recovery failed", null);
+                            }
+                            existing.Unknown = false;
+                            existing.Active = true;
+                            existing.Value = endpoint.Value;
+                            existing.Owner = owner;
+                            existing.OwnerCamera = endpoint.CameraName;
+                            opened.Add(new OpenedChannel { Binding = endpoint.Binding, Channel = endpoint.Channel, Owner = owner, WasActive = false });
+                            continue;
                         }
                         // Multiple cameras/scenes may depend on the same
                         // already-stable value only when they name the same
@@ -311,6 +324,7 @@ namespace Smart_Die_Test.Hardware.Composition
                             bool updateSucceeded = endpoint.Binding.Connection.ChannelController.OpenChannel(endpoint.Channel, endpoint.Value);
                             if (!updateSucceeded)
                             {
+                                existing.Unknown = true;
                                 Rollback(opened);
                                 return new LightSceneOperation(LightSceneStatus.OperationFailed, "Open channel command failed", null);
                             }
@@ -334,6 +348,13 @@ namespace Smart_Die_Test.Hardware.Composition
                     bool commandSucceeded = endpoint.Binding.Connection.ChannelController.OpenChannel(endpoint.Channel, endpoint.Value);
                     if (!commandSucceeded)
                     {
+                        endpoint.Binding.Channels[endpoint.Channel] = new ChannelState
+                        {
+                            Active = true,
+                            Unknown = true,
+                            Owner = owner,
+                            OwnerCamera = endpoint.CameraName
+                        };
                         Rollback(opened);
                         return new LightSceneOperation(LightSceneStatus.OperationFailed, "Open channel command failed", null);
                     }
@@ -380,7 +401,13 @@ namespace Smart_Die_Test.Hardware.Composition
                         && existing.Active
                         && existing.Unknown)
                     {
-                        return false;
+                        if (!endpoint.Binding.Connection.ChannelController.OpenChannel(endpoint.Channel, endpoint.Value))
+                            return false;
+                        existing.Unknown = false;
+                        existing.Value = endpoint.Value;
+                        existing.Owner = null;
+                        existing.OwnerCamera = endpoint.CameraName;
+                        continue;
                     }
                     if (endpoint.Binding.Channels.TryGetValue(endpoint.Channel, out existing)
                         && existing.Active
@@ -410,7 +437,15 @@ namespace Smart_Die_Test.Hardware.Composition
                     // path. Scene-to-scene conflicts are still rejected by
                     // TryOpenScene, while this path retains direct control.
                     if (!endpoint.Binding.Connection.ChannelController.OpenChannel(endpoint.Channel, endpoint.Value))
+                    {
+                        endpoint.Binding.Channels[endpoint.Channel] = new ChannelState
+                        {
+                            Active = true,
+                            Unknown = true,
+                            OwnerCamera = endpoint.CameraName
+                        };
                         return false;
+                    }
                     endpoint.Binding.Channels[endpoint.Channel] = new ChannelState
                     {
                         Active = true,

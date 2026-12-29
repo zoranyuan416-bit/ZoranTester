@@ -2533,6 +2533,13 @@ namespace Smart_Die_Test
                 MyMessageBox.Show("请选择产品后操作！");
                 return;
             }
+            if (!GlobalTool.OpenLightScene("ManualDownCamera",
+                new GlobalTool.LightSceneSetting(LightControllerName.下相机环形光源, GlobalTool.ProductIni.DownCameraViewPartRingLightValue),
+                new GlobalTool.LightSceneSetting(LightControllerName.下相机点光源, GlobalTool.ProductIni.DownCameraViewPartSpotLightValue)))
+            {
+                MyMessageBox.Show("下相机光源未就绪，禁止拍照！");
+                return;
+            }
             try
             {
                 GlobalTool.ParmeterSever.Write("DownCamera," + GlobalTool.ProductIni.DownCameraViewPartExpValue);
@@ -2541,11 +2548,10 @@ namespace Smart_Die_Test
             {
                 GlobalTool.LogView.LogInfor(exp.ToString(), exp.ToString(), Color.Red);
             }
-            GlobalTool.OpenLight(LightControllerName.下相机环形光源, GlobalTool.ProductIni.DownCameraViewPartRingLightValue);
-            GlobalTool.OpenLight(LightControllerName.下相机点光源, GlobalTool.ProductIni.DownCameraViewPartSpotLightValue);
             double PosViewDown = GlobalTool.ProductIni.DownCameraViewToolCPos == 0 ? GlobalTool.SysIni.ToolCInDownCameraCenterPostition.Z3 : GlobalTool.ProductIni.DownCameraViewToolCPos;
             GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Tool_C_Z), PosViewDown, 1, true);
-            WorkFlow.DownCameraViewPart(); ;
+            if (!WorkFlow.DownCameraViewPart())
+                return;
             MyMessageBox.Show($"下相机计算出的偏移量为，X:{GlobalTool.DownCameraInformation.OffSetX},Y:{GlobalTool.DownCameraInformation.OffSetY},θ:{GlobalTool.DownCameraInformation.OffSetAngle}"); // zxf 20241130
         }
 
