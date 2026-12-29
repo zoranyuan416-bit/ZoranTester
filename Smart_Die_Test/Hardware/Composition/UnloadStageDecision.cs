@@ -70,6 +70,95 @@ namespace Smart_Die_Test.Hardware.Composition
 
     internal enum UnloadOutcomeStatus { Pending, Completed, Failed, Cancelled }
 
+    internal sealed class UnitUnloadTarget
+    {
+        public string StorageName { get; }
+        public string UpperRank { get; }
+        public string LowerRank { get; }
+        public int DestinationFixture { get; }
+        public int Row { get; }
+        public int Column { get; }
+        public int UnLoadSlotNo { get; }
+        public long SelectionRevision { get; }
+        public bool Enabled { get; }
+
+        internal UnitUnloadTarget(string storageName, string upperRank, string lowerRank, int fixture, int row, int column,
+            int unloadSlotNo, long selectionRevision, bool enabled)
+        {
+            StorageName = storageName; UpperRank = upperRank; LowerRank = lowerRank;
+            DestinationFixture = fixture; Row = row; Column = column; UnLoadSlotNo = unloadSlotNo;
+            SelectionRevision = selectionRevision; Enabled = enabled;
+        }
+
+        internal bool Valid => Enabled && SelectionRevision > 0 && DestinationFixture >= 0 && Row >= 0 && Column >= 0 &&
+            UnLoadSlotNo >= 0 && !string.IsNullOrWhiteSpace(StorageName) && !string.IsNullOrWhiteSpace(UpperRank) && !string.IsNullOrWhiteSpace(LowerRank);
+
+        internal bool SameSelection(UnitUnloadTarget other) => other != null && other.Valid && Valid &&
+            StorageName == other.StorageName && UpperRank == other.UpperRank && LowerRank == other.LowerRank &&
+            DestinationFixture == other.DestinationFixture && Row == other.Row && Column == other.Column &&
+            UnLoadSlotNo == other.UnLoadSlotNo && SelectionRevision == other.SelectionRevision;
+    }
+
+    internal static class UnloadDestinationPolicy
+    {
+        internal static bool TargetsNg(bool clear, UnitUnloadTarget unit, bool classifiedNg) => unit == null && (clear || classifiedNg);
+        internal static bool Accepts(UnitUnloadTarget target, int fixture, int row, int column, int slot, bool enabled) =>
+            target.Valid && enabled && target.DestinationFixture == fixture && target.Row == row &&
+            target.Column == column && target.UnLoadSlotNo == slot;
+    }
+
+    internal enum UnloadDescent { Approach, Deposit }
+
+    internal sealed class UnloadMotionTarget
+    {
+        public Guid ReservationId { get; }
+        public object DestinationFixture { get; }
+        public object DestinationSlot { get; }
+        public int UnLoadSlotNo { get; }
+        public long SelectionRevision { get; }
+        public double X { get; }
+        public double Y { get; }
+        public double Theta { get; }
+        public double CarryX { get; }
+        public double Z { get; }
+        public UnloadDescent Step { get; }
+
+        internal UnloadMotionTarget(Guid reservationId, object fixture, object slot, int unloadSlotNo, long revision,
+            double x, double y, double theta, double carryX, double z, UnloadDescent step)
+        {
+            ReservationId = reservationId; DestinationFixture = fixture; DestinationSlot = slot; UnLoadSlotNo = unloadSlotNo;
+            SelectionRevision = revision; X = x; Y = y; Theta = theta; CarryX = carryX; Z = z; Step = step;
+        }
+    }
+
+    internal sealed class UnloadDescentGuard
+    {
+        private bool approachIssued, depositIssued;
+
+        // Hardware adapters must serialize live selection edits and issue with this same owner boundary.
+        internal bool TryIssue(UnloadMotionTarget target, UnloadMotionTarget frozen, Func<bool> authorize, Func<bool> issue)
+        {
+            if (target == null || !ReferenceEquals(target, frozen) ||
+                (target.Step == UnloadDescent.Approach ? approachIssued : depositIssued) || !authorize()) return false;
+            // A driver refusal/exception is not proof that the command was never issued.
+            if (target.Step == UnloadDescent.Approach) approachIssued = true;
+            else depositIssued = true;
+            return issue();
+        }
+    }
+
+    internal static class UnloadFixtureObligation
+    {
+        internal static UnloadEvidence Run<T>(T target, Func<T, bool> available, Func<T, bool> verifiedAction) where T : class
+        {
+            if (target == null) return UnloadEvidence.Confirmed; // No enabled target was chosen for this operation.
+            return available(target) && verifiedAction(target) ? UnloadEvidence.Confirmed : UnloadEvidence.Unknown;
+        }
+
+        internal static bool VerifyFreshScrewResult(Func<bool> idleWithoutOldOk, Func<bool> run, Func<bool> currentOk) =>
+            idleWithoutOldOk() && run() && currentOk();
+    }
+
     internal sealed class UnloadOutcome
     {
         public UnloadOutcomeStatus Status { get; }
@@ -100,10 +189,15 @@ namespace Smart_Die_Test.Hardware.Composition
         public int Index { get; private set; } = -1;
         public int SlotNo { get; private set; } = -1;
         public object ExpectedRef { get; private set; }
+        internal Guid ReservationId { get; set; }
+        internal UnitUnloadTarget UnitTarget { get; set; }
+        internal bool UseClearNgTarget { get; set; }
         private volatile UnloadStagePhase stage;
         public UnloadStagePhase Stage { get => stage; internal set => stage = value; }
         private string SN;
         private int stopRequested;
+        private int motionAdmission;
+        internal bool SelectionInvalidated { get; set; }
         internal bool Running;
         internal bool PickStarted;
         internal bool RunStarted;
@@ -111,7 +205,14 @@ namespace Smart_Die_Test.Hardware.Composition
         internal bool Completed;
         internal bool StopRequested => Volatile.Read(ref stopRequested) != 0;
 
-        internal void RequestStop() { Interlocked.Exchange(ref stopRequested, 1); }
+        internal void RequestStop()
+        {
+            Interlocked.Exchange(ref stopRequested, 1);
+            Interlocked.CompareExchange(ref motionAdmission, 2, 0);
+        }
+
+        internal bool TryAdmitMotion() => !StopRequested && Interlocked.CompareExchange(ref motionAdmission, 1, 0) == 0;
+        internal void FinishMotion() => Interlocked.Exchange(ref motionAdmission, StopRequested ? 2 : 0);
 
         internal void Bind(object item, int index, string sn, int slotNo)
         {
@@ -124,6 +225,13 @@ namespace Smart_Die_Test.Hardware.Composition
         internal bool Matches(object item, int index, string sn, int slotNo)
         {
             return ReferenceEquals(ExpectedRef, item) && Index == index && SN == sn && SlotNo == slotNo;
+        }
+
+        internal bool CanExecute(object item, int index, string sn, int slotNo, UnloadStagePhase phase, Guid reservationId,
+            UnitUnloadTarget target)
+        {
+            return !StopRequested && !SelectionInvalidated && Stage == phase && ReservationId == reservationId &&
+                Matches(item, index, sn, slotNo) && (target == null ? UnitTarget == null : target.SameSelection(UnitTarget));
         }
     }
 
@@ -265,17 +373,29 @@ namespace Smart_Die_Test.Hardware.Composition
         private TItem item;
         private TSlot slot;
         private int itemIndex;
+        private bool identityUnconfirmed;
         public UnloadStagePhase Phase { get; private set; }
         internal UnloadEvidence? LastEvidence { get; private set; }
         internal bool IsReservedFor(TItem expected) => Phase == UnloadStagePhase.Empty || ReferenceEquals(item, expected);
         internal bool ReservedSlotMatches(TItem expected, Func<TSlot, bool> validate) =>
             Phase == UnloadStagePhase.Empty || (ReferenceEquals(item, expected) && validate(slot));
+        internal bool TryGetReservedSlot(TItem expected, out TSlot reserved)
+        {
+            reserved = ReferenceEquals(item, expected) ? slot : null;
+            return reserved != null;
+        }
+        internal bool TryReserve(Queue<TItem> queue, TItem expected, int index, TSlot selected)
+        {
+            if (Phase != UnloadStagePhase.Empty || selected == null || queue.Count == 0 || !ReferenceEquals(queue.Peek(), expected)) return false;
+            Begin(expected, index, selected);
+            return true;
+        }
         internal bool ExpectsMaterialOnNozzle => Phase == UnloadStagePhase.Empty || Phase == UnloadStagePhase.Reserved;
-        internal bool RequiresReconciliation => Phase == UnloadStagePhase.Halted || Phase == UnloadStagePhase.PlacementPending ||
+        internal bool RequiresReconciliation => identityUnconfirmed || Phase == UnloadStagePhase.Halted || Phase == UnloadStagePhase.PlacementPending ||
             Phase == UnloadStagePhase.SlotUpdatePending || Phase == UnloadStagePhase.FixtureServiceRunning || Phase == UnloadStagePhase.CommitPending ||
             Phase == UnloadStagePhase.LocalizationUnconfirmed || Phase == UnloadStagePhase.PostCaptureUnconfirmed;
 
-        internal bool CanClear(Queue<TItem> queue) => Phase == UnloadStagePhase.Empty && queue.Count == 0;
+        internal bool CanClear(Queue<TItem> queue) => !identityUnconfirmed && Phase == UnloadStagePhase.Empty && queue.Count == 0;
 
         private void Begin(TItem head, int index, TSlot selected)
         {
@@ -286,9 +406,16 @@ namespace Smart_Die_Test.Hardware.Composition
             LastEvidence = null;
         }
 
-        private bool IsSameHead(Queue<TItem> queue, Func<TItem, int> getIndex)
+        private bool IsSameHead(Queue<TItem> queue, Func<TItem, int> getIndex, Func<TItem, bool> currentIdentity)
         {
-            return queue.Count != 0 && ReferenceEquals(queue.Peek(), item) && getIndex(item) == itemIndex;
+            return queue.Count != 0 && ReferenceEquals(queue.Peek(), item) && getIndex(item) == itemIndex &&
+                (currentIdentity == null || currentIdentity(item));
+        }
+
+        private UnloadStageResult IdentityMismatch()
+        {
+            identityUnconfirmed = true;
+            return UnloadStageResult.HeadMismatch;
         }
 
         // The station serializes calls. Reversible preparation can retry on the same slot;
@@ -298,7 +425,7 @@ namespace Smart_Die_Test.Hardware.Composition
             Func<TSlot, bool> releaseAndCheckResidual, Func<TItem, TSlot, UnloadEvidence> postCapture,
             Action<TSlot> markOccupied, Func<TSlot, bool> serviceRequired, Func<TSlot, UnloadEvidence> serviceFixture,
             Func<TItem, TSlot, UnloadEvidence> commit,
-            Func<bool> stopRequested = null, Action<UnloadStagePhase> phaseChanged = null)
+            Func<bool> stopRequested = null, Action<UnloadStagePhase> phaseChanged = null, Func<TItem, bool> currentIdentity = null)
         {
             if (RequiresReconciliation) return UnloadStageResult.UnsafeToRetry;
             if (stopRequested?.Invoke() == true) return UnloadStageResult.Stopped;
@@ -308,13 +435,14 @@ namespace Smart_Die_Test.Hardware.Composition
                 if (queue.Count == 0) return UnloadStageResult.EmptyQueue;
                 TItem head = queue.Peek();
                 int index = getIndex(head);
+                if (currentIdentity != null && !currentIdentity(head)) return IdentityMismatch();
                 TSlot selected = selectSlot(head);
                 if (selected == null) return UnloadStageResult.NoSlot;
                 Begin(head, index, selected);
                 phaseChanged?.Invoke(Phase);
             }
 
-            if (!IsSameHead(queue, getIndex)) return UnloadStageResult.HeadMismatch;
+            if (!IsSameHead(queue, getIndex, currentIdentity)) return IdentityMismatch();
 
             if (Phase == UnloadStagePhase.Reserved)
             {
@@ -333,7 +461,7 @@ namespace Smart_Die_Test.Hardware.Composition
                 if (localization != UnloadEvidence.Confirmed) return UnloadStageResult.LocalizationUnconfirmed;
                 Phase = UnloadStagePhase.Reserved;
                 phaseChanged?.Invoke(Phase);
-                if (!IsSameHead(queue, getIndex)) return UnloadStageResult.HeadMismatch;
+                if (!IsSameHead(queue, getIndex, currentIdentity)) return IdentityMismatch();
                 if (stopRequested?.Invoke() == true) return UnloadStageResult.Stopped;
                 Phase = UnloadStagePhase.PlacementPending;
                 phaseChanged?.Invoke(Phase);
@@ -343,7 +471,7 @@ namespace Smart_Die_Test.Hardware.Composition
                     phaseChanged?.Invoke(Phase);
                     return UnloadStageResult.ResidualDetected;
                 }
-                if (!IsSameHead(queue, getIndex)) return UnloadStageResult.HeadMismatch;
+                if (!IsSameHead(queue, getIndex, currentIdentity)) return IdentityMismatch();
                 Phase = UnloadStagePhase.SlotUpdatePending;
                 phaseChanged?.Invoke(Phase);
                 markOccupied(slot);
@@ -351,7 +479,7 @@ namespace Smart_Die_Test.Hardware.Composition
                 phaseChanged?.Invoke(Phase);
             }
 
-            if (!IsSameHead(queue, getIndex)) return UnloadStageResult.HeadMismatch;
+            if (!IsSameHead(queue, getIndex, currentIdentity)) return IdentityMismatch();
             if (Phase == UnloadStagePhase.FixtureServicePending)
             {
                 if (stopRequested?.Invoke() == true) return UnloadStageResult.Stopped;
@@ -370,7 +498,7 @@ namespace Smart_Die_Test.Hardware.Composition
                 Phase = UnloadStagePhase.PostCapturePending;
                 phaseChanged?.Invoke(Phase);
             }
-            if (!IsSameHead(queue, getIndex)) return UnloadStageResult.HeadMismatch;
+            if (!IsSameHead(queue, getIndex, currentIdentity)) return IdentityMismatch();
             if (Phase == UnloadStagePhase.PostCapturePending)
             {
                 if (stopRequested?.Invoke() == true) return UnloadStageResult.Stopped;
@@ -389,7 +517,7 @@ namespace Smart_Die_Test.Hardware.Composition
                 Phase = UnloadStagePhase.ReadyToCommit;
                 phaseChanged?.Invoke(Phase);
             }
-            if (!IsSameHead(queue, getIndex)) return UnloadStageResult.HeadMismatch;
+            if (!IsSameHead(queue, getIndex, currentIdentity)) return IdentityMismatch();
             if (stopRequested?.Invoke() == true) return UnloadStageResult.Stopped;
 
             Phase = UnloadStagePhase.CommitPending;
@@ -397,7 +525,7 @@ namespace Smart_Die_Test.Hardware.Composition
             LastEvidence = UnloadEvidence.Unknown;
             LastEvidence = commit(item, slot);
             if (LastEvidence != UnloadEvidence.Confirmed) return UnloadStageResult.CommitUnconfirmed;
-            if (!IsSameHead(queue, getIndex)) return UnloadStageResult.HeadMismatch;
+            if (!IsSameHead(queue, getIndex, currentIdentity)) return IdentityMismatch();
             queue.Dequeue();
             item = null;
             slot = null;

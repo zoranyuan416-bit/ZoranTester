@@ -154,6 +154,8 @@ namespace LightSceneOfflineRegression
             UnloadUnknownEvidenceRetainsWork();
             UnloadDispatcherPauseAndRestartAreGuarded();
             UnloadWriterRequiresOneAffectedRow();
+            UnloadDescentUsesLiveOwnerAndFrozenDestination();
+            UnloadFixtureDisableDoesNotClearObligation();
             OfflineIsExplicit();
             Console.WriteLine("Light scene offline regression passed: " + _passed + " checks");
             return SharedLightFaultRegression.RunAll();
@@ -389,7 +391,8 @@ namespace LightSceneOfflineRegression
                 Queue.Enqueue(Second);
             }
 
-            internal UnloadStageResult Run(Func<bool> stop = null, Action beforeRelease = null)
+            internal UnloadStageResult Run(Func<bool> stop = null, Action beforeRelease = null,
+                Func<UnloadPart, bool> identity = null, Action beforeCommit = null)
             {
                 return Decision.Advance(Queue, item => item.Index,
                     item =>
@@ -429,9 +432,10 @@ namespace LightSceneOfflineRegression
                     (item, slot) =>
                     {
                         Calls.Add($"commit:{item.Index}:{slot.Column}");
+                        beforeCommit?.Invoke();
                         if (ThrowOnCommit) throw new InvalidOperationException("writer failed after partial commit");
                         return CommitEvidence;
-                    }, stop);
+                    }, stop, currentIdentity: identity);
             }
         }
 
@@ -656,6 +660,82 @@ namespace LightSceneOfflineRegression
             Check(noWrite.Run() == UnloadStageResult.CommitUnconfirmed && noWrite.Run() == UnloadStageResult.UnsafeToRetry &&
                 noWrite.Queue.Peek() == noWrite.First && noWrite.Calls.Count(call => call.StartsWith("commit:")) == 1,
                 "even a definite no-write is latched without a second placement, write or dequeue");
+        }
+
+        private static void UnloadDescentUsesLiveOwnerAndFrozenDestination()
+        {
+            var part = new object();
+            var fixture = new object();
+            var die = new object();
+            var selection = new UnitUnloadTarget("Tray 2", "B", "C", 1, 2, 3, 16, 42, true);
+            var newSelection = new UnitUnloadTarget("Tray 2", "B", "C", 1, 2, 4, 17, 43, true);
+            var lease = new UnloadControlLease { UnitTarget = selection, ReservationId = Guid.NewGuid(), Stage = UnloadStagePhase.PlacementPending };
+            lease.Bind(part, 101, "original", 5);
+            var frozen = new UnloadMotionTarget(lease.ReservationId, fixture, die, 16, 42, 1, 2, 3, 4, 5, UnloadDescent.Deposit);
+            var guard = new UnloadDescentGuard();
+            Check(UnloadDestinationPolicy.TargetsNg(true, null, false) && !UnloadDestinationPolicy.TargetsNg(false, selection, true) &&
+                selection.UpperRank == "B" && selection.LowerRank == "C" && lease.SlotNo == 5 && frozen.UnLoadSlotNo == 16,
+                "clear goes to NG; unit preserves upper/lower ranks and separates source and destination slots");
+            Check(!selection.SameSelection(newSelection) && !UnloadDestinationPolicy.Accepts(selection, 1, 2, 3, 17, true),
+                "unit reselection or destination-slot mismatch is not the original reservation");
+            var issued = 0;
+            bool Move() { issued++; return true; }
+            bool Authorize(object head, string sn, bool enabled) => lease.CanExecute(head, 101, sn, 5,
+                UnloadStagePhase.PlacementPending, frozen.ReservationId, selection) &&
+                UnloadDestinationPolicy.Accepts(selection, 1, 2, 3, 16, enabled);
+            using (var dispatched = new ManualResetEventSlim())
+            using (var changed = new ManualResetEventSlim())
+            {
+                string liveSn = "original";
+                var queuedMove = Task.Run(() =>
+                {
+                    dispatched.Set();
+                    if (!changed.Wait(TimeSpan.FromSeconds(5))) return false;
+                    return guard.TryIssue(frozen, frozen, () => Authorize(part, liveSn, true), Move);
+                });
+                Check(dispatched.Wait(TimeSpan.FromSeconds(5)), "asynchronous unload arrived before execution");
+                liveSn = "changed same object";
+                changed.Set();
+                Check(!queuedMove.GetAwaiter().GetResult() && issued == 0, "mutating the original object's SN after dispatch cannot issue Z");
+            }
+            var replaced = new UnloadMotionTarget(lease.ReservationId, fixture, new object(), 17, 43, 1, 2, 3, 4, 5, UnloadDescent.Deposit);
+            Check(!guard.TryIssue(replaced, frozen, () => true, Move) &&
+                !guard.TryIssue(frozen, frozen, () => Authorize(part, "original", false), Move) && issued == 0,
+                "changed destination/revision and disabled checkbox with stale NeedTest issue zero Z commands");
+            Check(guard.TryIssue(frozen, frozen, () => Authorize(part, "original", true), Move) &&
+                !guard.TryIssue(frozen, frozen, () => true, Move) && issued == 1,
+                "valid frozen command may issue exactly once");
+            lease.RequestStop();
+            Check(!lease.TryAdmitMotion() && !Authorize(part, "original", true), "cancelled lease cannot admit a new descent");
+            var late = new SimulatedUnload { PreEvidence = UnloadEvidence.Submitted };
+            Check(late.Run() == UnloadStageResult.LocalizationUnconfirmed, "an outstanding unassociated image cannot produce a placement target");
+            late.PreEvidence = UnloadEvidence.Confirmed;
+            Check(late.Run() == UnloadStageResult.UnsafeToRetry && late.Calls.Count == 2 &&
+                !AcquireManual(new UnloadControl(), late, late.First, true, true, out _),
+                "late reply after timeout cannot reopen motion, commit, dequeue, or grant a new lease");
+            var stale = new SimulatedUnload();
+            bool sameIdentity = true;
+            Check(stale.Run(identity: _ => sameIdentity, beforeCommit: () => sameIdentity = false) == UnloadStageResult.HeadMismatch &&
+                stale.Decision.Phase == UnloadStagePhase.CommitPending && stale.Queue.Peek() == stale.First &&
+                stale.Run() == UnloadStageResult.UnsafeToRetry, "even a provider receipt cannot complete a changed part or replay its write");
+        }
+
+        private static void UnloadFixtureDisableDoesNotClearObligation()
+        {
+            var target = new object();
+            int calls = 0;
+            Check(UnloadFixtureObligation.Run<object>(null, _ => false, _ => { calls++; return true; }) == UnloadEvidence.Confirmed && calls == 0,
+                "a never-enabled fixture creates no operation");
+            var sim = new SimulatedUnload { FixtureEvidence = UnloadFixtureObligation.Run(target, _ => true, _ => { calls++; return false; }) };
+            Check(sim.Run() == UnloadStageResult.FixtureServiceUnconfirmed && sim.Queue.Peek() == sim.First && sim.Slots[0].Occupied,
+                "failed fixture retains the occupied slot and first item");
+            sim.FixtureEvidence = UnloadFixtureObligation.Run(target, _ => false, _ => { calls++; return true; });
+            Check(sim.FixtureEvidence == UnloadEvidence.Unknown && sim.Run() == UnloadStageResult.UnsafeToRetry && calls == 1 &&
+                sim.Calls.Last() == "service:4", "disabling the failed target cannot skip its obligation or replay fixture, capture, or commit");
+            Check(!UnloadFixtureObligation.VerifyFreshScrewResult(() => false, () => { calls++; return true; }, () => true) && calls == 1,
+                "stale OK or BUSY prevents sending another screw command");
+            Check(!UnloadFixtureObligation.VerifyFreshScrewResult(() => true, () => true, () => false),
+                "command return alone cannot confirm screw work without current OK and cylinder-up feedback");
         }
 
         private static void OfflineIsExplicit()
