@@ -3,12 +3,15 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using Smart_Die_Test.Hardware.Composition;
 
 namespace Smart_Die_Test
 {
     enum eFishBoneFunType { Load, UnLoad }
     enum TransportStationStatus { 手动去放料 }
+    enum DATAStation { LeftStage }
     enum UnLoadLoactionType { Waffle_Pack, Fishbone }
     enum AxisNameType { UnLoad_X, UnLoad_Y, UnLoad_θ, UnLoad_Z, Carry_X3, Tool_C_Z, Load_X, Load_Y, Material_Z, BlueTape_θ }
     enum LightControllerName { 上料相机点光源 = 1, 蓝魔条形光源, 下料相机点光源, 收纳光源 }
@@ -41,8 +44,9 @@ namespace Smart_Die_Test
     {
         public static int RejectAt, Prompts;
         public static Action AfterPrompt;
+        public static string LastMessage;
         public static DialogResult Show(string message, string title = "", MessageBoxButtons buttons = MessageBoxButtons.YesNo)
-        { AfterPrompt?.Invoke(); return ++Prompts == RejectAt ? DialogResult.No : DialogResult.Yes; }
+        { LastMessage = message; AfterPrompt?.Invoke(); return ++Prompts == RejectAt ? DialogResult.No : DialogResult.Yes; }
     }
     static class Application { public static void DoEvents() { } }
     class Stopwatch
@@ -55,6 +59,25 @@ namespace Smart_Die_Test
     {
         public static void Sleep(int ms) { if (ms == 1000) Rig.Calls.Add("delay"); }
     }
+    sealed class CancellationTokenSource : IDisposable
+    {
+        readonly System.Threading.CancellationTokenSource source = new System.Threading.CancellationTokenSource();
+        public CancellationToken Token { get { return source.Token; } }
+        public bool IsCancellationRequested { get { return source.IsCancellationRequested; } }
+        public void Cancel() { source.Cancel(); }
+        public void CancelAfter(TimeSpan duration)
+        {
+            if (duration != TimeSpan.FromSeconds(60)) throw new InvalidOperationException("Unexpected clear timeout");
+            if (Rig.Fail == "timeout-still-running") source.CancelAfter(30);
+        }
+        public void Dispose() { source.Dispose(); }
+    }
+    sealed class cPartInformation
+    {
+        public string SN = "part-SN";
+        public int Index = 12, SlotNo = 5;
+    }
+    sealed class Station { public bool IsInCurrentStation = true; }
     class FixtureDieInfor
     {
         public int RowIndex = 0, ColIndex = 0;
@@ -163,6 +186,75 @@ namespace Smart_Die_Test
         public static double UnLoadStageX, UnLoadStageY, UnLoadStageH;
         public static int CurrentLoadRowIndex, CurrentLoadColIndex, CurrentLoadNo;
         public static bool GoToNgBox = true;
+        public static readonly Queue<cPartInformation> LeftATestInfor = new Queue<cPartInformation>();
+        public static readonly Queue<cPartInformation> Queue = new Queue<cPartInformation>();
+        public static cPartInformation GetManualClearCandidate() { return Queue.Count == 0 ? null : Queue.Peek(); }
+        public static UnloadControlLease Lease;
+        public static int Acquisitions;
+        public static Action BeforeRun;
+        public static TaskCompletionSource<bool> Running;
+        public static TaskCompletionSource<bool> CanExit;
+        public static bool TryAcquireManualClear(cPartInformation part, out UnloadControlLease lease, out string error)
+        {
+            Acquisitions++;
+            lease = null;
+            error = "refused";
+            if (Rig.Fail == "acquire") return false;
+            Lease = lease = new UnloadControlLease { CanPick = part == null };
+            if (part != null)
+            {
+                lease.Bind(part, part.Index, part.SN, part.SlotNo);
+                lease.Stage = Rig.Fail == "wrong-stage" ? UnloadStagePhase.Empty : UnloadStagePhase.Reserved;
+            }
+            return true;
+        }
+        public static bool TryReleaseManualClear(UnloadControlLease lease)
+        {
+            if (lease.Running) throw new InvalidOperationException("Released during unload");
+            Rig.Calls.Add("lease-release");
+            return Rig.Fail != "unconfirmed-stop";
+        }
+        public static void CarrierGoTestPos(DATAStation station) { Rig.Calls.Add("stage-test"); }
+        public static bool LeftLastLocation() { Rig.Calls.Add("locate"); return Rig.Fail != "clear-locate"; }
+        public static void CarrierBackToLoadPosOnlyY(DATAStation station) { Rig.Calls.Add("stage-load"); }
+        public static bool TryPickManualClear(UnloadControlLease lease, cPartInformation expected)
+        {
+            Rig.Calls.Add("pick");
+            if (Rig.Fail == "pick" || !ReferenceEquals(LeftATestInfor.Peek(), expected)) return false;
+            lease.Bind(expected, expected.Index, expected.SN, expected.SlotNo);
+            Queue.Enqueue(LeftATestInfor.Dequeue());
+            return true;
+        }
+        public static async Task<UnloadOutcome> RunClearUnloadAsync(cPartInformation part, CancellationToken stop)
+        {
+            Rig.Calls.Add("unload");
+            var lease = Lease;
+            if (!ReferenceEquals(part, Queue.Peek())) throw new InvalidOperationException("Wrong part requested");
+            lease.Running = true;
+            try
+            {
+                BeforeRun?.Invoke();
+                if (CanExit != null)
+                {
+                    using (stop.Register(lease.RequestStop))
+                    {
+                        Running.TrySetResult(true);
+                        await CanExit.Task;
+                    }
+                }
+                if (Rig.Fail == "incomplete") return new UnloadOutcome(lease, UnloadOutcomeStatus.Failed, "incomplete");
+                if (Rig.Fail == "old-receipt")
+                {
+                    var other = new UnloadControlLease { Stage = UnloadStagePhase.Completed };
+                    other.Bind(part, part.Index, part.SN, part.SlotNo);
+                    return new UnloadOutcome(other, UnloadOutcomeStatus.Completed, null);
+                }
+                if (Rig.Fail == "wrong-part") part.Index++;
+                lease.Stage = UnloadStagePhase.Completed;
+                return new UnloadOutcome(lease, UnloadOutcomeStatus.Completed, null);
+            }
+            finally { lease.Running = false; }
+        }
         public static void LeftTransportGantryRun() { Rig.Calls.Add("z:" + UnLoadStageH); }
         public static void UnloadToRotateSafe(double pos) { }
         public static void LoadToRotateSafe(double pos) { }
@@ -172,6 +264,7 @@ namespace Smart_Die_Test
     static class GlobalTool
     {
         public static bool IsLoadProductConfig = true, IsOffLine = false;
+        public static readonly Station LeftRoationFront = new Station();
         public static TransportStationStatus UnLoadLeftGantryStatus;
         public static Action OnInspect;
         public static Rig AxisContorl, ProductIni, LogView, EquipSetting, UnLoadCameraInformation, LoadFishBoneParam, UnLoadFishBoneParam, SysIni;
@@ -210,6 +303,8 @@ namespace Smart_Die_Test
         readonly Control nud_FixtureNo = new Control(), nud_FixtureCol = new Control(), nud_FixtureRow = new Control();
         readonly Control textBox43 = new Control(), textBox39 = new Control(), move = new Control(), read = new Control();
         static int checks;
+        bool Enabled = true;
+        bool IsDisposed { get { return false; } }
         手动操作() { nud_UnLoadCol.ValueChanged += delegate { InvalidateManualUnloadLocation(); }; }
         static void Check(bool pass, string scenario)
         {
@@ -223,6 +318,13 @@ namespace Smart_Die_Test
             Rig.Fail = failure;
             MyMessageBox.Prompts = MyMessageBox.RejectAt = 0;
             MyMessageBox.AfterPrompt = GlobalTool.OnInspect = null;
+            Volatile.Write(ref manualClearInProgress, 0);
+            WorkFlow.LeftATestInfor.Clear();
+            WorkFlow.Queue.Clear();
+            WorkFlow.Acquisitions = 0;
+            WorkFlow.BeforeRun = null;
+            WorkFlow.Running = WorkFlow.CanExit = null;
+            GlobalTool.LeftRoationFront.IsInCurrentStation = true;
             FrmFixtureInfo.Instance = new FrmFixtureInfo();
             var rig = new Rig { IsRecvieData = true, IsVisionReslut = true };
             GlobalTool.AxisContorl = GlobalTool.ProductIni = GlobalTool.LogView = GlobalTool.EquipSetting = rig;
@@ -358,7 +460,62 @@ namespace Smart_Die_Test
             Barcode(true);
             Barcode(false);
             Tightening();
+            Clear();
             Console.WriteLine("Manual guards passed: " + checks);
+        }
+
+        static void Clear()
+        {
+            foreach (var failure in new[] { "acquire", "wrong-stage", "unknown-item", "clear-locate", "pick", "old-receipt", "wrong-part", "incomplete", "unconfirmed-stop", "new", "resume" })
+            {
+                var form = Reset(failure);
+                var button = new Control();
+                var item = new cPartInformation();
+                bool resume = failure == "wrong-stage" || failure == "resume";
+                if (failure != "unknown-item")
+                {
+                    if (resume) WorkFlow.Queue.Enqueue(item);
+                    else WorkFlow.LeftATestInfor.Enqueue(item);
+                }
+                form.button217_Click(button, null);
+                if (!SpinWait.SpinUntil(() => form.manualClearStop == null && MyMessageBox.Prompts != 0, 3000)) throw new TimeoutException(failure);
+                if (failure == "acquire" || failure == "wrong-stage" || failure == "unknown-item")
+                    Check(!Rig.Calls.Contains("safe") && !Rig.Calls.Contains("pick") && !Rig.Calls.Contains("unload"), "clear refuses before motion: " + failure);
+                if (failure == "clear-locate" || failure == "pick")
+                    Check(!Rig.Calls.Contains("unload"), "clear won't continue after " + failure);
+                if (failure == "unconfirmed-stop")
+                {
+                    form.button217_Click(button, null);
+                    Check(!form.Enabled && !button.Enabled && WorkFlow.Acquisitions == 1, "clear stays blocked when lease release is unconfirmed");
+                }
+                if (failure == "new" || failure == "resume")
+                    Check(Rig.Calls.Contains("pick") == !resume && Rig.Calls.Count(call => call == "unload") == 1 && button.Enabled,
+                        "clear runs real " + failure + " item exactly once");
+                if (failure == "old-receipt" || failure == "wrong-part" || failure == "incomplete")
+                    Check(MyMessageBox.LastMessage.Contains("结果未确认"), "clear rejects " + failure);
+            }
+
+            foreach (var stop in new[] { "timeout-still-running", "cancel-still-running" })
+            {
+                var form = Reset(stop);
+                WorkFlow.LeftATestInfor.Enqueue(new cPartInformation());
+                WorkFlow.CanExit = new TaskCompletionSource<bool>();
+                WorkFlow.Running = new TaskCompletionSource<bool>();
+                var button = new Control();
+                form.button217_Click(button, null);
+                if (!WorkFlow.Running.Task.Wait(3000)) throw new TimeoutException(stop);
+                if (stop == "cancel-still-running") form.manualClearStop.Cancel();
+                if (!SpinWait.SpinUntil(() => WorkFlow.Lease.StopRequested, 3000)) throw new TimeoutException(stop);
+                var anotherForm = new 手动操作();
+                anotherForm.button217_Click(new Control(), null);
+                Check(WorkFlow.Acquisitions == 1 && !Rig.Calls.Contains("lease-release") && !button.Enabled &&
+                    Rig.Calls.Count(call => call == "pick") == 1 && WorkFlow.Queue.Count == 1,
+                    stop + " blocks reentry across forms with old task still running");
+                WorkFlow.CanExit.SetResult(true); // Even a late Completed receipt is not success.
+                if (!SpinWait.SpinUntil(() => form.manualClearStop == null && MyMessageBox.Prompts != 0, 3000)) throw new TimeoutException(stop);
+                Check(button.Enabled && Rig.Calls.Contains("lease-release") && MyMessageBox.LastMessage.Contains("超时或取消"),
+                    stop + " only releases after exit, no false success");
+            }
         }
 
         static void Tightening()

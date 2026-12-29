@@ -1,5 +1,6 @@
 ﻿using Aspose.Cells;
 using IStelightSMU;
+using Smart_Die_Test.Hardware.Composition;
 using Smart_Die_Test.SubForm;
 using STD_IFrameWork;
 using System;
@@ -1518,6 +1519,7 @@ namespace Smart_Die_Test
         private void button50_Click(object sender, EventArgs e)
         {
             IssTOP = true;
+            manualClearStop?.Cancel();
             CancelManualScan();
             InvalidateManualUnloadLocation();
         }
@@ -1709,6 +1711,7 @@ namespace Smart_Die_Test
 
         private void 手动操作_FormClosing(object sender, FormClosingEventArgs e)
         {
+            manualClearStop?.Cancel();
             CancelManualScan();
             InvalidateManualUnloadLocation();
             IsStopRefresh = false;
@@ -8532,442 +8535,113 @@ namespace Smart_Die_Test
 
         #region 一键清料
 
-        /// <summary>
-        /// 一键清料
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
-        private void button217_Click(object sender, EventArgs e)
+        private static int manualClearInProgress;
+        private CancellationTokenSource manualClearStop;
+
+        private async void button217_Click(object sender, EventArgs e)
         {
-            if (GlobalTool.IsLoadProductConfig == false)
-            {
-                MyMessageBox.Show("请选择产品后操作！");
-                return;
-            }
-
-            if (GlobalTool.EQGoToSafePostion() == false) return;
-            if (!GlobalTool.GetEQAxisSafe()) return;
-            if (FrmFixtureInfo.Instance.UnLoadWafflePack_NG.Count == 0)
-            {
-                MessageBox.Show(this, "NgBox isn't Checked, Please confirm!");
-                return;
-            }
-            if (FrmFixtureInfo.Instance.UnLoadWafflePack_NG[0].FixtureEnableUse && !FrmFixtureInfo.Instance.UnLoadWafflePack_NG[1].FixtureEnableUse)
-            {
-                if (FrmFixtureInfo.Instance.UnLoadWafflePack_NG[0].fixtureDieInfors.Count(x => x.NeedTest) < 5)
-                {
-                    MessageBox.Show(this, "NgBox1 area isn't enough, Please confirm!");
-                    return;
-                }
-            }
-            if (!FrmFixtureInfo.Instance.UnLoadWafflePack_NG[0].FixtureEnableUse && FrmFixtureInfo.Instance.UnLoadWafflePack_NG[1].FixtureEnableUse)
-            {
-                if (FrmFixtureInfo.Instance.UnLoadWafflePack_NG[1].fixtureDieInfors.Count(x => x.NeedTest) < 5)
-                {
-                    MessageBox.Show(this, "NgBox2 area isn't enough, Please confirm!");
-                    return;
-                }
-            }
-            if (FrmFixtureInfo.Instance.UnLoadWafflePack_NG[0].FixtureEnableUse && FrmFixtureInfo.Instance.UnLoadWafflePack_NG[1].FixtureEnableUse)
-            {
-                if ((FrmFixtureInfo.Instance.UnLoadWafflePack_NG[1].fixtureDieInfors.Count(x => x.NeedTest)+ FrmFixtureInfo.Instance.UnLoadWafflePack_NG[0].fixtureDieInfors.Count(x => x.NeedTest)) < 5)
-                {
-                    MessageBox.Show(this, "NgBox area isn't enough, Please confirm!");
-                    return;
-                }
-            }
-            Button btn = sender as Button;
-            btn.Enabled = false;
-            GlobalTool.IsClearAllChips = true;
-
+            if (Interlocked.CompareExchange(ref manualClearInProgress, 1, 0) != 0) return;
+            var button = (Control)sender;
+            var stop = new CancellationTokenSource();
+            manualClearStop = stop;
+            UnloadControlLease lease = null;
+            string message = null;
+            bool completed = false;
+            bool wasEnabled = Enabled;
+            button.Enabled = false;
             try
             {
-                // 下料吸嘴有料
-                OpenNozzleVacuum(3);
-                Thread.Sleep(1000);
-
-                if (GlobalTool.ReadInPutStatus(InPutNameType.Tool_C_Sensor))
+                if (!GlobalTool.IsLoadProductConfig)
                 {
-                    if (!Unload()) return;
-                }
-
-                #region 左载台有料
-
-                // 到拍照位
-                WorkFlow.CarrierGoTestPos(DATAStation.LeftStage);
-
-                // 拍照定位
-                bool ret = WorkFlow.LeftLastLocation();
-                if (!ret)
-                {
-                    GlobalTool.RunStatus = MachineRunStatu.Alarm;
-                    WorkFlow.ActionTriggerPause("清料定位失败，保留当前物料并停止后续取放", "Clear-stage location failed; current material is retained");
+                    message = "请选择产品后操作！";
                     return;
                 }
-                if (ret)
+                var expected = WorkFlow.GetManualClearCandidate();
+                if (!WorkFlow.TryAcquireManualClear(expected, out lease, out message)) return;
+                InvalidateManualUnloadLocation();
+                CancelManualScan();
+                Enabled = false;
+                if (expected == null)
                 {
-                    // 移到送料位
-                    WorkFlow.CarrierBackToLoadPosOnlyY(DATAStation.LeftStage);
-
-                    GlobalTool.UnLoadLeftGantryStatus = TransportStationStatus.移动轴去取料;
-                    System.Threading.Thread task = new System.Threading.Thread(new System.Threading.ThreadStart(WorkFlow.LeftTransportGantryRun));
-                    task.IsBackground = true;
-                    task.Start();
-                    while (true)
+                    // 没有原始记录，或其他位置有料但无法核对本次转运，不得启动盲取。
+                    if (!GlobalTool.LeftRoationFront.IsInCurrentStation || WorkFlow.LeftATestInfor.Count != 1)
                     {
-                        System.Threading.Thread.Sleep(10);
-                        Application.DoEvents();
-                        if (task.ThreadState == System.Threading.ThreadState.Stopped)
-                            break;
-                    }
-
-                    if (!Unload()) return;
-                }
-
-                #endregion
-
-                // 中转吸嘴有料
-                OpenNozzleVacuum(2);
-                Thread.Sleep(1000);
-
-                if (GlobalTool.ReadInPutStatus(InPutNameType.Tool_B_Sensor))
-                {
-                    // 左载台到接料位置
-                    WorkFlow.CarrierGoLoadPos(DATAStation.LeftStage);
-
-                    // 中转吸嘴放料
-                    GlobalTool.MidGantryStatus = TransportStationStatus.移动轴去放料;
-                    System.Threading.Thread task1 = new System.Threading.Thread(new System.Threading.ThreadStart(WorkFlow.MidTransportRun));
-                    task1.IsBackground = true;
-                    task1.Start();
-                    while (true)
-                    {
-                        System.Threading.Thread.Sleep(10);
-                        Application.DoEvents();
-                        if (task1.ThreadState == System.Threading.ThreadState.Stopped)
-                            break;
-                    }
-
-                    // 到拍照位
-                    WorkFlow.CarrierGoTestPos(DATAStation.LeftStage);
-
-                    // 拍照定位
-                    bool ret1 = WorkFlow.LeftLastLocation();
-                    if (!ret1)
-                    {
-                        GlobalTool.RunStatus = MachineRunStatu.Alarm;
-                        WorkFlow.ActionTriggerPause("清料定位失败，保留当前物料并停止后续取放", "Clear-stage location failed; current material is retained");
+                        message = "未确认左载台在途物料，请保留物料并人工核对；不会执行盲取。";
                         return;
                     }
-                    if (ret1)
-                    {
-                        // 移到送料位
-                        WorkFlow.CarrierBackToLoadPosOnlyY(DATAStation.LeftStage);
-
-                        GlobalTool.UnLoadLeftGantryStatus = TransportStationStatus.移动轴去取料;
-                        System.Threading.Thread task2 = new System.Threading.Thread(new System.Threading.ThreadStart(WorkFlow.LeftTransportGantryRun));
-                        task2.IsBackground = true;
-                        task2.Start();
-                        while (true)
-                        {
-                            System.Threading.Thread.Sleep(10);
-                            Application.DoEvents();
-                            if (task2.ThreadState == System.Threading.ThreadState.Stopped)
-                                break;
-                        }
-
-                        Unload();
-                    }
+                    expected = WorkFlow.LeftATestInfor.Peek();
                 }
-
-                #region 右载台有料
-
-                // 到拍照位
-                WorkFlow.CarrierGoTestPos(DATAStation.RightStage);
-
-                // 拍照定位
-                ret = WorkFlow.RightLastLocation();
-                if (!ret)
+                else if (lease.Stage != UnloadStagePhase.Reserved && lease.Stage != UnloadStagePhase.PostCapturePending)
                 {
-                    GlobalTool.RunStatus = MachineRunStatu.Alarm;
-                    WorkFlow.ActionTriggerPause("清料定位失败，保留当前物料并停止后续取放", "Clear-stage location failed; current material is retained");
+                    message = "在途阶段或预留槽位无法确认，请保留物料并人工核对。";
                     return;
                 }
-                if (ret)
+                if (expected == null || string.IsNullOrWhiteSpace(expected.SN))
                 {
-                    // 移到送料位
-                    WorkFlow.CarrierBackToLoadPosOnlyY(DATAStation.RightStage);
-
-                    WorkFlow.SrcapPickAction(false, DATAStation.RightStage);
-                    GlobalTool.MidGantryStatus = TransportStationStatus.移动轴去取料;
-                    System.Threading.Thread task = new System.Threading.Thread(new System.Threading.ThreadStart(WorkFlow.MidTransportRun));
-                    task.IsBackground = true;
-                    task.Start();
-                    while (true)
-                    {
-                        System.Threading.Thread.Sleep(10);
-                        Application.DoEvents();
-                        if (task.ThreadState == System.Threading.ThreadState.Stopped)
-                            break;
-                    }
-
-                    // 中转吸嘴有料
-                    if (GlobalTool.ReadInPutStatus(InPutNameType.Tool_B_Sensor))
-                    {
-                        // 左载台到接料位置
-                        WorkFlow.CarrierGoLoadPos(DATAStation.LeftStage);
-
-                        // 中转吸嘴放料
-                        GlobalTool.MidGantryStatus = TransportStationStatus.移动轴去放料;
-                        System.Threading.Thread task1 = new System.Threading.Thread(new System.Threading.ThreadStart(WorkFlow.MidTransportRun));
-                        task1.IsBackground = true;
-                        task1.Start();
-                        while (true)
-                        {
-                            System.Threading.Thread.Sleep(10);
-                            Application.DoEvents();
-                            if (task1.ThreadState == System.Threading.ThreadState.Stopped)
-                                break;
-                        }
-
-                        // 到拍照位
-                        WorkFlow.CarrierGoTestPos(DATAStation.LeftStage);
-
-                        // 拍照定位
-                        bool ret1 = WorkFlow.LeftLastLocation();
-                        if (!ret1)
-                        {
-                            GlobalTool.RunStatus = MachineRunStatu.Alarm;
-                            WorkFlow.ActionTriggerPause("清料定位失败，保留当前物料并停止后续取放", "Clear-stage location failed; current material is retained");
-                            return;
-                        }
-                        if (ret1)
-                        {
-                            // 移到送料位
-                            WorkFlow.CarrierBackToLoadPosOnlyY(DATAStation.LeftStage);
-
-                            GlobalTool.UnLoadLeftGantryStatus = TransportStationStatus.移动轴去取料;
-                            System.Threading.Thread task2 = new System.Threading.Thread(new System.Threading.ThreadStart(WorkFlow.LeftTransportGantryRun));
-                            task2.IsBackground = true;
-                            task2.Start();
-                            while (true)
-                            {
-                                System.Threading.Thread.Sleep(10);
-                                Application.DoEvents();
-                                if (task2.ThreadState == System.Threading.ThreadState.Stopped)
-                                    break;
-                            }
-
-                            if (!Unload()) return;
-                        }
-                    }
+                    message = "无可信的在途物料标识，请保留物料并人工核对。";
+                    return;
                 }
 
-                #endregion
-
-                // 上料吸嘴有料
-                OpenNozzleVacuum(1);
-                Thread.Sleep(1000);
-                if (GlobalTool.ReadInPutStatus(InPutNameType.Tool_A_Sensor))
-                {
-                    // 右载台到接料位
-                    WorkFlow.CarrierGoLoadPos(DATAStation.RightStage);
-                    GlobalTool.LoadRightGantryStatus = TransportStationStatus.半自动移动轴去放料;
-                    System.Threading.Thread task = new System.Threading.Thread(new System.Threading.ThreadStart(WorkFlow.LoadRightGantryRun));
-                    task.IsBackground = true;
-                    task.Start();
-                    while (true)
-                    {
-                        System.Threading.Thread.Sleep(10);
-                        Application.DoEvents();
-                        if (task.ThreadState == System.Threading.ThreadState.Stopped)
-                            break;
-                    }
-
-                    #region 右载台有料
-
-                    // 到拍照位
-                    WorkFlow.CarrierGoTestPos(DATAStation.RightStage);
-
-                    // 拍照定位
-                    ret = WorkFlow.RightLastLocation();
-                    if (!ret)
-                    {
-                        GlobalTool.RunStatus = MachineRunStatu.Alarm;
-                        WorkFlow.ActionTriggerPause("清料定位失败，保留当前物料并停止后续取放", "Clear-stage location failed; current material is retained");
-                        return;
-                    }
-                    if (ret)
-                    {
-                        // 移到送料位
-                        WorkFlow.CarrierBackToLoadPosOnlyY(DATAStation.RightStage);
-
-                        WorkFlow.SrcapPickAction(false, DATAStation.RightStage);
-                        GlobalTool.MidGantryStatus = TransportStationStatus.移动轴去取料;
-                        System.Threading.Thread task4 = new System.Threading.Thread(new System.Threading.ThreadStart(WorkFlow.MidTransportRun));
-                        task4.IsBackground = true;
-                        task4.Start();
-                        while (true)
-                        {
-                            System.Threading.Thread.Sleep(10);
-                            Application.DoEvents();
-                            if (task4.ThreadState == System.Threading.ThreadState.Stopped)
-                                break;
-                        }
-
-                        // 中转吸嘴有料
-                        if (GlobalTool.ReadInPutStatus(InPutNameType.Tool_B_Sensor))
-                        {
-                            // 左载台到接料位置
-                            WorkFlow.CarrierGoLoadPos(DATAStation.LeftStage);
-
-                            // 中转吸嘴放料
-                            GlobalTool.MidGantryStatus = TransportStationStatus.移动轴去放料;
-                            System.Threading.Thread task1 = new System.Threading.Thread(new System.Threading.ThreadStart(WorkFlow.MidTransportRun));
-                            task1.IsBackground = true;
-                            task1.Start();
-                            while (true)
-                            {
-                                System.Threading.Thread.Sleep(10);
-                                Application.DoEvents();
-                                if (task1.ThreadState == System.Threading.ThreadState.Stopped)
-                                    break;
-                            }
-
-                            // 到拍照位
-                            WorkFlow.CarrierGoTestPos(DATAStation.LeftStage);
-
-                            // 拍照定位
-                            bool ret1 = WorkFlow.LeftLastLocation();
-                            if (!ret1)
-                            {
-                                GlobalTool.RunStatus = MachineRunStatu.Alarm;
-                                WorkFlow.ActionTriggerPause("清料定位失败，保留当前物料并停止后续取放", "Clear-stage location failed; current material is retained");
-                                return;
-                            }
-                            if (ret1)
-                            {
-                                // 移到送料位
-                                WorkFlow.CarrierBackToLoadPosOnlyY(DATAStation.LeftStage);
-
-                                GlobalTool.UnLoadLeftGantryStatus = TransportStationStatus.移动轴去取料;
-                                System.Threading.Thread task2 = new System.Threading.Thread(new System.Threading.ThreadStart(WorkFlow.LeftTransportGantryRun));
-                                task2.IsBackground = true;
-                                task2.Start();
-                                while (true)
-                                {
-                                    System.Threading.Thread.Sleep(10);
-                                    Application.DoEvents();
-                                    if (task2.ThreadState == System.Threading.ThreadState.Stopped)
-                                        break;
-                                }
-
-                                if (!Unload()) return;
-                            }
-                        }
-                    }
-
-                    #endregion
-
-                }
-
+                // 逾时只发出停止请求；等待真实任务退出，不能早退或解释为成功。
+                stop.CancelAfter(TimeSpan.FromSeconds(60));
+                var work = Task.Run(() => ExecuteManualClearAsync(lease, expected, stop.Token));
+                message = await work;
+                completed = message == null && !stop.IsCancellationRequested;
+                if (stop.IsCancellationRequested)
+                    message = "清料已超时或取消，保留当前物料，禁止自动重放。";
             }
             catch (Exception ex)
             {
-
+                message = "清料未确认，保留当前物料：" + ex.Message;
             }
             finally
             {
-                GlobalTool.IsClearAllChips = false;
-                btn.Enabled = true;
+                manualClearStop = null;
+                stop.Dispose();
+                bool released = lease == null || WorkFlow.TryReleaseManualClear(lease);
+                if (released) Interlocked.Exchange(ref manualClearInProgress, 0);
+                else message = "清料所有权未安全解除，禁止再取或清队，请人工核对。";
+                if (!IsDisposed)
+                {
+                    Enabled = wasEnabled && released;
+                    button.Enabled = released;
+                    if (released && completed)
+                        MyMessageBox.Show("本次确认的物料已完成下料。其余位置请核对后另行处理。");
+                    else if (!string.IsNullOrWhiteSpace(message))
+                        MyMessageBox.Show(message);
+                }
             }
-            MessageBox.Show(this, "Already auto clear all chips, Please check by yourself again !", "Tips:");
         }
 
-        private bool Unload()
+        private static async Task<string> ExecuteManualClearAsync(UnloadControlLease lease, cPartInformation expected, CancellationToken stop)
         {
-            try
+            if (stop.IsCancellationRequested) return "清料已取消。";
+            if (lease.CanPick)
             {
-                if (GlobalTool.ReadInPutStatus(InPutNameType.Tool_C_Sensor))
+                using (stop.Register(lease.RequestStop))
                 {
-                    GlobalTool.RunStatus = MachineRunStatu.Alarm;
-                    WorkFlow.ActionTriggerPause("下料嘴仍持料，禁止继续清料", "Unload nozzle still holds material");
-                    return false;
+                    if (!GlobalTool.EQGoToSafePostion() || !GlobalTool.GetEQAxisSafe() || stop.IsCancellationRequested)
+                        return "清料安全位未确认。";
+                    WorkFlow.CarrierGoTestPos(DATAStation.LeftStage);
+                    if (stop.IsCancellationRequested || !WorkFlow.LeftLastLocation() || stop.IsCancellationRequested)
+                        return "清料定位失败或取消，请保留当前物料。";
+                    WorkFlow.CarrierBackToLoadPosOnlyY(DATAStation.LeftStage);
+                    if (stop.IsCancellationRequested || !WorkFlow.TryPickManualClear(lease, expected))
+                        return "清料实际取料未确认，请保留当前物料。";
                 }
-                GlobalTool.UnLoadLeftGantryStatus = TransportStationStatus.移动轴去放料;
-                WorkFlow.UnLoadInfor.Clear();
-                WorkFlow.UnLoadInfor.Enqueue(new cPartInformation());
-                WorkFlow.UnLoadInfor.Peek().RightTestReslut = eTestReslut.Pass;
-                WorkFlow.UnLoadInfor.Peek().LeftTestReslut = eTestReslut.Pass;
-                WorkFlow.UnLoadInfor.Peek().TotalRank = "NG";
-                WorkFlow.SaveEvent.Set();
-
-                GlobalTool.ProductIni.fixtureUnLoadType = FixtureUnLoadType.Mixed_Placement;
-                System.Threading.Thread task = new System.Threading.Thread(new System.Threading.ThreadStart(WorkFlow.LeftTransportGantryRun));
-                task.IsBackground = true;
-                task.Start();
-                DateTime start = DateTime.Now;
-                while (true)
-                {
-                    System.Threading.Thread.Sleep(10);
-                    Application.DoEvents();
-                    if (task.ThreadState == System.Threading.ThreadState.Stopped)
-                        break;
-                    if (DateTime.Now.Subtract(start).TotalSeconds > 60)
-                    {
-                        GlobalTool.RunStatus = MachineRunStatu.Alarm;
-                        WorkFlow.ActionTriggerPause("清料放料流程超时，保留当前物料", "Clear-stage placement timed out");
-                        return false;
-                    }
-                }
-                if (GlobalTool.ReadInPutStatus(InPutNameType.Tool_C_Sensor) || WorkFlow.UnLoadInfor.Count > 0)
-                {
-                    GlobalTool.RunStatus = MachineRunStatu.Alarm;
-                    WorkFlow.ActionTriggerPause("清料放料结果无法确认，保留当前物料", "Clear-stage placement result is unconfirmed");
-                    return false;
-                }
-                return true;
-            }
-            catch (Exception ex)
-            {
-                GlobalTool.RunStatus = MachineRunStatu.Alarm;
-                WorkFlow.ActionTriggerPause("清料放料异常，保留当前物料", "Clear-stage placement failed");
-                return false;
-            }
-        }
-             
-        /// <summary>
-        /// 打开吸嘴真空：1-上料吸嘴，2-中转吸嘴，3-下料吸嘴
-        /// </summary>
-        /// <param name="nozzleType"></param>
-        private void OpenNozzleVacuum(int nozzleType)
-        {
-            switch (nozzleType)
-            {
-                case 1:
-                    {
-                        GlobalTool.SetOutPut(OutPutNameType.Tool_A_Air, false);
-                        Thread.Sleep(10);
-                        GlobalTool.SetOutPut(OutPutNameType.Tool_A_Vaccuum, true);
-                    }
-                    break;
-                case 2:
-                    {
-                        GlobalTool.SetOutPut(OutPutNameType.Tool_B_Air, false);
-                        Thread.Sleep(10);
-                        GlobalTool.SetOutPut(OutPutNameType.Tool_B_Vaccuum, true);
-                    }
-                    break;
-                case 3:
-                    {
-                        GlobalTool.SetOutPut(OutPutNameType.Tool_C_Air, false);
-                        Thread.Sleep(10);
-                        GlobalTool.SetOutPut(OutPutNameType.Tool_C_Vaccuum, true);
-                    }
-                    break;
             }
 
-            Thread.Sleep(50);
+            var operation = lease.OperationId;
+            var partKey = lease.PartKey;
+            int index = lease.Index, inputSlot = lease.SlotNo;
+            if (operation == Guid.Empty || string.IsNullOrWhiteSpace(partKey) || !lease.Matches(expected, expected.Index, expected.SN, expected.SlotNo))
+                return "清料在途物料身份无法确认。";
+            var outcome = await WorkFlow.RunClearUnloadAsync(expected, stop);
+            if (stop.IsCancellationRequested || outcome == null || !outcome.Completed || outcome.Stage != UnloadStagePhase.Completed ||
+                outcome.OperationId != operation || outcome.PartKey != partKey || outcome.Index != index || outcome.SlotNo != inputSlot ||
+                !lease.Matches(expected, expected.Index, expected.SN, expected.SlotNo))
+                return "本次同一物料下料结果未确认。" + (outcome?.Reason ?? "");
+            return null;
         }
 
         #endregion
