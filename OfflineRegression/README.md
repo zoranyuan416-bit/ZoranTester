@@ -12,6 +12,12 @@ The contention tests block a fake read on a different channel of the same physic
 
 Barcode regressions verify that an idle persistent light may be dimmed to zero, cancellation restores its prior brightness and owner without a close, and a duplicate release leaves it alone. Restoration failure retains `Unknown` ownership and an observable failure; port contention defers restoration until unlock without a second `Dispose`. Active capture remains ineligible for dimming.
 
+## Manual guard checks
+
+Run `python OfflineRegression/ManualGuards.py` (Windows with VS Roslyn) for the extracted production handlers with a simulated form, axes, feedback and transport. The script compiles `UnloadStageDecision` and `UnloadVisionGate` from the same source tree; it does not check out old commits or launch the production application. When incorporating later manual changes, retain the integrated script's local-source inputs and the simulator's `Connected(peer)` then `(peer, arm)`/`arm()` handshake.
+
+Run `python OfflineRegression/ManualGuards.py --direct-z` to repeat the Designer-bound standalone Z regression: no reply, cached height, unverified pose, repeated clicks and a prior diagnostic result. The older handler issued `z:38,z:40` for height 40, `z:121,z:123` for a stale height 123, and four commands on two clicks. The current handler refuses all five cases and invalidates diagnostic authorization. This is a negative safety check, not proof that an authorized descent is available. Production needs qualified actual position feedback and a one-use authorization tied to the owned vision result, material and reserved slot before any such descent.
+
 ## Request-owned down and unload vision
 
 The default command also runs 19 production-gate cases with simulated sends, socket identities and a controlled monotonic clock. These exercise both directions of mode takeover, concurrent requests and preparation, handoff on the two different reply channels, bounded post-place reservation, duplicate/malformed replies, ambiguous sends, disconnect and the clean retry boundaries. Connection replacement pins preparation and sending to one socket generation, discards retired data/EOF, and preserves isolation if the former generation had an in-flight or unconsumed request. A replacement before the wire attempt returns `NotSent`; the new generation must start a fresh preparation.

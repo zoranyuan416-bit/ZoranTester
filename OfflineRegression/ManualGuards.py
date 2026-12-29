@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import sys
 import tempfile
 
 
@@ -14,6 +15,11 @@ tests = Path(__file__).resolve().parent
 app = tests.parent / 'Smart_Die_Test'
 manual = (app / 'ManualForm/手动操作.cs').read_text(encoding='utf-8-sig')
 fixture = (app / 'UCContorls/UcFinshBone.cs').read_text(encoding='utf-8-sig')
+designer = (app / 'ManualForm/手动操作.Designer.cs').read_text(encoding='utf-8-sig')
+if 'this.btn_Left_NozzleToPutZPos.Click += new System.EventHandler(this.btn_Left_NozzleToPutZPos_Click);' not in designer:
+    raise ValueError('Update the regression to extract the Designer-bound standalone Z handler')
+if sys.argv[1:] not in ([], ['--direct-z']):
+    raise SystemExit('Usage: python OfflineRegression/ManualGuards.py [--direct-z]')
 
 
 def method(source, name):
@@ -60,15 +66,10 @@ temp = Path(tempfile.gettempdir())
 with tempfile.TemporaryDirectory(dir=temp / 'opencode' if (temp / 'opencode').is_dir() else temp) as tmp:
     root = Path(tmp)
     (root / 'Production.cs').write_text('\n'.join(parts), encoding='utf-8-sig')
-    (root / 'UnloadStageDecision.cs').write_bytes(subprocess.check_output([
-        'git', 'show', '58ef01e24514ea451d3778d0bf1d1975b8e9239e:Smart_Die_Test/Hardware/Composition/UnloadStageDecision.cs',
-    ], cwd=tests.parent))
-    (root / 'UnloadVisionGate.cs').write_bytes(subprocess.check_output([
-        'git', 'show', '83446b38505cf0831f3de9195281d697af08ef9a:Smart_Die_Test/Hardware/Composition/UnloadVisionGate.cs',
-    ], cwd=tests.parent))
     subprocess.run([
         compiler, '/nologo', '/langversion:7.3', '/codepage:65001', '/out:ManualGuards.exe',
-        '/r:System.Drawing.dll', 'Production.cs', 'UnloadStageDecision.cs', 'UnloadVisionGate.cs', tests / 'ManualGuards.cs',
+        '/r:System.Drawing.dll', 'Production.cs', tests / 'ManualGuards.cs',
+        app / 'Hardware/Composition/UnloadStageDecision.cs', app / 'Hardware/Composition/UnloadVisionGate.cs',
         app / '其他仪表通讯/ILightController.cs', app / 'Hardware/Composition/LightSceneManager.cs',
     ], cwd=root, env=dict(os.environ, LIB=''), check=True)
-    subprocess.run([root / 'ManualGuards.exe'], cwd=root, timeout=30, check=True)
+    subprocess.run([root / 'ManualGuards.exe', *sys.argv[1:]], cwd=root, timeout=30, check=True)

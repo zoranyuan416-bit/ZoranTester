@@ -298,34 +298,39 @@ namespace Smart_Die_Test
         { Rig.Calls.Add(input.ToString()); return Rig.Fail != input.ToString(); }
         public static UnloadVisionGate Vision;
         public static UnloadVisionGate DownVision;
+        public static long VisionMilliseconds;
         public static UnloadVisionStart BeginDownVision(string operation, int timeout, Func<bool> prepare)
         {
             var peer = new object();
-            return DownVision.Begin(UnloadVisionKind.Locate, Rig.Fail == "wrong-operation" ? "different" : operation, timeout, start =>
+            DownVision.Connected(peer);
+            return DownVision.Begin(UnloadVisionKind.Locate, Rig.Fail == "wrong-operation" ? "different" : operation, timeout, (socket, arm) =>
             {
-                Rig.Calls.Add("down-inspect");
                 if (Rig.Fail == "trigger") return UnloadVisionSend.NotSent;
-                if (!start(peer)) return UnloadVisionSend.NotSent;
+                if (!arm()) return UnloadVisionSend.NotSent;
+                Rig.Calls.Add("down-inspect");
                 OnInspect?.Invoke();
                 if (Rig.Fail != "timeout" && Rig.Fail != "cancel-pending")
-                    DownVision.Receive(Rig.Fail == "wrong-peer" ? new object() : peer,
+                    DownVision.Receive(Rig.Fail == "wrong-peer" ? new object() : socket,
                         Rig.Fail == "vision" ? "CNO" : "CYES,1_2_0.25");
+                if (Rig.Fail == "timeout" || Rig.Fail == "wrong-peer") VisionMilliseconds += timeout + 1;
                 return UnloadVisionSend.Sent;
             }, prepare: prepare, target: Rig.Fail == "wrong-target" ? "other" : "DownCamera");
         }
         public static UnloadVisionStart BeginUnloadVision(UnloadVisionKind kind, UnLoadLoactionType destination, string operation, int timeout, Func<bool> prepare)
         {
             var peer = new object();
-            return Vision.Begin(kind, Rig.Fail == "wrong-operation" ? "different" : operation, timeout, start =>
+            Vision.Connected(peer);
+            return Vision.Begin(kind, Rig.Fail == "wrong-operation" ? "different" : operation, timeout, (socket, arm) =>
             {
-                Rig.Calls.Add("inspect:" + destination);
                 if (Rig.Fail == "trigger") return UnloadVisionSend.NotSent;
-                if (!start(peer)) return UnloadVisionSend.NotSent;
+                if (!arm()) return UnloadVisionSend.NotSent;
+                Rig.Calls.Add("inspect:" + destination);
                 OnInspect?.Invoke();
                 if (Rig.Fail == "exception") throw new Exception();
                 if (Rig.Fail != "timeout" && Rig.Fail != "cancel-pending")
-                    Vision.Receive(Rig.Fail == "wrong-peer" ? new object() : peer, Rig.Fail == "vision" ? "CNO" :
+                    Vision.Receive(Rig.Fail == "wrong-peer" ? new object() : socket, Rig.Fail == "vision" ? "CNO" :
                         Rig.Fail == "nonfinite" ? "CYES,NaN_2_0" : "CYES,1_2_0");
+                if (Rig.Fail == "timeout" || Rig.Fail == "wrong-peer") VisionMilliseconds += timeout + 1;
                 return UnloadVisionSend.Sent;
             }, prepare: prepare, target: Rig.Fail == "wrong-target" ? "other" : destination.ToString());
         }
@@ -363,10 +368,9 @@ namespace Smart_Die_Test
             Rig.Fail = failure;
             MyMessageBox.Prompts = MyMessageBox.RejectAt = 0;
             MyMessageBox.AfterPrompt = GlobalTool.OnInspect = null;
-            long now = 0;
-            GlobalTool.Vision = new UnloadVisionGate(() => now += Rig.Fail == "timeout" ? 30001 : 0);
-            long downNow = 0;
-            GlobalTool.DownVision = new UnloadVisionGate(() => downNow += Rig.Fail == "timeout" ? 10001 : 0);
+            GlobalTool.VisionMilliseconds = 0;
+            GlobalTool.Vision = new UnloadVisionGate(() => GlobalTool.VisionMilliseconds);
+            GlobalTool.DownVision = new UnloadVisionGate(() => GlobalTool.VisionMilliseconds);
             GlobalTool.IsAutoRun = GlobalTool.IsDryRunMode = false;
             GlobalTool.RunStatus = MachineRunStatu.Stop;
             Volatile.Write(ref manualClearInProgress, 0);
@@ -532,8 +536,14 @@ namespace Smart_Die_Test
             Check(ok.Released && (load ? ok.textBox43 : ok.textBox39).Text == "123456" &&
                 string.Join(",", Rig.Calls) == command + ",delay,stop,release,release" + (load ? ",safe,up" : ""), command + " read then stop, release and recover");
         }
-        static void Main()
+        static void Main(string[] args)
         {
+            if (args.Length == 1 && args[0] == "--direct-z")
+            {
+                DirectZ();
+                Console.WriteLine("Standalone Z checks passed: " + checks);
+                return;
+            }
             Locate();
             DownCamera();
             DirectZ();
@@ -546,15 +556,28 @@ namespace Smart_Die_Test
 
         static void DirectZ()
         {
-            var form = Reset();
-            form.button130_Click(null, null).GetAwaiter().GetResult();
-            Check(form.button197.Enabled, "diagnostic selection alone is not an execution lease");
-            WorkFlow.UnLoadStageH = 123;
-            Rig.Calls.Clear();
-            form.btn_Left_NozzleToPutZPos_Click(null, null);
-            form.btn_Left_NozzleToPutZPos_Click(null, null);
-            Check(!form.button197.Enabled && Rig.Calls.Count == 0 && MyMessageBox.LastMessage.Contains("逐次执行授权"),
-                "standalone Z never consumes cached height or repeats unauthorized descent");
+            var failures = new System.Collections.Generic.List<string>();
+            foreach (var scenario in new[] { "no reply", "cached height", "unverified pose", "repeat", "prior diagnostic only" })
+            {
+                var form = Reset(scenario == "unverified pose" ? "unverified-down-pose" : "");
+                if (scenario == "unverified pose")
+                    Check(!ProductionDownPoseWithoutVerifiedConfiguration(), "production Down pose is unverified");
+                if (scenario == "prior diagnostic only")
+                {
+                    form.button130_Click(null, null).GetAwaiter().GetResult();
+                    Check(form.button197.Enabled, "diagnostic selection alone is not an execution lease");
+                }
+                WorkFlow.UnLoadStageH = scenario == "cached height" || scenario == "prior diagnostic only" ? 123 : 40;
+                Rig.Calls.Clear();
+                int promptsBefore = MyMessageBox.Prompts;
+                int clicks = scenario == "repeat" ? 2 : 1;
+                for (int i = 0; i < clicks; i++) form.btn_Left_NozzleToPutZPos_Click(null, null);
+                string description = "standalone Z / " + scenario + " / calls=" + Rig.Calls.Count + " [" + string.Join(", ", Rig.Calls) + "]";
+                if (!form.button197.Enabled && Rig.Calls.Count == 0 && MyMessageBox.Prompts == promptsBefore + clicks &&
+                    MyMessageBox.LastMessage.Contains("逐次执行授权")) Check(true, description);
+                else failures.Add(description);
+            }
+            Check(failures.Count == 0, string.Join(Environment.NewLine, failures));
         }
 
         static void DownCamera()
