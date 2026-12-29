@@ -1293,6 +1293,15 @@ namespace Smart_Die_Test.SubForm
 
         private async void btnStart_Click(object sender, EventArgs e)
         {
+            // Pause is a different action on the same button; never gate it.
+            bool startsOrResumesProduction = btnStart.Text == MultiLanguangeButtonText.Instance.GetBtnText(nameof(MultiLanguangeButtonText.MBT_Start)) ||
+                btnStart.Text == MultiLanguangeButtonText.Instance.GetBtnText(nameof(MultiLanguangeButtonText.MBT_Resume));
+            string visionBlock = GlobalTool.GetUnloadVisionBlock(startsOrResumesProduction);
+            if (visionBlock != null)
+            {
+                MyMessageBox.Show(visionBlock);
+                return;
+            }
             new Task(() => { WorkFlow.MpsDgv.DELETEiNOR(); }).Start();
 
             new Task(() => {

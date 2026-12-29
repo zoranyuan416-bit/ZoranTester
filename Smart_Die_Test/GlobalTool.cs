@@ -16325,9 +16325,14 @@ namespace Smart_Die_Test
         public static string UnloadVisionIsolationReason { get { return UnloadVision.IsolationReason; } }
         public static string DownVisionIsolationReason { get { return DownVision.IsolationReason; } }
 
+        internal static string GetUnloadVisionBlock(bool requiresVision = true) =>
+            Hardware.Composition.UnloadVisionPreflight.BlockReason(requiresVision, IsDryRunMode);
+
         public static Hardware.Composition.UnloadVisionStart BeginUnloadVision(Hardware.Composition.UnloadVisionKind kind,
             UnLoadLoactionType? location = null, string operation = null, int timeoutMilliseconds = 30000, Func<bool> prepare = null)
         {
+            if (GetUnloadVisionBlock() != null)
+                return new Hardware.Composition.UnloadVisionStart(Hardware.Composition.UnloadVisionStatus.NotSent);
             var locationType = location ?? (WorkFlow.GoToNgBox ? UnLoadLoactionType.Waffle_Pack : ProductIni.unLoadLoactionType);
             return UnloadVision.Begin(kind, operation, timeoutMilliseconds, (peer, start) =>
             {
@@ -16352,6 +16357,8 @@ namespace Smart_Die_Test
         public static Hardware.Composition.UnloadVisionStart BeginDownVision(string operation = null,
             int timeoutMilliseconds = 10000, Func<bool> prepare = null)
         {
+            if (GetUnloadVisionBlock() != null)
+                return new Hardware.Composition.UnloadVisionStart(Hardware.Composition.UnloadVisionStatus.NotSent);
             // The existing down-camera trigger sends on DownSever only. Do
             // not guess a substitute client path on the unload camera's port.
             return DownVision.Begin(Hardware.Composition.UnloadVisionKind.Locate, operation, timeoutMilliseconds,

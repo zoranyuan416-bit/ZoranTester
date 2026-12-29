@@ -225,11 +225,24 @@ namespace Smart_Die_Test
         public int UnLoadθScanBarcodePos = 5, UnLoadXScanBarcodePos = 6, UnLoadYScanBarcodePos = 7, UnLoadZScanBarcodePos = 8;
         public UnLoadLoactionType unLoadLoactionType = UnLoadLoactionType.Fishbone;
     }
-    class FrmMain
+    sealed class MultiLanguangeButtonText
     {
+        public static readonly MultiLanguangeButtonText Instance = new MultiLanguangeButtonText();
+        public const string MBT_Start = nameof(MBT_Start), MBT_Resume = nameof(MBT_Resume), MBT_Pause = nameof(MBT_Pause);
+        public string GetBtnText(string label) => label;
+    }
+    partial class FrmMain
+    {
+        readonly Control btnStart = new Control();
         public static FrmMain Instance = new FrmMain();
         public Rig ucCTAnalysis1 { get { return GlobalTool.AxisContorl; } }
         public void WorkFlow_TriggerPause(string zh, string en) { }
+        internal void PressStartButton(string label)
+        {
+            btnStart.Text = label;
+            btnStart_Click(null, null);
+            if (btnStart.Text != label || !btnStart.Enabled) throw new InvalidOperationException("Preflight changed start button state");
+        }
     }
     partial class 单元操作
     {
@@ -249,6 +262,7 @@ namespace Smart_Die_Test
         public static readonly Queue<cPartInformation> LeftATestInfor = new Queue<cPartInformation>();
         public static readonly Queue<cPartInformation> Queue = new Queue<cPartInformation>();
         public static cPartInformation GetManualClearCandidate() { return Queue.Count == 0 ? null : Queue.Peek(); }
+        public static string GetManualUnloadVisionBlock() => GlobalTool.GetUnloadVisionBlock();
         public static UnloadControlLease Lease;
         public static int Acquisitions;
         public static Action BeforeRun;
@@ -321,8 +335,12 @@ namespace Smart_Die_Test
         public static double GetUnLoadNoolzeXOffset() { return 1; }
         public static bool SetUnLoadCamera(bool ok) { Rig.Calls.Add("camera:" + ok); return Rig.Fail != "light"; }
     }
-    static class GlobalTool
+    static partial class GlobalTool
     {
+        // Existing positive handler cases intentionally simulate qualified inputs.
+        // The preflight cases use the real policy and production admission prologues.
+        public static string GetUnloadVisionBlock(bool requiresVision = true) =>
+            Rig.Fail == "live-vision-unverified" ? ProductionUnloadVisionBlock(requiresVision) : null;
         public static bool IsLoadProductConfig = true, IsOffLine = false;
         public static bool IsAutoRun, IsDryRunMode;
         public static MachineRunStatu RunStatus;
@@ -593,6 +611,12 @@ namespace Smart_Die_Test
         }
         static void Main(string[] args)
         {
+            if (args.Length == 1 && args[0] == "--vision-preflight")
+            {
+                VisionPreflight();
+                Console.WriteLine("Vision preflight checks passed: " + checks);
+                return;
+            }
             if (args.Length == 1 && args[0] == "--direct-z")
             {
                 DirectZ();
@@ -601,6 +625,7 @@ namespace Smart_Die_Test
             }
             Locate();
             DownCamera();
+            VisionPreflight();
             DirectZ();
             Barcode(true);
             Barcode(false);
@@ -653,6 +678,57 @@ namespace Smart_Die_Test
                     ReferenceEquals(WorkFlow.Queue.Peek(), part) && MyMessageBox.LastMessage.Contains(rank) && MyMessageBox.LastMessage.Contains("未执行"),
                     "unbound unit " + rank + " keeps selection and records with zero movement");
             }
+        }
+
+        static void VisionPreflight()
+        {
+            var form = Reset();
+            form.button130_Click(null, null).GetAwaiter().GetResult();
+            Check(form.manualUnloadLocation != null && form.button197.Enabled, "simulated prior positioning exists");
+            var location = form.manualUnloadLocation;
+            var queued = new cPartInformation();
+            WorkFlow.Queue.Enqueue(queued);
+            Rig.Fail = "live-vision-unverified";
+            foreach (Func<Task> action in new Func<Task>[] {
+                () => form.button97_Click(null, null), () => form.button130_Click(null, null),
+                () => form.button134_Click(null, null), () => form.btn_Left_NozzleToPutXPos_Click(null, null),
+                () => { form.button197_Click(null, null); return Task.CompletedTask; },
+                () => { form.button17_Click(null, null); return Task.CompletedTask; },
+                () => { form.button18_Click(null, null); return Task.CompletedTask; } })
+            {
+                Rig.Calls.Clear();
+                action().GetAwaiter().GetResult();
+                Check(Rig.Calls.Count == 0 && ReferenceEquals(form.manualUnloadLocation, location) && form.button197.Enabled &&
+                    MyMessageBox.LastMessage == UnloadVisionPreflight.MissingAssociation, "manual preflight does not move, send, or mutate the selection");
+            }
+            var clear = new Control();
+            form.button217_Click(clear, null);
+            Check(Rig.Calls.Count == 0 && clear.Enabled && WorkFlow.Acquisitions == 0 && WorkFlow.Queue.Count == 1 &&
+                ReferenceEquals(WorkFlow.Queue.Peek(), queued), "clear preflight preserves the queue and never acquires a pickup lease");
+
+            foreach (string label in new[] { MultiLanguangeButtonText.MBT_Start, MultiLanguangeButtonText.MBT_Resume })
+            {
+                FrmMain.Instance.PressStartButton(label);
+                Check(Rig.Calls.Count == 0 && WorkFlow.Queue.Count == 1 && MyMessageBox.LastMessage == UnloadVisionPreflight.MissingAssociation,
+                    "production " + label + " preflight stops before start body");
+            }
+            Func<bool> prepare = () => { Rig.Calls.Add("prepare"); return true; };
+            Check(GlobalTool.ProbeBeginDownVision(prepare: prepare).Status == UnloadVisionStatus.NotSent &&
+                GlobalTool.ProbeBeginUnloadVision(UnloadVisionKind.Locate, prepare: prepare).Status == UnloadVisionStatus.NotSent &&
+                GlobalTool.ProbeBeginUnloadVision(UnloadVisionKind.PostCapture, prepare: prepare).Status == UnloadVisionStatus.NotSent &&
+                Rig.Calls.Count == 0, "both production start prologues refuse before prepare and wire boundaries");
+
+            FrmMain.Instance.PressStartButton(MultiLanguangeButtonText.MBT_Pause);
+            Check(Rig.Calls.SequenceEqual(new[] { "start-button-body" }), "pause is not an admission action");
+            Rig.Calls.Clear();
+            GlobalTool.SysIni.IsDownCameraByPass = false;
+            form.btn_Left_NozzleToPutXPos_Click(null, null).GetAwaiter().GetResult();
+            Check(Rig.Calls.Contains("move:Carry_X3") && !Rig.Calls.Contains("down-inspect"), "nominal X move without Down remains available");
+            Rig.Calls.Clear();
+            GlobalTool.IsDryRunMode = true;
+            FrmMain.Instance.PressStartButton(MultiLanguangeButtonText.MBT_Start);
+            Check(Rig.Calls.SequenceEqual(new[] { "start-button-body" }), "dry-run startup retains its normal admission path");
+            GlobalTool.IsDryRunMode = false;
         }
 
         static void DirectZ()

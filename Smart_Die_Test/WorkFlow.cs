@@ -2679,6 +2679,12 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
             return TryAcquireManualClearCore(expected, null, null, true, out lease, out reason);
         }
 
+        internal static string GetManualUnloadVisionBlock()
+        {
+            lock (UnloadOwner.Sync)
+                return GlobalTool.GetUnloadVisionBlock(UnloadVisionPreflight.RequiresVisionBeforeCompletion(CurrentUnloadStage.Phase));
+        }
+
         internal static cPartInformation GetManualClearLeftCandidate()
         {
             lock (UnloadOwner.Sync)
@@ -2690,6 +2696,8 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
             out UnloadControlLease lease, out string reason)
         {
             lease = null;
+            reason = GlobalTool.GetUnloadVisionBlock();
+            if (reason != null) return false;
             reason = "Left carrier candidate or its destination cannot be verified";
             try
             {
@@ -2755,6 +2763,8 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
                     throw new InvalidOperationException("Acquire the manual selection on its owning UI thread");
                 lock (UnloadOwner.Sync)
                 {
+                    reason = GetManualUnloadVisionBlock();
+                    if (reason != null) { lease = null; return false; }
                     UnloadControlLease original = null;
                     if ((expected == null && operationId.HasValue) || (expected != null &&
                         (!QueuedUnloadOperations.TryGetValue(expected, out original) || original.SelectionInvalidated ||
@@ -2850,6 +2860,7 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
             try
             {
                 if (lease == null || !ReferenceEquals(ManualClearOwner.Value, lease) || expected == null) return false;
+                if (GlobalTool.GetUnloadVisionBlock() != null) return false;
                 if (!TryCheckUpstreamIdleForManualClear(lease, out _, out _)) return false;
                 started = UnloadOwner.TryStart(lease, () => lease.CanPick && !lease.PickStarted && ManualClearIsQuiescent() &&
                     QueuedUnloadParts.Count == 0 && !ReadQueuedUnloadNozzleSensor() &&
@@ -2879,6 +2890,8 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
                 lease?.RequestStop();
                 return Task.FromResult(new UnloadOutcome(lease, UnloadOutcomeStatus.Cancelled, "Unload stop requested"));
             }
+            string visionBlock = GetManualUnloadVisionBlock();
+            if (visionBlock != null) return Task.FromResult(new UnloadOutcome(lease, UnloadOutcomeStatus.Failed, visionBlock));
             try
             {
                 if (!TryCheckUpstreamIdleForManualClear(lease, out var upstream, out string upstreamReason))
@@ -2997,6 +3010,7 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
 
         private static UnloadEvidence PrepareQueuedUnload(cPartInformation item, QueuedUnloadSlot slot)
         {
+            if (UnloadVisionPreflight.BlockReason(true, slot.DryRun) != null) return UnloadEvidence.Refused;
             var executionLease = ManualClearOwner.Value;
             if (!slot.DryRun && slot.Location == UnLoadLoactionType.Fishbone && (slot.Die.FishBoneBarcode?.Length ?? 0) < 5)
                 return UnloadEvidence.Refused;
@@ -3187,7 +3201,7 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
                 if (!taken.Success) return UnloadEvidence.Refused;
                 // 83446b3 provides peer/channel isolation and local IDs, not an echoed wire request number.
                 // Do not enable real placement until the deployment can affirm its one-terminal/no-replay contract.
-                if (!UnloadPositionReceipt.MayApplyOffsets(slot.DryRun, remoteAssociationConfirmed: false))
+                if (UnloadVisionPreflight.BlockReason(true, slot.DryRun) != null)
                     return UnloadEvidence.Unknown;
                 result = taken;
                 return UnloadEvidence.Confirmed;
@@ -3429,6 +3443,7 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
 
         private static UnloadEvidence CapturePlacedUnload(cPartInformation item, QueuedUnloadSlot slot)
         {
+            if (UnloadVisionPreflight.BlockReason(true, slot.DryRun) != null) return UnloadEvidence.Refused;
             if (!UnloadMayContinue() || !slot.Matches(item) || !IsCurrentUnloadSlot(slot, slot.DryRun) || !GlobalTool.CheckUnLoadScrewInUp())
                 return UnloadEvidence.Refused;
             GoToNgBox = slot.IsNg;
@@ -3537,7 +3552,8 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
             }
         }
 
-        internal static bool TryEnableAutomaticUnloadDispatch() => UnloadOwner.TryEnableDispatch(() => !unloadPickupUnconfirmed && !CurrentUnloadStage.RequiresReconciliation);
+        internal static bool TryEnableAutomaticUnloadDispatch() => GlobalTool.GetUnloadVisionBlock() == null &&
+            UnloadOwner.TryEnableDispatch(() => !unloadPickupUnconfirmed && !CurrentUnloadStage.RequiresReconciliation);
         internal static void PauseAutomaticUnloadDispatch() => UnloadOwner.PauseDispatch();
         internal static void StopAutomaticUnloadDispatch() => UnloadOwner.StopDispatch();
         internal static bool WaitForAutomaticUnloadExit(int milliseconds) => UnloadOwner.WaitForDispatcherExit(milliseconds);
@@ -3661,7 +3677,13 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
 
         private static UnloadStageResult AdvanceQueuedUnload(UnloadControlLease lease, out string reason)
         {
-            reason = null;
+            // An empty dispatcher tick does not attempt a camera operation.
+            reason = QueuedUnloadParts.Count == 0 ? null : GetManualUnloadVisionBlock();
+            if (reason != null)
+            {
+                if (lease == null) PauseQueuedUnload(reason, "Unload vision remote reply association has not been verified");
+                return UnloadStageResult.Stopped;
+            }
             string start = timeGetTime().ToString();
             UnloadStageResult result;
             UnloadControlLease operation = null;
@@ -4084,6 +4106,14 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
             finally { GlobalTool.SetOutPut(OutPutNameType.Tool_C_Air, false); }
         }
 
+        private static bool CanApproachUnloadPickup()
+        {
+            string reason = GlobalTool.GetUnloadVisionBlock();
+            if (reason == null) return true;
+            PauseQueuedUnload(reason, "Unload pickup blocked: vision remote reply association has not been verified");
+            return false;
+        }
+
         private static void RunLeftTransportGantryStep()
         {
             switch (GlobalTool.UnLoadLeftGantryStatus)
@@ -4196,6 +4226,7 @@ $"Rotate Axis Record：{AxisNameType.UnLoad_θ} move to {GlobalTool.SysIni.UnLoa
                     }
                 case TransportStationStatus.移动轴去取料位置:
                     {
+                        if (!CanApproachUnloadPickup()) return;
                         //检查下料螺丝批气缸是否在上位：
                         var cylinderInUp = GlobalTool.CheckUnLoadScrewInUp();
                         if (!cylinderInUp)
@@ -4282,7 +4313,7 @@ $"Rotate Axis Record：{AxisNameType.UnLoad_θ} move to {GlobalTool.SysIni.UnLoa
                 case TransportStationStatus.移动轴去取料:
                     {
                         var manualPick = ManualClearOwner.Value;
-                        if (!UnloadMayContinue()) return;
+                        if (!UnloadMayContinue() || !CanApproachUnloadPickup()) return;
                         if (LeftATestInfor.Count == 0)
                         {
                             PauseQueuedUnload("下料取料无原始物料记录", "No source record for unload pickup");

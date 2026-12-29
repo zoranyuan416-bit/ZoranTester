@@ -159,6 +159,7 @@ namespace LightSceneOfflineRegression
             UpstreamSensorsCannotTurnReadFailureIntoIdle();
             UnloadTwoPartsUseDistinctCommittedReceipts();
             UnloadVisionLocalOwnershipIsNotRemoteEvidence();
+            UnloadVisionAdmissionKeepsIndependentPaths();
             UnloadTwoPartVisionToWriteOrder();
             OfflineIsExplicit();
             Console.WriteLine("Light scene offline regression passed: " + _passed + " checks");
@@ -813,6 +814,18 @@ namespace LightSceneOfflineRegression
                 "transport target mismatch and non-finite offset are rejected");
             Check(!UnloadPositionReceipt.MayApplyOffsets(false, false) && UnloadPositionReceipt.MayApplyOffsets(true, false) &&
                 UnloadPositionReceipt.MayApplyOffsets(false, true), "local request match alone cannot authorize real offsets; simulation can exercise the confirmed path");
+        }
+
+        private static void UnloadVisionAdmissionKeepsIndependentPaths()
+        {
+            foreach (var phase in new[] { UnloadStagePhase.Empty, UnloadStagePhase.Reserved, UnloadStagePhase.PlacementPending,
+                UnloadStagePhase.SlotUpdatePending, UnloadStagePhase.FixtureServicePending, UnloadStagePhase.PostCapturePending })
+                Check(UnloadVisionPreflight.BlockReason(UnloadVisionPreflight.RequiresVisionBeforeCompletion(phase), false) != null,
+                    "live admission denies " + phase + " before actions with a pending camera dependency");
+            Check(UnloadVisionPreflight.BlockReason(UnloadVisionPreflight.RequiresVisionBeforeCompletion(UnloadStagePhase.ReadyToCommit), false) == null,
+                "a confirmed post shot can proceed through existing accounting guards without another camera request");
+            Check(UnloadVisionPreflight.BlockReason(false, false) == null && UnloadVisionPreflight.BlockReason(true, true) == null,
+                "independent actions and dry-run are not rejected by live vision preflight");
         }
 
         private static void UnloadTwoPartVisionToWriteOrder()

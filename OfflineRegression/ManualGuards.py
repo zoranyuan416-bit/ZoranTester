@@ -16,11 +16,13 @@ app = tests.parent / 'Smart_Die_Test'
 manual = (app / 'ManualForm/手动操作.cs').read_text(encoding='utf-8-sig')
 fixture = (app / 'UCContorls/UcFinshBone.cs').read_text(encoding='utf-8-sig')
 unit = (app / 'ManualForm/单元操作.cs').read_text(encoding='utf-8-sig')
+main = (app / 'SubForm/FrmMain.cs').read_text(encoding='utf-8-sig')
+global_tool = (app / 'GlobalTool.cs').read_text(encoding='utf-8-sig')
 designer = (app / 'ManualForm/手动操作.Designer.cs').read_text(encoding='utf-8-sig')
 if 'this.btn_Left_NozzleToPutZPos.Click += new System.EventHandler(this.btn_Left_NozzleToPutZPos_Click);' not in designer:
     raise ValueError('Update the regression to extract the Designer-bound standalone Z handler')
-if sys.argv[1:] not in ([], ['--direct-z']):
-    raise SystemExit('Usage: python OfflineRegression/ManualGuards.py [--direct-z]')
+if sys.argv[1:] not in ([], ['--direct-z'], ['--vision-preflight']):
+    raise SystemExit('Usage: python OfflineRegression/ManualGuards.py [--direct-z | --vision-preflight]')
 
 
 def method(source, name):
@@ -44,16 +46,32 @@ parts = [
         'button130_Click', 'TryLocateManualUnload', 'button134_Click', 'MoveManualUnloadStage',
         'MayLocateManualUnload', 'IsFiniteManualUnloadPosition',
         'button97_Click', 'MayReadManualDownVision', 'ReadManualDownVision', 'btn_Left_NozzleToPutXPos_Click',
-        'btn_Left_NozzleToPutZPos_Click',
+        'btn_Left_NozzleToPutZPos_Click', 'ReportUnloadVisionBlock',
         'GetManualUnloadLocation', 'GetManualUnloadSlot', 'button197_Click',
         'button203_Click', 'button198_Click', 'button50_Click', '手动操作_Deactivate',
         'nud_UnLoadTypeNo_ValueChanged')),
     section(manual, 'private sealed class ManualUnloadLocation', 'private static bool ConfirmManualUnloadPosition('),
     method(manual, 'ConfirmManualUnloadPosition').replace('ConfirmManualUnloadPosition', 'ProductionFeedbackWithoutVerifiedConfiguration'),
     method(manual, 'ConfirmManualDownCameraPose').replace('ConfirmManualDownCameraPose', 'ProductionDownPoseWithoutVerifiedConfiguration'),
+    method(manual, 'button17_Click').split('            if (GlobalTool.IsLoadProductConfig', 1)[0]
+        + '            Rig.Calls.Add("legacy-unload-body");\n        }',
+    method(manual, 'button18_Click').split('            button18.Enabled = false;', 1)[0]
+        + '            Rig.Calls.Add("semi-auto-body");\n        }',
     method(manual, 'button149_Click').split('            return;\n', 1)[0] + '        }',
     section(manual, 'private UcFinshBone pendingScanFixture;', 'private void button172_Click('),
     section(manual, 'private static int manualClearInProgress;', '#endregion'),
+    '} partial class FrmMain {',
+    method(main, 'btnStart_Click').split('            new Task(', 1)[0]
+        .replace('async void', 'void') + '            Rig.Calls.Add("start-button-body");\n        }',
+    '} static partial class GlobalTool {',
+    section(global_tool, 'internal static string GetUnloadVisionBlock(', 'public static Hardware.Composition.UnloadVisionStart BeginUnloadVision(')
+        .replace('GetUnloadVisionBlock(', 'ProductionUnloadVisionBlock('),
+    section(global_tool, 'public static Hardware.Composition.UnloadVisionStart BeginUnloadVision(', '    var locationType =')
+        .replace('BeginUnloadVision(', 'ProbeBeginUnloadVision(')
+        + '            prepare?.Invoke();\n            Rig.Calls.Add("unload-send-boundary");\n            return new UnloadVisionStart(UnloadVisionStatus.Success);\n        }',
+    section(global_tool, 'public static Hardware.Composition.UnloadVisionStart BeginDownVision(', '    // The existing down-camera trigger')
+        .replace('BeginDownVision(', 'ProbeBeginDownVision(')
+        + '            prepare?.Invoke();\n            Rig.Calls.Add("down-send-boundary");\n            return new UnloadVisionStart(UnloadVisionStatus.Success);\n        }',
     '} partial class 单元操作 {', method(unit, 'button3_Click'),
     '} partial class UcFinshBone {',
     section(fixture, 'private IDisposable _barcodeLightLease;', 'public bool ScanFishBoneBarcode('),

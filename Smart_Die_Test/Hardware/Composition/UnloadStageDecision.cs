@@ -111,6 +111,35 @@ namespace Smart_Die_Test.Hardware.Composition
         private static bool Finite(double value) => !double.IsNaN(value) && !double.IsInfinity(value);
     }
 
+    internal static class UnloadVisionPreflight
+    {
+        internal const string MissingAssociation = "下料/下相机远端回包归属未获证实，禁止启动依赖该相机的操作。请保留物料并核对协议和恢复条件。";
+
+        // The current TCP protocol cannot prove which remote command produced
+        // a terminal reply. No local ID, reconnect, setting or timeout changes that.
+        internal static string BlockReason(bool requiresVision, bool dryRun) =>
+            !requiresVision || UnloadPositionReceipt.MayApplyOffsets(dryRun, remoteAssociationConfirmed: false)
+                ? null : MissingAssociation;
+
+        internal static bool RequiresVisionBeforeCompletion(UnloadStagePhase phase)
+        {
+            switch (phase)
+            {
+                case UnloadStagePhase.Empty:
+                case UnloadStagePhase.Reserved:
+                case UnloadStagePhase.PlacementPending:
+                case UnloadStagePhase.SlotUpdatePending:
+                case UnloadStagePhase.FixtureServicePending:
+                case UnloadStagePhase.PostCapturePending:
+                    return true;
+                // A confirmed post shot can proceed to accounting without a
+                // new camera operation. Ambiguous stages keep their own stop.
+                default:
+                    return false;
+            }
+        }
+    }
+
     internal sealed class UpstreamIdleCheck
     {
         internal UpstreamIdleCheck(UpstreamIdleReading a, UpstreamIdleReading b, UpstreamIdleReading right)

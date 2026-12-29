@@ -234,6 +234,7 @@ namespace Smart_Die_Test
         }   
         private void button17_Click(object sender, EventArgs e)
         {
+            if (ReportUnloadVisionBlock()) return;
             if (GlobalTool.IsLoadProductConfig == false)
             {
                 MyMessageBox.Show("请选择产品后操作！");
@@ -2539,6 +2540,7 @@ namespace Smart_Die_Test
         /// <param name="e"></param>
         private async void button97_Click(object sender, EventArgs e)
         {
+            if (ReportUnloadVisionBlock(GlobalTool.SysIni.IsDownCameraByPass)) return;
             InvalidateManualUnloadLocation();
             if (!GlobalTool.IsLoadProductConfig)
             {
@@ -7341,6 +7343,7 @@ namespace Smart_Die_Test
         /// <param name="e"></param>
         private async void button130_Click(object sender, EventArgs e)
         {
+            if (ReportUnloadVisionBlock()) return;
             InvalidateManualUnloadLocation();
             if (GlobalTool.IsLoadProductConfig == false)
             {
@@ -7556,6 +7559,7 @@ namespace Smart_Die_Test
         /// <param name="e"></param>
         private async void button134_Click(object sender, EventArgs e)
         {
+            if (ReportUnloadVisionBlock()) return;
             InvalidateManualUnloadLocation();
             if (GlobalTool.IsLoadProductConfig == false)
             {
@@ -7916,6 +7920,7 @@ namespace Smart_Die_Test
         /// <param name="e"></param>
         private void button197_Click(object sender, EventArgs e)
         {
+            if (ReportUnloadVisionBlock()) return;
             // button149 也会直接调用此处理器；定位凭据限同一槽位和同一次操作。
             var location = manualUnloadLocation;
             manualUnloadLocation = null;
@@ -8653,6 +8658,13 @@ namespace Smart_Die_Test
 
         private async void button217_Click(object sender, EventArgs e)
         {
+            if (Volatile.Read(ref manualClearInProgress) != 0) return;
+            string visionBlock = WorkFlow.GetManualUnloadVisionBlock();
+            if (visionBlock != null)
+            {
+                MyMessageBox.Show(visionBlock);
+                return;
+            }
             if (Interlocked.CompareExchange(ref manualClearInProgress, 1, 0) != 0) return;
             var button = (Control)sender;
             var stop = new CancellationTokenSource();
@@ -9235,6 +9247,8 @@ namespace Smart_Die_Test
 
         private void button18_Click(object sender, EventArgs e)
         {
+            // This semi-automatic cycle ends with unloading the left carrier.
+            if (ReportUnloadVisionBlock()) return;
             button18.Enabled = false;
             if (!GlobalTool.GetEQAxisSafe()) return;
             bool IsOnlyTestMpdVoltage = checkBox6.Checked;
@@ -9376,6 +9390,8 @@ namespace Smart_Die_Test
 
         private async void btn_Left_NozzleToPutXPos_Click(object sender, EventArgs e)
         {
+            // Nominal X positioning with Down compensation disabled does not use vision.
+            if (ReportUnloadVisionBlock(GlobalTool.SysIni.IsDownCameraByPass)) return;
             InvalidateManualUnloadLocation();
             if (GlobalTool.IsLoadProductConfig == false)
             {
@@ -9401,6 +9417,14 @@ namespace Smart_Die_Test
             GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Carry_X3), WorkFlow. GetUnLoadNoolzeXOffset() + GlobalTool.SysIni.ToolCPlaceOffset + GlobalTool.ProductIni.ToolCPlaceOffset, 1, false);
 
 
+        }
+
+        private static bool ReportUnloadVisionBlock(bool requiresVision = true)
+        {
+            string reason = GlobalTool.GetUnloadVisionBlock(requiresVision);
+            if (reason == null) return false;
+            MyMessageBox.Show(reason);
+            return true;
         }
 
         private void btn_Left_NozzleToPutZPos_Click(object sender, EventArgs e)
