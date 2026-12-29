@@ -907,24 +907,7 @@ namespace Smart_Die_Test.SubForm
                             DialogResult DiaRes = MyMessageBox.Show("当前控温温度低于0度，请确认是否开启吸嘴吹气？", "提示", MessageBoxButtons.YesNo);
                             if (DiaRes == DialogResult.Yes)
                             {
-                                //吸嘴回到安全位置
-                                 if (GlobalTool.EQGoToSafePostion() == false) return;
-                                //吸嘴关闭真空并打开吹气
-                                GlobalTool.SetOutPut(OutPutNameType.Tool_A_Vaccuum, false);
-                                Thread.Sleep(50);
-                                GlobalTool.SetOutPut(OutPutNameType.Tool_B_Vaccuum, false);
-                                Thread.Sleep(50);
-                                GlobalTool.SetOutPut(OutPutNameType.Tool_C_Vaccuum, false);
-                                Thread.Sleep(50);
-                                GlobalTool.SetOutPut(OutPutNameType.Tool_A_Air, true);
-                                Thread.Sleep(50);
-                                GlobalTool.SetOutPut(OutPutNameType.Tool_B_Air, true);
-                                Thread.Sleep(50);
-                                GlobalTool.SetOutPut(OutPutNameType.Tool_C_Air, true);
-
-                                GlobalTool.LogView.LogInfor(workStation + "控温低于0度，开始进行吹气！", workStation + "Temperature control below 0 degrees, start blowing!", Color.Black);
-                                倒计时界面 CountDownForm = new 倒计时界面();
-                                CountDownForm.ShowDialog();
+                                if (!倒计时界面.RunControlledBatch()) return;
                             }
                             else
                             {

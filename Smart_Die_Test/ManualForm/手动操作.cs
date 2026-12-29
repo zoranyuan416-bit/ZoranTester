@@ -2634,109 +2634,92 @@ namespace Smart_Die_Test
             }
         }
 
+        // A confirmed closed/blowing nozzle must retain its original empty proof, including across form reopen.
+        private static ControlledIoLease manualNozzleLease;
+
+        private static void HandleManualNozzle(VacuumTarget nozzle, bool blowButton)
+        {
+            var target = nozzle == VacuumTarget.A ? ControlledIoTarget.A :
+                nozzle == VacuumTarget.B ? ControlledIoTarget.B : ControlledIoTarget.C;
+            var lease = manualNozzleLease;
+            if (lease != null && lease.Target != target)
+            {
+                MyMessageBox.Show("请先完成原吸嘴的受控退回，再操作其他吸嘴。");
+                return;
+            }
+            if (lease == null)
+            {
+                if (!WorkFlow.TryAcquireManualControlledIo(null, target, out lease, out var reason))
+                {
+                    MyMessageBox.Show(reason);
+                    return;
+                }
+                manualNozzleLease = lease;
+            }
+
+            // Use the physical state confirmed by the shared owner, never a button color.
+            VacuumTransition action;
+            switch (lease.State)
+            {
+                case ControlledNozzleState.Vacuum:
+                    action = blowButton ? VacuumTransition.Blow : VacuumTransition.Release;
+                    break;
+                case ControlledNozzleState.Blowing:
+                    action = VacuumTransition.StopBlow;
+                    break;
+                case ControlledNozzleState.Closed:
+                    if (blowButton)
+                    {
+                        MyMessageBox.Show("吹气已关闭；请先按真空按钮恢复吸持并确认采样。");
+                        return;
+                    }
+                    action = VacuumTransition.Acquire;
+                    break;
+                default:
+                    MyMessageBox.Show("吸嘴输出状态未确认，保留占用，禁止重放；请人工核对。");
+                    return;
+            }
+
+            if (!WorkFlow.TryIssueControlledVacuum(lease, nozzle, action, out var result) || result.Status != ControlledIoStatus.Confirmed)
+            {
+                if (!lease.Consumed && (WorkFlow.TryCancelUnissuedControlledIo(lease) || lease.Owner.StopRequested))
+                    manualNozzleLease = null;
+                MyMessageBox.Show(result.Reason ?? "吸嘴输出未确认，请核对；禁止重放。");
+                return;
+            }
+            if (lease.State != ControlledNozzleState.Vacuum) return;
+            if (WorkFlow.TryReleaseControlledIo(lease)) manualNozzleLease = null;
+            else MyMessageBox.Show("真空恢复后的采样或所有权解除未确认，禁止重复操作。");
+        }
+
         private void button100_Click(object sender, EventArgs e)
         {
-            if (button100.BackColor == Color.Transparent)
-            {
-                button103.BackColor = Color.Transparent;
-                GlobalTool.SetOutPut(OutPutNameType.Tool_A_Air, false);
-                GlobalTool.SetOutPut(OutPutNameType.Tool_A_Vaccuum, true);
-                button100.BackColor = Color.GreenYellow;
-            }
-            else
-            {
-                GlobalTool.SetOutPut(OutPutNameType.Tool_A_Air, false);
-                GlobalTool.SetOutPut(OutPutNameType.Tool_A_Vaccuum, false);
-                button100.BackColor = Color.Transparent;
-            }
+            HandleManualNozzle(VacuumTarget.A, false);
         }
 
         private void button101_Click(object sender, EventArgs e)
         {
-            if (button101.BackColor == Color.Transparent)
-            {
-                button104.BackColor = Color.Transparent;
-                GlobalTool.SetOutPut(OutPutNameType.Tool_B_Air, false);
-                GlobalTool.SetOutPut(OutPutNameType.Tool_B_Vaccuum, true);
-                button101.BackColor = Color.GreenYellow;
-            }
-            else
-            {
-                GlobalTool.SetOutPut(OutPutNameType.Tool_B_Air, false);
-                GlobalTool.SetOutPut(OutPutNameType.Tool_B_Vaccuum, false);
-                button101.BackColor = Color.Transparent;
-            }
+            HandleManualNozzle(VacuumTarget.B, false);
         }
 
         private void button102_Click(object sender, EventArgs e)
         {
-            if (button102.BackColor == Color.Transparent)
-            {
-                button105.BackColor = Color.Transparent;
-                GlobalTool.SetOutPut(OutPutNameType.Tool_C_Vaccuum, false);
-                GlobalTool.SetOutPut(OutPutNameType.Tool_C_Air, true);
-                button102.BackColor = Color.GreenYellow;
-            }
-            else
-            {
-                GlobalTool.SetOutPut(OutPutNameType.Tool_C_Vaccuum, false);
-                GlobalTool.SetOutPut(OutPutNameType.Tool_C_Air, false);
-                button102.BackColor = Color.Transparent;
-            }
-
+            HandleManualNozzle(VacuumTarget.C, true);
         }
 
         private void button103_Click(object sender, EventArgs e)
         {
-            if (button103.BackColor == Color.Transparent)
-            {
-                button100.BackColor = Color.Transparent;
-                GlobalTool.SetOutPut(OutPutNameType.Tool_A_Vaccuum, false);
-                GlobalTool.SetOutPut(OutPutNameType.Tool_A_Air, true);
-                button103.BackColor = Color.GreenYellow;
-
-            }
-            else
-            {
-                GlobalTool.SetOutPut(OutPutNameType.Tool_A_Vaccuum, false);
-                GlobalTool.SetOutPut(OutPutNameType.Tool_A_Air, false);
-                button103.BackColor = Color.Transparent;
-            }
+            HandleManualNozzle(VacuumTarget.A, true);
         }
 
         private void button104_Click(object sender, EventArgs e)
         {
-            if (button104.BackColor == Color.Transparent)
-            {
-                button101.BackColor = Color.Transparent;
-                GlobalTool.SetOutPut(OutPutNameType.Tool_B_Vaccuum, false);
-                GlobalTool.SetOutPut(OutPutNameType.Tool_B_Air, true);
-                button104.BackColor = Color.GreenYellow;
-            }
-            else
-            {
-                GlobalTool.SetOutPut(OutPutNameType.Tool_B_Vaccuum, false);
-                GlobalTool.SetOutPut(OutPutNameType.Tool_B_Air, false);
-                button104.BackColor = Color.Transparent;
-            }
+            HandleManualNozzle(VacuumTarget.B, true);
         }
 
         private void button105_Click(object sender, EventArgs e)
         {
-            if (button105.BackColor == Color.Transparent)
-            {
-                button102.BackColor = Color.Transparent;
-                GlobalTool.SetOutPut(OutPutNameType.Tool_C_Air, false);
-                GlobalTool.SetOutPut(OutPutNameType.Tool_C_Vaccuum, true);
-                button105.BackColor = Color.GreenYellow;
-            }
-            else
-            {
-                GlobalTool.SetOutPut(OutPutNameType.Tool_C_Air, false);
-                GlobalTool.SetOutPut(OutPutNameType.Tool_C_Vaccuum, false);
-                button105.BackColor = Color.Transparent;
-            }
-
+            HandleManualNozzle(VacuumTarget.C, false);
         }
 
         /// <summary>
@@ -5169,24 +5152,7 @@ namespace Smart_Die_Test
                     DialogResult DiaRes = MyMessageBox.Show("当前控温温度低于0度，请确认是否开启吸嘴吹气？", "提示", MessageBoxButtons.YesNo);
                     if (DiaRes == DialogResult.Yes)
                     {
-                        //吸嘴回到安全位置
-                        if (GlobalTool.EQGoToSafePostion() == false) return;
-                        //吸嘴关闭真空并打开吹气
-                        GlobalTool.SetOutPut(OutPutNameType.Tool_A_Vaccuum, false);
-                        Thread.Sleep(50);
-                        GlobalTool.SetOutPut(OutPutNameType.Tool_B_Vaccuum, false);
-                        Thread.Sleep(50);
-                        GlobalTool.SetOutPut(OutPutNameType.Tool_C_Vaccuum, false);
-                        Thread.Sleep(50);
-                        GlobalTool.SetOutPut(OutPutNameType.Tool_A_Air, true);
-                        Thread.Sleep(50);
-                        GlobalTool.SetOutPut(OutPutNameType.Tool_B_Air, true);
-                        Thread.Sleep(50);
-                        GlobalTool.SetOutPut(OutPutNameType.Tool_C_Air, true);
-
-                        GlobalTool.LogView.LogInfor("控温低于0度，开始进行吹气！", "the temperature control is below 0 degrees, start blowing air！", Color.Black);
-                        倒计时界面 CountDownForm = new 倒计时界面();
-                        CountDownForm.ShowDialog();
+                        if (!倒计时界面.RunControlledBatch()) return;
                     }
                     else
                     {
@@ -5258,24 +5224,7 @@ namespace Smart_Die_Test
                     DialogResult DiaRes = MyMessageBox.Show("当前控温温度低于0度，请确认是否开启吸嘴吹气？", "提示", MessageBoxButtons.YesNo);
                     if (DiaRes == DialogResult.Yes)
                     {
-                        //吸嘴回到安全位置
-                        if (GlobalTool.EQGoToSafePostion() == false) return;
-                        //吸嘴关闭真空并打开吹气
-                        GlobalTool.SetOutPut(OutPutNameType.Tool_A_Vaccuum, false);
-                        Thread.Sleep(50);
-                        GlobalTool.SetOutPut(OutPutNameType.Tool_B_Vaccuum, false);
-                        Thread.Sleep(50);
-                        GlobalTool.SetOutPut(OutPutNameType.Tool_C_Vaccuum, false);
-                        Thread.Sleep(50);
-                        GlobalTool.SetOutPut(OutPutNameType.Tool_A_Air, true);
-                        Thread.Sleep(50);
-                        GlobalTool.SetOutPut(OutPutNameType.Tool_B_Air, true);
-                        Thread.Sleep(50);
-                        GlobalTool.SetOutPut(OutPutNameType.Tool_C_Air, true);
-
-                        GlobalTool.LogView.LogInfor("控温低于0度，开始进行吹气！", "the temperature control is below 0 degrees, start blowing air", Color.Black);
-                        倒计时界面 CountDownForm = new 倒计时界面();
-                        CountDownForm.ShowDialog();
+                        if (!倒计时界面.RunControlledBatch()) return;
                     }
                     else
                     {
