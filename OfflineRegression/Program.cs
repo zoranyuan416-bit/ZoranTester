@@ -10,6 +10,7 @@ namespace LightSceneOfflineRegression
     internal sealed class FakeController : ILightController
     {
         internal readonly List<string> Calls = new List<string>();
+        internal readonly List<string> Timeline = new List<string>();
         internal readonly HashSet<int> FailedOpenChannels = new HashSet<int>();
         internal readonly HashSet<int> FailedCloseChannels = new HashSet<int>();
         internal bool Measured;
@@ -21,6 +22,7 @@ namespace LightSceneOfflineRegression
         public bool OpenChannel(int channel, int lightValue)
         {
             Calls.Add("open:" + channel + ":" + lightValue);
+            Timeline.Add("open:" + channel + ":" + lightValue);
             if (BlockOpen)
             {
                 OpenEntered.Set();
@@ -32,6 +34,7 @@ namespace LightSceneOfflineRegression
         public bool CloseChannel(int channel)
         {
             Calls.Add("close:" + channel);
+            Timeline.Add("close:" + channel);
             return !FailedCloseChannels.Contains(channel);
         }
 
@@ -62,6 +65,21 @@ namespace LightSceneOfflineRegression
         public void Close()
         {
             CloseCount++;
+        }
+    }
+
+    internal sealed class RecordingClock : ILightCaptureClock
+    {
+        private readonly List<string> _timeline;
+
+        internal RecordingClock(List<string> timeline)
+        {
+            _timeline = timeline;
+        }
+
+        public void Delay(int milliseconds)
+        {
+            _timeline.Add("delay:" + milliseconds);
         }
     }
 
@@ -107,6 +125,7 @@ namespace LightSceneOfflineRegression
             ReadMustBeMeasured();
             TimeoutDoesNotHangOrTrigger();
             CaptureGateUsesProductionManager();
+            SameValueLeaseReleaseIsSafe();
             OfflineIsExplicit();
             Console.WriteLine("Light scene offline regression passed: " + _passed + " checks");
         }
@@ -222,7 +241,7 @@ namespace LightSceneOfflineRegression
             LightSceneManager manager = NewManager(connection,
                 Mapping("camera-a", "shared", 1), Mapping("camera-a", "shared", 2),
                 Mapping("camera-b", "shared", 1));
-            var gate = new LightCaptureGate(manager);
+            var gate = new LightCaptureGate(manager, 20, new RecordingClock(connection.Controller.Timeline));
             int triggerCount = 0;
             LightSceneStatus status;
             bool triggered = gate.TryTrigger("camera-a-shot",
@@ -234,16 +253,37 @@ namespace LightSceneOfflineRegression
 
             connection.Controller.FailedOpenChannels.Clear();
             Check(gate.TryTrigger("camera-a-shot", new[] { new LightSceneRequest("camera-a", 70) },
-                () => triggerCount++, out status) && triggerCount == 1,
+                () => { connection.Controller.Timeline.Add("trigger"); triggerCount++; }, out status) && triggerCount == 1,
                 "production capture gate triggers after all lights succeed");
+            int triggerIndex = connection.Controller.Timeline.LastIndexOf("trigger");
+            int delayIndex = connection.Controller.Timeline.LastIndexOf("delay:20");
+            Check(delayIndex >= 0 && triggerIndex > delayIndex
+                && connection.Controller.Timeline.LastIndexOf("open:2:70") < delayIndex,
+                "stabilization occurs after the final light write and before trigger");
             Check(!manager.OpenLegacy("camera-b", 80), "manual compatibility cannot take another camera channel");
-            Check(manager.OpenLegacy("camera-a", 80), "manual compatibility keeps its own camera control");
+            Check(!manager.OpenLegacy("camera-a", 80), "manual compatibility cannot replace an active scene lease");
+            manager.CloseCamera("camera-a");
+            Check(manager.OpenLegacy("camera-a", 80), "manual compatibility resumes after scene release");
             connection.Controller.FailedOpenChannels.Add(2);
             LightSceneOperation restore = manager.TryOpenScene("camera-a-retry", new[] { new LightSceneRequest("camera-a", 90) });
             Check(restore.Status == LightSceneStatus.OperationFailed && connection.Controller.Calls.Contains("open:1:80"),
                 "failed replacement restores the prior brightness and ownership");
             connection.Controller.FailedOpenChannels.Clear();
             manager.CloseCamera("camera-a");
+            manager.Shutdown();
+        }
+
+        private static void SameValueLeaseReleaseIsSafe()
+        {
+            var connection = new FakeConnection();
+            LightSceneManager manager = NewManager(connection, Mapping("camera-a", "shared", 1));
+            LightSceneOperation first = manager.TryOpenScene("first", new[] { new LightSceneRequest("camera-a", 33) });
+            LightSceneOperation second = manager.TryOpenScene("second", new[] { new LightSceneRequest("camera-a", 33) });
+            Check(first.Succeeded && second.Succeeded, "same-value scene reuse is accepted");
+            second.Lease.Dispose();
+            Check(!connection.Controller.Calls.Contains("close:1"), "secondary same-value release does not turn light off");
+            first.Lease.Dispose();
+            Check(connection.Controller.Calls.Contains("close:1"), "primary lease releases the shared light once");
             manager.Shutdown();
         }
 

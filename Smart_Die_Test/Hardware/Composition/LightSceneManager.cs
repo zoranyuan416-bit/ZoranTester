@@ -384,6 +384,20 @@ namespace Smart_Die_Test.Hardware.Composition
                     }
                     if (endpoint.Binding.Channels.TryGetValue(endpoint.Channel, out existing)
                         && existing.Active
+                        && existing.Owner != null)
+                    {
+                        if (!String.IsNullOrEmpty(existing.OwnerCamera)
+                            && !String.Equals(existing.OwnerCamera, endpoint.CameraName, StringComparison.OrdinalIgnoreCase))
+                            return false;
+                        // A scene lease cannot be taken over by a legacy
+                        // caller. Same-value reuse is harmless; a brightness
+                        // change must first release the owning scene.
+                        if (existing.Value == endpoint.Value)
+                            continue;
+                        return false;
+                    }
+                    if (endpoint.Binding.Channels.TryGetValue(endpoint.Channel, out existing)
+                        && existing.Active
                         && !String.IsNullOrEmpty(existing.OwnerCamera)
                         && !String.Equals(existing.OwnerCamera, endpoint.CameraName, StringComparison.OrdinalIgnoreCase))
                     {
@@ -402,7 +416,7 @@ namespace Smart_Die_Test.Hardware.Composition
                         Active = true,
                         Value = endpoint.Value,
                         Owner = null,
-                        OwnerCamera = null
+                        OwnerCamera = endpoint.CameraName
                     };
                 }
                 catch

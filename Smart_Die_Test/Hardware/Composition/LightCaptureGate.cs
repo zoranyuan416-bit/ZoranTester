@@ -1,9 +1,21 @@
 using System;
 using System.Collections.Generic;
-using System.Threading;
 
 namespace Smart_Die_Test.Hardware.Composition
 {
+    public interface ILightCaptureClock
+    {
+        void Delay(int milliseconds);
+    }
+
+    internal sealed class ThreadLightCaptureClock : ILightCaptureClock
+    {
+        public void Delay(int milliseconds)
+        {
+            System.Threading.Thread.Sleep(milliseconds);
+        }
+    }
+
     /// <summary>
     /// Opens the complete light scene before a camera command is sent.  A
     /// successful command intentionally keeps the scene on; the caller owns
@@ -13,12 +25,14 @@ namespace Smart_Die_Test.Hardware.Composition
     {
         private readonly LightSceneManager _sceneManager;
         private readonly int _stabilizationMilliseconds;
+        private readonly ILightCaptureClock _clock;
 
-        public LightCaptureGate(LightSceneManager sceneManager, int stabilizationMilliseconds = 20)
+        public LightCaptureGate(LightSceneManager sceneManager, int stabilizationMilliseconds = 20, ILightCaptureClock clock = null)
         {
             if (sceneManager == null) throw new ArgumentNullException("sceneManager");
             _sceneManager = sceneManager;
             _stabilizationMilliseconds = stabilizationMilliseconds < 0 ? 0 : stabilizationMilliseconds;
+            _clock = clock ?? new ThreadLightCaptureClock();
         }
 
         public bool TryTrigger(string sceneName, IEnumerable<LightSceneRequest> requests, Action trigger, out LightSceneStatus status)
@@ -37,7 +51,7 @@ namespace Smart_Die_Test.Hardware.Composition
             try
             {
                 if (_stabilizationMilliseconds > 0)
-                    Thread.Sleep(_stabilizationMilliseconds);
+                    _clock.Delay(_stabilizationMilliseconds);
                 trigger();
                 return true;
             }
