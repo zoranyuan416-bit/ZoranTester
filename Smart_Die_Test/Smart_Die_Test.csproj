@@ -1144,6 +1144,7 @@
       <DependentUpon>Form1.cs</DependentUpon>
     </Compile>
     <Compile Include="GlobalTool.cs" />
+    <Compile Include="Hardware\Composition\LightControllerFactory.cs" />
     <Compile Include="Parameter\LIV_Profile_Paramter.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />

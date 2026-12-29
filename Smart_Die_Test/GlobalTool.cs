@@ -4152,11 +4152,13 @@ namespace Smart_Die_Test
             for (int i = 0; i < EquipSetting.LightControllerConfiguration.Count; i++)
             {
                 if (GlobalTool.IsOffLine) continue;
-                if (EquipSetting.LightControllerConfiguration[i].LightControllerType == eLightType.Mvotem)
+                // Keep the two configuration reads separate and in their original branch order.
+                cLightController mvotem;
+                CoolLensLight coolLens;
+                if (Hardware.Composition.LightControllerFactory.TryCreateMvotem(EquipSetting.LightControllerConfiguration[i].LightControllerType, out mvotem))
                 {
-                    cLightController tmp = new cLightController();
-                    if (tmp.Initial(EquipSetting.LightControllerConfiguration[i].ControllerAdrr) == true)
-                        LightControl.Add(EquipSetting.LightControllerConfiguration[i].LightControllerName, tmp);
+                    if (mvotem.Initial(EquipSetting.LightControllerConfiguration[i].ControllerAdrr) == true)
+                        LightControl.Add(EquipSetting.LightControllerConfiguration[i].LightControllerName, mvotem);
                     else
                     {
                         enMsg = string.Format("Init light controller failed，name:{0}", new object[] { EquipSetting.LightControllerConfiguration[i].LightControllerName });
@@ -4167,11 +4169,10 @@ namespace Smart_Die_Test
                             string.Format("The initialization of the light source controller failed, and the controller name is:{0}", new object[] { EquipSetting.LightControllerConfiguration[i].LightControllerName }), Color.Red);
                     }
                 }
-                else if(EquipSetting.LightControllerConfiguration[i].LightControllerType == eLightType.CoolLens )
+                else if (Hardware.Composition.LightControllerFactory.TryCreateCoolLens(EquipSetting.LightControllerConfiguration[i].LightControllerType, out coolLens))
                 {
-                    CoolLensLight tmp = new CoolLensLight();
-                    if (tmp.OpenLightPort(EquipSetting.LightControllerConfiguration[i].ControllerAdrr) == true)
-                        LightControl.Add(EquipSetting.LightControllerConfiguration[i].LightControllerName, tmp);
+                    if (coolLens.OpenLightPort(EquipSetting.LightControllerConfiguration[i].ControllerAdrr) == true)
+                        LightControl.Add(EquipSetting.LightControllerConfiguration[i].LightControllerName, coolLens);
                     else
                     {
                         enMsg = string.Format("Init light controller failed，name:{0}", new object[] { EquipSetting.LightControllerConfiguration[i].LightControllerName });
@@ -4184,7 +4185,7 @@ namespace Smart_Die_Test
                 }
                 else
                 {
-                    JIALILightControl tmp = new JIALILightControl();
+                    JIALILightControl tmp = Hardware.Composition.LightControllerFactory.CreateFallback();
                     if (tmp.OpenLightPort(EquipSetting.LightControllerConfiguration[i].ControllerAdrr) == true)
                         LightControl.Add(EquipSetting.LightControllerConfiguration[i].LightControllerName, tmp);
                     else
