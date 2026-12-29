@@ -218,10 +218,79 @@ namespace Smart_Die_Test.Hardware.Composition
             var matches = candidates.Where(available).Take(2).ToArray();
             return matches.Length == 1 ? matches[0] : null;
         }
+
+        internal static bool InConfiguredArea(int row, int column, int rows, int columns) =>
+            row >= 0 && row < rows && column >= 0 && column < columns;
     }
 
     internal enum UnloadDescent { Approach, Deposit, DownCamera, StandaloneDeposit }
     internal enum UnloadMotionStep { DownCameraZ, Approach, DepositZ, StandaloneDepositZ }
+
+    internal sealed class FixtureMotionTarget
+    {
+        internal FixtureMotionTarget(UnloadControlLease lease, int fixtureIndex, object fixture, double angle, double safeX, double safeY,
+            bool screwPosition = false)
+        {
+            OperationId = lease.OperationId; ReservationId = lease.ReservationId; Stage = lease.Stage;
+            FixtureIndex = fixtureIndex; Fixture = fixture; Angle = angle; SafeX = safeX; SafeY = safeY;
+            ExpectedRef = lease.ExpectedRef; SelectionRevision = lease.UnitTarget?.SelectionRevision ?? 0;
+            ScrewPosition = screwPosition;
+        }
+
+        internal Guid OperationId { get; }
+        internal Guid ReservationId { get; }
+        internal UnloadStagePhase Stage { get; }
+        internal int FixtureIndex { get; }
+        internal object Fixture { get; }
+        internal double Angle { get; }
+        internal double SafeX { get; }
+        internal double SafeY { get; }
+        internal object ExpectedRef { get; }
+        internal long SelectionRevision { get; }
+        internal bool ScrewPosition { get; }
+    }
+
+    internal sealed class FixtureSafetyResult
+    {
+        internal FixtureSafetyResult(FixtureMotionTarget target, bool accepted, bool reached, string reason)
+        {
+            OperationId = target?.OperationId ?? Guid.Empty; Stage = target?.Stage ?? UnloadStagePhase.Empty;
+            Accepted = accepted; Reached = reached; Reason = reason;
+        }
+
+        public bool Accepted { get; }
+        public bool Reached { get; }
+        public Guid OperationId { get; }
+        public UnloadStagePhase Stage { get; }
+        public string Reason { get; }
+    }
+
+    internal sealed class FixtureSafetyGate
+    {
+        private bool attempted;
+        internal FixtureSafetyResult Advance(UnloadControlLease lease, FixtureMotionTarget target, int callerIndex, Func<bool> validate,
+            Func<bool> needsAdvance, Func<bool> moveX, Func<bool> moveY, Func<bool, bool> reached)
+        {
+            if (lease == null || target == null) return new FixtureSafetyResult(target, false, false, "NoActiveFixture");
+            if (callerIndex != target.FixtureIndex) return new FixtureSafetyResult(target, false, false, "FixtureMismatch");
+            bool accepted = false;
+            try
+            {
+                bool Owns() => !lease.StopRequested && !lease.SelectionInvalidated && lease.OperationId == target.OperationId &&
+                    lease.ReservationId != Guid.Empty && lease.ReservationId == target.ReservationId && lease.Stage == target.Stage &&
+                    ReferenceEquals(lease.ExpectedRef, target.ExpectedRef) && (lease.UnitTarget?.SelectionRevision ?? 0) == target.SelectionRevision && validate();
+                if (attempted || !Owns()) return new FixtureSafetyResult(target, false, false, "FixtureContextChanged");
+                attempted = true;
+                bool move = needsAdvance();
+                if (move && (!Owns() || !moveX() || !Owns() || !moveY()))
+                    return new FixtureSafetyResult(target, false, false, "SafetyMoveRejected");
+                accepted = true;
+                bool confirmed = Owns() && reached(move) && Owns();
+                return new FixtureSafetyResult(target, true, confirmed, confirmed ? null : "SafetyPositionNotConfirmed");
+            }
+            catch (Exception ex) { return new FixtureSafetyResult(target, accepted, false, "SafetyMoveException: " + ex.Message); }
+        }
+    }
 
     internal sealed class UnloadMotionTarget
     {
@@ -314,6 +383,8 @@ namespace Smart_Die_Test.Hardware.Composition
             if (right < 0 || left < 0) invalid = true;
             return !invalid && right == 2 && left == 2;
         }
+
+        internal bool ConfirmedFor(Guid owner) => started && !invalid && owner == operationId && right == 2 && left == 2;
 
         private static int Next(int phase, bool busy, bool ok)
         {

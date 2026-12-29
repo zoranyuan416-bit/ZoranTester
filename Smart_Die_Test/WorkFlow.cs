@@ -2966,20 +2966,22 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
 
         private static QueuedUnloadSlot SelectUnitUnloadSlot(cPartInformation item, UnitUnloadTarget unit)
         {
-            if (!TryResolveUnitTray(unit, out int fixture)) return null;
+            if (!TryResolveUnitTray(unit, out int fixture, out var area)) return null;
             const UnLoadLoactionType location = UnLoadLoactionType.Waffle_Pack;
             var dies = GetQueuedUnloadSlots(false, location, fixture);
             if (dies == null) return null;
-            var die = UnloadDestinationPolicy.UniqueEnabled(dies, slot => slot.NeedTest && (!unit.HasPhysicalSlot ||
+            var die = UnloadDestinationPolicy.UniqueEnabled(dies, slot => slot.NeedTest &&
+                UnloadDestinationPolicy.InConfiguredArea(slot.RowIndex, slot.ColIndex, area.RowMaxCount, area.ColMaxCount) && (!unit.HasPhysicalSlot ||
                 UnloadDestinationPolicy.Accepts(unit, fixture, slot.RowIndex, slot.ColIndex, slot.SlotNum, true)));
             if (die == null) return null;
             var resolved = unit.Resolve(fixture, die.RowIndex, die.ColIndex, die.SlotNum);
             return new QueuedUnloadSlot(item, fixture, die, false, GetUnloadFixtureRef(false, location, fixture), resolved);
         }
 
-        private static bool TryResolveUnitTray(UnitUnloadTarget selection, out int fixture)
+        private static bool TryResolveUnitTray(UnitUnloadTarget selection, out int fixture, out cSingleAearSetting area)
         {
             fixture = -1;
+            area = null;
             // Existing recipe storage routing maps BinCode -> GLPAK area. No equivalent rank-pair route is defined for fishbone.
             if (GlobalTool.ProductIni.unLoadLoactionType != UnLoadLoactionType.Waffle_Pack) return false;
             var configured = GlobalTool.SheetAreaCollectIni;
@@ -2987,12 +2989,15 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
                 configured.LstRankBinBingInfor.Select(row => new KeyValuePair<string, string>(row._RankName, row.BinCode)))) return false;
             var route = UnloadDestinationPolicy.UniqueEnabled(configured.StotageSetting,
                 row => row.RankName == selection.StorageName && row.SheetName == SheetName.GLPAK.ToString());
-            if (route == null) return false;
+            if (route == null || route.RankName == RankName.NoUsed.ToString() || string.IsNullOrWhiteSpace(route.AreaName)) return false;
             // FrmFixtureInfo populates the physical tray list in this product-area order.
             var trays = GlobalTool.ProductIni.SheetAreaCollectIni.SheetAearSettingCollection_Unload;
             var physical = trays.Select((row, index) => new { row, index }).Where(entry => entry.row.AearName == route.AreaName).Take(2).ToArray();
-            if (physical.Length != 1 || (selection.HasPhysicalSlot && selection.DestinationFixture != physical[0].index)) return false;
+            if (physical.Length != 1 || physical[0].row.RowMaxCount <= 0 || physical[0].row.ColMaxCount <= 0 ||
+                (selection.HasPhysicalSlot && (selection.DestinationFixture != physical[0].index ||
+                    !UnloadDestinationPolicy.InConfiguredArea(selection.Row, selection.Column, physical[0].row.RowMaxCount, physical[0].row.ColMaxCount)))) return false;
             fixture = physical[0].index;
+            area = physical[0].row;
             return true;
         }
 
@@ -3002,7 +3007,7 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
             {
                 if (slot.DryRun != GlobalTool.IsDryRunMode || slot.RecipeLocation != GlobalTool.ProductIni.unLoadLoactionType)
                     return false;
-                if (slot.UnitTarget != null && (!TryResolveUnitTray(slot.UnitTarget, out int fixture) || fixture != slot.Fixture)) return false;
+                if (slot.UnitTarget != null && (!TryResolveUnitTray(slot.UnitTarget, out int fixture, out _) || fixture != slot.Fixture)) return false;
                 var die = GetQueuedUnloadSlots(slot.IsNg, slot.Location, slot.Fixture)?.Find(
                     candidate => candidate.RowIndex == slot.Row && candidate.ColIndex == slot.Column);
                 return ReferenceEquals(die, slot.Die) && ReferenceEquals(GetUnloadFixtureRef(slot.IsNg, slot.Location, slot.Fixture), slot.FixtureRef) &&
@@ -3029,24 +3034,187 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
             return false;
         }
 
-        private static bool MoveUnloadCarrier(double x, double y, double angle)
+        private sealed class ActiveFixtureSafety
         {
-            var axis = GlobalTool.AxisContorl;
-            int theta = GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_θ);
-            int xAxis = GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_X);
-            int yAxis = GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_Y);
-            double currentAngle = 0;
-            if (!axis.GetCommandPos(theta, ref currentAngle)) return false;
-            if (Math.Abs(currentAngle - angle) >= 5 &&
-                (!axis.MoveAbs(xAxis, GlobalTool.SysIni.UnLoadStageRotateSafeX) ||
-                 !axis.MoveAbs(yAxis, GlobalTool.SysIni.UnLoadStageRotateSafeY) ||
-                 !WaitForUnloadMotion(AxisNameType.UnLoad_X, AxisNameType.UnLoad_Y))) return false;
-            GlobalTool.LogView.LogInfor($"旋转轴运动记录：{AxisNameType.UnLoad_θ} 移动到 {angle}",
-                $"Rotate Axis Record: {AxisNameType.UnLoad_θ} move to {angle}", Color.Black);
-            return UnloadCarrierMove.Run(
-                () => axis.MoveAbs(theta, angle, 1, true),
-                () => axis.MoveAbs(yAxis, y, 1, false),
-                () => axis.MoveAbs(xAxis, x, 1, false));
+            internal readonly QueuedUnloadSlot Slot;
+            internal readonly UnloadControlLease Lease;
+            internal readonly FixtureMotionTarget Target;
+            internal readonly Thread Caller;
+            internal readonly FixtureSafetyGate Gate = new FixtureSafetyGate();
+            internal bool Advanced;
+
+            internal ActiveFixtureSafety(QueuedUnloadSlot slot, double angle, Thread caller)
+            {
+                Slot = slot;
+                Lease = slot.ExecutionLease;
+                Caller = caller;
+                Target = new FixtureMotionTarget(Lease, slot.Fixture, slot.FixtureRef, angle,
+                    GlobalTool.SysIni.UnLoadStageRotateSafeX, GlobalTool.SysIni.UnLoadStageRotateSafeY);
+            }
+        }
+
+        private static ActiveFixtureSafety activeFixtureSafety; // Access under UnloadOwner.Sync.
+
+        private static bool FixtureSafetyContextValid(ActiveFixtureSafety context)
+        {
+            if (context == null || !ReferenceEquals(activeFixtureSafety, context) ||
+                !ReferenceEquals(context.Lease, context.Slot.ExecutionLease) || !(context.Lease.ExpectedRef is cPartInformation item) ||
+                !QueuedUnloadOperations.TryGetValue(item, out var registered) || registered.OperationId != context.Target.OperationId ||
+                registered.ReservationId != context.Target.ReservationId || registered.SelectionInvalidated ||
+                !ReferenceEquals(context.Target.Fixture, context.Slot.FixtureRef) || context.Target.FixtureIndex != context.Slot.Fixture ||
+                !ValidateUnloadMotionIdentity(context.Lease, context.Slot, context.Target.Stage)) return false;
+            if (context.Target.Fixture is UcFinshBone fishbone)
+            {
+                var matches = FrmFixtureInfo.Instance.UnLoadFishBoneInfor.Where(f => f.FishBoneIndex == context.Target.FixtureIndex).Take(2).ToArray();
+                if (matches.Length != 1 || !ReferenceEquals(matches[0], fishbone)) return false;
+            }
+            return true;
+        }
+
+        private static bool TryReadReadyFixtureAxis(AxisNameType name, out double actual)
+        {
+            actual = 0;
+            bool ready = false;
+            int id = GlobalTool.GetAxisIdByAxisName(name);
+            return id >= 0 && GlobalTool.AxisContorl.MotionReady(id, ref ready) && ready &&
+                GlobalTool.AxisContorl.GetCurrentPos(id, ref actual) && !double.IsNaN(actual) && !double.IsInfinity(actual);
+        }
+
+        private static bool FixtureSafetyInterlocks()
+        {
+            return ReadQueuedUnloadInput(InPutNameType.下料锁螺丝气缸上位) && !ReadQueuedUnloadInput(InPutNameType.下料锁螺丝气缸下位) &&
+                TryReadReadyFixtureAxis(AxisNameType.Tool_C_Z, out double z) && UnloadDescentGuard.ActualAt(true, true, z,
+                    GlobalTool.SysIni.CarryZ3SafePostition, GlobalTool.SysIni.SevroAllowLosPulse);
+        }
+
+        private static bool FixtureAtSafetyPosition(FixtureMotionTarget target, bool advanced)
+        {
+            if (!TryReadReadyFixtureAxis(AxisNameType.UnLoad_X, out double x) || !TryReadReadyFixtureAxis(AxisNameType.UnLoad_Y, out double y) ||
+                !TryReadReadyFixtureAxis(AxisNameType.UnLoad_θ, out double angle)) return false;
+            if (!advanced) return Math.Abs(angle - target.Angle) < 5;
+            double tolerance = GlobalTool.SysIni.SevroAllowLosPulse;
+            return UnloadDescentGuard.ActualAt(true, true, x, target.SafeX, tolerance) &&
+                UnloadDescentGuard.ActualAt(true, true, y, target.SafeY, tolerance);
+        }
+
+        internal static bool TryAdvanceFixtureSafety(UnloadControlLease lease, FixtureMotionTarget target, out FixtureSafetyResult result)
+        {
+            var caller = Thread.CurrentThread;
+            try
+            {
+                ActiveFixtureSafety context = null;
+                bool current = OnUnloadSelectionUi(() =>
+                {
+                    lock (UnloadOwner.Sync)
+                    {
+                        context = activeFixtureSafety;
+                        return context != null && ReferenceEquals(context.Caller, caller) && ReferenceEquals(lease, context.Lease) &&
+                            ReferenceEquals(target, context.Target) && FixtureSafetyContextValid(context);
+                    }
+                });
+                if (!current)
+                {
+                    result = new FixtureSafetyResult(target, false, false, "NoActiveFixture");
+                    return false;
+                }
+                bool Validate() => OnUnloadSelectionUi(() =>
+                {
+                    lock (UnloadOwner.Sync) return FixtureSafetyContextValid(context) && FixtureSafetyInterlocks();
+                });
+                bool Step(AxisNameType axis, double position) => OnUnloadSelectionUi(() =>
+                {
+                    lock (UnloadOwner.Sync)
+                    {
+                        if (double.IsNaN(position) || double.IsInfinity(position) || !FixtureSafetyContextValid(context) ||
+                            !FixtureSafetyInterlocks() || !lease.TryAdmitMotion()) return false;
+                        try { return GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(axis), position); }
+                        finally { lease.FinishMotion(); }
+                    }
+                });
+                result = context.Gate.Advance(lease, target, target.FixtureIndex, Validate,
+                    () =>
+                    {
+                        if (!TryReadReadyFixtureAxis(AxisNameType.UnLoad_θ, out double actual) || double.IsNaN(target.Angle) || double.IsInfinity(target.Angle))
+                            throw new InvalidOperationException("Fixture angle feedback unavailable");
+                        return context.Advanced = Math.Abs(actual - target.Angle) >= 5;
+                    }, () => Step(AxisNameType.UnLoad_X, target.SafeX), () => Step(AxisNameType.UnLoad_Y, target.SafeY),
+                    moved => (!moved || WaitForUnloadMotion(AxisNameType.UnLoad_X, AxisNameType.UnLoad_Y)) && FixtureAtSafetyPosition(target, moved));
+                return result.Accepted && result.Reached && result.OperationId == lease.OperationId && result.Stage == lease.Stage;
+            }
+            catch (Exception ex)
+            {
+                result = new FixtureSafetyResult(target, false, false, "SafetyMoveException: " + ex.Message);
+                return false;
+            }
+        }
+
+        internal static bool TryUnloadToRotateSafe(int callerFishBoneIndex, out FixtureSafetyResult result)
+        {
+            ActiveFixtureSafety context;
+            lock (UnloadOwner.Sync) context = activeFixtureSafety;
+            if (context == null || !(context.Target.Fixture is UcFinshBone) || callerFishBoneIndex < 0)
+            {
+                result = new FixtureSafetyResult(context?.Target, false, false, "NoActiveFixture");
+                return false;
+            }
+            if (callerFishBoneIndex != context.Target.FixtureIndex)
+            {
+                result = new FixtureSafetyResult(context.Target, false, false, "FixtureMismatch");
+                return false;
+            }
+            if (!context.Target.ScrewPosition || context.Target.Stage != UnloadStagePhase.FixtureServiceRunning ||
+                context.Target.Angle != GlobalTool.UnLoadFishBoneParam.UnLoadθScrewPos)
+            {
+                result = new FixtureSafetyResult(context.Target, false, false, "ScrewPositionNotAuthorized");
+                return false;
+            }
+            return TryAdvanceFixtureSafety(context.Lease, context.Target, out result);
+        }
+
+        internal static bool TryConfirmUnloadScrewReceipt(UnloadScrewCycleReceipt receipt)
+        {
+            if (receipt == null) return false;
+            return OnUnloadSelectionUi(() =>
+            {
+                lock (UnloadOwner.Sync)
+                {
+                    var context = activeFixtureSafety;
+                    return context != null && context.Target.ScrewPosition && context.Target.Stage == UnloadStagePhase.FixtureServiceRunning &&
+                        FixtureSafetyContextValid(context) && receipt.ConfirmedFor(context.Target.OperationId);
+                }
+            });
+        }
+
+        private static bool MoveUnloadCarrier(QueuedUnloadSlot slot, double x, double y, double angle)
+        {
+            var caller = Thread.CurrentThread;
+            var context = OnUnloadSelectionUi(() =>
+            {
+                lock (UnloadOwner.Sync)
+                {
+                    if (activeFixtureSafety != null || slot.ExecutionLease == null ||
+                        !ValidateUnloadMotionIdentity(slot.ExecutionLease, slot, slot.ExecutionLease.Stage)) return null;
+                    return activeFixtureSafety = new ActiveFixtureSafety(slot, angle, caller);
+                }
+            });
+            if (context == null) return false;
+            try
+            {
+                if (!TryAdvanceFixtureSafety(context.Lease, context.Target, out var result))
+                {
+                    GlobalTool.LogView.LogInfor(result.Reason, result.Reason, Color.Red);
+                    return false;
+                }
+                var axis = GlobalTool.AxisContorl;
+                return UnloadCarrierMove.Run(
+                    () => WithUnloadVisionOwner(slot, context.Target.Stage, () => result.Accepted && result.Reached &&
+                        result.OperationId == context.Lease.OperationId && FixtureSafetyContextValid(context) && FixtureSafetyInterlocks() &&
+                        FixtureAtSafetyPosition(context.Target, context.Advanced) &&
+                        axis.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_θ), angle, 1, true)),
+                    () => WithUnloadVisionOwner(slot, context.Target.Stage, () => axis.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_Y), y, 1, false)),
+                    () => WithUnloadVisionOwner(slot, context.Target.Stage, () => axis.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_X), x, 1, false)));
+            }
+            finally { lock (UnloadOwner.Sync) if (ReferenceEquals(activeFixtureSafety, context)) activeFixtureSafety = null; }
         }
 
         private static UnloadEvidence PrepareQueuedUnload(cPartInformation item, QueuedUnloadSlot slot)
@@ -3108,7 +3276,7 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
                         slot.HasNozzleAngle = true;
                     }
                     if (!axis.MoveAbs(carry, GlobalTool.SysIni.ToolCInDownCameraCenterPostition.X3, 1, false) ||
-                        (!slot.DryRun && !SetUnLoadCamera(!slot.IsNg)) || !MoveUnloadCarrier(slot.DieX, slot.DieY, slot.DieTheta) ||
+                        (!slot.DryRun && !SetUnLoadCamera(!slot.IsNg)) || !MoveUnloadCarrier(slot, slot.DieX, slot.DieY, slot.DieTheta) ||
                         !WaitForUnloadMotion(AxisNameType.UnLoad_X, AxisNameType.UnLoad_Y) ||
                         !UnloadVisionOwnerValid(slot, UnloadStagePhase.LocalizationUnconfirmed)) return false;
                     GlobalTool.unloadOCR = !slot.IsNg ? item.SN ?? string.Empty : string.Empty;
@@ -3165,7 +3333,7 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
                 UnLoadStageX += firstColumns ? GlobalTool.ProductIni.UnloadCarrierOffsetX : GlobalTool.ProductIni.UnloadCarrierOffsetX6_10;
                 UnLoadStageY += firstColumns ? GlobalTool.ProductIni.UnloadCarrierOffsetY : GlobalTool.ProductIni.UnloadCarrierOffsetY6_10;
                 GetUnLoadStageLocationOffset();
-                if (!MoveUnloadCarrier(UnLoadStageX, UnLoadStageY, UnLoadStageT)) return UnloadEvidence.Unknown;
+                if (!MoveUnloadCarrier(slot, UnLoadStageX, UnLoadStageY, UnLoadStageT)) return UnloadEvidence.Unknown;
             }
             if (!axis.MoveAbs(carry, GetUnLoadNoolzeXOffset() + GlobalTool.SysIni.ToolCPlaceOffset + GlobalTool.ProductIni.ToolCPlaceOffset, 1, false))
                 return UnloadEvidence.Unknown;
@@ -3198,7 +3366,8 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
                 !lease.CanExecute(item, item.Index, item.SN, item.SlotNo, phase, slot.ReservationId, slot.UnitTarget) ||
                 !slot.Matches(item) || !CurrentUnloadStage.TryGetReservedSlot(item, out var reserved) ||
                 !ReferenceEquals(reserved, slot) ||
-                !IsCurrentUnloadSlot(slot, slot.DryRun || phase != UnloadStagePhase.PostCaptureUnconfirmed)) return false;
+                !IsCurrentUnloadSlot(slot, slot.DryRun || phase == UnloadStagePhase.LocalizationUnconfirmed ||
+                    phase == UnloadStagePhase.Reserved || phase == UnloadStagePhase.PlacementPending)) return false;
             if (UnloadOwner.OwnsManual(lease)) return lease.Running && !GlobalTool.IsAutoRun && GlobalTool.RunStatus != MachineRunStatu.EStop;
             return unloadActionThread != null && GlobalTool.IsAutoRun && UnloadOwner.DispatchEnabled && GlobalTool.RunStatus == MachineRunStatu.Running;
         }
@@ -3594,7 +3763,7 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
                 if (!slot.DryRun)
                 {
                     // Required fixture work completed first; restore the reservation and allow the original settling time.
-                    if (!MoveUnloadCarrier(slot.PostX, slot.PostY, slot.PostAngle) ||
+                    if (!MoveUnloadCarrier(slot, slot.PostX, slot.PostY, slot.PostAngle) ||
                         !WaitForUnloadMotion(AxisNameType.UnLoad_X, AxisNameType.UnLoad_Y)) return false;
                     Thread.Sleep(1000);
                 }
@@ -4225,37 +4394,9 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
                         break;
                     }
                 case TransportStationStatus.清料锁附夹具:
-                    {
-                        string ErrorMsg = "";
-                        if (JudgAnyNeedTightScrew(eFishBoneFunType.UnLoad, ref ErrorMsg) == false)
-                        {
-                            if (TriggerPause != null)
-                            {
-                                TriggerPause(ErrorMsg, ErrorMsg);
-                                return;
-                            }
-                        }
-                        GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Tool_C_Z), GlobalTool.SysIni.CarryZ3SafePostition);
-                        GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Carry_X3), GlobalTool.SysIni.CarryX3SafePostition);
-                        UnloadToRotateSafe(GlobalTool.SysIni.UnLoadInitialθ);
-                        GlobalTool.LogView.LogInfor($"旋转轴运动记录：{AxisNameType.UnLoad_θ} 移动到 {GlobalTool.SysIni.UnLoadInitialθ}",
-$"Rotate Axis Record：{AxisNameType.UnLoad_θ} move to {GlobalTool.SysIni.UnLoadInitialθ}", Color.Black);
-                        GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_θ), GlobalTool.SysIni.UnLoadInitialθ, 1, true);
-                        GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_X), GlobalTool.SysIni.UnLoadInitialX, 1, false);
-                        GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_Y), GlobalTool.SysIni.UnLoadInitialY, 1, false);
-                        bool MotionDone1 = false;
-                        bool MotionDone2 = false;
-                        while (true)
-                        {
-                            GlobalTool.AxisContorl.MotionReady(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_X), ref MotionDone1);
-                            GlobalTool.AxisContorl.MotionReady(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_Y), ref MotionDone2);
-                            if (MotionDone1 && MotionDone2)
-                                break;
-                        }
-                        GlobalTool.LogView.LogInfor("UnLoadStage回到上料位置！", "UnLoadStage returns to the feeding position！", System.Drawing.Color.Black);
-                        GlobalTool.UnLoadLeftGantryStatus = TransportStationStatus.清料锁附夹具完成;
-                        break; ;
-                    }
+                    // Empty-station teardown has no item/fixture rotation lease. It cannot use the old void helper.
+                    PauseQueuedUnload("未为清料锁附夹具确认转动租约", "Unload drain cannot rotate without a verified fixture reservation");
+                    return;
                 case TransportStationStatus.清料锁附夹具完成:
                     {
                         break;
@@ -5831,13 +5972,9 @@ $"Rotate Axis Record：{AxisNameType.UnLoad_θ} move to {GlobalTool.SysIni.UnLoa
 
         public static void UnloadToRotateSafe(double PosTarget)
         {
-            double Pos = 0;
-            GlobalTool.AxisContorl.GetCommandPos(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_θ), ref Pos);
-            if (Math.Abs(Pos - PosTarget) < 5)
-                return;
-            // 到安全位置后再旋转
-            GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_X), GlobalTool.SysIni.UnLoadStageRotateSafeX);
-            GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_Y), GlobalTool.SysIni.UnLoadStageRotateSafeY);
+            // A void legacy call could silently continue into theta after a failed or unowned safety move.
+            // Throw before any motion until the caller supplies the actual fixture index and checks the result.
+            throw new InvalidOperationException("Unload rotation safety requires a registered fixture identity and checked result");
         }
 
         public static void LoadToRotateSafe(double PosTarget)
