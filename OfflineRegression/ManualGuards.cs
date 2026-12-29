@@ -14,7 +14,7 @@ namespace Smart_Die_Test
     enum DATAStation { LeftStage }
     enum MachineRunStatu { Stop, Running }
     enum UnLoadLoactionType { Waffle_Pack, Fishbone }
-    enum AxisNameType { UnLoad_X, UnLoad_Y, UnLoad_θ, UnLoad_Z, Carry_X3, Tool_C_Z, Load_X, Load_Y, Material_Z, BlueTape_θ }
+    enum AxisNameType { UnLoad_X, UnLoad_Y, UnLoad_θ, UnLoad_Z, Carry_X3, Tool_C_Z, Load_X, Load_Y, Material_Z, BlueTape_θ, Tool_C_θ }
     enum LightControllerName { 上料相机点光源 = 1, 蓝魔条形光源, 下料相机点光源, 收纳光源 }
     enum OutPutNameType { 右平台除尘电磁阀, 左平台除尘电磁阀 }
     enum InPutNameType
@@ -54,7 +54,7 @@ namespace Smart_Die_Test
     {
         public static Stopwatch StartNew() { return new Stopwatch(); }
         long elapsed;
-        public long ElapsedMilliseconds { get { return elapsed += 10000; } }
+        public long ElapsedMilliseconds { get { return elapsed += 1000; } }
     }
     static class Thread
     {
@@ -155,7 +155,7 @@ namespace Smart_Die_Test
             if (Fail != "offset:" + (AxisNameType)id) Position[id] += offset;
             return Fail != "offset:" + (AxisNameType)id;
         }
-        readonly double[] Position = new double[10];
+        readonly double[] Position = new double[11];
         public bool ConfirmPosition(double x, double y, double angle)
         {
             return Fail != "positionRead" && Position[(int)AxisNameType.UnLoad_X] == x &&
@@ -174,6 +174,10 @@ namespace Smart_Die_Test
         public bool EnableSrcew = true;
         public int LoadSrewCount, UnLoadSrewCount;
         public double OffSetX = 1, OffSetY = 2, ToolCPlaceOffset = 3, CarryZ3SafePostition = 4;
+        public double OffSetAngle = 0, DownCameraAnlgeSpecLower = -1, DownCameraAnlgeSpecUpper = 1;
+        public int DownCameraViewPartExpValue = 500;
+        public bool IsDownCameraByPass = true;
+        public void Write(string command) { Rig.Calls.Add("parameter:" + command); }
         public double Soft_Landing_Dis = 2, Soft_LandingFullSpeed = 2, Soft_LandingStartSpeed = 1;
         public Rig ToolCSoftLanding { get { return this; } }
         public int FixtureSlotCount = 5, FixtureLoadSpacing = 1, FixtureUnLoadSpacing = 1;
@@ -275,6 +279,7 @@ namespace Smart_Die_Test
         public static TransportStationStatus UnLoadLeftGantryStatus;
         public static Action OnInspect;
         public static Rig AxisContorl, ProductIni, LogView, EquipSetting, UnLoadCameraInformation, LoadFishBoneParam, UnLoadFishBoneParam, SysIni;
+        public static Rig DownCameraInformation, ParmeterSever;
         public static Honywell LoadHonyWellHandler, UnLoadHonyWellHandler;
         public static ScrewDriver_CH100 LoadScrewHandler, UnLoadScrewHandler, LoadScrewHandler2, UnLoadScrewHandler2;
         public static Rig HardWareCount;
@@ -292,6 +297,22 @@ namespace Smart_Die_Test
         public static bool ReadInPutStatus(InPutNameType input)
         { Rig.Calls.Add(input.ToString()); return Rig.Fail != input.ToString(); }
         public static UnloadVisionGate Vision;
+        public static UnloadVisionGate DownVision;
+        public static UnloadVisionStart BeginDownVision(string operation, int timeout, Func<bool> prepare)
+        {
+            var peer = new object();
+            return DownVision.Begin(UnloadVisionKind.Locate, Rig.Fail == "wrong-operation" ? "different" : operation, timeout, start =>
+            {
+                Rig.Calls.Add("down-inspect");
+                if (Rig.Fail == "trigger") return UnloadVisionSend.NotSent;
+                if (!start(peer)) return UnloadVisionSend.NotSent;
+                OnInspect?.Invoke();
+                if (Rig.Fail != "timeout" && Rig.Fail != "cancel-pending")
+                    DownVision.Receive(Rig.Fail == "wrong-peer" ? new object() : peer,
+                        Rig.Fail == "vision" ? "CNO" : "CYES,1_2_0.25");
+                return UnloadVisionSend.Sent;
+            }, prepare: prepare, target: Rig.Fail == "wrong-target" ? "other" : "DownCamera");
+        }
         public static UnloadVisionStart BeginUnloadVision(UnloadVisionKind kind, UnLoadLoactionType destination, string operation, int timeout, Func<bool> prepare)
         {
             var peer = new object();
@@ -325,6 +346,10 @@ namespace Smart_Die_Test
             return Rig.Fail == "unverified-production" ? ProductionFeedbackWithoutVerifiedConfiguration(x, y, angle) :
                 GlobalTool.AxisContorl.ConfirmPosition(x, y, angle);
         }
+        static bool ConfirmManualDownCameraPose()
+        {
+            return Rig.Fail != "unverified-down-pose" || ProductionDownPoseWithoutVerifiedConfiguration();
+        }
         手动操作() { nud_UnLoadCol.ValueChanged += delegate { InvalidateManualUnloadLocation(); }; }
         static void Check(bool pass, string scenario)
         {
@@ -340,6 +365,8 @@ namespace Smart_Die_Test
             MyMessageBox.AfterPrompt = GlobalTool.OnInspect = null;
             long now = 0;
             GlobalTool.Vision = new UnloadVisionGate(() => now += Rig.Fail == "timeout" ? 30001 : 0);
+            long downNow = 0;
+            GlobalTool.DownVision = new UnloadVisionGate(() => downNow += Rig.Fail == "timeout" ? 10001 : 0);
             GlobalTool.IsAutoRun = GlobalTool.IsDryRunMode = false;
             GlobalTool.RunStatus = MachineRunStatu.Stop;
             Volatile.Write(ref manualClearInProgress, 0);
@@ -357,6 +384,8 @@ namespace Smart_Die_Test
             Rig.Fail = failure;
             Rig.Calls.Clear();
             GlobalTool.UnLoadCameraInformation = GlobalTool.LoadFishBoneParam = GlobalTool.UnLoadFishBoneParam = GlobalTool.SysIni = rig;
+            GlobalTool.ParmeterSever = rig;
+            GlobalTool.DownCameraInformation = new Rig { OffSetX = 999, OffSetY = 888, OffSetAngle = 777, IsRecvieData = true, IsVisionReslut = true };
             GlobalTool.LoadHonyWellHandler = GlobalTool.UnLoadHonyWellHandler = new Honywell();
             GlobalTool.LoadScrewHandler = GlobalTool.UnLoadScrewHandler = new ScrewDriver_CH100(1);
             GlobalTool.LoadScrewHandler2 = GlobalTool.UnLoadScrewHandler2 = new ScrewDriver_CH100(2);
@@ -506,11 +535,39 @@ namespace Smart_Die_Test
         static void Main()
         {
             Locate();
+            DownCamera();
             Barcode(true);
             Barcode(false);
             Tightening();
             Clear();
             Console.WriteLine("Manual guards passed: " + checks);
+        }
+
+        static void DownCamera()
+        {
+            foreach (string failure in new[] { "trigger", "vision", "timeout", "wrong-operation", "wrong-target", "wrong-peer", "cancel-pending", "unverified-down-pose" })
+            {
+                foreach (bool diagnostic in new[] { true, false })
+                {
+                    var form = Reset(failure);
+                    if (failure == "cancel-pending") GlobalTool.OnInspect = () => form.InvalidateManualUnloadLocation();
+                    (diagnostic ? form.button97_Click(null, null) : form.btn_Left_NozzleToPutXPos_Click(null, null)).GetAwaiter().GetResult();
+                    Check(!Rig.Calls.Any(c => c.StartsWith("move:") || c.StartsWith("offset:") || c.StartsWith("z:") || c == "safe") &&
+                        GlobalTool.DownCameraInformation.OffSetX == 999 && (failure != "unverified-down-pose" || !Rig.Calls.Contains("down-inspect")),
+                        (diagnostic ? "97" : "X position") + " ignores stored Down offsets and performs no motion on " + failure);
+                }
+            }
+            var good = Reset();
+            good.button97_Click(null, null).GetAwaiter().GetResult();
+            Check(MyMessageBox.LastMessage.Contains("X:1,Y:2") && Rig.Calls.Contains("offset:Tool_C_θ"), "97 displays and uses only fresh Down reply");
+            good = Reset();
+            good.btn_Left_NozzleToPutXPos_Click(null, null).GetAwaiter().GetResult();
+            Check(Rig.Calls.IndexOf("down-inspect") < Rig.Calls.IndexOf("safe") && Rig.Calls.Contains("offset:Carry_X3") &&
+                Rig.Calls.Contains("offset:UnLoad_Y") && GlobalTool.DownCameraInformation.OffSetX == 999, "X position waits for fresh Down reply before moving");
+            good = Reset();
+            GlobalTool.SysIni.IsDownCameraByPass = false;
+            good.btn_Left_NozzleToPutXPos_Click(null, null).GetAwaiter().GetResult();
+            Check(Rig.Calls.Contains("move:Carry_X3") && !Rig.Calls.Any(c => c.StartsWith("offset:") || c == "down-inspect"), "X bypass retains nominal move without consuming stale offsets");
         }
 
         static void Clear()

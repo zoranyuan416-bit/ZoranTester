@@ -2537,33 +2537,84 @@ namespace Smart_Die_Test
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void button97_Click(object sender, EventArgs e)
+        private async void button97_Click(object sender, EventArgs e)
         {
-            if (GlobalTool.IsLoadProductConfig == false)
+            InvalidateManualUnloadLocation();
+            if (!GlobalTool.IsLoadProductConfig)
             {
                 MyMessageBox.Show("请选择产品后操作！");
                 return;
             }
-            if (!GlobalTool.OpenLightScene("ManualDownCamera",
-                new GlobalTool.LightSceneSetting(LightControllerName.下相机环形光源, GlobalTool.ProductIni.DownCameraViewPartRingLightValue),
-                new GlobalTool.LightSceneSetting(LightControllerName.下相机点光源, GlobalTool.ProductIni.DownCameraViewPartSpotLightValue)))
-            {
-                MyMessageBox.Show("下相机光源未就绪，禁止拍照！");
-                return;
-            }
+            var result = await ReadManualDownVision(manualUnloadRevision);
+            if (result == null) return;
+            double angle = result.Angle;
+            if (angle > GlobalTool.SysIni.DownCameraAnlgeSpecLower && angle < GlobalTool.SysIni.DownCameraAnlgeSpecUpper &&
+                !GlobalTool.AxisContorl.MoveRel(GlobalTool.GetAxisIdByAxisName(AxisNameType.Tool_C_θ), -angle, 1, true)) return;
+            MyMessageBox.Show($"下相机计算出的偏移量为，X:{result.X},Y:{result.Y},θ:{angle}");
+        }
+
+        private bool MayReadManualDownVision(int revision)
+        {
+            return !IsDisposed && manualUnloadRevision == revision && GlobalTool.IsLoadProductConfig &&
+                !GlobalTool.IsAutoRun && !GlobalTool.IsDryRunMode && GlobalTool.RunStatus == MachineRunStatu.Stop;
+        }
+
+        private static bool ConfirmManualDownCameraPose()
+        {
+            // 尚无已确认的 Carry_X3 / Tool_C_Z 真实位置读取和下相机到位判据。
+            // 只核对命令位置或 MotionReady 不能证明吸嘴已在本次拍照位。
+            return false;
+        }
+
+        private async Task<UnloadVisionResult> ReadManualDownVision(int revision)
+        {
+            const int timeout = 10000;
+            string operation = Guid.NewGuid().ToString("N");
+            bool poseUnconfirmed = false;
             try
             {
-                GlobalTool.ParmeterSever.Write("DownCamera," + GlobalTool.ProductIni.DownCameraViewPartExpValue);
+                var start = GlobalTool.BeginDownVision(operation, timeout, () =>
+                {
+                    if (!MayReadManualDownVision(revision) || !GlobalTool.SysIni.IsDownCameraByPass) return false;
+                    if (!ConfirmManualDownCameraPose())
+                    {
+                        poseUnconfirmed = true;
+                        return false;
+                    }
+                    GlobalTool.ParmeterSever.Write("DownCamera," + GlobalTool.ProductIni.DownCameraViewPartExpValue);
+                    return MayReadManualDownVision(revision) && ConfirmManualDownCameraPose();
+                });
+                using (var request = start.Request)
+                {
+                    if (poseUnconfirmed)
+                        MyMessageBox.Show("下相机拍照位未确认：请核对 Carry_X3 / Tool_C_Z 的真实反馈及到位判据。禁止拍照和补偿运动。");
+                    if ((start.Status != UnloadVisionStatus.Pending && start.Status != UnloadVisionStatus.Ready) || request == null ||
+                        request.LocalId == Guid.Empty || request.Operation != operation || request.Target != "DownCamera" ||
+                        request.Kind != UnloadVisionKind.Locate) return null;
+                    var wait = Stopwatch.StartNew();
+                    while (wait.ElapsedMilliseconds < timeout && MayReadManualDownVision(revision))
+                    {
+                        var status = request.Status;
+                        if (status == UnloadVisionStatus.Pending)
+                        {
+                            await Task.Delay(10);
+                            continue;
+                        }
+                        UnloadVisionResult result;
+                        if (status != UnloadVisionStatus.Ready || !request.TryTakeResult(out result) || result == null ||
+                            !result.Success || result.LocalId != request.LocalId || result.Operation != operation ||
+                            result.Target != "DownCamera" || result.Kind != UnloadVisionKind.Locate ||
+                            !IsFiniteManualUnloadPosition(result.X) || !IsFiniteManualUnloadPosition(result.Y) ||
+                            !IsFiniteManualUnloadPosition(result.Angle) || !MayReadManualDownVision(revision) || !ConfirmManualDownCameraPose()) return null;
+                        return result;
+                    }
+                }
             }
-            catch (Exception exp)
+            catch (Exception ex)
             {
-                GlobalTool.LogView.LogInfor(exp.ToString(), exp.ToString(), Color.Red);
+                GlobalTool.LogView.LogInfor(ex.ToString(), ex.ToString(), Color.Red);
             }
-            double PosViewDown = GlobalTool.ProductIni.DownCameraViewToolCPos == 0 ? GlobalTool.SysIni.ToolCInDownCameraCenterPostition.Z3 : GlobalTool.ProductIni.DownCameraViewToolCPos;
-            GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Tool_C_Z), PosViewDown, 1, true);
-            if (!WorkFlow.DownCameraViewPart())
-                return;
-            MyMessageBox.Show($"下相机计算出的偏移量为，X:{GlobalTool.DownCameraInformation.OffSetX},Y:{GlobalTool.DownCameraInformation.OffSetY},θ:{GlobalTool.DownCameraInformation.OffSetAngle}"); // zxf 20241130
+            return null;
         }
 
 
@@ -9279,23 +9330,30 @@ namespace Smart_Die_Test
          
         }
 
-        private void btn_Left_NozzleToPutXPos_Click(object sender, EventArgs e)
+        private async void btn_Left_NozzleToPutXPos_Click(object sender, EventArgs e)
         {
+            InvalidateManualUnloadLocation();
             if (GlobalTool.IsLoadProductConfig == false)
             {
                 MyMessageBox.Show("请选择产品后操作！");
                 return;
             }
-            if (GlobalTool.EQGoToSafePostion() == false) return;
+            int revision = manualUnloadRevision;
+            if (!MayReadManualDownVision(revision)) return;
+            bool compensate = GlobalTool.SysIni.IsDownCameraByPass;
+            var result = compensate ? await ReadManualDownVision(revision) : null;
+            if (!MayReadManualDownVision(revision) || GlobalTool.SysIni.IsDownCameraByPass != compensate ||
+                (compensate && result == null) || !GlobalTool.EQGoToSafePostion() || !GlobalTool.GetEQAxisSafe() ||
+                !MayReadManualDownVision(revision)) return;
 
-            if (GlobalTool.SysIni.IsDownCameraByPass)//移动下相机补偿
+            if (result != null)
             {
-                //x
-                GlobalTool.AxisContorl.MoveRel(GlobalTool.GetAxisIdByAxisName(AxisNameType.Carry_X3), -GlobalTool.DownCameraInformation.OffSetX);
-                //y
-                GlobalTool.AxisContorl.MoveRel(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_Y), GlobalTool.DownCameraInformation.OffSetY);
+                if (!GlobalTool.AxisContorl.MoveRel(GlobalTool.GetAxisIdByAxisName(AxisNameType.Carry_X3), -result.X, 1, true) ||
+                    !MayReadManualDownVision(revision) ||
+                    !GlobalTool.AxisContorl.MoveRel(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_Y), result.Y, 1, true)) return;
             }
 
+            if (!MayReadManualDownVision(revision)) return;
             GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Carry_X3), WorkFlow. GetUnLoadNoolzeXOffset() + GlobalTool.SysIni.ToolCPlaceOffset + GlobalTool.ProductIni.ToolCPlaceOffset, 1, false);
 
 

@@ -36,11 +36,13 @@ parts = [
     *(method(manual, name).replace('async void', 'async Task') for name in (
         'button130_Click', 'TryLocateManualUnload', 'button134_Click', 'MoveManualUnloadStage',
         'MayLocateManualUnload', 'IsFiniteManualUnloadPosition',
+        'button97_Click', 'MayReadManualDownVision', 'ReadManualDownVision', 'btn_Left_NozzleToPutXPos_Click',
         'GetManualUnloadLocation', 'GetManualUnloadSlot', 'button197_Click',
         'button203_Click', 'button198_Click', 'button50_Click', '手动操作_Deactivate',
         'nud_UnLoadTypeNo_ValueChanged')),
     section(manual, 'private sealed class ManualUnloadLocation', 'private static bool ConfirmManualUnloadPosition('),
     method(manual, 'ConfirmManualUnloadPosition').replace('ConfirmManualUnloadPosition', 'ProductionFeedbackWithoutVerifiedConfiguration'),
+    method(manual, 'ConfirmManualDownCameraPose').replace('ConfirmManualDownCameraPose', 'ProductionDownPoseWithoutVerifiedConfiguration'),
     method(manual, 'button149_Click').split('            return;\n', 1)[0] + '        }',
     section(manual, 'private UcFinshBone pendingScanFixture;', 'private void button172_Click('),
     section(manual, 'private static int manualClearInProgress;', '#endregion'),
