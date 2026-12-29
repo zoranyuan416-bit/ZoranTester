@@ -7198,7 +7198,8 @@ namespace Smart_Die_Test
 
             double PosX = 0;
             double PosY = 0;
-            WorkFlow.SetUnLoadCamera();
+            if (!WorkFlow.SetUnLoadCamera())
+                return;
             //if ((CurRow - 1) == 0)
             //{
             //    PosX = GlobalTool.ProductIni.UnLoadFixtureCircleX1;
@@ -7249,7 +7250,8 @@ namespace Smart_Die_Test
             }
             double PosX = 0;
             double PosY = 0;
-            WorkFlow.SetUnLoadCamera();
+            if (!WorkFlow.SetUnLoadCamera())
+                return;
             //if ((CurRow - 1) == 0)
             //{
             //    PosX = GlobalTool.ProductIni.UnLoadFixtureCircleX2;

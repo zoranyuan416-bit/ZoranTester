@@ -519,11 +519,17 @@ namespace Smart_Die_Test
                 }
                 GlobalTool.LoadCameraInformation.IsRecvieData = false;
                 GlobalTool.LoadCameraInformation.IsRecvieData = false;
+                GlobalTool.LoadCameraInformation.IsVisionReslut = false;
                 try
                 {
                     GlobalTool.LoadInspect();
                 }
-                catch { GlobalTool.LoadCameraInformation.IsRecvieData = true; }
+                catch
+                {
+                    GlobalTool.RunStatus = MachineRunStatu.Alarm;
+                    WorkFlow.ActionTriggerPause("上料相机触发异常，禁止继续动作", "Load camera trigger failed");
+                    return;
+                }
                 StartTime = DateTime.Now;
                 while (true)
                 {
@@ -531,7 +537,9 @@ namespace Smart_Die_Test
                     {
 
                         GlobalTool.LogView.LogInfor("相机定位反馈超时！", "Camera positioning feedback timeout！", System.Drawing.Color.Red);
-
+                        GlobalTool.RunStatus = MachineRunStatu.Alarm;
+                        WorkFlow.ActionTriggerPause("上料相机反馈超时，禁止继续动作", "Load camera timeout");
+                        return;
                     }
                     if (GlobalTool.LoadCameraInformation.IsRecvieData == true)
                         break;
