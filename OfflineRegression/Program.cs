@@ -147,7 +147,7 @@ namespace LightSceneOfflineRegression
             UnloadStageDecisionProductionPath();
             OfflineIsExplicit();
             Console.WriteLine("Light scene offline regression passed: " + _passed + " checks");
-            return SharedLightFaultRegression.RunAll();
+            return SharedLightFaultRegression.RunAll() | UnloadVisionRegression.RunAll();
         }
 
         private static void OneCameraMultipleChannels()

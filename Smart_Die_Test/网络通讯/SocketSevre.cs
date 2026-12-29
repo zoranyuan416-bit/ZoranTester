@@ -7,6 +7,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using Smart_Die_Test.Hardware.Composition;
 
 namespace Smart_Die_Test
 {
@@ -17,6 +18,8 @@ namespace Smart_Die_Test
         Thread threadWatch = null;
         Socket socketWatch = null;
         public event OnClientData ClientData;
+        internal Action<object, string> UnloadData;
+        private Socket _unloadPeer;
         public bool IsListen = false;
         public int PortNo = 0;
 
@@ -64,6 +67,14 @@ namespace Smart_Die_Test
             {
                 // 负责通信的套接字
                 Socket sokConnection = socketWatch.Accept();
+                if (UnloadData != null)
+                {
+                    sokConnection.SendTimeout = 3000;
+                    Interlocked.Exchange(ref _unloadPeer, sokConnection);
+                    var unloadThread = new Thread(() => ReceiveUnload(sokConnection)) { IsBackground = true };
+                    unloadThread.Start();
+                    continue;
+                }
                 dict.Add(sokConnection.RemoteEndPoint.ToString(), sokConnection);
                 sokClinetConnection = sokConnection.RemoteEndPoint.ToString();
                 //创建通信线程
@@ -74,6 +85,30 @@ namespace Smart_Die_Test
                 dictThread.Add(sokConnection.RemoteEndPoint.ToString(), thr);
                 ShowMsg("客户端连接成功......" + sokConnection.RemoteEndPoint.ToString());
             }
+        }
+
+        private void ReceiveUnload(Socket peer)
+        {
+            try
+            {
+                byte[] buffer = new byte[20000];
+                int count;
+                while ((count = peer.Receive(buffer)) != 0)
+                    UnloadData(peer, Encoding.UTF8.GetString(buffer, 0, count));
+            }
+            catch (SocketException) { }
+            catch (ObjectDisposedException) { }
+            finally
+            {
+                Interlocked.CompareExchange(ref _unloadPeer, null, peer);
+                UnloadData(peer, null);
+                peer.Close();
+            }
+        }
+
+        internal UnloadVisionSend WriteUnload(string command, Func<object, bool> start)
+        {
+            return SocketClient.SendUnload(Volatile.Read(ref _unloadPeer), Encoding.UTF8.GetBytes(command), start);
         }
 
         /// <summary>
@@ -126,6 +161,7 @@ namespace Smart_Die_Test
         /// <param name="e"></param>
         public void Write(string strMsg)
         {
+            if (UnloadData != null) throw new InvalidOperationException("Use the owned vision request to send on this socket");
             byte[] arrMsg = System.Text.Encoding.UTF8.GetBytes(strMsg);
             try
             {

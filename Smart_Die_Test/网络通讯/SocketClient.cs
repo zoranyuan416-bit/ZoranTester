@@ -4,6 +4,7 @@ using System.Net.Sockets;
 using System.Text;
 using System.Threading;
 using System.Windows.Forms;
+using Smart_Die_Test.Hardware.Composition;
 namespace Smart_Die_Test
 {
     public enum RecDataType
@@ -23,6 +24,9 @@ namespace Smart_Die_Test
         //接收服务端发送的数据
         public event OnClientData RevData;
         public event OnConnectStatus OnConnect;
+        // Opt-in for request-owned vision channels; null payload signals disconnect.
+        internal Action<object, string> UnloadData;
+        private Socket _unloadPeer;
         public void Connect(int Port, string Ip)
         {
             IPAddress ip = IPAddress.Parse(Ip);
@@ -36,7 +40,15 @@ namespace Smart_Die_Test
                 _SvPortNo = Port;
                 _Ip = Ip;
                 //开启线程不停的接收服务端发送的数据
-                threadReceive = new Thread(new ThreadStart(Receive));
+                if (UnloadData == null)
+                    threadReceive = new Thread(new ThreadStart(Receive));
+                else
+                {
+                    Socket peer = clientSocket;
+                    peer.SendTimeout = 3000;
+                    Volatile.Write(ref _unloadPeer, peer);
+                    threadReceive = new Thread(() => ReceiveUnload(peer));
+                }
                 threadReceive.IsBackground = true;
                 threadReceive.Start();
             }
@@ -47,6 +59,37 @@ namespace Smart_Die_Test
                 if (OnConnect != null)
                     OnConnect(false);
             }
+        }
+
+        private void ReceiveUnload(Socket peer)
+        {
+            try
+            {
+                byte[] buffer = new byte[20000];
+                int count;
+                while ((count = peer.Receive(buffer)) != 0)
+                    UnloadData(peer, Encoding.Default.GetString(buffer, 0, count));
+            }
+            catch (SocketException) { }
+            catch (ObjectDisposedException) { }
+            finally
+            {
+                Interlocked.CompareExchange(ref _unloadPeer, null, peer);
+                UnloadData(peer, null);
+            }
+        }
+
+        internal UnloadVisionSend WriteUnload(string command, Func<object, bool> start)
+        {
+            return SendUnload(Volatile.Read(ref _unloadPeer), Encoding.Default.GetBytes(command), start);
+        }
+
+        internal static UnloadVisionSend SendUnload(Socket peer, byte[] payload, Func<object, bool> start)
+        {
+            if (peer == null || !start(peer)) return UnloadVisionSend.NotSent;
+            try { return peer.Send(payload) == payload.Length ? UnloadVisionSend.Sent : UnloadVisionSend.Unknown; }
+            catch (SocketException) { return UnloadVisionSend.Unknown; }
+            catch (ObjectDisposedException) { return UnloadVisionSend.Unknown; }
         }
         //接收服务端消息的线程方法
         private void Receive()
@@ -79,6 +122,7 @@ namespace Smart_Die_Test
 
         public void Write(string strMsg)
         {
+            if (UnloadData != null) throw new InvalidOperationException("Use the owned vision request to send on this socket");
             try
             {
                 byte[] buffer = new byte[20000];
@@ -97,6 +141,7 @@ namespace Smart_Die_Test
         }
         public void Write(byte[] buffer)
         {
+            if (UnloadData != null) throw new InvalidOperationException("Use the owned vision request to send on this socket");
             try
             {
                 if (RevData != null)

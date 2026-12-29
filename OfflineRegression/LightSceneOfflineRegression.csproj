@@ -10,6 +10,8 @@
   <ItemGroup>
     <Compile Include="Program.cs" />
     <Compile Include="SharedLightFaultRegression.cs" />
+    <Compile Include="UnloadVisionRegression.cs" />
+    <Compile Include="..\Smart_Die_Test\Hardware\Composition\UnloadVisionGate.cs" Link="Production\UnloadVisionGate.cs" />
     <Compile Include="..\Smart_Die_Test\其他仪表通讯\ILightController.cs" Link="Production\ILightController.cs" />
     <Compile Include="..\Smart_Die_Test\Hardware\Composition\LightCaptureGate.cs" Link="Production\LightCaptureGate.cs" />
     <Compile Include="..\Smart_Die_Test\Hardware\Composition\LightSceneManager.cs" Link="Production\LightSceneManager.cs" />

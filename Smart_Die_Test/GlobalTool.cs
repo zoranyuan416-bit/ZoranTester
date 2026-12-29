@@ -4397,13 +4397,13 @@ namespace Smart_Die_Test
                     t2.Start();
                     LeftClient.RevData += LeftClient_RevData;
 
+                    DownClient.UnloadData = DownClient_RevData;
                     Task t3 = new Task(new Action(() => { DownClient.Connect(EquipSetting.UnLoadCamerePort, EquipSetting.CamereIP); }));
                     t3.Start();
-                    DownClient.RevData += DownClient_RevData; ;
 
+                    UnLoadClient.UnloadData = UnLoadClient_RevData;
                     Task t4 = new Task(new Action(() => { UnLoadClient.Connect(EquipSetting.UnLoadCamerePort, EquipSetting.CamereIP); }));
                     t4.Start();
-                    UnLoadClient.RevData += UnLoadClient_RevData;
                 }
                 else
                 {
@@ -4420,13 +4420,13 @@ namespace Smart_Die_Test
                     t2.Start();
                     LeftSever.ClientData += LeftClient_RevData;
 
+                    DownSever.UnloadData = DownClient_RevData;
                     Task t3 = new Task(new Action(() => { DownSever.InitialSever(EquipSetting.DownCameraPort, EquipSetting.CamereIP); }));
                     t3.Start();
-                    DownSever.ClientData += DownClient_RevData;
 
+                    UnLoadSever.UnloadData = UnLoadClient_RevData;
                     Task t4 = new Task(new Action(() => { UnLoadSever.InitialSever(EquipSetting.UnLoadCamerePort, EquipSetting.CamereIP); }));
                     t4.Start();
-                    UnLoadSever.ClientData += UnLoadClient_RevData;
                     //Task t4 = new Task(new Action(() => { LeftRearSever.InitialSever(EquipSetting.LeftRearCamerePort, EquipSetting.CamereIP); }));
                     //t4.Start();
                     //LeftRearSever.ClientData += LeftRearClient_RevData;
@@ -4829,72 +4829,18 @@ namespace Smart_Die_Test
                 GlobalTool.LeftRearCameraInformation.IsRecvieData = true;
             }
         }
-        private static void UnLoadClient_RevData(string Msg, RecDataType DataType)
-        {
-            if (DataType == RecDataType.RecClientData)
-            {
-                if (Msg == "") return;
-                GlobalTool.UnLoadCameraInformation.IsRecvieData = false;
-                GlobalTool.UnLoadCameraInformation.OffSetX = 0;
-                GlobalTool.UnLoadCameraInformation.OffSetY = 0;
-                GlobalTool.UnLoadCameraInformation.OffSetAngle = 0;
-                string[] ReciveData = Msg.Split(',');
-                GlobalTool.UnLoadCameraInformation.IsVisionReslut = false;
-                if (ReciveData[0] == "CYES")
-                {
-                    GlobalTool.UnLoadCameraInformation.IsVisionReslut = true;
-                    string[] OffSetData = ReciveData[1].Split('_');
-                    GlobalTool.UnLoadCameraInformation.OffSetX = Convert.ToDouble(OffSetData[0]);
-                    GlobalTool.UnLoadCameraInformation.OffSetY = Convert.ToDouble(OffSetData[1]);
-                    GlobalTool.UnLoadCameraInformation.OffSetAngle = Convert.ToDouble(OffSetData[2]);
-                }
-                if (ReciveData[0] == "CNO")
-                {
-                    GlobalTool.UnLoadCameraInformation.OffSetX = 0;
-                    GlobalTool.UnLoadCameraInformation.OffSetY = 0;
-                    GlobalTool.UnLoadCameraInformation.OffSetAngle = 0;
-                }
+        private static readonly Hardware.Composition.UnloadVisionGate UnloadVision = new Hardware.Composition.UnloadVisionGate();
+        private static readonly Hardware.Composition.UnloadVisionGate DownVision = new Hardware.Composition.UnloadVisionGate();
 
-                if (ReciveData[0].ToUpper() == "PRERUN")
-                {
-                    GlobalTool.UnLoadCameraInformation.IsPreRun = true;
-                    return;
-                }
-                GlobalTool.UnLoadCameraInformation.IsRecvieData = true;
-            }
+        private static void UnLoadClient_RevData(object peer, string message)
+        {
+            if (message == null) UnloadVision.Disconnected(peer);
+            else if (UnloadVision.Receive(peer, message)) UnLoadCameraInformation.IsPreRun = true;
         }
-        private static void DownClient_RevData(string Msg, RecDataType DataType)
+        private static void DownClient_RevData(object peer, string message)
         {
-            if (DataType == RecDataType.RecClientData)
-            {
-                GlobalTool.DownCameraInformation.IsRecvieData = false;
-                GlobalTool.DownCameraInformation.OffSetX = 0;
-                GlobalTool.DownCameraInformation.OffSetY = 0;
-                GlobalTool.DownCameraInformation.OffSetAngle = 0;
-                string[] ReciveData = Msg.Split(',');
-                GlobalTool.DownCameraInformation.IsVisionReslut = false;
-                if (ReciveData[0] == "CYES")
-                {
-                    GlobalTool.DownCameraInformation.IsVisionReslut = true;
-                    string[] OffSetData = ReciveData[1].Split('_');
-                    GlobalTool.DownCameraInformation.OffSetX = Convert.ToDouble(OffSetData[0]);
-                    GlobalTool.DownCameraInformation.OffSetY = Convert.ToDouble(OffSetData[1]);
-                    GlobalTool.DownCameraInformation.OffSetAngle = Convert.ToDouble(OffSetData[2]);
-                }
-                if (ReciveData[0] == "CNO")
-                {
-                    GlobalTool.DownCameraInformation.OffSetX = 0;
-                    GlobalTool.DownCameraInformation.OffSetY = 0;
-                    GlobalTool.DownCameraInformation.OffSetAngle = 0;
-                }
-
-                if (ReciveData[0].ToUpper() == "PRERUN")
-                {
-                    GlobalTool.DownCameraInformation.IsPreRun = true;
-                    return;
-                }
-                GlobalTool.DownCameraInformation.IsRecvieData = true;
-            }
+            if (message == null) DownVision.Disconnected(peer);
+            else if (DownVision.Receive(peer, message)) DownCameraInformation.IsPreRun = true;
         }
 
         private static void MidDownClient_RevData(string Msg, RecDataType DataType)
@@ -16349,72 +16295,66 @@ namespace Smart_Die_Test
         #region 视觉
        public static string unloadOCR = "";
 
-        public static bool UnloadInspect()
-        {
-            if (GlobalTool.IsDryRunMode)
-            {
-                return true;
-            }
+        // Kept only so the independently developed caller branches can compile
+        // until integrated. Legacy flag consumers must not send unowned shots.
+        [Obsolete("Use BeginUnloadVision and consume the owned request result")]
+        public static bool UnloadInspect() { return IsDryRunMode; }
 
-            // NG fishbone material is physically sent to the waffle-pack
-            // destination even when the normal recipe location is fishbone.
-            UnLoadLoactionType locationType = WorkFlow.GoToNgBox
-                ? UnLoadLoactionType.Waffle_Pack
-                : GlobalTool.ProductIni.unLoadLoactionType;
-            int pointLight = locationType == UnLoadLoactionType.Waffle_Pack
-                ? GlobalTool.ProductIni.UnLoadCameraLightValue_WafflePack
-                : GlobalTool.ProductIni.UnLoadCameraLightValue;
-            int ringLight = locationType == UnLoadLoactionType.Waffle_Pack
-                ? GlobalTool.ProductIni.UnLoadCameraRingLightValue_WafflePack
-                : GlobalTool.ProductIni.UnLoadCameraRingLightValue;
-            return GlobalTool.TryTriggerWithLightScene("UnLoadInspect", () =>
+        [Obsolete("Use BeginUnloadVision and consume the owned request result")]
+        public static bool UnloadInspect(UnLoadLoactionType unLoadLoactionType) { return IsDryRunMode; }
+
+        public static string UnloadVisionIsolationReason { get { return UnloadVision.IsolationReason; } }
+        public static string DownVisionIsolationReason { get { return DownVision.IsolationReason; } }
+
+        public static Hardware.Composition.UnloadVisionStart BeginUnloadVision(Hardware.Composition.UnloadVisionKind kind,
+            UnLoadLoactionType? location = null, string operation = null, int timeoutMilliseconds = 30000, Func<bool> prepare = null)
+        {
+            var locationType = location ?? (WorkFlow.GoToNgBox ? UnLoadLoactionType.Waffle_Pack : ProductIni.unLoadLoactionType);
+            return UnloadVision.Begin(kind, operation, timeoutMilliseconds, start =>
             {
-                string command = locationType == UnLoadLoactionType.Waffle_Pack ? "Inspection1" : "Inspection";
-                if (GlobalTool.EquipSetting.VisionCommucationMode == eCommiuncationMode.客户端)
+                bool waffle = locationType == UnLoadLoactionType.Waffle_Pack;
+                int pointLight = waffle ? ProductIni.UnLoadCameraLightValue_WafflePack : ProductIni.UnLoadCameraLightValue;
+                int ringLight = waffle ? ProductIni.UnLoadCameraRingLightValue_WafflePack : ProductIni.UnLoadCameraRingLightValue;
+                return SendVisionWithLights("UnLoadInspect-" + locationType, () =>
                 {
-                    GlobalTool.UnLoadClient.Write(command);
-                }
-                else if (unloadOCR != string.Empty)
-                {
-                    GlobalTool.UnLoadSever.Write(command + "," + unloadOCR);
-                    unloadOCR = string.Empty;
-                }
-                else
-                {
-                    GlobalTool.UnLoadSever.Write(command);
-                }
-            },
-                new LightSceneSetting(LightControllerName.下料相机点光源, pointLight),
-                new LightSceneSetting(LightControllerName.收纳光源, ringLight));
+                    string command = waffle ? "Inspection1" : "Inspection";
+                    bool client = EquipSetting.VisionCommucationMode == eCommiuncationMode.客户端;
+                    string ocr = !client && !location.HasValue ? unloadOCR : null;
+                    if (!String.IsNullOrEmpty(ocr)) command += "," + ocr;
+                    var disposition = client ? UnLoadClient.WriteUnload(command, start) : UnLoadSever.WriteUnload(command, start);
+                    if (disposition == Hardware.Composition.UnloadVisionSend.Sent && !String.IsNullOrEmpty(ocr) && unloadOCR == ocr)
+                        unloadOCR = string.Empty;
+                    return disposition;
+                }, new LightSceneSetting(LightControllerName.下料相机点光源, pointLight),
+                   new LightSceneSetting(LightControllerName.收纳光源, ringLight));
+            }, IsDryRunMode, prepare, locationType.ToString());
         }
 
-        public static bool UnloadInspect(UnLoadLoactionType unLoadLoactionType)
+        public static Hardware.Composition.UnloadVisionStart BeginDownVision(string operation = null,
+            int timeoutMilliseconds = 10000, Func<bool> prepare = null)
         {
-            if (GlobalTool.IsDryRunMode)
-            {
-                return true;
-            }
+            // The existing down-camera trigger sends on DownSever only. Do
+            // not guess a substitute client path on the unload camera's port.
+            return DownVision.Begin(Hardware.Composition.UnloadVisionKind.Locate, operation, timeoutMilliseconds,
+                start => SendVisionWithLights("DownCameraViewPart", () => DownSever.WriteUnload("Inspection", start),
+                    new LightSceneSetting(LightControllerName.下相机环形光源, ProductIni.DownCameraViewPartRingLightValue),
+                    new LightSceneSetting(LightControllerName.下相机点光源, ProductIni.DownCameraViewPartSpotLightValue)), IsDryRunMode,
+                () => (IsDryRunMode || EquipSetting.VisionCommucationMode != eCommiuncationMode.客户端) && (prepare == null || prepare()), "DownCamera");
+        }
 
-            int pointLight = unLoadLoactionType == UnLoadLoactionType.Waffle_Pack
-                ? GlobalTool.ProductIni.UnLoadCameraLightValue_WafflePack
-                : GlobalTool.ProductIni.UnLoadCameraLightValue;
-            int ringLight = unLoadLoactionType == UnLoadLoactionType.Waffle_Pack
-                ? GlobalTool.ProductIni.UnLoadCameraRingLightValue_WafflePack
-                : GlobalTool.ProductIni.UnLoadCameraRingLightValue;
-            return GlobalTool.TryTriggerWithLightScene("UnLoadInspect-" + unLoadLoactionType, () =>
+        private static Hardware.Composition.UnloadVisionSend SendVisionWithLights(string scene,
+            Func<Hardware.Composition.UnloadVisionSend> send, params LightSceneSetting[] lights)
+        {
+            var disposition = Hardware.Composition.UnloadVisionSend.NotSent;
+            TryTriggerWithLightScene(scene, () =>
             {
-                string command = unLoadLoactionType == UnLoadLoactionType.Waffle_Pack ? "Inspection1" : "Inspection";
-                if (GlobalTool.EquipSetting.VisionCommucationMode == eCommiuncationMode.客户端)
-                {
-                    GlobalTool.UnLoadClient.Write(command);
-                }
-                else
-                {
-                    GlobalTool.UnLoadSever.Write(command);
-                }
-            },
-                new LightSceneSetting(LightControllerName.下料相机点光源, pointLight),
-                new LightSceneSetting(LightControllerName.收纳光源, ringLight));
+                disposition = send();
+                if (disposition == Hardware.Composition.UnloadVisionSend.NotSent)
+                    throw new InvalidOperationException("Vision camera command not sent");
+                // An ambiguous send may already be exposing; leave its light
+                // scene on and let the request gate quarantine the channel.
+            }, lights);
+            return disposition;
         }
 
         public static void LoadInspect()

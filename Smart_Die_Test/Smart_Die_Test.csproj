@@ -1146,6 +1146,7 @@
     <Compile Include="GlobalTool.cs" />
     <Compile Include="Hardware\Composition\LightControllerFactory.cs" />
     <Compile Include="Hardware\Composition\LightCaptureGate.cs" />
+    <Compile Include="Hardware\Composition\UnloadVisionGate.cs" />
     <Compile Include="Hardware\Composition\LightSceneManager.cs" />
     <Compile Include="Hardware\Composition\UnloadStageDecision.cs" />
     <Compile Include="Parameter\LIV_Profile_Paramter.cs" />
