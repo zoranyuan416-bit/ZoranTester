@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 
 namespace Smart_Die_Test.Hardware.Composition
@@ -176,13 +177,22 @@ namespace Smart_Die_Test.Hardware.Composition
             SelectionRevision = selectionRevision; Enabled = enabled;
         }
 
-        internal bool Valid => Enabled && SelectionRevision > 0 && DestinationFixture >= 0 && Row >= 0 && Column >= 0 &&
-            UnLoadSlotNo >= 0 && !string.IsNullOrWhiteSpace(StorageName) && !string.IsNullOrWhiteSpace(UpperRank) && !string.IsNullOrWhiteSpace(LowerRank);
+        internal bool SelectionValid => Enabled && SelectionRevision > 0 &&
+            !string.IsNullOrWhiteSpace(StorageName) && !string.IsNullOrWhiteSpace(UpperRank) && !string.IsNullOrWhiteSpace(LowerRank) &&
+            (HasPhysicalSlot || (DestinationFixture == -1 && Row == -1 && Column == -1 && UnLoadSlotNo == -1));
+        internal bool HasPhysicalSlot => DestinationFixture >= 0 && Row >= 0 && Column >= 0 && UnLoadSlotNo >= 0;
+        internal bool Valid => SelectionValid && HasPhysicalSlot;
+        internal UnitUnloadTarget Resolve(int fixture, int row, int column, int slot) =>
+            new UnitUnloadTarget(StorageName, UpperRank, LowerRank, fixture, row, column, slot, SelectionRevision, Enabled);
 
         internal bool SameSelection(UnitUnloadTarget other) => other != null && other.Valid && Valid &&
             StorageName == other.StorageName && UpperRank == other.UpperRank && LowerRank == other.LowerRank &&
             DestinationFixture == other.DestinationFixture && Row == other.Row && Column == other.Column &&
             UnLoadSlotNo == other.UnLoadSlotNo && SelectionRevision == other.SelectionRevision;
+
+        internal bool MatchesRequest(UnitUnloadTarget requested) => Valid && requested != null && requested.SelectionValid &&
+            StorageName == requested.StorageName && UpperRank == requested.UpperRank && LowerRank == requested.LowerRank &&
+            SelectionRevision == requested.SelectionRevision && (!requested.HasPhysicalSlot || SameSelection(requested));
     }
 
     internal static class UnloadDestinationPolicy
@@ -191,9 +201,27 @@ namespace Smart_Die_Test.Hardware.Composition
         internal static bool Accepts(UnitUnloadTarget target, int fixture, int row, int column, int slot, bool enabled) =>
             target.Valid && enabled && target.DestinationFixture == fixture && target.Row == row &&
             target.Column == column && target.UnLoadSlotNo == slot;
+
+        internal static bool RanksResolveToBin(UnitUnloadTarget target, IEnumerable<KeyValuePair<string, string>> bindings)
+        {
+            if (target == null || !target.SelectionValid) return false;
+            bool Match(string rank)
+            {
+                var matches = bindings.Where(pair => pair.Key == rank).Take(2).ToArray();
+                return matches.Length == 1 && matches[0].Value == target.StorageName;
+            }
+            return Match(target.UpperRank) && Match(target.LowerRank);
+        }
+
+        internal static T UniqueEnabled<T>(IEnumerable<T> candidates, Func<T, bool> available) where T : class
+        {
+            var matches = candidates.Where(available).Take(2).ToArray();
+            return matches.Length == 1 ? matches[0] : null;
+        }
     }
 
-    internal enum UnloadDescent { Approach, Deposit }
+    internal enum UnloadDescent { Approach, Deposit, DownCamera, StandaloneDeposit }
+    internal enum UnloadMotionStep { DownCameraZ, Approach, DepositZ, StandaloneDepositZ }
 
     internal sealed class UnloadMotionTarget
     {
@@ -207,30 +235,41 @@ namespace Smart_Die_Test.Hardware.Composition
         public double Theta { get; }
         public double CarryX { get; }
         public double Z { get; }
+        internal double InitialZ { get; }
         public UnloadDescent Step { get; }
 
         internal UnloadMotionTarget(Guid reservationId, object fixture, object slot, int unloadSlotNo, long revision,
-            double x, double y, double theta, double carryX, double z, UnloadDescent step)
+            double x, double y, double theta, double carryX, double z, UnloadDescent step, double initialZ = double.NaN)
         {
             ReservationId = reservationId; DestinationFixture = fixture; DestinationSlot = slot; UnLoadSlotNo = unloadSlotNo;
-            SelectionRevision = revision; X = x; Y = y; Theta = theta; CarryX = carryX; Z = z; Step = step;
+            SelectionRevision = revision; X = x; Y = y; Theta = theta; CarryX = carryX; Z = z; Step = step; InitialZ = initialZ;
         }
     }
 
     internal sealed class UnloadDescentGuard
     {
-        private bool approachIssued, depositIssued;
+        private readonly HashSet<UnloadDescent> issued = new HashSet<UnloadDescent>();
+        private readonly HashSet<UnloadDescent> completed = new HashSet<UnloadDescent>();
 
         // Hardware adapters must serialize live selection edits and issue with this same owner boundary.
         internal bool TryIssue(UnloadMotionTarget target, UnloadMotionTarget frozen, Func<bool> authorize, Func<bool> issue)
         {
-            if (target == null || !ReferenceEquals(target, frozen) ||
-                (target.Step == UnloadDescent.Approach ? approachIssued : depositIssued) || !authorize()) return false;
+            if (target == null || !ReferenceEquals(target, frozen) || issued.Contains(target.Step) || !authorize()) return false;
             // A driver refusal/exception is not proof that the command was never issued.
-            if (target.Step == UnloadDescent.Approach) approachIssued = true;
-            else depositIssued = true;
+            issued.Add(target.Step);
             return issue();
         }
+
+        internal bool Confirm(UnloadMotionTarget target, Func<bool> feedback)
+        {
+            return issued.Contains(target.Step) && !completed.Contains(target.Step) && feedback() && completed.Add(target.Step);
+        }
+
+        internal bool Completed(UnloadDescent step) => completed.Contains(step);
+        internal static bool ActualAt(bool ready, bool feedbackRead, double actual, double expected, double configuredTolerance) =>
+            ready && feedbackRead && !double.IsNaN(actual) && !double.IsInfinity(actual) &&
+            !double.IsNaN(expected) && !double.IsInfinity(expected) && configuredTolerance > 0 &&
+            !double.IsInfinity(configuredTolerance) && Math.Abs(actual - expected) <= configuredTolerance;
     }
 
     internal static class UnloadFixtureObligation
@@ -243,6 +282,45 @@ namespace Smart_Die_Test.Hardware.Composition
 
         internal static bool VerifyFreshScrewResult(Func<bool> idleWithoutOldOk, Func<bool> run, Func<bool> currentOk) =>
             idleWithoutOldOk() && run() && currentOk();
+    }
+
+    internal static class UnloadReleaseOutputs
+    {
+        internal static bool Begin(Func<bool> vacuumOffConfirmed, Func<bool> airOnConfirmed) => vacuumOffConfirmed() && airOnConfirmed();
+    }
+
+    internal sealed class UnloadScrewCycleReceipt
+    {
+        private readonly Guid operationId;
+        private int right, left;
+        private bool invalid, started;
+
+        internal UnloadScrewCycleReceipt(Guid operationId) { this.operationId = operationId; }
+
+        internal bool Begin(Guid owner, bool? busyRight, bool? okRight, bool? busyLeft, bool? okLeft)
+        {
+            if (started || operationId == Guid.Empty || owner != operationId || busyRight != false || okRight != false ||
+                busyLeft != false || okLeft != false) { invalid = true; return false; }
+            return started = true;
+        }
+
+        internal bool Observe(Guid owner, bool? busyRight, bool? okRight, bool? busyLeft, bool? okLeft)
+        {
+            if (!started || owner != operationId || !busyRight.HasValue || !okRight.HasValue || !busyLeft.HasValue || !okLeft.HasValue)
+                invalid = true;
+            if (invalid) return false;
+            right = Next(right, busyRight.Value, okRight.Value);
+            left = Next(left, busyLeft.Value, okLeft.Value);
+            if (right < 0 || left < 0) invalid = true;
+            return !invalid && right == 2 && left == 2;
+        }
+
+        private static int Next(int phase, bool busy, bool ok)
+        {
+            if (phase == 0) return ok ? -1 : busy ? 1 : 0;
+            if (phase == 1) return busy ? (ok ? -1 : 1) : ok ? 2 : -1;
+            return !busy && ok ? 2 : -1;
+        }
     }
 
     internal sealed class UnloadOutcome
@@ -285,6 +363,14 @@ namespace Smart_Die_Test.Hardware.Composition
         private int stopRequested;
         private int motionAdmission;
         internal bool SelectionInvalidated { get; set; }
+        internal bool TryInvalidateSelection(Guid operationId, Guid reservationId, long expectedRevision, long newRevision)
+        {
+            if (SelectionInvalidated || OperationId != operationId || ReservationId == Guid.Empty || ReservationId != reservationId ||
+                UnitTarget == null || UnitTarget.SelectionRevision != expectedRevision || newRevision <= expectedRevision) return false;
+            SelectionInvalidated = true;
+            RequestStop();
+            return true;
+        }
         internal bool Running;
         internal bool PickStarted;
         internal bool RunStarted;
