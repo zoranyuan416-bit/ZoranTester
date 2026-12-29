@@ -12,7 +12,7 @@ namespace Smart_Die_Test
     enum eFishBoneFunType { Load, UnLoad }
     enum TransportStationStatus { 手动去放料 }
     enum DATAStation { LeftStage }
-    enum MachineRunStatu { Stop, Running }
+    enum MachineRunStatu { Stop, Running, Pause, Alarm, EStop }
     enum UnLoadLoactionType { Waffle_Pack, Fishbone }
     enum AxisNameType { UnLoad_X, UnLoad_Y, UnLoad_θ, UnLoad_Z, Carry_X3, Tool_C_Z, Load_X, Load_Y, Material_Z, BlueTape_θ, Tool_C_θ, Carry_X1, Tool_A_Z,
         Chip_B_X1, Chip_B_Y1, Chip_B_θ1 }
@@ -289,6 +289,67 @@ namespace Smart_Die_Test
     }
     static partial class WorkFlow
     {
+        internal sealed class QueuedUnloadSlot
+        {
+            internal readonly cPartInformation Part;
+            internal readonly Guid ReservationId = Guid.NewGuid();
+            internal bool DryRun = false, SlotStillOccupied = true;
+            internal DateTime PlacedAt = DateTime.Now;
+            private readonly int index, slotNo;
+            private readonly string sn;
+            internal UnloadAccountingContext AccountingContext;
+            internal QueuedUnloadSlot(cPartInformation part, Guid operation)
+            { Part = part; index = part.Index; slotNo = part.SlotNo; sn = part.SN; AccountingContext = new UnloadAccountingContext(operation); }
+            internal bool Matches(cPartInformation part) => ReferenceEquals(part, Part) && part.Index == index && part.SlotNo == slotNo && part.SN == sn;
+        }
+        static UnloadControl UnloadOwner = new UnloadControl();
+        static UnloadStageDecision<cPartInformation, QueuedUnloadSlot> CurrentUnloadStage = new UnloadStageDecision<cPartInformation, QueuedUnloadSlot>();
+        static readonly Dictionary<cPartInformation, UnloadControlLease> QueuedUnloadOperations = new Dictionary<cPartInformation, UnloadControlLease>();
+        static Queue<cPartInformation> QueuedUnloadParts => Queue;
+        static bool unloadPickupUnconfirmed = false;
+        internal static UnloadEvidence AccountingEvidence;
+        internal static Action AccountingWhileWriting;
+        internal static UnloadStagePhase AccountingPhase => CurrentUnloadStage.Phase;
+        static T OnUnloadSelectionUi<T>(Func<T> action) => action();
+        static bool IsCurrentUnloadSlot(QueuedUnloadSlot slot, bool available) => slot.SlotStillOccupied && !available;
+        static UnloadEvidence PersistQueuedUnload(cPartInformation part, QueuedUnloadSlot slot, bool notifyAlarm, Func<bool> accountingStillMatches)
+        {
+            if (notifyAlarm || !slot.Matches(part)) throw new InvalidOperationException("Unsafe accounting callback");
+            if (!accountingStillMatches()) return UnloadEvidence.Unknown;
+            Rig.Calls.Add("accounting-write");
+            AccountingWhileWriting?.Invoke();
+            return AccountingEvidence;
+        }
+        internal static void ResetAccounting()
+        {
+            UnloadOwner = new UnloadControl();
+            CurrentUnloadStage = new UnloadStageDecision<cPartInformation, QueuedUnloadSlot>();
+            QueuedUnloadOperations.Clear();
+            AccountingEvidence = UnloadEvidence.Confirmed;
+            AccountingWhileWriting = null;
+            GlobalTool.LotNo = "simulated-lot";
+        }
+        internal static void OccupyAccountingOwner() { if (!UnloadOwner.TryEnterAutomatic()) throw new InvalidOperationException(); }
+        internal static void LeaveAccountingDispatcherRegistered()
+        {
+            if (!UnloadOwner.TryEnableDispatch(() => true) || !UnloadOwner.TryRegisterDispatcher(new object())) throw new InvalidOperationException();
+            UnloadOwner.PauseDispatch();
+        }
+        internal static QueuedUnloadSlot StageAccounting(cPartInformation part)
+        {
+            Queue.Enqueue(part);
+            var original = new UnloadControlLease();
+            original.Bind(part, part.Index, part.SN, part.SlotNo);
+            var destination = new QueuedUnloadSlot(part, original.OperationId);
+            original.ReservationId = destination.ReservationId;
+            QueuedUnloadOperations.Add(part, original);
+            var result = CurrentUnloadStage.Advance(Queue, x => x.Index, _ => destination, (_, __) => UnloadEvidence.Confirmed,
+                _ => false, (_, __) => UnloadEvidence.Confirmed, _ => { }, _ => false, _ => UnloadEvidence.Confirmed,
+                (_, __) => throw new InvalidOperationException("Setup must stop before any accounting"),
+                () => CurrentUnloadStage.Phase == UnloadStagePhase.ReadyToCommit, phase => original.Stage = phase);
+            if (result != UnloadStageResult.Stopped || !CurrentUnloadStage.CanCommitOnly) throw new InvalidOperationException("Accounting setup failed");
+            return destination;
+        }
         public static double UnLoadStageX, UnLoadStageY, UnLoadStageH;
         public static int CurrentLoadRowIndex, CurrentLoadColIndex, CurrentLoadNo;
         public static bool GoToNgBox = true;
@@ -401,6 +462,9 @@ namespace Smart_Die_Test
     }
     static partial class GlobalTool
     {
+        public static string LotNo = "simulated-lot", Wafer = "simulated-wafer", TypeString = "simulated-type", SystemFileStarTime = "simulated-start",
+            DataSavePathString = "simulated-root", DataSavePathString2 = "simulated-subdir";
+        public static readonly object CurrentTestPlanParameter = new object();
         // Existing positive handler cases intentionally simulate qualified inputs.
         // The preflight cases use the real policy and production admission prologues.
         public static string GetUnloadVisionBlock(bool requiresVision = true) =>
@@ -512,6 +576,7 @@ namespace Smart_Die_Test
             Volatile.Write(ref manualClearInProgress, 0);
             WorkFlow.LeftATestInfor.Clear();
             WorkFlow.Queue.Clear();
+            WorkFlow.ResetAccounting();
             WorkFlow.Acquisitions = 0;
             WorkFlow.BeforeRun = null;
             WorkFlow.Running = WorkFlow.CanExit = null;
@@ -674,6 +739,12 @@ namespace Smart_Die_Test
         }
         static void Main(string[] args)
         {
+            if (args.Length == 1 && args[0] == "--accounting-only")
+            {
+                AccountingOnly();
+                Console.WriteLine("Accounting-only checks passed: " + checks);
+                return;
+            }
             if (args.Length == 1 && args[0] == "--feedback-preflight")
             {
                 FeedbackPreflight();
@@ -696,6 +767,7 @@ namespace Smart_Die_Test
             DownCamera();
             VisionPreflight();
             FeedbackPreflight();
+            AccountingOnly();
             DirectZ();
             Barcode(true);
             Barcode(false);
@@ -907,6 +979,61 @@ namespace Smart_Die_Test
             extended.OutPutNo = 16;
             Check(WorkFlow.ProbeAutomaticUnloadAdmissionBlock() == null && WorkFlow.ProbeCanApproachUnloadPickup() &&
                 Rig.FeedbackReads > 0 && Rig.Calls.Count == 0, "readable empty nozzle and OFF outputs prove capability without commanding anything");
+        }
+
+        static void AccountingOnly()
+        {
+            var form = Reset("live-vision-unverified");
+            var placed = new cPartInformation();
+            WorkFlow.StageAccounting(placed);
+            var next = new cPartInformation();
+            WorkFlow.Queue.Enqueue(next);
+            form.button217_Click(new Control(), null);
+            Check(SpinWait.SpinUntil(() => form.manualClearStop == null && Volatile.Read(ref manualClearInProgress) == 0, 3000) &&
+                Rig.Calls.SequenceEqual(new[] { "accounting-write" }) && WorkFlow.Queue.Count == 1 &&
+                ReferenceEquals(WorkFlow.Queue.Peek(), next) && MyMessageBox.LastMessage.Contains("首次记账完成"),
+                "operator accounting-only path commits exactly the placed head; no motion, IO, lease pickup or following item");
+            Check(WorkFlow.TryBeginUnloadAccountingOnly() == null && Rig.Calls.Count == 1, "completed accounting cannot be repeated against the next head");
+
+            foreach (var failure in new[] { "missing evidence", "wrong operation", "wrong SN", "wrong index", "changed slot", "changed batch", "owner busy", "dispatcher not exited" })
+            {
+                form = Reset("live-vision-unverified");
+                placed = new cPartInformation();
+                var slot = WorkFlow.StageAccounting(placed);
+                if (failure == "missing evidence") slot.AccountingContext = null;
+                if (failure == "wrong operation") slot.AccountingContext = new WorkFlow.UnloadAccountingContext(Guid.NewGuid());
+                if (failure == "wrong SN") placed.SN += "-changed";
+                if (failure == "wrong index") placed.Index++;
+                if (failure == "changed slot") slot.SlotStillOccupied = false;
+                if (failure == "changed batch") GlobalTool.LotNo += "-changed";
+                if (failure == "owner busy") WorkFlow.OccupyAccountingOwner();
+                if (failure == "dispatcher not exited") WorkFlow.LeaveAccountingDispatcherRegistered();
+                form.button217_Click(new Control(), null);
+                Check(SpinWait.SpinUntil(() => Volatile.Read(ref manualClearInProgress) == 0, 3000) && Rig.Calls.Count == 0 &&
+                    WorkFlow.Queue.Count == 1 && ReferenceEquals(WorkFlow.Queue.Peek(), placed) &&
+                    MyMessageBox.LastMessage.Contains("勿重试"), "operator retains without motion or write: " + failure);
+            }
+
+            foreach (var failure in new[] { "partial or unknown", "definite refusal", "exception", "identity changed during receipt", "concurrent entry" })
+            {
+                Reset("live-vision-unverified");
+                placed = new cPartInformation();
+                WorkFlow.StageAccounting(placed);
+                WorkFlow.AccountingEvidence = failure == "definite refusal" ? UnloadEvidence.Refused : UnloadEvidence.Unknown;
+                if (failure == "exception") WorkFlow.AccountingWhileWriting = () => throw new InvalidOperationException("provider error");
+                if (failure == "identity changed during receipt")
+                {
+                    WorkFlow.AccountingEvidence = UnloadEvidence.Confirmed;
+                    WorkFlow.AccountingWhileWriting = () => placed.SN += "-changed";
+                }
+                if (failure == "concurrent entry") WorkFlow.AccountingWhileWriting = () => WorkFlow.TryBeginUnloadAccountingOnly().GetAwaiter().GetResult();
+                var result = WorkFlow.TryBeginUnloadAccountingOnly().GetAwaiter().GetResult();
+                Check(result.Contains("勿重试") && WorkFlow.AccountingPhase == UnloadStagePhase.CommitPending &&
+                    Rig.Calls.SequenceEqual(new[] { "accounting-write" }) && WorkFlow.Queue.Count == 1 && ReferenceEquals(WorkFlow.Queue.Peek(), placed),
+                    "unconfirmed accounting retains the part and latches the first attempt: " + failure);
+                WorkFlow.TryBeginUnloadAccountingOnly().GetAwaiter().GetResult();
+                Check(Rig.Calls.Count == 1 && WorkFlow.Queue.Count == 1, "no second write or dequeue: " + failure);
+            }
         }
 
         static void DirectZ()

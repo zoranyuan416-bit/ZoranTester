@@ -22,8 +22,8 @@ workflow = (app / 'WorkFlow.cs').read_text(encoding='utf-8-sig')
 designer = (app / 'ManualForm/手动操作.Designer.cs').read_text(encoding='utf-8-sig')
 if 'this.btn_Left_NozzleToPutZPos.Click += new System.EventHandler(this.btn_Left_NozzleToPutZPos_Click);' not in designer:
     raise ValueError('Update the regression to extract the Designer-bound standalone Z handler')
-if sys.argv[1:] not in ([], ['--direct-z'], ['--vision-preflight'], ['--feedback-preflight']):
-    raise SystemExit('Usage: python OfflineRegression/ManualGuards.py [--direct-z | --vision-preflight | --feedback-preflight]')
+if sys.argv[1:] not in ([], ['--direct-z'], ['--vision-preflight'], ['--feedback-preflight'], ['--accounting-only']):
+    raise SystemExit('Usage: python OfflineRegression/ManualGuards.py [--direct-z | --vision-preflight | --feedback-preflight | --accounting-only]')
 
 
 def method(source, name):
@@ -79,6 +79,11 @@ parts = [
         .replace('GetAutomaticUnloadAdmissionBlock(', 'ProbeAutomaticUnloadAdmissionBlock('),
     *(method(workflow, name) for name in ('ReadUnloadFeedbackBlock', 'HasStrictUnloadInputReadback', 'HasStrictUnloadOutputReadback', 'ReadQueuedUnloadInput')),
     method(workflow, 'CanApproachUnloadPickup').replace('private static bool CanApproachUnloadPickup', 'internal static bool ProbeCanApproachUnloadPickup'),
+    method(workflow, 'TryBeginUnloadAccountingOnly'),
+    method(workflow, 'EndAccountingLease'),
+    section(workflow, 'private static bool AccountingMachineStopped()', 'private static void EndAccountingLease('),
+    section(workflow, 'private sealed class UnloadAccountingContext', 'private static List<FixtureDieInfor> GetQueuedUnloadSlots(')
+        .replace('private sealed class UnloadAccountingContext', 'internal sealed class UnloadAccountingContext'),
     '} partial class 单元操作 {', method(unit, 'button3_Click'),
     '} partial class UcFinshBone {',
     section(fixture, 'private IDisposable _barcodeLightLease;', 'public bool ScanFishBoneBarcode('),

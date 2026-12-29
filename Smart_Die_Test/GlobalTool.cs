@@ -1989,7 +1989,7 @@ namespace Smart_Die_Test
                 : Hardware.Composition.ProductionLogWriteResult.NotWritten;
         }
 
-        internal static bool TryPrepareProductionLog(cPartInformation tmp, out byte[] payload)
+        internal static bool TryPrepareProductionLog(cPartInformation tmp, out byte[] payload, bool notifyAlarm = true)
         {
             payload = null;
             if (tmp == null) return false;
@@ -2011,12 +2011,12 @@ namespace Smart_Die_Test
             {
                 payload = null;
                 GlobalTool.LogView.LogInfor(ex.ToString(), ex.ToString(), Color.Red);
-                WorkFlow.ActionTriggerPause("下料序列化或 XML 准备失败，未写入 MDB", "Unload serialization or XML failed; MDB insert not attempted");
+                if (notifyAlarm) WorkFlow.ActionTriggerPause("下料序列化或 XML 准备失败，未写入 MDB", "Unload serialization or XML failed; MDB insert not attempted");
                 return false;
             }
         }
 
-        internal static Hardware.Composition.ProductionLogWriteResult InsertPreparedProductionLogChecked(cPartInformation tmp, string dbfilepath, byte[] payload)
+        internal static Hardware.Composition.ProductionLogWriteResult InsertPreparedProductionLogChecked(cPartInformation tmp, string dbfilepath, byte[] payload, bool notifyAlarm = true)
         {
             var receipt = new Hardware.Composition.ProductionLogWriteReceipt();
             try
@@ -2043,14 +2043,14 @@ namespace Smart_Die_Test
                     GlobalTool.LogView.LogInfor(string.Format("第{0}笔数据写入数据库成功 文件路径={1}", new object[] { tmp.Index, dbfilepath }),
                         string.Format("{0} Data WriteDataBase SucessFully FilePath={1}", new object[] { tmp.Index, dbfilepath }), Color.Black);
                 }
-                else
+                else if (notifyAlarm)
                     WorkFlow.ActionTriggerPause("下料写库未收到单行提交确认", "Unload database insert did not confirm one committed row");
             }
             catch (Exception exp)
             {
                 GlobalTool.LogView.LogInfor(string.Format("第{0}笔数据写入数据库失败  {1}", new object[] { tmp.Index, exp.ToString() }),
                     string.Format("{0} Data WriteDataBase unSucessFully  {1}", new object[] { tmp.Index, exp.ToString() }), Color.Red);
-                WorkFlow.ActionTriggerPause("数据记入汇总缓存失败" + exp.ToString(),
+                if (notifyAlarm) WorkFlow.ActionTriggerPause("数据记入汇总缓存失败" + exp.ToString(),
                       "Failed to insert the data"); 
             }
             return receipt.Result;

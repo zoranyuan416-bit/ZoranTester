@@ -2566,6 +2566,7 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
             public string Barcode, HeightMeasurements;
             public string LastFixtureStep;
             public DateTime PlacedAt;
+            public UnloadAccountingContext AccountingContext;
 
             public QueuedUnloadSlot(cPartInformation item, int fixture, FixtureDieInfor die, bool isNg, object fixtureRef, UnitUnloadTarget unit)
             {
@@ -2590,6 +2591,24 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
 
             public UnLoadLoactionType Location => IsNg ? UnLoadLoactionType.Waffle_Pack : RecipeLocation;
             public bool Matches(cPartInformation item) => item.Index == partIndex && item.SlotNo == partSlotNo && item.SN == partSN;
+        }
+
+        // Only a live post-capture submission in this process creates this
+        // evidence. A changed batch/test plan is not a recoverable write target.
+        private sealed class UnloadAccountingContext
+        {
+            internal readonly Guid OperationId;
+            private readonly string lot = GlobalTool.LotNo, wafer = GlobalTool.Wafer, type = GlobalTool.TypeString,
+                started = GlobalTool.SystemFileStarTime, dataRoot = GlobalTool.DataSavePathString, dataSubdir = GlobalTool.DataSavePathString2;
+            private readonly object recipe = GlobalTool.ProductIni, plan = GlobalTool.CurrentTestPlanParameter;
+
+            internal UnloadAccountingContext(Guid operationId) { OperationId = operationId; }
+
+            internal bool MatchesCurrentBatch() => OperationId != Guid.Empty && !string.IsNullOrWhiteSpace(lot) &&
+                !string.IsNullOrWhiteSpace(started) && !string.IsNullOrWhiteSpace(dataRoot) &&
+                lot == GlobalTool.LotNo && wafer == GlobalTool.Wafer && type == GlobalTool.TypeString &&
+                started == GlobalTool.SystemFileStarTime && dataRoot == GlobalTool.DataSavePathString && dataSubdir == GlobalTool.DataSavePathString2 &&
+                ReferenceEquals(recipe, GlobalTool.ProductIni) && plan != null && ReferenceEquals(plan, GlobalTool.CurrentTestPlanParameter);
         }
 
         private static List<FixtureDieInfor> GetQueuedUnloadSlots(bool isNg, UnLoadLoactionType location, int fixture)
@@ -3634,7 +3653,10 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
             // Submission alone is required for post-place documentation. The gate drains its own reply;
             // never wait, consume, dispose, or repeat a submitted post shot here.
             if (start.Status == UnloadVisionStatus.Pending || start.Status == UnloadVisionStatus.Success)
+            {
+                if (!slot.DryRun) slot.AccountingContext = new UnloadAccountingContext(slot.ExecutionLease.OperationId);
                 return UnloadEvidence.Confirmed;
+            }
             return start.Status == UnloadVisionStatus.NotSent || start.Status == UnloadVisionStatus.Busy
                 ? UnloadEvidence.Refused : UnloadEvidence.Unknown;
         }
@@ -3759,9 +3781,9 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
             });
         }
 
-        private static UnloadEvidence CommitQueuedUnload(cPartInformation item, QueuedUnloadSlot slot)
+        private static UnloadEvidence PersistQueuedUnload(cPartInformation item, QueuedUnloadSlot slot, bool notifyAlarm,
+            Func<bool> accountingStillMatches = null)
         {
-            if (slot.DryRun) return UnloadEvidence.Confirmed;
             if (!slot.Matches(item) || !IsCurrentUnloadSlot(slot, false))
                 throw new InvalidOperationException("Reserved unload material or occupied slot changed before writing");
             item.StorageIndex = slot.Fixture;
@@ -3773,7 +3795,13 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
             item.UnLoadFixtureBarcode = slot.Barcode;
             item.UnLoadFishboneHight = slot.HeightMeasurements;
 
-            var persisted = AccountPlacedUnload(item);
+            return AccountPlacedUnload(item, notifyAlarm, accountingStillMatches);
+        }
+
+        private static UnloadEvidence CommitQueuedUnload(cPartInformation item, QueuedUnloadSlot slot)
+        {
+            if (slot.DryRun) return UnloadEvidence.Confirmed;
+            var persisted = PersistQueuedUnload(item, slot, notifyAlarm: true);
             if (persisted != UnloadEvidence.Confirmed) return persisted;
             TotalLoadInfor.Clear();
             TotalLoadInfor.Enqueue(item);
@@ -3794,6 +3822,93 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
             }
             catch { }
             return UnloadEvidence.Confirmed;
+        }
+
+        // Null means this is not an accounting-only stage; a refusal task must
+        // never fall through to the general clear / motion handler.
+        internal static Task<string> TryBeginUnloadAccountingOnly()
+        {
+            const string refused = "仅记账未执行：原片、预留槽、批次或首次写入凭据未确认。请保留记录并人工核对，勿重试。";
+            const string unconfirmed = "仅记账回执未确认，可能已部分写入。请人工核对 XML、档案目录和 MDB，勿重试或出队。";
+            lock (UnloadOwner.Sync)
+            {
+                if (CurrentUnloadStage.Phase != UnloadStagePhase.ReadyToCommit &&
+                    CurrentUnloadStage.Phase != UnloadStagePhase.CommitPending) return null;
+                if (CurrentUnloadStage.CommitAttempted) return Task.FromResult(unconfirmed);
+                if (!CurrentUnloadStage.CanCommitOnly || QueuedUnloadParts.Count == 0 || !AccountingMachineStopped() ||
+                    !UnloadOwner.TryAcquireCommitOnly(out var lease)) return Task.FromResult(refused);
+
+                var expected = QueuedUnloadParts.Peek();
+                if (!QueuedUnloadOperations.TryGetValue(expected, out var original) ||
+                    !CurrentUnloadStage.TryGetReservedSlot(expected, out var slot) || slot.AccountingContext == null)
+                {
+                    EndAccountingLease(lease);
+                    return Task.FromResult(refused);
+                }
+                var context = slot.AccountingContext;
+                lease.OperationId = context.OperationId;
+                lease.ReservationId = slot.ReservationId;
+                lease.Bind(expected, original.Index, original.PartKey, original.SlotNo);
+                lease.Stage = UnloadStagePhase.ReadyToCommit;
+
+                return Task.Run(() =>
+                {
+                    bool CurrentIdentity(cPartInformation item) => OnUnloadSelectionUi(() =>
+                    {
+                        lock (UnloadOwner.Sync)
+                        {
+                            var phase = CurrentUnloadStage.Phase;
+                            return AccountingMachineStopped() && UnloadOwner.OwnsManual(lease) && lease.Running && !lease.StopRequested &&
+                                (phase == UnloadStagePhase.ReadyToCommit || phase == UnloadStagePhase.CommitPending) &&
+                                QueuedUnloadParts.Count != 0 && ReferenceEquals(QueuedUnloadParts.Peek(), expected) && ReferenceEquals(item, expected) &&
+                                QueuedUnloadOperations.TryGetValue(expected, out var active) && ReferenceEquals(active, original) &&
+                                CurrentUnloadStage.TryGetReservedSlot(expected, out var reserved) && ReferenceEquals(reserved, slot) &&
+                                !original.SelectionInvalidated && original.Stage == phase && original.OperationId == lease.OperationId &&
+                                slot.ReservationId != Guid.Empty && original.ReservationId == lease.ReservationId && lease.ReservationId == slot.ReservationId &&
+                                lease.Matches(item, item.Index, item.SN, item.SlotNo) && original.Matches(item, item.Index, item.SN, item.SlotNo) &&
+                                !string.IsNullOrWhiteSpace(item.SN) && slot.Matches(item) && !slot.DryRun && slot.PlacedAt != default(DateTime) &&
+                                ReferenceEquals(slot.AccountingContext, context) && context.OperationId == original.OperationId &&
+                                context.MatchesCurrentBatch() && IsCurrentUnloadSlot(slot, false);
+                        }
+                    });
+
+                    try
+                    {
+                        if (!CurrentIdentity(expected)) return refused;
+                        var result = CurrentUnloadStage.CommitOnly(QueuedUnloadParts, item => item.Index,
+                            (item, destination) => PersistQueuedUnload(item, destination, notifyAlarm: false, accountingStillMatches: () => CurrentIdentity(item)),
+                            () => lease.StopRequested || !AccountingMachineStopped(),
+                            phase => { original.Stage = phase; lease.Stage = phase; }, CurrentIdentity);
+                        if (result != UnloadStageResult.Completed) return CurrentUnloadStage.CommitAttempted ? unconfirmed : refused;
+                        lock (UnloadOwner.Sync)
+                        {
+                            original.Stage = lease.Stage = UnloadStagePhase.Completed;
+                            lease.Completed = true;
+                            QueuedUnloadOperations.Remove(expected);
+                        }
+                        return "已确认原片首次记账完成。未启动取料或下一片。";
+                    }
+                    catch (Exception ex)
+                    {
+                        GlobalTool.LogView.LogInfor(ex.ToString(), ex.ToString(), Color.Red);
+                        return CurrentUnloadStage.CommitAttempted ? unconfirmed : refused;
+                    }
+                    finally { EndAccountingLease(lease); }
+                });
+            }
+        }
+
+        private static bool AccountingMachineStopped() => !GlobalTool.IsAutoRun && !GlobalTool.IsDryRunMode && !unloadPickupUnconfirmed &&
+            (GlobalTool.RunStatus == MachineRunStatu.Stop || GlobalTool.RunStatus == MachineRunStatu.Pause || GlobalTool.RunStatus == MachineRunStatu.Alarm);
+
+        private static void EndAccountingLease(UnloadControlLease lease)
+        {
+            lock (UnloadOwner.Sync)
+            {
+                UnloadOwner.End(lease);
+                UnloadOwner.TryRelease(lease, () => true,
+                    () => QueuedUnloadParts.Count != 0 || CurrentUnloadStage.Phase != UnloadStagePhase.Empty);
+            }
         }
 
         private static void PauseQueuedUnload(string message, string english)
@@ -3996,14 +4111,17 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
             }
         }
 
-        private static UnloadEvidence AccountPlacedUnload(cPartInformation item)
+        private static UnloadEvidence AccountPlacedUnload(cPartInformation item, bool notifyAlarm, Func<bool> accountingStillMatches)
         {
             byte[] payload = null;
             try
             {
-                return UnloadBatchWrite.Run(() => GlobalTool.TryPrepareProductionLog(item, out payload), VerifyUnloadBatch, () =>
+                bool MayContinue() => accountingStillMatches == null || accountingStillMatches();
+                return UnloadBatchWrite.Run(() => MayContinue() && GlobalTool.TryPrepareProductionLog(item, out payload, notifyAlarm),
+                    () => MayContinue() ? VerifyUnloadBatch() : UnloadEvidence.Unknown, () =>
                 {
-                    var write = GlobalTool.InsertPreparedProductionLogChecked(item, TotalDataDBSavePath, payload);
+                    if (!MayContinue()) return UnloadEvidence.Unknown;
+                    var write = GlobalTool.InsertPreparedProductionLogChecked(item, TotalDataDBSavePath, payload, notifyAlarm);
                     if (write == ProductionLogWriteResult.Confirmed) return UnloadEvidence.Confirmed;
                     return write == ProductionLogWriteResult.NotWritten ? UnloadEvidence.Refused : UnloadEvidence.Unknown;
                 });

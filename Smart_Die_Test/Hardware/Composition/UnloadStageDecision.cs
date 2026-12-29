@@ -568,6 +568,17 @@ namespace Smart_Die_Test.Hardware.Composition
             }
         }
 
+        internal bool TryAcquireCommitOnly(out UnloadControlLease lease)
+        {
+            lock (Sync)
+            {
+                lease = null;
+                if (IsOwned || !DispatcherExited || dispatchEnabled) return false;
+                manual = lease = new UnloadControlLease { Running = true };
+                return true;
+            }
+        }
+
         internal void End(UnloadControlLease lease) { lock (Sync) lease.Running = false; }
 
         internal bool TryRelease(UnloadControlLease lease, Func<bool> quiescent, Func<bool> hasInFlight)
@@ -591,6 +602,9 @@ namespace Smart_Die_Test.Hardware.Composition
         private bool identityUnconfirmed;
         public UnloadStagePhase Phase { get; private set; }
         internal UnloadEvidence? LastEvidence { get; private set; }
+        internal bool CommitAttempted { get; private set; }
+        internal bool CanCommitOnly => !RequiresReconciliation && Phase == UnloadStagePhase.ReadyToCommit &&
+            LastEvidence == UnloadEvidence.Confirmed && !CommitAttempted;
         internal bool IsReservedFor(TItem expected) => Phase == UnloadStagePhase.Empty || ReferenceEquals(item, expected);
         internal bool ReservedSlotMatches(TItem expected, Func<TSlot, bool> validate) =>
             Phase == UnloadStagePhase.Empty || (ReferenceEquals(item, expected) && validate(slot));
@@ -619,6 +633,7 @@ namespace Smart_Die_Test.Hardware.Composition
             slot = selected;
             Phase = UnloadStagePhase.Reserved;
             LastEvidence = null;
+            CommitAttempted = false;
         }
 
         private bool IsSameHead(Queue<TItem> queue, Func<TItem, int> getIndex, Func<TItem, bool> currentIdentity)
@@ -732,12 +747,23 @@ namespace Smart_Die_Test.Hardware.Composition
                 Phase = UnloadStagePhase.ReadyToCommit;
                 phaseChanged?.Invoke(Phase);
             }
+            return CommitOnly(queue, getIndex, commit, stopRequested, phaseChanged, currentIdentity);
+        }
+
+        // The same one-shot writer boundary serves normal unload and the
+        // accounting-only recovery. No physical callbacks are available here.
+        internal UnloadStageResult CommitOnly(Queue<TItem> queue, Func<TItem, int> getIndex,
+            Func<TItem, TSlot, UnloadEvidence> commit, Func<bool> stopRequested,
+            Action<UnloadStagePhase> phaseChanged, Func<TItem, bool> currentIdentity)
+        {
+            if (!CanCommitOnly) return UnloadStageResult.UnsafeToRetry;
             if (!IsSameHead(queue, getIndex, currentIdentity)) return IdentityMismatch();
             if (stopRequested?.Invoke() == true) return UnloadStageResult.Stopped;
 
+            CommitAttempted = true;
             Phase = UnloadStagePhase.CommitPending;
-            phaseChanged?.Invoke(Phase);
             LastEvidence = UnloadEvidence.Unknown;
+            phaseChanged?.Invoke(Phase);
             LastEvidence = commit(item, slot);
             if (LastEvidence != UnloadEvidence.Confirmed) return UnloadStageResult.CommitUnconfirmed;
             if (!IsSameHead(queue, getIndex, currentIdentity)) return IdentityMismatch();

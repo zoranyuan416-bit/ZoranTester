@@ -8659,6 +8659,22 @@ namespace Smart_Die_Test
         private async void button217_Click(object sender, EventArgs e)
         {
             if (Volatile.Read(ref manualClearInProgress) != 0) return;
+            var accounting = WorkFlow.TryBeginUnloadAccountingOnly();
+            if (accounting != null)
+            {
+                Interlocked.Exchange(ref manualClearInProgress, 1);
+                try
+                {
+                    string outcome = await accounting;
+                    if (!IsDisposed) MyMessageBox.Show(outcome);
+                }
+                catch (Exception)
+                {
+                    if (!IsDisposed) MyMessageBox.Show("仅记账结果未确认，请保留记录并人工核对，勿重试。");
+                }
+                finally { Interlocked.Exchange(ref manualClearInProgress, 0); }
+                return;
+            }
             string admissionBlock = WorkFlow.GetManualUnloadAdmissionBlock();
             if (admissionBlock != null)
             {
