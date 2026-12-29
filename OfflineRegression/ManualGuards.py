@@ -84,7 +84,6 @@ parts = [
     section(workflow, 'private static bool AccountingMachineStopped()', 'private static void EndAccountingLease('),
     section(workflow, 'private sealed class UnloadAccountingContext', 'private static List<FixtureDieInfor> GetQueuedUnloadSlots(')
         .replace('private sealed class UnloadAccountingContext', 'internal sealed class UnloadAccountingContext'),
-    '} partial class 单元操作 {', method(unit, 'button3_Click'),
     '} partial class UcFinshBone {',
     section(fixture, 'private IDisposable _barcodeLightLease;', 'public bool ScanFishBoneBarcode('),
     *(method(fixture, name) for name in ('GetFishBoneEnable', 'SetFishBoneStatus', 'ScrewWorkTighten', 'WaitForTightening',

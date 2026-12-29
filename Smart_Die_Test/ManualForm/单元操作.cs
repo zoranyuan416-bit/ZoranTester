@@ -9,6 +9,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using System.Windows.Forms.VisualStyles;
+using Smart_Die_Test.Hardware.Composition;
 
 namespace Smart_Die_Test
 {
@@ -17,6 +18,8 @@ namespace Smart_Die_Test
         public 单元操作()
         {
             InitializeComponent();
+            comboBox1.SelectedIndexChanged += UnitUnloadSelectionChanged;
+            FormClosing += (sender, args) => InvalidateCurrentUnitUnload();
         }
         private static 单元操作 _instance;
         public static 单元操作 Instance
@@ -362,17 +365,95 @@ namespace Smart_Die_Test
 
         }
 
-        private void button3_Click(object sender, EventArgs e)
+        private long unitSelectionRevision = 1;
+        private UnloadControlLease unitUnloadLease;
+        private bool unitUnloadInProgress;
+
+        private void UnitUnloadSelectionChanged(object sender, EventArgs e)
         {
+            InvalidateCurrentUnitUnload();
+        }
+
+        private void InvalidateCurrentUnitUnload()
+        {
+            long revision = ++unitSelectionRevision;
+            var lease = unitUnloadLease;
+            if (lease != null && !WorkFlow.InvalidateUnitUnloadSelection(lease, revision))
+                lease.RequestStop();
+        }
+
+        private UnitUnloadTarget GetUnitUnloadSelection()
+        {
+            string bin = comboBox1.SelectedItem as string;
+            if (string.IsNullOrWhiteSpace(bin) || bin == "NG" ||
+                GlobalTool.StotageName.Count(name => name == bin) != 1) return null;
+
+            // 旧界面用同一个所选 Bin 作为上下 Rank；只在它唯一对应一个配置 Rank 时转换，不改实物测试记录。
+            var ranks = GlobalTool.SheetAreaCollectIni?.LstRankBinBingInfor
+                .Where(row => row != null && row.BinCode == bin).Take(2).ToArray();
+            if (ranks == null || ranks.Length != 1 || string.IsNullOrWhiteSpace(ranks[0]._RankName)) return null;
+            string rank = ranks[0]._RankName;
+            return new UnitUnloadTarget(bin, rank, rank, -1, -1, -1, -1, unitSelectionRevision, true);
+        }
+
+        private async void button3_Click(object sender, EventArgs e)
+        {
+            if (unitUnloadInProgress) return;
             if (!GlobalTool.IsLoadProductConfig)
             {
                 MyMessageBox.Show("请选择产品后操作！");
                 return;
             }
-            if (GlobalTool.ProductIni.unLoadLoactionType != UnLoadLoactionType.Fishbone) return;
-
-            // 保留原 Rank 选择；没有可原子绑定真实左载台物料和该目标的入口时，不允许任何准备或写入。
-            MyMessageBox.Show($"单元下料未执行（所选等级：{comboBox1.Text}）：未确认原片及目标槽位，禁止取料和改写记录。请保留物料并人工核对。");
+            var requested = GetUnitUnloadSelection();
+            if (requested == null || GlobalTool.ProductIni.unLoadLoactionType != UnLoadLoactionType.Waffle_Pack)
+            {
+                MyMessageBox.Show("单元下料未执行：所选等级没有唯一的 GLPAK 目标，禁止取料或改写记录。");
+                return;
+            }
+            unitUnloadInProgress = true;
+            var button = (Control)sender;
+            button.Enabled = false;
+            UnloadControlLease lease = null;
+            string message = null;
+            bool completed = false;
+            using (var stop = new CancellationTokenSource())
+            {
+                try
+                {
+                    var expected = WorkFlow.GetManualClearCandidate();
+                    bool acquired = expected == null
+                        ? WorkFlow.TryBindManualClearCandidate(requested, out expected, out lease, out message)
+                        : WorkFlow.TryAcquireUnitUnload(expected, requested, out lease, out message);
+                    unitUnloadLease = lease;
+                    if (!acquired) return;
+                    if (expected == null || lease == null || lease.ReservationId == Guid.Empty ||
+                        !lease.Matches(expected, expected.Index, expected.SN, expected.SlotNo) ||
+                        string.IsNullOrWhiteSpace(lease.PartKey) || requested.SelectionRevision != unitSelectionRevision ||
+                        lease.UnitTarget == null || !lease.UnitTarget.MatchesRequest(requested))
+                    {
+                        InvalidateCurrentUnitUnload();
+                        message = "本次物料、槽位或等级选择已失效。";
+                        return;
+                    }
+                    stop.CancelAfter(TimeSpan.FromSeconds(60));
+                    message = await 手动操作.ExecuteManualClearAsync(lease, expected, stop.Token);
+                    completed = message == null && !stop.IsCancellationRequested && !lease.StopRequested && requested.SelectionRevision == unitSelectionRevision;
+                    if (!completed && message == null) message = "操作已取消或等级选择已改变。";
+                }
+                catch (Exception ex) { message = ex.Message; }
+                finally
+                {
+                    bool released = lease == null || WorkFlow.TryReleaseManualClear(lease);
+                    if (released) unitUnloadLease = null;
+                    unitUnloadInProgress = !released;
+                    if (!IsDisposed)
+                    {
+                        button.Enabled = released;
+                        if (!released) message = "下料所有权未安全解除，禁止重取。" + message;
+                        MyMessageBox.Show(completed && released ? "本次单元下料已确认。" : "单元下料未完成，请保留物料并核对。" + message);
+                    }
+                }
+            }
         }
 
         /// <summary>

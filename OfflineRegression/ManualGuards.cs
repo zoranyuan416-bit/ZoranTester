@@ -277,16 +277,6 @@ namespace Smart_Die_Test
             if (btnStart.Text != label || !btnStart.Enabled) throw new InvalidOperationException("Preflight changed start button state");
         }
     }
-    partial class 单元操作
-    {
-        readonly Control comboBox1 = new Control();
-        internal void Attempt(string rank)
-        {
-            comboBox1.Text = rank;
-            button3_Click(null, null);
-            if (comboBox1.Text != rank) throw new InvalidOperationException("Changed selected rank on refusal");
-        }
-    }
     static partial class WorkFlow
     {
         internal sealed class QueuedUnloadSlot
@@ -391,6 +381,11 @@ namespace Smart_Die_Test
             Lease = lease = new UnloadControlLease { CanPick = true, ReservationId = Guid.NewGuid() };
             lease.Bind(part, part.Index, part.SN, part.SlotNo);
             return TryCheckUpstreamIdleForManualClear(lease, out _, out error);
+        }
+        public static bool TryBindManualClearCandidate(UnitUnloadTarget unit, out cPartInformation part, out UnloadControlLease lease, out string error)
+        {
+            part = GetManualClearLeftCandidate();
+            return TryBindManualClearCandidate(part, unit, out lease, out error);
         }
         public static bool TryCheckUpstreamIdleForManualClear(UnloadControlLease lease, out UpstreamIdleCheck check, out string error)
         {
@@ -666,8 +661,8 @@ namespace Smart_Die_Test
                 form.button130_Click(null, null).GetAwaiter().GetResult();
                 form.button149_Click(null, null);
                 form.button197_Click(null, null);
-                Check(Rig.Calls.Count(c => c.StartsWith("z:")) == 1 && Rig.Calls.Contains(change == "A-to-B" ? "z:49" : "z:40"),
-                    "149/197 allow only fresh correct slot once after " + change);
+                Check(!Rig.Calls.Any(c => c.StartsWith("z:")),
+                    "149/197 cannot descend even after fresh diagnostics without independent execution authorization: " + change);
             }
             var combined = Reset();
             MyMessageBox.AfterPrompt = () => { if (MyMessageBox.Prompts == 1) { combined.nud_UnLoadCol.Value = 2; combined.nud_UnLoadCol.Value = 1; } };
@@ -840,16 +835,6 @@ namespace Smart_Die_Test
             refused.button217_Click(new Control(), null);
             Check(Rig.Calls.Count == 0 && ReferenceEquals(part, WorkFlow.LeftATestInfor.Peek()) && WorkFlow.Queue.Count == 0 &&
                 MyMessageBox.LastMessage.Contains("未完成"), "candidate mismatch stops before any preparation or record replacement");
-            foreach (string rank in new[] { "Rank A", "Rank B" })
-            {
-                Reset();
-                WorkFlow.LeftATestInfor.Enqueue(part);
-                WorkFlow.Queue.Enqueue(part);
-                new 单元操作().Attempt(rank);
-                Check(Rig.Calls.Count == 0 && WorkFlow.LeftATestInfor.Count == 1 && WorkFlow.Queue.Count == 1 &&
-                    ReferenceEquals(WorkFlow.Queue.Peek(), part) && MyMessageBox.LastMessage.Contains(rank) && MyMessageBox.LastMessage.Contains("未执行"),
-                    "unbound unit " + rank + " keeps selection and records with zero movement");
-            }
         }
 
         static void VisionPreflight()
