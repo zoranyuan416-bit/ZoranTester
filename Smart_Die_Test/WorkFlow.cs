@@ -3776,7 +3776,8 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
             return ReadQueuedUnloadInput(sensor);
         }
 
-        private static string ControlledIoIdleReason(ControlledIoTarget target)
+        private static string ControlledIoIdleReason(ControlledIoTarget target, ControlledIoLease continuation = null,
+            bool requireBatchEnabled = true)
         {
             // Called under the synchronous unload owner gate; no UI access, delays, or UI state inference.
             if (GlobalTool.RunStatus != MachineRunStatu.Stop || !UnloadOwner.DispatcherExited || UnloadOwner.DispatchEnabled ||
@@ -3785,13 +3786,18 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
                 RightBTestInfor.Count != 0 || LoadInfor.Count != 0 || MidUnLoad_LoadInfor.Count != 0 ||
                 GlobalTool.LeftRoationFront.IsInCurrentStation || GlobalTool.LeftRoationRear.IsInCurrentStation || !ManualClearIsQuiescent())
                 return "Machine or transfer is not confirmed idle";
-            if (target == ControlledIoTarget.LowTempThreeNozzleBatch && !GlobalTool.SysIni.IsPutAutoBlow)
+            if (requireBatchEnabled && target == ControlledIoTarget.LowTempThreeNozzleBatch && !GlobalTool.SysIni.IsPutAutoBlow)
                 return "The configured low-temperature three-nozzle function is disabled";
 
             bool Empty(InPutNameType sensor, bool tracked, ControlledIoChannel vacuum, ControlledIoChannel air, out string reason)
             {
+                // A negative sensor with vacuum OFF is not new evidence of emptiness. Only continue the
+                // same originally sampled idle lease while it owns this pair and the gate verifies both outputs.
+                bool retainsIdleProof = continuation != null && continuation.ProbeConfirmed &&
+                    (continuation.State == ControlledNozzleState.Closed || continuation.State == ControlledNozzleState.Blowing) &&
+                    continuation.Bindings.Any(channel => channel.Channel == vacuum) && continuation.Bindings.Any(channel => channel.Channel == air);
                 var sample = UpstreamIdleCheck.Read(sensor.ToString(), vacuum.ToString(), () => ReadControlledPartInput(sensor), tracked,
-                    () => ReadControlledOutput(ResolveControlledOutput(vacuum)) == true && ReadControlledOutput(ResolveControlledOutput(air)) == false);
+                    () => retainsIdleProof || (ReadControlledOutput(ResolveControlledOutput(vacuum)) == true && ReadControlledOutput(ResolveControlledOutput(air)) == false));
                 reason = sample.State == UpstreamIdleState.Idle ? null : $"{sample.Source}: {sample.State} ({sample.Reason})";
                 return reason == null;
             }
@@ -3830,9 +3836,26 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
                 ResolveControlledOutput, ReadControlledOutput, out reason);
         }
 
-        internal static bool TryIssueControlledIo(ControlledIoLease ioLease, IoAction action, out ControlledIoResult result) =>
-            ManualControlledIo.TryIssue(ioLease, action, () => ControlledIoIdleReason(ioLease.Target), ResolveControlledOutput,
-                ReadControlledOutput, WriteControlledOutput, out result);
+        internal static bool TryIssueControlledIo(ControlledIoLease ioLease, IoAction action, out ControlledIoResult result)
+        {
+            if (ioLease?.Target == ControlledIoTarget.LowTempThreeNozzleBatch && action == IoAction.StopBlow)
+                return StopLowTempBatch(ioLease, LowTempBatchExit.Stop, out result);
+            if (!ManualControlledIo.TryIssue(ioLease, action, () => ControlledIoIdleReason(ioLease.Target, ioLease,
+                requireBatchEnabled: action == IoAction.Blow), ResolveControlledOutput,
+                ReadControlledOutput, WriteControlledOutput, out result)) return false;
+            if (action != IoAction.Acquire) return true;
+            Thread.Sleep(250); // Do not return automatic ownership on the initial low vacuum reading.
+            if (ManualControlledIo.TryConfirmRestoredVacuum(ioLease, () => ControlledIoIdleReason(ioLease.Target, ioLease, requireBatchEnabled: false),
+                ResolveControlledOutput, ReadControlledOutput, out string reason)) return true;
+            result = new ControlledIoResult(ioLease, ControlledIoStatus.Unknown, result.AttemptedWrites, result.ConfirmedWrites, reason);
+            return false;
+        }
+
+        // Stop, countdown expiry and window closing must pass the original batch lease, not reacquire it.
+        // A successful stop closes only air; the caller may then retreat and restore vacuum on the same lease.
+        internal static bool StopLowTempBatch(ControlledIoLease batch, LowTempBatchExit exit, out ControlledIoResult result) =>
+            ManualControlledIo.TryStopLowTempBatch(batch, exit, () => ControlledIoIdleReason(batch.Target, batch, requireBatchEnabled: false),
+                ResolveControlledOutput, ReadControlledOutput, WriteControlledOutput, out result);
 
         internal static bool TryIssueControlledVacuum(ControlledIoLease lease, VacuumTarget target, VacuumTransition transition,
             out ControlledIoResult result)
@@ -3867,8 +3890,56 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
             return issued;
         }
 
-        internal static bool TryReleaseControlledIo(ControlledIoLease ioLease) => ManualControlledIo.TryRelease(ioLease);
+        internal static bool TryReleaseControlledIo(ControlledIoLease ioLease) =>
+            ManualControlledIo.TryRelease(ioLease, () => ControlledIoIdleReason(ioLease.Target, ioLease, requireBatchEnabled: false),
+                ResolveControlledOutput, ReadControlledOutput);
         internal static bool TryCancelUnissuedControlledIo(ControlledIoLease ioLease) => ManualControlledIo.TryCancelUnissued(ioLease);
+
+        internal static bool TryControlledSafeReturn(ControlledIoLease lease, out ControlledSafeReturnResult result) =>
+            ManualControlledIo.TrySafeReturn(lease, () => ControlledIoIdleReason(lease.Target, lease, requireBatchEnabled: false),
+                ResolveControlledOutput, ReadControlledOutput, issue => RetreatControlledNozzleZ(lease, issue), out result);
+
+        private static bool RetreatControlledNozzleZ(ControlledIoLease lease, Func<Func<bool>, bool> issue)
+        {
+            // The general EQ return actuates other valves and horizontal axes. Only the configured, upward
+            // nozzle Z part can be issued here, with the prerequisite mechanisms already proved parked.
+            bool InterlockedForRetreat()
+            {
+                return GlobalTool.RunStatus == MachineRunStatu.Stop &&
+                    ReadControlledPartInput(InPutNameType.上料锁螺丝气缸上位) && !ReadControlledPartInput(InPutNameType.上料锁螺丝气缸下位) &&
+                    ReadControlledPartInput(InPutNameType.下料锁螺丝气缸上位) && !ReadControlledPartInput(InPutNameType.下料锁螺丝气缸下位) &&
+                    (GlobalTool.SysIni.IsSrcapCylenderByPass ||
+                        (ReadControlledPartInput(InPutNameType.Scrap_Cylinder_A_Back) && !ReadControlledPartInput(InPutNameType.Scrap_Cylinder_A_Front) &&
+                         ReadControlledPartInput(InPutNameType.Scrap_Cylinder_B_Back) && !ReadControlledPartInput(InPutNameType.Scrap_Cylinder_B_Front))) &&
+                    !ReadControlledPartInput(InPutNameType.左平台探针安全信号) && !ReadControlledPartInput(InPutNameType.右平台探针安全信号) &&
+                    UnloadPickupAxisAt(AxisNameType.Pin_A_Z, GlobalTool.SysIni.RightPinZSafePostition) &&
+                    UnloadPickupAxisAt(AxisNameType.Pin_B_Z, GlobalTool.SysIni.LeftPinZSafePostition);
+            }
+
+            var plan = new List<KeyValuePair<AxisNameType, double>>();
+            var target = lease.Target;
+            if (target == ControlledIoTarget.A || target == ControlledIoTarget.LowTempThreeNozzleBatch)
+                plan.Add(new KeyValuePair<AxisNameType, double>(AxisNameType.Tool_A_Z, GlobalTool.SysIni.CarryZ1SafePostition));
+            if (target == ControlledIoTarget.B || target == ControlledIoTarget.LowTempThreeNozzleBatch)
+                plan.Add(new KeyValuePair<AxisNameType, double>(AxisNameType.Tool_B_Z, GlobalTool.SysIni.CarryZ2SafePostition));
+            if (target == ControlledIoTarget.C || target == ControlledIoTarget.LowTempThreeNozzleBatch)
+                plan.Add(new KeyValuePair<AxisNameType, double>(AxisNameType.Tool_C_Z, GlobalTool.SysIni.CarryZ3SafePostition));
+            bool CanRetract(KeyValuePair<AxisNameType, double> axis)
+            {
+                return !double.IsNaN(axis.Value) && !double.IsInfinity(axis.Value) &&
+                    TryReadReadyFixtureAxis(axis.Key, out double actual) &&
+                    (actual >= axis.Value || UnloadDescentGuard.ActualAt(true, true, actual, axis.Value, GlobalTool.SysIni.SevroAllowLosPulse));
+            }
+            if (plan.Count == 0 || !InterlockedForRetreat() || !plan.All(CanRetract)) return false;
+            foreach (var axis in plan)
+            {
+                if (UnloadPickupAxisAt(axis.Key, axis.Value)) continue;
+                if (!issue(() => InterlockedForRetreat() && TryReadReadyFixtureAxis(axis.Key, out double actual) && actual >= axis.Value &&
+                    GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(axis.Key), axis.Value, 1, false)) ||
+                    !WaitUnloadPickupAxis(lease.Owner, axis.Key, axis.Value)) return false;
+            }
+            return plan.All(axis => UnloadPickupAxisAt(axis.Key, axis.Value));
+        }
 
         internal static bool TryAcquireControlledDiagnosticIo(OutPutNameType logicalName, int cardNo, int outPutNo, int canNode,
             out ControlledIoLease ioLease, out VacuumTarget vacuumTarget, out string reason)
@@ -3876,30 +3947,48 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
             lock (UnloadOwner.Sync)
             {
                 ioLease = null;
-                vacuumTarget = default;
                 reason = "Only a uniquely configured A/B/C nozzle row is allowed; no raw or SafeReturn DO is authorized";
-                var channels = Enum.GetValues(typeof(ControlledIoChannel)).Cast<ControlledIoChannel>()
-                    .Where(channel => ControlledOutputName(channel) == logicalName).ToArray();
-                if (channels.Length != 1 || canNode < -1) return false;
-                var configured = ResolveControlledOutput(channels[0]);
-                if (configured == null || configured.Card != cardNo || configured.Bit != outPutNo || configured.Node != Math.Max(0, canNode)) return false;
-                ControlledIoTarget target;
-                switch (channels[0])
-                {
-                    case ControlledIoChannel.AVacuum:
-                    case ControlledIoChannel.AAir: target = ControlledIoTarget.A; vacuumTarget = VacuumTarget.A; break;
-                    case ControlledIoChannel.BVacuum:
-                    case ControlledIoChannel.BAir: target = ControlledIoTarget.B; vacuumTarget = VacuumTarget.B; break;
-                    case ControlledIoChannel.CVacuum:
-                    case ControlledIoChannel.CAir: target = ControlledIoTarget.C; vacuumTarget = VacuumTarget.C; break;
-                    default: return false;
-                }
+                if (!TryResolveControlledDiagnosticRow(logicalName, cardNo, outPutNo, canNode, out var configured, out vacuumTarget)) return false;
+                var target = (ControlledIoTarget)vacuumTarget;
                 if (!ManualControlledIo.TryAcquire(null, target, () => ControlledIoIdleReason(target),
                     ResolveControlledOutput, ReadControlledOutput, out ioLease, out reason)) return false;
             }
             if (ConfirmControlledIoProbe(ioLease, out reason)) return true;
             ioLease = null;
             return false;
+        }
+
+        internal static bool TryMatchControlledDiagnosticIo(ControlledIoLease lease, OutPutNameType logicalName, int cardNo, int outPutNo,
+            int canNode, out VacuumTarget vacuumTarget)
+        {
+            lock (UnloadOwner.Sync)
+            {
+                var matched = TryResolveControlledDiagnosticRow(logicalName, cardNo, outPutNo, canNode, out var configured, out vacuumTarget);
+                return matched && lease != null && UnloadOwner.OwnsManual(lease.Owner) && (ControlledIoTarget)vacuumTarget == lease.Target &&
+                    lease.Bindings.Any(binding => binding.Matches(configured));
+            }
+        }
+
+        private static bool TryResolveControlledDiagnosticRow(OutPutNameType logicalName, int cardNo, int outPutNo, int canNode,
+            out ControlledIoAddress configured, out VacuumTarget target)
+        {
+            configured = null;
+            target = default;
+            var channels = Enum.GetValues(typeof(ControlledIoChannel)).Cast<ControlledIoChannel>()
+                .Where(channel => ControlledOutputName(channel) == logicalName).ToArray();
+            if (channels.Length != 1 || canNode < -1) return false;
+            configured = ResolveControlledOutput(channels[0]);
+            if (configured == null || configured.Card != cardNo || configured.Bit != outPutNo || configured.Node != Math.Max(0, canNode)) return false;
+            switch (channels[0])
+            {
+                case ControlledIoChannel.AVacuum:
+                case ControlledIoChannel.AAir: target = VacuumTarget.A; return true;
+                case ControlledIoChannel.BVacuum:
+                case ControlledIoChannel.BAir: target = VacuumTarget.B; return true;
+                case ControlledIoChannel.CVacuum:
+                case ControlledIoChannel.CAir: target = VacuumTarget.C; return true;
+                default: return false;
+            }
         }
 
         private static bool UnloadPickupAxisAt(AxisNameType axis, double expected) =>

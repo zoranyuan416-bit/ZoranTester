@@ -89,8 +89,10 @@ namespace Smart_Die_Test.Hardware.Composition
     internal enum UnloadControlMode { PartWorkflow, IdleNoMaterial }
     internal enum ControlledIoTarget { A, B, C, LowTempThreeNozzleBatch }
     internal enum VacuumTarget { A, B, C }
-    internal enum VacuumTransition { Acquire, Blow, Release }
-    internal enum IoAction { Acquire, Blow, Release }
+    internal enum VacuumTransition { Acquire, Blow, Release, StopBlow }
+    internal enum IoAction { Acquire, Blow, Release, StopBlow }
+    internal enum LowTempBatchExit { Stop, Expired, WindowClosed }
+    internal enum ControlledNozzleState { Unproven, Vacuum, Blowing, Closed, Unknown }
     internal enum UnloadVacuumAction { CloseSourceVacuum, EnableBlow }
     internal enum ControlledIoChannel { AVacuum, AAir, BVacuum, BAir, CVacuum, CAir }
     internal enum ControlledIoBackend { CanActiveLow, ExtensionActiveHigh }
@@ -116,8 +118,12 @@ namespace Smart_Die_Test.Hardware.Composition
     internal sealed class ControlledIoResult
     {
         internal ControlledIoResult(ControlledIoLease lease, ControlledIoStatus status, int attempted, int confirmed, string reason)
-        { OperationId = lease?.OperationId ?? Guid.Empty; Status = status; AttemptedWrites = attempted; ConfirmedWrites = confirmed; Reason = reason; }
+        {
+            OperationId = lease?.OperationId ?? Guid.Empty; ReservationId = lease?.ReservationId ?? Guid.Empty;
+            Status = status; AttemptedWrites = attempted; ConfirmedWrites = confirmed; Reason = reason;
+        }
         public Guid OperationId { get; }
+        public Guid ReservationId { get; }
         public ControlledIoStatus Status { get; }
         public int AttemptedWrites { get; }
         public int ConfirmedWrites { get; }
@@ -130,17 +136,41 @@ namespace Smart_Die_Test.Hardware.Composition
         public ControlledIoResult Result { get; }
     }
 
+    internal sealed class ControlledSafeReturnResult
+    {
+        internal ControlledSafeReturnResult(ControlledIoLease lease, ControlledIoStatus status, int moves, string reason)
+        {
+            OperationId = lease?.OperationId ?? Guid.Empty; ReservationId = lease?.ReservationId ?? Guid.Empty;
+            Status = status; AttemptedMoves = moves; Reason = reason;
+        }
+        public Guid OperationId { get; }
+        public Guid ReservationId { get; }
+        public ControlledIoStatus Status { get; }
+        public int AttemptedMoves { get; }
+        public string Reason { get; }
+    }
+
     internal sealed class ControlledIoLease
     {
         internal ControlledIoLease(UnloadControlLease owner, ControlledIoTarget target, ControlledIoAddress[] bindings)
-        { Owner = owner; OperationId = owner.OperationId; Target = target; Bindings = Array.AsReadOnly((ControlledIoAddress[])bindings.Clone()); }
+        {
+            Owner = owner; OperationId = owner.OperationId; ReservationId = owner.ReservationId; Target = target;
+            Bindings = Array.AsReadOnly((ControlledIoAddress[])bindings.Clone());
+        }
         public UnloadControlLease Owner { get; }
         public Guid OperationId { get; }
+        public Guid ReservationId { get; }
         public ControlledIoTarget Target { get; }
         internal IReadOnlyList<ControlledIoAddress> Bindings { get; }
         internal bool Consumed { get; set; }
         internal bool ProbeConfirmed { get; set; }
+        internal ControlledNozzleState State { get; set; }
+        internal bool SafeReturnPending { get; set; }
+        internal bool SafeReturnAttempted { get; set; }
+        internal bool SafeReturnConfirmed { get; set; }
+        internal bool VacuumSamplePending { get; set; }
         internal ControlledIoResult Receipt { get; set; }
+        internal LowTempBatchExit? BatchExit { get; set; }
     }
 
     // Every entry (including simulated hardware) uses this one owner monitor; never invoke UI or await while held.
@@ -149,6 +179,13 @@ namespace Smart_Die_Test.Hardware.Composition
         private readonly UnloadControl owner;
         private ControlledIoLease active;
         internal ControlledUnloadIo(UnloadControl owner) { this.owner = owner; }
+
+        // All IO continuations are for the very same no-material reservation, never a replacement batch.
+        private bool IsCurrent(ControlledIoLease lease) => lease != null && ReferenceEquals(active, lease) &&
+            ReferenceEquals(lease.Owner.ControlledIo, lease) && owner.OwnsManual(lease.Owner) &&
+            lease.Owner.Mode == UnloadControlMode.IdleNoMaterial && lease.OperationId == lease.Owner.OperationId &&
+            lease.ReservationId != Guid.Empty && lease.ReservationId == lease.Owner.ReservationId &&
+            lease.Owner.ExpectedRef == null && lease.Owner.BoundDestination == null && lease.Owner.Stage == UnloadStagePhase.Empty;
 
         internal static bool TryChannels(ControlledIoTarget target, out ControlledIoChannel[] channels)
         {
@@ -192,6 +229,7 @@ namespace Smart_Die_Test.Hardware.Composition
                     }
                     var parent = requested ?? owner.TryClaimIdleIo();
                     if (parent == null) { reason = "Unload ownership changed"; return false; }
+                    if (parent.ReservationId == Guid.Empty) parent.ReservationId = Guid.NewGuid();
                     parent.ControlledIo = active = lease = new ControlledIoLease(parent, target, mapped.ToArray());
                     return true;
                 }
@@ -206,12 +244,15 @@ namespace Smart_Die_Test.Hardware.Composition
             owner.ReleaseIdleIo(lease.Owner);
         }
 
-        private static string MappingError(ControlledIoLease lease, Func<ControlledIoChannel, ControlledIoAddress> resolve,
-            Func<ControlledIoAddress, bool?> read)
+        private static string StateError(ControlledIoLease lease, ControlledNozzleState state,
+            Func<ControlledIoChannel, ControlledIoAddress> resolve, Func<ControlledIoAddress, bool?> read)
         {
             foreach (var binding in lease.Bindings)
-                if (!binding.Matches(resolve(binding.Channel)) || !read(binding).HasValue)
-                    return "Controlled output mapping or readback changed: " + binding.Channel;
+            {
+                bool expected = IsVacuum(binding.Channel) ? state == ControlledNozzleState.Vacuum : state == ControlledNozzleState.Blowing;
+                if (!binding.Matches(resolve(binding.Channel)) || read(binding) != expected)
+                    return "Controlled output mapping or confirmed state changed: " + binding.Channel;
+            }
             return null;
         }
 
@@ -221,11 +262,12 @@ namespace Smart_Die_Test.Hardware.Composition
             lock (owner.Sync)
             {
                 reason = "No unissued controlled IO lease";
-                if (lease == null || !ReferenceEquals(active, lease) || lease.Consumed || !owner.OwnsManual(lease.Owner)) return false;
-                try { reason = lease.Owner.StopRequested ? "Controlled IO lease revoked" : idle() ?? MappingError(lease, resolve, read); }
+                if (!IsCurrent(lease) || lease.Consumed || lease.ProbeConfirmed || lease.SafeReturnPending) return false;
+                try { reason = lease.Owner.StopRequested ? "Controlled IO lease revoked" : idle() ?? StateError(lease, ControlledNozzleState.Vacuum, resolve, read); }
                 catch (Exception ex) { reason = ex.Message; }
                 if (reason != null) { CancelUnused(lease); return false; }
                 lease.ProbeConfirmed = true;
+                lease.State = ControlledNozzleState.Vacuum;
                 return true;
             }
         }
@@ -234,35 +276,72 @@ namespace Smart_Die_Test.Hardware.Composition
             Func<ControlledIoChannel, ControlledIoAddress> resolve, Func<ControlledIoAddress, bool?> read,
             Func<ControlledIoAddress, bool, bool> write, out ControlledIoResult result)
         {
+            return TryIssueCore(lease, action, null, idle, resolve, read, write, out result);
+        }
+
+        internal bool TryStopLowTempBatch(ControlledIoLease lease, LowTempBatchExit exit, Func<string> idle,
+            Func<ControlledIoChannel, ControlledIoAddress> resolve, Func<ControlledIoAddress, bool?> read,
+            Func<ControlledIoAddress, bool, bool> write, out ControlledIoResult result)
+        {
+            return TryIssueCore(lease, IoAction.StopBlow, exit, idle, resolve, read, write, out result);
+        }
+
+        private bool TryIssueCore(ControlledIoLease lease, IoAction action, LowTempBatchExit? batchExit, Func<string> idle,
+            Func<ControlledIoChannel, ControlledIoAddress> resolve, Func<ControlledIoAddress, bool?> read,
+            Func<ControlledIoAddress, bool, bool> write, out ControlledIoResult result)
+        {
             lock (owner.Sync)
             {
                 result = new ControlledIoResult(lease, ControlledIoStatus.NotWritten, 0, 0, "Old, duplicate or invalid IO request");
-                if (lease == null || !ReferenceEquals(active, lease) || lease.Consumed || !owner.OwnsManual(lease.Owner) ||
-                    lease.Owner.Mode != UnloadControlMode.IdleNoMaterial || lease.OperationId != lease.Owner.OperationId ||
-                    !Enum.IsDefined(typeof(IoAction), action)) return false;
+                if (!IsCurrent(lease) || lease.SafeReturnPending || lease.VacuumSamplePending ||
+                    lease.State == ControlledNozzleState.Unknown || !Enum.IsDefined(typeof(IoAction), action)) return false;
+                if (batchExit.HasValue && (lease.Target != ControlledIoTarget.LowTempThreeNozzleBatch || lease.Bindings.Count != 6 ||
+                    !Enum.IsDefined(typeof(LowTempBatchExit), batchExit.Value) || lease.BatchExit.HasValue ||
+                    lease.State != ControlledNozzleState.Blowing)) return false;
+                if (!batchExit.HasValue && lease.Target == ControlledIoTarget.LowTempThreeNozzleBatch &&
+                    (action == IoAction.StopBlow || action == IoAction.Release ||
+                    (action == IoAction.Acquire && !lease.BatchExit.HasValue) ||
+                    (action == IoAction.Blow && lease.Consumed))) return false;
+
+                // Claim the exit before checking hardware. A failed/unknown stop is not reissued by a second UI event.
+                if (batchExit.HasValue) lease.BatchExit = batchExit;
 
                 int attempted = 0, confirmed = 0;
                 string reason;
                 try
                 {
                     reason = lease.Owner.StopRequested || !lease.ProbeConfirmed ? "Controlled IO lease revoked or probe not confirmed"
-                        : idle() ?? MappingError(lease, resolve, read);
+                        : idle() ?? StateError(lease, lease.State, resolve, read);
+                    var next = ControlledNozzleState.Unproven;
+                    if (reason == null && !TryTransition(lease.State, action, out next))
+                    {
+                        result = new ControlledIoResult(lease, ControlledIoStatus.NotWritten, 0, 0, "Action is invalid or already applied in the confirmed state");
+                        return false;
+                    }
                     if (reason == null && !lease.Owner.TryAdmitMotion()) reason = "Controlled IO lease revoked before write";
                     if (reason == null)
                     {
-                        lease.Consumed = true;
                         try
                         {
-                            // Turn all opposing channels off before enabling any channel in a three-nozzle batch.
+                            // Blow must turn off every vacuum before enabling any air. StopBlow and Acquire only
+                            // change channels that need changing; they cannot re-toggle vacuum or reopen air.
                             bool vacuumFirst = action == IoAction.Blow;
-                            foreach (var channel in lease.Bindings.Where(address => IsVacuum(address.Channel) == vacuumFirst)
-                                .Concat(lease.Bindings.Where(address => IsVacuum(address.Channel) != vacuumFirst)))
+                            foreach (var channel in lease.Bindings.OrderBy(address => IsVacuum(address.Channel) == vacuumFirst ? 0 : 1))
                             {
+                                bool was = EnabledIn(lease.State, channel.Channel);
+                                bool enabled = EnabledIn(next, channel.Channel);
+                                if (was == enabled) continue;
                                 if (lease.Owner.StopRequested) { reason = "Controlled IO stopped before the next output"; break; }
-                                bool enabled = action == IoAction.Acquire ? IsVacuum(channel.Channel) : action == IoAction.Blow && !IsVacuum(channel.Channel);
+                                lease.Consumed = true;
                                 attempted++;
                                 if (!write(channel, enabled)) { reason = "Write or readback not confirmed: " + channel.Channel; break; }
                                 confirmed++;
+                            }
+                            if (reason == null) reason = StateError(lease, next, resolve, read);
+                            if (reason == null)
+                            {
+                                lease.State = next;
+                                lease.VacuumSamplePending = next == ControlledNozzleState.Vacuum;
                             }
                         }
                         finally { lease.Owner.FinishMotion(); }
@@ -272,7 +351,8 @@ namespace Smart_Die_Test.Hardware.Composition
 
                 var status = attempted == 0 ? ControlledIoStatus.NotWritten : reason == null ? ControlledIoStatus.Confirmed : ControlledIoStatus.Unknown;
                 result = lease.Receipt = new ControlledIoResult(lease, status, attempted, confirmed, reason);
-                if (status == ControlledIoStatus.NotWritten) CancelUnused(lease);
+                if (status != ControlledIoStatus.Confirmed && lease.Consumed) lease.State = ControlledNozzleState.Unknown;
+                if (status == ControlledIoStatus.NotWritten && !lease.Consumed) CancelUnused(lease);
                 return status == ControlledIoStatus.Confirmed;
             }
         }
@@ -280,14 +360,127 @@ namespace Smart_Die_Test.Hardware.Composition
         private static bool IsVacuum(ControlledIoChannel channel) =>
             channel == ControlledIoChannel.AVacuum || channel == ControlledIoChannel.BVacuum || channel == ControlledIoChannel.CVacuum;
 
-        internal bool TryRelease(ControlledIoLease lease)
+        private static bool EnabledIn(ControlledNozzleState state, ControlledIoChannel channel) =>
+            IsVacuum(channel) ? state == ControlledNozzleState.Vacuum : state == ControlledNozzleState.Blowing;
+
+        private static bool TryTransition(ControlledNozzleState state, IoAction action, out ControlledNozzleState next)
+        {
+            next = ControlledNozzleState.Unproven;
+            if (state == ControlledNozzleState.Vacuum && action == IoAction.Blow) next = ControlledNozzleState.Blowing;
+            else if (state == ControlledNozzleState.Closed && action == IoAction.Acquire) next = ControlledNozzleState.Vacuum;
+            else if ((state == ControlledNozzleState.Blowing && (action == IoAction.StopBlow || action == IoAction.Release)) ||
+                (state == ControlledNozzleState.Vacuum && action == IoAction.Release)) next = ControlledNozzleState.Closed;
+            return next != ControlledNozzleState.Unproven;
+        }
+
+        internal bool TryRelease(ControlledIoLease lease, Func<string> idle = null,
+            Func<ControlledIoChannel, ControlledIoAddress> resolve = null, Func<ControlledIoAddress, bool?> read = null)
         {
             lock (owner.Sync)
             {
-                if (lease == null || !ReferenceEquals(lease, active) || lease.Receipt?.Status != ControlledIoStatus.Confirmed ||
-                    !owner.ReleaseIdleIo(lease.Owner)) return false;
+                if (!IsCurrent(lease) || lease.SafeReturnPending ||
+                    lease.VacuumSamplePending || lease.State != ControlledNozzleState.Vacuum ||
+                    (lease.Receipt?.Status != ControlledIoStatus.Confirmed && !lease.SafeReturnConfirmed)) return false;
+                try
+                {
+                    if (lease.Owner.StopRequested || (idle != null && (idle() != null || StateError(lease, lease.State, resolve, read) != null)))
+                    {
+                        lease.State = ControlledNozzleState.Unknown;
+                        return false;
+                    }
+                }
+                catch { lease.State = ControlledNozzleState.Unknown; return false; }
+                if (!owner.ReleaseIdleIo(lease.Owner)) return false;
                 active = null;
                 return true;
+            }
+        }
+
+        internal bool TryConfirmRestoredVacuum(ControlledIoLease lease, Func<string> idle,
+            Func<ControlledIoChannel, ControlledIoAddress> resolve, Func<ControlledIoAddress, bool?> read, out string reason)
+        {
+            lock (owner.Sync)
+            {
+                reason = "Restored vacuum lease is no longer current";
+                if (!IsCurrent(lease) || lease.SafeReturnPending ||
+                    !lease.VacuumSamplePending || lease.State != ControlledNozzleState.Vacuum) return false;
+                try { reason = lease.Owner.StopRequested ? "Controlled IO lease revoked" : idle() ?? StateError(lease, lease.State, resolve, read); }
+                catch (Exception ex) { reason = ex.Message; }
+                if (reason != null)
+                {
+                    lease.State = ControlledNozzleState.Unknown;
+                    var receipt = lease.Receipt;
+                    lease.Receipt = new ControlledIoResult(lease, ControlledIoStatus.Unknown,
+                        receipt?.AttemptedWrites ?? 0, receipt?.ConfirmedWrites ?? 0, reason);
+                    return false;
+                }
+                lease.VacuumSamplePending = false;
+                return true;
+            }
+        }
+
+        // Retreat has no DO writer. A short gate protects each axis admission; waits keep only logical ownership.
+        internal bool TrySafeReturn(ControlledIoLease lease, Func<string> idle, Func<ControlledIoChannel, ControlledIoAddress> resolve,
+            Func<ControlledIoAddress, bool?> read, Func<Func<Func<bool>, bool>, bool> retreat, out ControlledSafeReturnResult result)
+        {
+            bool Owns() => IsCurrent(lease) && !lease.Owner.StopRequested &&
+                lease.ProbeConfirmed && !lease.VacuumSamplePending &&
+                (lease.State == ControlledNozzleState.Vacuum || lease.State == ControlledNozzleState.Closed);
+
+            lock (owner.Sync)
+            {
+                if (lease == null || !Owns() || lease.SafeReturnPending || lease.SafeReturnAttempted)
+                {
+                    result = new ControlledSafeReturnResult(lease, ControlledIoStatus.NotWritten, 0, "No authorized retreat; stop blowing first");
+                    return false;
+                }
+                string denied;
+                try { denied = idle() ?? StateError(lease, lease.State, resolve, read); }
+                catch (Exception ex) { denied = ex.Message; }
+                if (denied != null)
+                {
+                    if (lease.Consumed) lease.State = ControlledNozzleState.Unknown;
+                    result = new ControlledSafeReturnResult(lease, ControlledIoStatus.NotWritten, 0, denied);
+                    return false;
+                }
+                lease.SafeReturnPending = true;
+                lease.SafeReturnAttempted = true;
+            }
+
+            int attempted = 0;
+            string reason = null;
+            bool IssueMove(Func<bool> issue)
+            {
+                lock (owner.Sync)
+                {
+                    if (!Owns() || !lease.SafeReturnPending) { reason = "Retreat ownership changed"; return false; }
+                    reason = idle() ?? StateError(lease, lease.State, resolve, read);
+                    if (reason != null || !lease.Owner.TryAdmitMotion()) return false;
+                    try
+                    {
+                        attempted++;
+                        lease.Consumed = true;
+                        return issue();
+                    }
+                    finally { lease.Owner.FinishMotion(); }
+                }
+            }
+
+            bool reached = false;
+            try { reached = retreat(IssueMove); }
+            catch (Exception ex) { reason = ex.Message; }
+            lock (owner.Sync)
+            {
+                lease.SafeReturnPending = false;
+                bool confirmed = false;
+                try { confirmed = reached && Owns() && (reason = idle() ?? StateError(lease, lease.State, resolve, read)) == null; }
+                catch (Exception ex) { reason = ex.Message; }
+                lease.SafeReturnConfirmed = confirmed;
+                if (!confirmed && attempted != 0) lease.State = ControlledNozzleState.Unknown;
+                result = new ControlledSafeReturnResult(lease, confirmed ? ControlledIoStatus.Confirmed :
+                    attempted == 0 ? ControlledIoStatus.NotWritten : ControlledIoStatus.Unknown, attempted,
+                    confirmed ? null : reason ?? "Retreat interlock or actual arrival was not confirmed");
+                return confirmed;
             }
         }
 
@@ -295,7 +488,7 @@ namespace Smart_Die_Test.Hardware.Composition
         {
             lock (owner.Sync)
             {
-                if (lease == null || !ReferenceEquals(lease, active) || lease.Consumed) return false;
+                if (lease == null || !ReferenceEquals(lease, active) || lease.Consumed || lease.SafeReturnPending) return false;
                 CancelUnused(lease);
                 return true;
             }
