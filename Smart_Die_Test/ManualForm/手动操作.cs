@@ -7008,7 +7008,8 @@ namespace Smart_Die_Test
             GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_Z), 1 * GlobalTool.SysIni.UnLoadCameraInUnloadStageZ);
             GlobalTool.OpenLight(LightControllerName.下料相机点光源, GlobalTool.SysIni.UnLoadCameraInCalibrationLightValue);
             GlobalTool.ParmeterSever.Write(CameraType.UnLoadCamera.ToString() + "," + GlobalTool.SysIni.UnLoadCameraInCalibrationExpTime);
-            WorkFlow.SetUnLoadCamera();
+             if (!WorkFlow.SetUnLoadCamera())
+                 return;
             GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_X), GlobalTool.SysIni.UnLoadCameraInUnloadStageX, 1, false);
             GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_Y), GlobalTool.SysIni.UnLoadCameraInUnloadStageY, 1, false);
             GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_θ), GlobalTool.SysIni.UpCameraInUnloadStageθ);
@@ -7280,24 +7281,28 @@ namespace Smart_Die_Test
                 MyMessageBox.Show("请选择产品后操作！");
                 return;
             }
-            WorkFlow.SetUnLoadCamera(radioButtonNG.Checked ? false : true);
+             if (!WorkFlow.SetUnLoadCamera(radioButtonNG.Checked ? false : true))
+                 return;
             try
             {
                 GlobalTool.UnLoadCameraInformation.IsRecvieData = false;
+                GlobalTool.UnLoadCameraInformation.IsVisionReslut = false;
+                bool triggered;
                 if (radioButtonNG.Checked)
                 {
-                    GlobalTool.UnloadInspect(UnLoadLoactionType.Waffle_Pack);
+                    triggered = GlobalTool.UnloadInspect(UnLoadLoactionType.Waffle_Pack);
                 }
                 else if(GlobalTool.ProductIni.unLoadLoactionType== UnLoadLoactionType.Waffle_Pack)
                 {
-                    GlobalTool.UnloadInspect(UnLoadLoactionType.Waffle_Pack);
+                    triggered = GlobalTool.UnloadInspect(UnLoadLoactionType.Waffle_Pack);
                 }
                 else
                 {
-                    GlobalTool.UnloadInspect();
+                    triggered = GlobalTool.UnloadInspect();
                 }
+                if (!triggered) return;
             }
-            catch { GlobalTool.UnLoadCameraInformation.IsRecvieData = true; }
+            catch { return; }
             DateTime StartTime = DateTime.Now;
             while (true)
             {
@@ -7305,7 +7310,7 @@ namespace Smart_Die_Test
                 {
 
                     GlobalTool.LogView.LogInfor("相机定位反馈超时！", "Camera positioning feedback timeout！", System.Drawing.Color.Red);
-                    break;
+                    return;
 
                 }
                 if (GlobalTool.UnLoadCameraInformation.IsRecvieData == true)
@@ -7654,7 +7659,13 @@ namespace Smart_Die_Test
             WorkFlow.CurrentLoadNo = (int)nud_FixtureNo.Value - 1;          
             Button btn = (Button)sender;
             btn.Enabled = false;
-            WorkFlow.SetLoadCamera();
+            if (!WorkFlow.SetLoadCamera())
+            {
+                (sender as Control).Enabled = true;
+                GlobalTool.RunStatus = MachineRunStatu.Alarm;
+                WorkFlow.ActionTriggerPause("上料相机光源未就绪，禁止手动拍照", "Load camera light is not ready");
+                return;
+            }
             bool IsSafe = true;
             DateTime StartTime = DateTime.Now;
             if (WorkFlow.MoveLoadMatrixByFiture_Manual(ref IsSafe) == false)
