@@ -15,6 +15,14 @@ app = tests.parent / 'Smart_Die_Test'
 manual = (app / 'ManualForm/手动操作.cs').read_text(encoding='utf-8-sig')
 fixture = (app / 'UCContorls/UcFinshBone.cs').read_text(encoding='utf-8-sig')
 unit = (app / 'ManualForm/单元操作.cs').read_text(encoding='utf-8-sig')
+unload_revision = 'f455ea9915a93e05c3cc6642a72ea2f9595ee58d'
+
+
+def production(path):
+    return subprocess.check_output(['git', 'show', f'{unload_revision}:Smart_Die_Test/{path}'], cwd=tests.parent)
+
+
+workflow = production('WorkFlow.cs').decode('utf-8-sig').replace('\r\n', '\n')
 
 
 def method(source, name):
@@ -32,7 +40,7 @@ def section(source, start, stop):
 
 
 parts = [
-    'using System; using System.Drawing; using System.Linq; using System.Threading; using System.Threading.Tasks; using Smart_Die_Test.Hardware.Composition;',
+    'using System; using System.Collections.Generic; using System.Drawing; using System.Linq; using System.Threading; using System.Threading.Tasks; using Smart_Die_Test.Hardware.Composition;',
     'namespace Smart_Die_Test { partial class 手动操作 {',
     *(method(manual, name).replace('async void', 'async Task') for name in (
         'button130_Click', 'TryLocateManualUnload', 'button134_Click', 'MoveManualUnloadStage',
@@ -49,14 +57,26 @@ parts = [
     method(manual, 'button149_Click').split('            return;\n', 1)[0] + '        }',
     section(manual, 'private UcFinshBone pendingScanFixture;', 'private void button172_Click('),
     section(manual, 'private static int manualClearInProgress;', '#endregion'),
-    '} partial class 单元操作 {', method(unit, 'button3_Click'),
+    '} partial class 单元操作 {', section(unit, 'public 单元操作()', 'private static 单元操作 _instance;'),
+    section(unit, 'private long unitSelectionRevision', '/// <summary>').replace('async void button3_Click', 'async Task button3_Click'),
     '} partial class UcFinshBone {',
     section(fixture, 'private IDisposable _barcodeLightLease;', 'public bool ScanFishBoneBarcode('),
     *(method(fixture, name) for name in ('GetFishBoneEnable', 'SetFishBoneStatus', 'ScrewWorkTighten', 'WaitForTightening',
         'WaitForScrewIdle', 'ReadScrewInput', 'GoToScrewWorkPos', 'MoveLaserToBase', 'MoveLaserToLeft', 'MoveLaserToRight', 'ExecuteLaser', 'IsValidHeight')),
     re.search(r'^        public enum eScrewType\n        \{.*?^        \}', fixture, re.M | re.S)[0],
     re.search(r'^        public enum eMeasFishBoneHeightType\n        \{.*?^        \}', fixture, re.M | re.S)[0],
-    '} partial class Rig { internal double ' + ','.join(sorted(set(re.findall(r'\bGlobalTool\.(?:Load|UnLoad)FishBoneParam\.(Laser\w+|\w+ScrewPos)\b', fixture)))) + '; } }'
+    '} partial class Rig { internal double ' + ','.join(sorted(set(re.findall(r'\bGlobalTool\.(?:Load|UnLoad)FishBoneParam\.(Laser\w+|\w+ScrewPos)\b', fixture)))) + '; }',
+    'static partial class WorkFlow {',
+    section(workflow, 'private sealed class QueuedUnloadSlot', 'private static bool UnloadMayContinue()'),
+    section(workflow, 'internal static bool TryBindManualClearCandidate(', 'internal static bool TryAcquireUnitUnload(').replace('TryBindManualClearCandidate', 'RealBind'),
+    method(workflow, 'InvalidateUnitUnloadSelection').replace('InvalidateUnitUnloadSelection', 'RealInvalidate'),
+    section(workflow, 'private static QueuedUnloadSlot SelectFirstUnloadSlot(', 'private static bool WaitForUnloadMotion('),
+    section(workflow, 'private static bool ValidateUnloadMotionIdentity(', 'private static string UnloadVisionOperation('),
+    section(workflow, 'private static QueuedUnloadSlot FindExecutionSlot(', 'private static bool ReadQueuedUnloadNozzleSensor()'),
+    section(workflow, 'private static bool ReadQueuedUnloadNozzleSensor()', 'private static bool WriteVerifiedUnloadOutput('),
+    section(workflow, 'internal static bool TryCheckUpstreamIdleForManualClear(', 'internal static bool TryAcquireStartupUnloadClear(').replace('TryCheckUpstreamIdleForManualClear', 'RealUpstreamCheck'),
+    method(workflow, 'ReadQueuedUnloadInput'),
+    '} }',
 ]
 
 vs = Path(os.environ['ProgramFiles']) / 'Microsoft Visual Studio'
@@ -65,9 +85,7 @@ temp = Path(tempfile.gettempdir())
 with tempfile.TemporaryDirectory(dir=temp / 'opencode' if (temp / 'opencode').is_dir() else temp) as tmp:
     root = Path(tmp)
     (root / 'Production.cs').write_text('\n'.join(parts), encoding='utf-8-sig')
-    (root / 'UnloadStageDecision.cs').write_bytes(subprocess.check_output([
-        'git', 'show', '342b1b48a41a3991ccddd5fc453bdf2c70738af3:Smart_Die_Test/Hardware/Composition/UnloadStageDecision.cs',
-    ], cwd=tests.parent))
+    (root / 'UnloadStageDecision.cs').write_bytes(production('Hardware/Composition/UnloadStageDecision.cs'))
     (root / 'UnloadVisionGate.cs').write_bytes(subprocess.check_output([
         'git', 'show', '0382200b63ec700c69d2604368a8f6ca2004a5b2:Smart_Die_Test/Hardware/Composition/UnloadVisionGate.cs',
     ], cwd=tests.parent))

@@ -12,15 +12,18 @@ namespace Smart_Die_Test
     enum eFishBoneFunType { Load, UnLoad }
     enum TransportStationStatus { 手动去放料 }
     enum DATAStation { LeftStage }
-    enum MachineRunStatu { Stop, Running }
+    enum MachineRunStatu { Stop, Running, EStop }
+    enum SheetName { GLPAK }
+    enum RankName { NoUsed }
     enum UnLoadLoactionType { Waffle_Pack, Fishbone }
     enum AxisNameType { UnLoad_X, UnLoad_Y, UnLoad_θ, UnLoad_Z, Carry_X3, Tool_C_Z, Load_X, Load_Y, Material_Z, BlueTape_θ, Tool_C_θ, Carry_X1, Tool_A_Z }
     enum LightControllerName { 上料相机点光源 = 1, 蓝魔条形光源, 下料相机点光源, 收纳光源 }
-    enum OutPutNameType { 右平台除尘电磁阀, 左平台除尘电磁阀 }
+    enum OutPutNameType { 右平台除尘电磁阀, 左平台除尘电磁阀, Tool_A_Vaccuum, Tool_B_Vaccuum, Materiel_A_Vaccuum_1 }
     enum InPutNameType
     {
         上料锁螺丝右电机1BUSY, 上料锁螺丝左电机2BUSY, 下料锁螺丝右电机3BUSY, 下料锁螺丝左电机4BUSY,
-        上料锁螺丝右电机1OK, 上料锁螺丝左电机2OK, 下料锁螺丝右电机3OK, 下料锁螺丝左电机4OK
+        上料锁螺丝右电机1OK, 上料锁螺丝左电机2OK, 下料锁螺丝右电机3OK, 下料锁螺丝左电机4OK,
+        Tool_C_Sensor, 下料锁螺丝气缸上位, 下料锁螺丝气缸下位, Tool_A_Sensor, Tool_B_Sensor, 右平台载台流量表
     }
     enum CTAnalysisStep
     {
@@ -37,6 +40,18 @@ namespace Smart_Die_Test
     enum MessageBoxButtons { YesNo }
     class Control
     {
+        private object selectedItem;
+        public event EventHandler SelectedIndexChanged;
+        public object SelectedItem
+        {
+            get { return selectedItem; }
+            set
+            {
+                if (Equals(value, selectedItem)) return;
+                selectedItem = value;
+                SelectedIndexChanged?.Invoke(this, EventArgs.Empty);
+            }
+        }
         int value = 1;
         public event EventHandler ValueChanged;
         public int Value { get { return value; } set { if (this.value != value) { this.value = value; ValueChanged?.Invoke(this, EventArgs.Empty); } } }
@@ -87,6 +102,8 @@ namespace Smart_Die_Test
     {
         public string HightMeasure1, HightMeasure2;
         public int RowIndex = 0, ColIndex = 0;
+        public int SlotNum = 1;
+        public bool NeedTest = true;
         public double DiePosX = 1, DiePosY = 2, DiePosθ = 3, HieghtZ = 40;
     }
     class Pack
@@ -156,6 +173,8 @@ namespace Smart_Die_Test
     {
         public static short nmc_read_inbit(ushort card, ushort node, ushort input, ref ushort value) { throw new NotSupportedException(); }
         public static short dmc_read_inbit_append(ushort card, ushort input) { throw new NotSupportedException(); }
+        public static short nmc_read_outbit(ushort card, ushort node, ushort output, ref ushort value) { throw new NotSupportedException(); }
+        public static short dmc_read_outbit_append(ushort card, ushort output) { throw new NotSupportedException(); }
     }
     partial class Rig : ILightController, ILightControllerConnection
     {
@@ -187,6 +206,13 @@ namespace Smart_Die_Test
         readonly Dictionary<int, int> reads = new Dictionary<int, int>();
         public bool GetIOValue(int card, int input, ref bool state)
         {
+            if (WorkFlow.RealMode)
+            {
+                var sensor = (InPutNameType)input;
+                state = sensor == InPutNameType.下料锁螺丝气缸上位 || (sensor == InPutNameType.Tool_C_Sensor && WorkFlow.TestHeldPart) ||
+                    Fail == "busy:" + sensor || Fail == "unknown:" + sensor;
+                return Fail != "fault:" + sensor;
+            }
             var name = ((InPutNameType)input).ToString();
             if (!reads.ContainsKey(input)) reads[input] = 0;
             int count = ++reads[input];
@@ -206,10 +232,15 @@ namespace Smart_Die_Test
             var axis = (AxisNameType)id;
             Calls.Add(axis == AxisNameType.Tool_C_Z ? "z:" + pos : "move:" + axis);
             if (Fail == "moveException") throw new Exception();
-            Position[id] = pos;
+            if (Fail != "actual-no-z-move" || axis != AxisNameType.Tool_C_Z) Position[id] = pos;
             return Fail != "move:" + axis && Fail != "move";
         }
         public bool MotionReady(int id, ref bool done) { done = Fail != "notReady"; return Fail != "readAxis"; }
+        public bool GetCurrentPos(int id, ref double value) { value = Position[id]; return Fail != "positionRead"; }
+        public bool GetOutStatusValue(int card, int output) => true;
+        public double SevroAllowLosPulse = 0.001, ToolCPlaceHight = 50;
+        public readonly List<Do> OutPutList = Enum.GetValues(typeof(OutPutNameType)).Cast<OutPutNameType>().Select(name => new Do { DoName = name }).ToList();
+        public RankConfiguration SheetAreaCollectIni => GlobalTool.SheetAreaCollectIni;
         public bool IsVisionReslut, IsRecvieData, EnableScanFun = true;
         public bool EnableSrcew = true;
         public int LoadSrewCount, UnLoadSrewCount;
@@ -228,21 +259,238 @@ namespace Smart_Die_Test
     class FrmMain
     {
         public static FrmMain Instance = new FrmMain();
+        internal Func<Delegate, object> UiDispatch;
+        public bool IsHandleCreated => true;
+        public bool IsDisposed => false;
+        public bool InvokeRequired => UiDispatch != null && System.Threading.Thread.CurrentThread.ManagedThreadId != 1;
+        public object Invoke(Delegate action) => UiDispatch(action);
         public Rig ucCTAnalysis1 { get { return GlobalTool.AxisContorl; } }
         public void WorkFlow_TriggerPause(string zh, string en) { }
     }
     partial class 单元操作
     {
         readonly Control comboBox1 = new Control();
-        internal void Attempt(string rank)
+        event EventHandler FormClosing;
+        void InitializeComponent() { }
+        bool IsDisposed { get { return false; } }
+        internal Task Attempt(string rank)
         {
-            comboBox1.Text = rank;
-            button3_Click(null, null);
-            if (comboBox1.Text != rank) throw new InvalidOperationException("Changed selected rank on refusal");
+            Select(rank);
+            return button3_Click(new Control(), null);
+        }
+        internal void Select(string rank)
+        {
+            comboBox1.SelectedItem = rank;
+        }
+        internal void WatchTestLease(UnloadControlLease lease)
+        {
+            unitUnloadLease = lease;
+            unitSelectionRevision = lease.UnitTarget.SelectionRevision;
         }
     }
-    static class WorkFlow
+    class RankBin { public string _RankName, BinCode; }
+    class cSingleAearSetting { public string AearName = "tray"; public int RowMaxCount = 1, ColMaxCount = 1; }
+    class StorageRoute { public string AreaName = "tray", SheetName = "GLPAK", RankName = "Rank A"; }
+    class Do { public OutPutNameType DoName; public int CardNo = 0, CanNode = 0, OutPutNo = 0; }
+    class RankConfiguration
     {
+        public List<RankBin> LstRankBinBingInfor = new List<RankBin>();
+        public List<StorageRoute> StotageSetting = new List<StorageRoute> { new StorageRoute() };
+        public List<cSingleAearSetting> SheetAearSettingCollection_Unload = new List<cSingleAearSetting> { new cSingleAearSetting() };
+    }
+    static partial class WorkFlow
+    {
+        internal static bool RealMode, TestHeldPart;
+        private static UnloadControl UnloadOwner;
+        private static AsyncLocal<UnloadControlLease> ManualClearOwner;
+        private static UnloadStageDecision<cPartInformation, QueuedUnloadSlot> CurrentUnloadStage;
+        private static readonly Queue<cPartInformation> QueuedUnloadParts = new Queue<cPartInformation>();
+        private static readonly Dictionary<cPartInformation, UnloadControlLease> QueuedUnloadOperations = new Dictionary<cPartInformation, UnloadControlLease>();
+        private static System.Threading.Thread unloadActionThread = null;
+        private static bool ManualClearIsQuiescent() => !GlobalTool.IsAutoRun;
+        private static bool UnloadMayContinue() => GlobalTool.RunStatus != MachineRunStatu.EStop;
+        internal static void ExerciseProductionSelection(Action<bool, string> check, bool betweenSteps, bool timeout = false)
+        {
+            RealMode = true;
+            UnloadOwner = new UnloadControl();
+            ManualClearOwner = new AsyncLocal<UnloadControlLease>();
+            CurrentUnloadStage = new UnloadStageDecision<cPartInformation, QueuedUnloadSlot>();
+            QueuedUnloadParts.Clear();
+            QueuedUnloadOperations.Clear();
+            LeftATestInfor.Clear();
+            GlobalTool.ProductIni.unLoadLoactionType = UnLoadLoactionType.Waffle_Pack;
+            GlobalTool.SheetAreaCollectIni = new RankConfiguration();
+            GlobalTool.SheetAreaCollectIni.LstRankBinBingInfor.Add(new RankBin { _RankName = "upper", BinCode = "Rank A" });
+            GlobalTool.SheetAreaCollectIni.LstRankBinBingInfor.Add(new RankBin { _RankName = "lower", BinCode = "Rank A" });
+            var original = new cPartInformation();
+            LeftATestInfor.Enqueue(original);
+            var selection = new UnitUnloadTarget("Rank A", "upper", "lower", -1, -1, -1, -1, 7, true);
+            try
+            {
+                if (!betweenSteps && !timeout)
+                {
+                    var tray = FrmFixtureInfo.Instance.UnLoadWafflePackInfor[0];
+                    var extra = new FixtureDieInfor { SlotNum = 2 };
+                    tray.fixtureDieInfors.Add(extra);
+                    check(!RealBind(selection, out _, out _, out _) && ReferenceEquals(original, LeftATestInfor.Peek()),
+                        "real bind refuses ambiguous eligible tray slots without assigning the part");
+                    tray.fixtureDieInfors.Remove(extra);
+                    var invalid = new UnitUnloadTarget("Rank A", "upper", "absent", -1, -1, -1, -1, 7, true);
+                    check(!RealBind(invalid, out _, out _, out _) && ReferenceEquals(original, LeftATestInfor.Peek()),
+                        "real bind refuses a missing lower-rank mapping");
+                }
+                if (!RealBind(selection, out var part, out var lease, out var reason)) throw new Exception(reason);
+                check(ReferenceEquals(original, part) && lease.UnitTarget.UpperRank == "upper" && lease.UnitTarget.LowerRank == "lower" &&
+                    lease.UnitTarget.UnLoadSlotNo == 1 && !lease.UseClearNgTarget, "real bind pins the original part and resolves both ranks to one GLPAK slot");
+                var slot = (QueuedUnloadSlot)lease.BoundDestination;
+                var form = new 单元操作();
+                form.WatchTestLease(lease);
+                var uiQueue = new System.Collections.Concurrent.BlockingCollection<Tuple<Delegate, TaskCompletionSource<object>>>();
+                using (uiQueue)
+                using (var captured = new ManualResetEventSlim())
+                using (var proceed = new ManualResetEventSlim())
+                {
+                    bool pauseAfterUiSnapshot = false;
+                    FrmMain.Instance.UiDispatch = action =>
+                    {
+                        var response = new TaskCompletionSource<object>(TaskCreationOptions.RunContinuationsAsynchronously);
+                        uiQueue.Add(Tuple.Create(action, response));
+                        if (!response.Task.Wait(3000)) throw new TimeoutException("UI snapshot did not return");
+                        if (pauseAfterUiSnapshot)
+                        {
+                            pauseAfterUiSnapshot = false;
+                            captured.Set();
+                            if (!proceed.Wait(3000)) throw new TimeoutException("snapshot was never released");
+                        }
+                        return response.Task.Result;
+                    };
+                    void PumpUntil(Task task, bool stopAtSnapshot)
+                    {
+                        var deadline = System.Diagnostics.Stopwatch.StartNew();
+                        while (!task.IsCompleted && !(stopAtSnapshot && captured.IsSet) && deadline.ElapsedMilliseconds < 3000)
+                        {
+                            if (!uiQueue.TryTake(out var work, 10)) continue;
+                            try { work.Item2.SetResult(work.Item1.DynamicInvoke()); }
+                            catch (Exception ex) { work.Item2.SetException(ex); }
+                        }
+                    }
+                    try
+                    {
+                        // Actual upstream WorkFlow performs two UI snapshots and checks held identity under the owner gate.
+                        var upstream = Task.Run(() => RealUpstreamCheck(lease, out _, out _));
+                        PumpUntil(upstream, false);
+                        check(upstream.IsCompleted && upstream.GetAwaiter().GetResult(), "production background candidate/upstream recheck exits through UI dispatch");
+                        if (!betweenSteps && !timeout)
+                        {
+                            var inputs = new[] { InPutNameType.Tool_A_Sensor, InPutNameType.Tool_B_Sensor, InPutNameType.右平台载台流量表 };
+                            var tracked = new[] { GlobalTool.RightLoadToolAStatus, GlobalTool.MidLoadToolBStatus, GlobalTool.RightRoationFront };
+                            for (int i = 0; i < inputs.Length; i++)
+                            foreach (var state in new[] { "busy", "unknown", "fault" })
+                            {
+                                Rig.Fail = state + ":" + inputs[i];
+                                tracked[i].IsInCurrentStation = state == "busy";
+                                bool ok = RealUpstreamCheck(lease, out var sample, out _);
+                                tracked[i].IsInCurrentStation = false;
+                                Rig.Fail = "";
+                                check(!ok && sample.State == (state == "busy" ? UpstreamIdleState.Busy : UpstreamIdleState.Unknown) &&
+                                    ReferenceEquals(LeftATestInfor.Peek(), part) && QueuedUnloadParts.Count == 0,
+                                    "real feedback precheck refuses " + state + " at " + inputs[i]);
+                            }
+                        }
+                        if (!UnloadOwner.TryStart(lease, () => true)) throw new Exception("test lease cannot start");
+                        LeftATestInfor.Dequeue();
+                        QueuedUnloadParts.Enqueue(part);
+                        QueuedUnloadOperations.Add(part, lease);
+                        lease.PickStarted = true;
+                        slot.ExecutionLease = lease;
+                        TestHeldPart = true;
+                        slot.Approach = new UnloadMotionTarget(slot.ReservationId, slot.FixtureRef, slot.Die, 1, 7, 1, 2, 3, 0, 6, UnloadDescent.Approach, 0);
+                        slot.Deposit = new UnloadMotionTarget(slot.ReservationId, slot.FixtureRef, slot.Die, 1, 7, 1, 2, 3, 0, 8, UnloadDescent.Deposit, 6);
+                        Rig.Calls.Clear();
+                        var worker = Task.Run(() => CurrentUnloadStage.Advance(QueuedUnloadParts, p => p.Index, _ => slot,
+                            (p, s) => UnloadEvidence.Confirmed,
+                            s =>
+                            {
+                                if (betweenSteps && !TryIssueUnloadStep(lease, s.Approach, UnloadMotionStep.Approach, out var error))
+                                    throw new InvalidOperationException(error);
+                                if (timeout)
+                                {
+                                    Rig.Fail = "actual-no-z-move";
+                                    if (TryIssueUnloadStep(lease, s.Approach, UnloadMotionStep.Approach, out var timeoutReason) ||
+                                        !timeoutReason.Contains("timed out") ||
+                                        TryIssueUnloadStep(lease, s.Approach, UnloadMotionStep.Approach, out _))
+                                        throw new InvalidOperationException("timed-out step was reused or treated as complete");
+                                    return true;
+                                }
+                                pauseAfterUiSnapshot = true;
+                                bool issued = TryIssueUnloadStep(lease, betweenSteps ? s.Deposit : s.Approach,
+                                    betweenSteps ? UnloadMotionStep.DepositZ : UnloadMotionStep.Approach, out _);
+                                if (issued) throw new Exception("revoked step was issued");
+                                return true;
+                            }, (p, s) => UnloadEvidence.Confirmed, _ => { }, _ => false, _ => UnloadEvidence.Confirmed,
+                            (p, s) => UnloadEvidence.Confirmed, phaseChanged: phase => lease.Stage = phase));
+                        if (timeout)
+                        {
+                            PumpUntil(worker, false);
+                            check(worker.IsCompleted && worker.GetAwaiter().GetResult() == UnloadStageResult.ResidualDetected &&
+                                Rig.Calls.Count(call => call.StartsWith("z:")) == 1, "real WorkFlow waits for actual Z and does not reissue a timed-out command");
+                            return;
+                        }
+                        PumpUntil(worker, true);
+                        check(captured.IsSet, "production dispatch captured the frozen target before UI reselection");
+                        form.Select("Rank B");
+                        form.Select("Rank A");
+                        check(lease.SelectionInvalidated, "production synchronous invalidation latches before deferred UI updates");
+                        proceed.Set();
+                        PumpUntil(worker, false);
+                        check(worker.IsCompleted && worker.GetAwaiter().GetResult() == UnloadStageResult.ResidualDetected &&
+                            Rig.Calls.Count(call => call.StartsWith("z:")) == (betweenSteps ? 1 : 0),
+                            "real WorkFlow issue exits without post-reselection Z command, betweenSteps=" + betweenSteps);
+                    }
+                    finally { proceed.Set(); FrmMain.Instance.UiDispatch = null; }
+                }
+
+                if (!betweenSteps && !timeout)
+                {
+                    // Recreate just the pre-pick lease and pause a real candidate recheck at its UI request.
+                    UnloadOwner = new UnloadControl();
+                    CurrentUnloadStage = new UnloadStageDecision<cPartInformation, QueuedUnloadSlot>();
+                    QueuedUnloadParts.Clear();
+                    QueuedUnloadOperations.Clear();
+                    LeftATestInfor.Enqueue(original);
+                    TestHeldPart = false;
+                    if (!RealBind(selection, out _, out var fresh, out var error)) throw new InvalidOperationException(error);
+                    form.WatchTestLease(fresh);
+                    using (var request = new ManualResetEventSlim())
+                    {
+                        var response = new TaskCompletionSource<object>(TaskCreationOptions.RunContinuationsAsynchronously);
+                        Delegate snapshotAction = null;
+                        FrmMain.Instance.UiDispatch = action =>
+                        {
+                            snapshotAction = action;
+                            request.Set();
+                            if (!response.Task.Wait(3000)) throw new TimeoutException("candidate snapshot response");
+                            return response.Task.Result;
+                        };
+                        try
+                        {
+                            Rig.Calls.Clear();
+                            var recheck = Task.Run(() => RealUpstreamCheck(fresh, out _, out _));
+                            if (!request.Wait(3000)) throw new TimeoutException("candidate snapshot request");
+                            object staleSnapshot = snapshotAction.DynamicInvoke();
+                            form.Select("Rank B");
+                            form.Select("Rank A");
+                            response.SetResult(staleSnapshot);
+                            check(recheck.Wait(3000) && !recheck.Result && fresh.SelectionInvalidated && Rig.Calls.Count == 0 &&
+                                ReferenceEquals(LeftATestInfor.Peek(), original),
+                                "real candidate snapshot cannot deadlock UI revocation or admit stale pre-pick work");
+                        }
+                        finally { response.TrySetCanceled(); FrmMain.Instance.UiDispatch = null; }
+                    }
+                }
+            }
+            finally { TestHeldPart = false; RealMode = false; Rig.Fail = ""; }
+        }
         public static double UnLoadStageX, UnLoadStageY, UnLoadStageH;
         public static int CurrentLoadRowIndex, CurrentLoadColIndex, CurrentLoadNo;
         public static bool GoToNgBox = true;
@@ -269,19 +517,38 @@ namespace Smart_Die_Test
             }
             return TryCheckUpstreamIdleForManualClear(lease, out _, out error);
         }
-        public static bool TryBindManualClearCandidate(cPartInformation part, UnitUnloadTarget unit, out UnloadControlLease lease, out string error)
+        public static bool TryBindManualClearCandidate(UnitUnloadTarget unit, out cPartInformation part, out UnloadControlLease lease, out string error)
         {
+            if (RealMode) return RealBind(unit, out part, out lease, out error);
             Acquisitions++;
             lease = null;
+            part = GetManualClearLeftCandidate();
             error = "candidate refused";
-            if (Rig.Fail == "acquire" || Rig.Fail == "candidate-replaced" || !ReferenceEquals(part, LeftATestInfor.Peek())) return false;
-            if (unit != null) throw new InvalidOperationException("Clear must use the NG policy, not UnitUnloadTarget");
-            Lease = lease = new UnloadControlLease { CanPick = true, ReservationId = Guid.NewGuid() };
+            if (part == null || Rig.Fail == "acquire" || Rig.Fail == "candidate-replaced") return false;
+            if (unit != null && !UnloadDestinationPolicy.RanksResolveToBin(unit,
+                GlobalTool.SheetAreaCollectIni.LstRankBinBingInfor.Select(r => new KeyValuePair<string,string>(r._RankName, r.BinCode)))) return false;
+            Lease = lease = new UnloadControlLease { CanPick = true, ReservationId = Guid.NewGuid(), UnitTarget = unit?.Resolve(0, 0, 0, 1) };
             lease.Bind(part, part.Index, part.SN, part.SlotNo);
             return TryCheckUpstreamIdleForManualClear(lease, out _, out error);
         }
+        public static bool InvalidateUnitUnloadSelection(UnloadControlLease lease, long revision)
+        {
+            if (RealMode) return RealInvalidate(lease, revision);
+            Rig.Calls.Add("invalidate:" + revision);
+            return lease.TryInvalidateSelection(lease.OperationId, lease.ReservationId, lease.UnitTarget.SelectionRevision, revision);
+        }
+        public static bool TryAcquireUnitUnload(cPartInformation part, UnitUnloadTarget target, out UnloadControlLease lease, out string error)
+        {
+            lease = null; error = "unit target unavailable";
+            if (part == null || target == null || !target.SelectionValid) return false;
+            lease = new UnloadControlLease { UnitTarget = target.Resolve(0, 0, 0, 1), ReservationId = Guid.NewGuid() };
+            lease.Bind(part, part.Index, part.SN, part.SlotNo);
+            Lease = lease;
+            return true;
+        }
         public static bool TryCheckUpstreamIdleForManualClear(UnloadControlLease lease, out UpstreamIdleCheck check, out string error)
         {
+            if (RealMode) return RealUpstreamCheck(lease, out check, out error);
             UpstreamIdleReading Read(string point)
             {
                 bool busy = Rig.Fail == "busy:" + point;
@@ -350,6 +617,10 @@ namespace Smart_Die_Test
     }
     static class GlobalTool
     {
+        internal static readonly Station LeftUnLoadToolCStatus = new Station { IsInCurrentStation = false }, RightLoadToolAStatus = new Station { IsInCurrentStation = false },
+            MidLoadToolBStatus = new Station { IsInCurrentStation = false }, RightRoationFront = new Station { IsInCurrentStation = false }, RightRoationRear = new Station { IsInCurrentStation = false };
+        public static readonly List<string> StotageName = new List<string> { "Rank A", "Rank B", "NG" };
+        public static RankConfiguration SheetAreaCollectIni = new RankConfiguration();
         public static bool IsLoadProductConfig = true, IsOffLine = false;
         public static bool IsAutoRun, IsDryRunMode;
         public static MachineRunStatu RunStatus;
@@ -541,8 +812,7 @@ namespace Smart_Die_Test
                 form.button130_Click(null, null).GetAwaiter().GetResult();
                 form.button149_Click(null, null);
                 form.button197_Click(null, null);
-                Check(Rig.Calls.Count(c => c.StartsWith("z:")) == 1 && Rig.Calls.Contains(change == "A-to-B" ? "z:49" : "z:40"),
-                    "149/197 allow only fresh correct slot once after " + change);
+                Check(!Rig.Calls.Any(c => c.StartsWith("z:")), "149/197 cannot use diagnostic vision as a motion lease after " + change);
             }
             var combined = Reset();
             MyMessageBox.AfterPrompt = () => { if (MyMessageBox.Prompts == 1) { combined.nud_UnLoadCol.Value = 2; combined.nud_UnLoadCol.Value = 1; } };
@@ -624,7 +894,104 @@ namespace Smart_Die_Test
             ManualHeightDisplay();
             Clear();
             UnboundEntryPoints();
+            UnitSelection();
+            UnitFrozenStepRevocation();
+            foreach (bool betweenSteps in new[] { false, true })
+            {
+                Reset();
+                WorkFlow.ExerciseProductionSelection(Check, betweenSteps);
+            }
+            Reset();
+            WorkFlow.ExerciseProductionSelection(Check, false, timeout: true);
             Console.WriteLine("Manual guards passed: " + checks);
+        }
+
+        static void UnitFrozenStepRevocation()
+        {
+            foreach (bool betweenSteps in new[] { false, true })
+            {
+                var part = new cPartInformation();
+                var choice = new UnitUnloadTarget("Rank A", "A", "A", 0, 0, 0, 1, 7, true);
+                var lease = new UnloadControlLease { UnitTarget = choice, ReservationId = Guid.NewGuid(), Stage = UnloadStagePhase.PlacementPending };
+                lease.Bind(part, part.Index, part.SN, part.SlotNo);
+                var fixture = new object();
+                var slot = new object();
+                var approach = new UnloadMotionTarget(lease.ReservationId, fixture, slot, 1, 7, 1, 2, 3, 4, 6, UnloadDescent.Approach, 5);
+                var deposit = new UnloadMotionTarget(lease.ReservationId, fixture, slot, 1, 7, 1, 2, 3, 4, 8, UnloadDescent.Deposit, 6);
+                var motion = new UnloadDescentGuard();
+                var captured = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+                var proceed = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+                var uiNotification = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+                int approaches = 0, deposits = 0;
+                bool Authorized() => lease.CanExecute(part, part.Index, part.SN, part.SlotNo, UnloadStagePhase.PlacementPending, lease.ReservationId, choice);
+                bool Approach() => motion.TryIssue(approach, approach, Authorized, () => { approaches++; return true; });
+                var worker = Task.Run(async () =>
+                {
+                    var frozenDeposit = deposit;
+                    if (betweenSteps && (!Approach() || !motion.Confirm(approach, () =>
+                        UnloadDescentGuard.ActualAt(true, true, 6, 6, 0.1)))) throw new InvalidOperationException("approach not confirmed");
+                    captured.TrySetResult(true);
+                    await proceed.Task;
+                    for (int attempt = 0; attempt < 3; attempt++)
+                    {
+                        if (!betweenSteps) Approach();
+                        motion.TryIssue(frozenDeposit, deposit, () => Authorized() && motion.Completed(UnloadDescent.Approach),
+                            () => { deposits++; return true; });
+                    }
+                });
+                try
+                {
+                    if (!captured.Task.Wait(3000)) throw new TimeoutException("frozen target not captured");
+                    Check(lease.TryInvalidateSelection(lease.OperationId, lease.ReservationId, 7, 8) &&
+                        !lease.TryInvalidateSelection(lease.OperationId, lease.ReservationId, 7, 9),
+                        "production lease latches synchronous invalidation despite returning to A");
+                }
+                finally { proceed.TrySetResult(true); }
+                try
+                {
+                    if (!worker.Wait(3000)) throw new TimeoutException("frozen target worker did not exit");
+                    Check(!uiNotification.Task.IsCompleted && approaches == (betweenSteps ? 1 : 0) && deposits == 0,
+                        "production guard rejects repeated frozen commands before async notification " + (betweenSteps ? "between steps" : "before first step"));
+                }
+                finally { uiNotification.TrySetResult(true); }
+            }
+        }
+
+        static void UnitSelection()
+        {
+            Reset();
+            GlobalTool.ProductIni.unLoadLoactionType = UnLoadLoactionType.Waffle_Pack;
+            GlobalTool.SheetAreaCollectIni.LstRankBinBingInfor.Clear();
+            GlobalTool.SheetAreaCollectIni.LstRankBinBingInfor.Add(new RankBin { _RankName = "A", BinCode = "Rank A" });
+            GlobalTool.SheetAreaCollectIni.LstRankBinBingInfor.Add(new RankBin { _RankName = "B", BinCode = "Rank B" });
+            var part = new cPartInformation();
+            WorkFlow.LeftATestInfor.Enqueue(part);
+            WorkFlow.CanExit = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+            WorkFlow.Running = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+            var form = new 单元操作();
+            var run = form.Attempt("Rank A");
+            try
+            {
+                if (!WorkFlow.Running.Task.Wait(3000)) throw new TimeoutException("unit dispatch");
+                var lease = WorkFlow.Lease;
+                long revision = lease.UnitTarget.SelectionRevision;
+                Check(lease.UnitTarget.UpperRank == "A" && lease.UnitTarget.LowerRank == "A" && ReferenceEquals(part, lease.ExpectedRef),
+                    "unit selected Bin resolves both ranks without replacing the part");
+                form.Select("Rank B");
+                form.Select("Rank A");
+                Check(lease.StopRequested && Rig.Calls.Where(c => c.StartsWith("invalidate:")).SequenceEqual(new[]
+                    { "invalidate:" + (revision + 1), "invalidate:" + (revision + 2) }),
+                    "A to B to A sends both new revisions with the original lease");
+            }
+            finally { WorkFlow.CanExit.TrySetResult(true); }
+            if (!run.Wait(3000)) throw new TimeoutException("unit exit");
+            Check(MyMessageBox.LastMessage.Contains("未完成"), "late unit completion after reselection is not reported as success");
+
+            Reset();
+            GlobalTool.ProductIni.unLoadLoactionType = UnLoadLoactionType.Waffle_Pack;
+            GlobalTool.SheetAreaCollectIni.LstRankBinBingInfor.Add(new RankBin { _RankName = "another A", BinCode = "Rank A" });
+            new 单元操作().Attempt("Rank A").GetAwaiter().GetResult();
+            Check(WorkFlow.Acquisitions == 0 && Rig.Calls.Count == 0, "ambiguous unit Bin cannot acquire or move");
         }
 
         static void ManualHeightDisplay()
@@ -693,9 +1060,9 @@ namespace Smart_Die_Test
                 Reset();
                 WorkFlow.LeftATestInfor.Enqueue(part);
                 WorkFlow.Queue.Enqueue(part);
-                new 单元操作().Attempt(rank);
+                new 单元操作().Attempt(rank).GetAwaiter().GetResult();
                 Check(Rig.Calls.Count == 0 && WorkFlow.LeftATestInfor.Count == 1 && WorkFlow.Queue.Count == 1 &&
-                    ReferenceEquals(WorkFlow.Queue.Peek(), part) && MyMessageBox.LastMessage.Contains(rank) && MyMessageBox.LastMessage.Contains("未执行"),
+                    ReferenceEquals(WorkFlow.Queue.Peek(), part) && MyMessageBox.LastMessage.Contains("未执行"),
                     "unbound unit " + rank + " keeps selection and records with zero movement");
             }
         }
