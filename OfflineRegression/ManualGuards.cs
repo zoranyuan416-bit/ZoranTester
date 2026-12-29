@@ -12,6 +12,7 @@ namespace Smart_Die_Test
     enum eFishBoneFunType { Load, UnLoad }
     enum TransportStationStatus { 手动去放料 }
     enum DATAStation { LeftStage }
+    enum MachineRunStatu { Stop, Running }
     enum UnLoadLoactionType { Waffle_Pack, Fishbone }
     enum AxisNameType { UnLoad_X, UnLoad_Y, UnLoad_θ, UnLoad_Z, Carry_X3, Tool_C_Z, Load_X, Load_Y, Material_Z, BlueTape_θ }
     enum LightControllerName { 上料相机点光源 = 1, 蓝魔条形光源, 下料相机点光源, 收纳光源 }
@@ -155,7 +156,11 @@ namespace Smart_Die_Test
             return Fail != "offset:" + (AxisNameType)id;
         }
         readonly double[] Position = new double[10];
-        public bool GetCommandPos(int id, ref double value) { value = Position[id]; return Fail != "positionRead"; }
+        public bool ConfirmPosition(double x, double y, double angle)
+        {
+            return Fail != "positionRead" && Position[(int)AxisNameType.UnLoad_X] == x &&
+                Position[(int)AxisNameType.UnLoad_Y] == y && Position[(int)AxisNameType.UnLoad_θ] == angle;
+        }
         public bool MoveAbs(int id, double pos, double speed, bool wait, double start = 0)
         {
             var axis = (AxisNameType)id;
@@ -264,6 +269,8 @@ namespace Smart_Die_Test
     static class GlobalTool
     {
         public static bool IsLoadProductConfig = true, IsOffLine = false;
+        public static bool IsAutoRun, IsDryRunMode;
+        public static MachineRunStatu RunStatus;
         public static readonly Station LeftRoationFront = new Station();
         public static TransportStationStatus UnLoadLeftGantryStatus;
         public static Action OnInspect;
@@ -284,14 +291,22 @@ namespace Smart_Die_Test
         { Rig.Calls.Add(input.ToString()); return Rig.Fail != input.ToString(); }
         public static bool ReadInPutStatus(InPutNameType input)
         { Rig.Calls.Add(input.ToString()); return Rig.Fail != input.ToString(); }
-        public static bool UnloadInspect(UnLoadLoactionType destination)
+        public static UnloadVisionGate Vision;
+        public static UnloadVisionStart BeginUnloadVision(UnloadVisionKind kind, UnLoadLoactionType destination, string operation, int timeout, Func<bool> prepare)
         {
-            Rig.Calls.Add("inspect:" + destination);
-            OnInspect?.Invoke();
-            if (Rig.Fail == "exception") throw new Exception();
-            if (Rig.Fail != "timeout") UnLoadCameraInformation.IsRecvieData = true;
-            if (Rig.Fail != "vision") UnLoadCameraInformation.IsVisionReslut = true;
-            return Rig.Fail != "trigger";
+            var peer = new object();
+            return Vision.Begin(kind, Rig.Fail == "wrong-operation" ? "different" : operation, timeout, start =>
+            {
+                Rig.Calls.Add("inspect:" + destination);
+                if (Rig.Fail == "trigger") return UnloadVisionSend.NotSent;
+                if (!start(peer)) return UnloadVisionSend.NotSent;
+                OnInspect?.Invoke();
+                if (Rig.Fail == "exception") throw new Exception();
+                if (Rig.Fail != "timeout" && Rig.Fail != "cancel-pending")
+                    Vision.Receive(Rig.Fail == "wrong-peer" ? new object() : peer, Rig.Fail == "vision" ? "CNO" :
+                        Rig.Fail == "nonfinite" ? "CYES,NaN_2_0" : "CYES,1_2_0");
+                return UnloadVisionSend.Sent;
+            }, prepare: prepare, target: Rig.Fail == "wrong-target" ? "other" : destination.ToString());
         }
     }
 
@@ -305,6 +320,11 @@ namespace Smart_Die_Test
         static int checks;
         bool Enabled = true;
         bool IsDisposed { get { return false; } }
+        static bool ConfirmManualUnloadPosition(double x, double y, double angle)
+        {
+            return Rig.Fail == "unverified-production" ? ProductionFeedbackWithoutVerifiedConfiguration(x, y, angle) :
+                GlobalTool.AxisContorl.ConfirmPosition(x, y, angle);
+        }
         手动操作() { nud_UnLoadCol.ValueChanged += delegate { InvalidateManualUnloadLocation(); }; }
         static void Check(bool pass, string scenario)
         {
@@ -318,6 +338,10 @@ namespace Smart_Die_Test
             Rig.Fail = failure;
             MyMessageBox.Prompts = MyMessageBox.RejectAt = 0;
             MyMessageBox.AfterPrompt = GlobalTool.OnInspect = null;
+            long now = 0;
+            GlobalTool.Vision = new UnloadVisionGate(() => now += Rig.Fail == "timeout" ? 30001 : 0);
+            GlobalTool.IsAutoRun = GlobalTool.IsDryRunMode = false;
+            GlobalTool.RunStatus = MachineRunStatu.Stop;
             Volatile.Write(ref manualClearInProgress, 0);
             WorkFlow.LeftATestInfor.Clear();
             WorkFlow.Queue.Clear();
@@ -328,6 +352,10 @@ namespace Smart_Die_Test
             FrmFixtureInfo.Instance = new FrmFixtureInfo();
             var rig = new Rig { IsRecvieData = true, IsVisionReslut = true };
             GlobalTool.AxisContorl = GlobalTool.ProductIni = GlobalTool.LogView = GlobalTool.EquipSetting = rig;
+            Rig.Fail = "";
+            SetTestPosition(FrmFixtureInfo.Instance.UnLoadFishBoneInfor[0].FishBoneInfor.fixtureDieInfors[0]);
+            Rig.Fail = failure;
+            Rig.Calls.Clear();
             GlobalTool.UnLoadCameraInformation = GlobalTool.LoadFishBoneParam = GlobalTool.UnLoadFishBoneParam = GlobalTool.SysIni = rig;
             GlobalTool.LoadHonyWellHandler = GlobalTool.UnLoadHonyWellHandler = new Honywell();
             GlobalTool.LoadScrewHandler = GlobalTool.UnLoadScrewHandler = new ScrewDriver_CH100(1);
@@ -339,22 +367,31 @@ namespace Smart_Die_Test
                     new LightChannelMapping { ControllerName = "fake", CameraName = value.ToString(), Channel = (int)value }), false);
             return new 手动操作();
         }
+        static void SetTestPosition(FixtureDieInfor slot)
+        {
+            GlobalTool.AxisContorl.MoveAbs((int)AxisNameType.UnLoad_X, slot.DiePosX, 1, true);
+            GlobalTool.AxisContorl.MoveAbs((int)AxisNameType.UnLoad_Y, slot.DiePosY, 1, true);
+            GlobalTool.AxisContorl.MoveAbs((int)AxisNameType.UnLoad_θ, slot.DiePosθ, 1, true);
+        }
         static void Locate()
         {
-            foreach (var failure in new[] { "light", "trigger", "timeout", "vision", "exception", "offset:UnLoad_X", "offset:UnLoad_Y" })
+            foreach (var failure in new[] { "light", "trigger", "timeout", "vision", "exception", "offset:UnLoad_X", "offset:UnLoad_Y",
+                "wrong-operation", "wrong-target", "wrong-peer", "nonfinite", "cancel-pending", "unverified-production" })
             {
                 var form = Reset(failure);
-                form.button130_Click(null, null);
+                if (failure == "cancel-pending") GlobalTool.OnInspect = () => form.InvalidateManualUnloadLocation();
+                form.button130_Click(null, null).GetAwaiter().GetResult();
                 Check(!form.button197.Enabled, "130 revokes previous permission on " + failure);
                 form = Reset(failure);
-                form.button134_Click(null, null);
+                if (failure == "cancel-pending") GlobalTool.OnInspect = () => form.InvalidateManualUnloadLocation();
+                form.button134_Click(null, null).GetAwaiter().GetResult();
                 Check(!form.button197.Enabled && !Rig.Calls.Any(c => c.StartsWith("z:") || c == "move:Carry_X3"), "134 stops on " + failure);
             }
             foreach (var failure in new[] { "move:UnLoad_X", "move:Carry_X3", "cancel" })
             {
                 var form = Reset(failure);
                 if (failure == "cancel") MyMessageBox.RejectAt = 2;
-                form.button134_Click(null, null);
+                form.button134_Click(null, null).GetAwaiter().GetResult();
                 Check(!Rig.Calls.Any(c => c.StartsWith("z:")), "134 no descent on " + failure);
             }
             foreach (int height in new[] { 40, 50, 60 })
@@ -363,7 +400,7 @@ namespace Smart_Die_Test
                 GlobalTool.ProductIni.unLoadLoactionType = height == 50 ? UnLoadLoactionType.Waffle_Pack : UnLoadLoactionType.Fishbone;
                 form.radioButtonOK.Checked = WorkFlow.GoToNgBox = height != 60;
                 form.radioButtonNG.Checked = height == 60;
-                form.button134_Click(null, null);
+                form.button134_Click(null, null).GetAwaiter().GetResult();
                 Check(Rig.Calls.Contains(height == 40 ? "inspect:Fishbone" : "inspect:Waffle_Pack") &&
                     Rig.Calls.Contains("camera:" + (height != 60)) && Rig.Calls.Contains("z:" + height) && WorkFlow.GoToNgBox == (height != 60),
                     "134 current destination and height, not previous NG: " + height);
@@ -372,9 +409,9 @@ namespace Smart_Die_Test
             {
                 var form = Reset();
                 var slots = FrmFixtureInfo.Instance.UnLoadFishBoneInfor[0].FishBoneInfor.fixtureDieInfors;
-                slots.Add(new FixtureDieInfor { ColIndex = 1, HieghtZ = 49 });
+                slots.Add(new FixtureDieInfor { ColIndex = 1, DiePosX = 99, HieghtZ = 49 });
                 if (change == "during-inspect") GlobalTool.OnInspect = () => { form.nud_UnLoadCol.Value = 2; form.nud_UnLoadCol.Value = 1; };
-                form.button130_Click(null, null);
+                form.button130_Click(null, null).GetAwaiter().GetResult();
                 if (change != "during-inspect") Check(form.button197.Enabled, "130 confirms original slot before " + change);
                 switch (change)
                 {
@@ -390,7 +427,9 @@ namespace Smart_Die_Test
                 Check(!Rig.Calls.Any(c => c.StartsWith("z:")), "149/197 descend zero times on " + change);
                 GlobalTool.OnInspect = null;
                 Rig.Fail = "";
-                form.button130_Click(null, null);
+                GlobalTool.Vision = new UnloadVisionGate(() => 0);
+                SetTestPosition(slots[form.nud_UnLoadCol.Value - 1]);
+                form.button130_Click(null, null).GetAwaiter().GetResult();
                 form.button149_Click(null, null);
                 form.button197_Click(null, null);
                 Check(Rig.Calls.Count(c => c.StartsWith("z:")) == 1 && Rig.Calls.Contains(change == "A-to-B" ? "z:49" : "z:40"),
@@ -398,8 +437,18 @@ namespace Smart_Die_Test
             }
             var combined = Reset();
             MyMessageBox.AfterPrompt = () => { if (MyMessageBox.Prompts == 1) { combined.nud_UnLoadCol.Value = 2; combined.nud_UnLoadCol.Value = 1; } };
-            combined.button134_Click(null, null);
+            combined.button134_Click(null, null).GetAwaiter().GetResult();
             Check(!Rig.Calls.Any(c => c.StartsWith("z:")), "134 selection change during confirmation descends zero times");
+            var notMoved = Reset();
+            var targets = FrmFixtureInfo.Instance.UnLoadFishBoneInfor[0].FishBoneInfor.fixtureDieInfors;
+            targets.Add(new FixtureDieInfor { ColIndex = 1, DiePosX = 99 });
+            notMoved.nud_UnLoadCol.Value = 2;
+            notMoved.button130_Click(null, null).GetAwaiter().GetResult();
+            notMoved.button149_Click(null, null);
+            Check(!Rig.Calls.Any(c => c.StartsWith("inspect:") || c.StartsWith("move:") || c.StartsWith("z:")), "130 selected B while physically at A: no preparation, shot, motion or descent");
+            SetTestPosition(targets[1]);
+            notMoved.button130_Click(null, null).GetAwaiter().GetResult();
+            Check(notMoved.button197.Enabled && Rig.Calls.Contains("inspect:Fishbone"), "130 verified B permits fresh location");
         }
         void Position(bool load)
         {

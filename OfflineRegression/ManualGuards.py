@@ -33,12 +33,14 @@ def section(source, start, stop):
 parts = [
     'using System; using System.Drawing; using System.Linq; using System.Threading; using System.Threading.Tasks; using Smart_Die_Test.Hardware.Composition;',
     'namespace Smart_Die_Test { partial class 手动操作 {',
-    *(method(manual, name) for name in (
+    *(method(manual, name).replace('async void', 'async Task') for name in (
         'button130_Click', 'TryLocateManualUnload', 'button134_Click', 'MoveManualUnloadStage',
+        'MayLocateManualUnload', 'IsFiniteManualUnloadPosition',
         'GetManualUnloadLocation', 'GetManualUnloadSlot', 'button197_Click',
         'button203_Click', 'button198_Click', 'button50_Click', '手动操作_Deactivate',
         'nud_UnLoadTypeNo_ValueChanged')),
-    section(manual, 'private sealed class ManualUnloadLocation', 'private bool TryLocateManualUnload('),
+    section(manual, 'private sealed class ManualUnloadLocation', 'private static bool ConfirmManualUnloadPosition('),
+    method(manual, 'ConfirmManualUnloadPosition').replace('ConfirmManualUnloadPosition', 'ProductionFeedbackWithoutVerifiedConfiguration'),
     method(manual, 'button149_Click').split('            return;\n', 1)[0] + '        }',
     section(manual, 'private UcFinshBone pendingScanFixture;', 'private void button172_Click('),
     section(manual, 'private static int manualClearInProgress;', '#endregion'),
@@ -58,9 +60,12 @@ with tempfile.TemporaryDirectory(dir=temp / 'opencode' if (temp / 'opencode').is
     (root / 'UnloadStageDecision.cs').write_bytes(subprocess.check_output([
         'git', 'show', '58ef01e24514ea451d3778d0bf1d1975b8e9239e:Smart_Die_Test/Hardware/Composition/UnloadStageDecision.cs',
     ], cwd=tests.parent))
+    (root / 'UnloadVisionGate.cs').write_bytes(subprocess.check_output([
+        'git', 'show', '83446b38505cf0831f3de9195281d697af08ef9a:Smart_Die_Test/Hardware/Composition/UnloadVisionGate.cs',
+    ], cwd=tests.parent))
     subprocess.run([
         compiler, '/nologo', '/langversion:7.3', '/codepage:65001', '/out:ManualGuards.exe',
-        '/r:System.Drawing.dll', 'Production.cs', 'UnloadStageDecision.cs', tests / 'ManualGuards.cs',
+        '/r:System.Drawing.dll', 'Production.cs', 'UnloadStageDecision.cs', 'UnloadVisionGate.cs', tests / 'ManualGuards.cs',
         app / '其他仪表通讯/ILightController.cs', app / 'Hardware/Composition/LightSceneManager.cs',
     ], cwd=root, env=dict(os.environ, LIB=''), check=True)
     subprocess.run([root / 'ManualGuards.exe'], cwd=root, timeout=30, check=True)

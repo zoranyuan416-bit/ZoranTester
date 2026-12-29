@@ -7288,7 +7288,7 @@ namespace Smart_Die_Test
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void button130_Click(object sender, EventArgs e)
+        private async void button130_Click(object sender, EventArgs e)
         {
             InvalidateManualUnloadLocation();
             if (GlobalTool.IsLoadProductConfig == false)
@@ -7297,7 +7297,7 @@ namespace Smart_Die_Test
                 return;
             }
             var location = GetManualUnloadLocation();
-            if (location != null && TryLocateManualUnload(location))
+            if (location != null && await TryLocateManualUnload(location) && IsCurrentManualUnloadLocation(location, true))
             {
                 manualUnloadLocation = location;
                 button197.Enabled = true;
@@ -7310,7 +7310,7 @@ namespace Smart_Die_Test
             internal bool IsNg;
             internal UnLoadLoactionType Destination;
             internal FixtureDieInfor Slot;
-            internal double DieX, DieY, DieAngle, Height, CorrectedX, CorrectedY, CorrectedAngle;
+            internal double DieX, DieY, DieAngle, Height, CorrectedX, CorrectedY;
         }
 
         private int manualUnloadRevision;
@@ -7334,61 +7334,87 @@ namespace Smart_Die_Test
             if (!ReferenceEquals(slot, location.Slot) || slot.DiePosX != location.DieX || slot.DiePosY != location.DieY ||
                 slot.DiePosθ != location.DieAngle || slot.HieghtZ != location.Height) return false;
             if (!checkPosition) return true;
-            double x = 0, y = 0, angle = 0;
-            return ReadManualUnloadPosition(ref x, ref y, ref angle) && x == location.CorrectedX &&
-                y == location.CorrectedY && angle == location.CorrectedAngle;
+            return ConfirmManualUnloadPosition(location.CorrectedX, location.CorrectedY, location.DieAngle);
         }
 
-        private static bool ReadManualUnloadPosition(ref double x, ref double y, ref double angle)
+        private static bool ConfirmManualUnloadPosition(double x, double y, double angle)
         {
-            return GlobalTool.AxisContorl.GetCommandPos(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_X), ref x) &&
-                GlobalTool.AxisContorl.GetCommandPos(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_Y), ref y) &&
-                GlobalTool.AxisContorl.GetCommandPos(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_θ), ref angle);
+            // 当前尚未核实现场卡型、三轴编码器反馈/单位和到位容差。命令位置或 MotionReady 不能替代实际到位。
+            return false;
         }
 
-        private bool TryLocateManualUnload(ManualUnloadLocation location)
+        private bool MayLocateManualUnload(ManualUnloadLocation location)
         {
+            return !IsDisposed && !GlobalTool.IsAutoRun && !GlobalTool.IsDryRunMode &&
+                GlobalTool.RunStatus == MachineRunStatu.Stop && IsCurrentManualUnloadLocation(location, false);
+        }
+
+        private async Task<bool> TryLocateManualUnload(ManualUnloadLocation location)
+        {
+            const int timeout = 30000;
+            string operation = Guid.NewGuid().ToString("N");
+            bool positionUnconfirmed = false;
             try
             {
-                if (!IsCurrentManualUnloadLocation(location, false) || !WorkFlow.SetUnLoadCamera(!location.IsNg) ||
-                    !IsCurrentManualUnloadLocation(location, false)) return false;
-
-                // 手动选择的实际落点决定本次光源及指令，不能沿用自动流程的 GoToNgBox。
-                var camera = GlobalTool.UnLoadCameraInformation;
-                camera.IsRecvieData = false;
-                camera.IsVisionReslut = false;
-                if (!GlobalTool.UnloadInspect(location.Destination)) return false;
-                var wait = Stopwatch.StartNew();
-                while (!camera.IsRecvieData)
+                var start = GlobalTool.BeginUnloadVision(UnloadVisionKind.Locate, location.Destination, operation, timeout, () =>
                 {
-                    if (wait.ElapsedMilliseconds >= 30000)
+                    if (!MayLocateManualUnload(location)) return false;
+                    if (!ConfirmManualUnloadPosition(location.DieX, location.DieY, location.DieAngle))
                     {
-                        GlobalTool.LogView.LogInfor("相机定位反馈超时！", "Camera positioning feedback timeout!", Color.Red);
+                        positionUnconfirmed = true;
                         return false;
                     }
-                    Thread.Sleep(10);
-                }
-                if (!camera.IsVisionReslut)
+                    return WorkFlow.SetUnLoadCamera(!location.IsNg) && MayLocateManualUnload(location) &&
+                        ConfirmManualUnloadPosition(location.DieX, location.DieY, location.DieAngle);
+                });
+                using (var request = start.Request)
                 {
-                    MyMessageBox.Show("视觉定位失败!");
-                    return false;
+                    if (positionUnconfirmed)
+                    {
+                        MyMessageBox.Show("所选槽实际到位未确认：请核对 X/Y/θ 编码器反馈、单位及现场批准的到位容差。禁止拍照和降 Z。");
+                        return false;
+                    }
+                    if ((start.Status != UnloadVisionStatus.Pending && start.Status != UnloadVisionStatus.Ready) ||
+                        request == null || request.LocalId == Guid.Empty || request.Operation != operation ||
+                        request.Target != location.Destination.ToString() || request.Kind != UnloadVisionKind.Locate) return false;
+
+                    var wait = Stopwatch.StartNew();
+                    while (wait.ElapsedMilliseconds < timeout && MayLocateManualUnload(location))
+                    {
+                        var status = request.Status;
+                        if (status == UnloadVisionStatus.Pending)
+                        {
+                            await Task.Delay(10);
+                            continue;
+                        }
+                        UnloadVisionResult result;
+                        if (status != UnloadVisionStatus.Ready || !request.TryTakeResult(out result) || result == null ||
+                            !result.Success || result.LocalId != request.LocalId || result.Operation != operation ||
+                            result.Target != request.Target || result.Kind != UnloadVisionKind.Locate) return false;
+
+                        double x = -result.X, y = -result.Y;
+                        location.CorrectedX = location.DieX + x;
+                        location.CorrectedY = location.DieY + y;
+                        if (!MayLocateManualUnload(location) || !ConfirmManualUnloadPosition(location.DieX, location.DieY, location.DieAngle) ||
+                            !IsFiniteManualUnloadPosition(location.CorrectedX) || !IsFiniteManualUnloadPosition(location.CorrectedY) ||
+                            !GlobalTool.AxisContorl.MoveRel(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_X), x, 1, true) ||
+                            !MayLocateManualUnload(location) ||
+                            !GlobalTool.AxisContorl.MoveRel(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_Y), y, 1, true)) return false;
+                        return MayLocateManualUnload(location) && IsCurrentManualUnloadLocation(location, true);
+                    }
+                    return false; // The owned request is disposed; a late reply cannot authorize another selection.
                 }
-                camera.IsVisionReslut = false;
-                double x = -camera.OffSetX, y = -camera.OffSetY;
-                if (!IsCurrentManualUnloadLocation(location, false) ||
-                    double.IsNaN(x) || double.IsInfinity(x) || double.IsNaN(y) || double.IsInfinity(y) ||
-                    !GlobalTool.AxisContorl.MoveRel(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_X), x, 1, true) ||
-                    !GlobalTool.AxisContorl.MoveRel(GlobalTool.GetAxisIdByAxisName(AxisNameType.UnLoad_Y), y, 1, true))
-                    return false;
-                GlobalTool.LogView.LogInfor($"{x}  {y}", $"{x}  {y}", Color.Black);
-                return ReadManualUnloadPosition(ref location.CorrectedX, ref location.CorrectedY, ref location.CorrectedAngle) &&
-                    IsCurrentManualUnloadLocation(location, true);
             }
             catch (Exception ex)
             {
                 GlobalTool.LogView.LogInfor(ex.ToString(), ex.ToString(), Color.Red);
                 return false;
             }
+        }
+
+        private static bool IsFiniteManualUnloadPosition(double value)
+        {
+            return !double.IsNaN(value) && !double.IsInfinity(value);
         }
 
         /// <summary>
@@ -7477,7 +7503,7 @@ namespace Smart_Die_Test
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void button134_Click(object sender, EventArgs e)
+        private async void button134_Click(object sender, EventArgs e)
         {
             InvalidateManualUnloadLocation();
             if (GlobalTool.IsLoadProductConfig == false)
@@ -7498,7 +7524,7 @@ namespace Smart_Die_Test
             if (!IsCurrentManualUnloadLocation(location, false) || !MoveManualUnloadStage(location.Slot)) return;
 
             if (MyMessageBox.Show("下料载台已到视觉位置，是否到放料位置？", "提示", MessageBoxButtons.YesNo) != DialogResult.Yes) return;
-            if (!IsCurrentManualUnloadLocation(location, false) || !MoveManualUnloadStage(location.Slot) || !TryLocateManualUnload(location)) return;
+            if (!IsCurrentManualUnloadLocation(location, false) || !MoveManualUnloadStage(location.Slot) || !await TryLocateManualUnload(location)) return;
 
             // 下料吸嘴确认到位后才允许降 Z。
             if (!GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Carry_X3),
