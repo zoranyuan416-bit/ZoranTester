@@ -3626,6 +3626,36 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
             return false;
         }
 
+        private static bool VerifyUnloadOutput(OutPutNameType name, bool enabled)
+        {
+            var output = GlobalTool.EquipSetting.OutPutList.Find(entry => entry.DoName == name);
+            if (output == null) return false;
+            if (output.CanNode > 0)
+            {
+                ushort feedback = 2;
+                return CanIO.nmc_read_outbit((ushort)output.CardNo, (ushort)output.CanNode, (ushort)output.OutPutNo, ref feedback) == 0 &&
+                    feedback == (enabled ? 0 : 1);
+            }
+            if (output.OutPutNo > 15)
+                return CanIO.dmc_read_outbit_append((ushort)output.CardNo, (ushort)output.OutPutNo) == (enabled ? 1 : 0);
+            return false;
+        }
+
+        private static bool UnloadPickupAxisAt(AxisNameType axis, double expected) =>
+            TryReadReadyFixtureAxis(axis, out double actual) &&
+            UnloadDescentGuard.ActualAt(true, true, actual, expected, GlobalTool.SysIni.SevroAllowLosPulse);
+
+        private static bool WaitUnloadPickupAxis(UnloadControlLease lease, AxisNameType axis, double target)
+        {
+            var elapsed = Stopwatch.StartNew();
+            while (!lease.StopRequested && UnloadMayContinue() && elapsed.ElapsedMilliseconds < 30000)
+            {
+                if (UnloadPickupAxisAt(axis, target)) return true;
+                Thread.Sleep(10);
+            }
+            return false;
+        }
+
         internal static bool TryCheckUpstreamIdleForManualClear(UnloadControlLease lease, out UpstreamIdleCheck check, out string reason)
         {
             try
@@ -4384,14 +4414,6 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
             finally { unloadActionThread = null; verifiedUnloadPick = null; verifiedUnloadPickLease = null; UnloadOwner.ExitAutomatic(); }
         }
 
-        private static void PulseUnloadNozzleAir(int milliseconds)
-        {
-            GlobalTool.SetOutPut(OutPutNameType.Tool_C_Vaccuum, false);
-            GlobalTool.SetOutPut(OutPutNameType.Tool_C_Air, true);
-            try { Thread.Sleep(milliseconds); }
-            finally { GlobalTool.SetOutPut(OutPutNameType.Tool_C_Air, false); }
-        }
-
         private static void RunLeftTransportGantryStep()
         {
             switch (GlobalTool.UnLoadLeftGantryStatus)
@@ -4485,7 +4507,7 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
                         }
 
                         string StartTimeCT = timeGetTime().ToString();
-                        PulseUnloadNozzleAir(10);
+                        // Do not blow air or change cup vacuum before the pickup has an owner.
 
                         DateTime StartTime = DateTime.Now;
 
@@ -4550,10 +4572,7 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
                         PickPos = PickPos + GlobalTool.SysIni.ToolCPickOffset + GlobalTool.ProductIni.ToolCPickOffset;
                         GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Carry_X3), PickPos, 1, true);
 
-                        // Z轴取料前在指定高度等待 zxf 20250107
-                        double PickHight = 0;
-                        PickHight = GlobalTool.SysIni.ToolCPickHight - GlobalTool.ProductIni.DieSizeThick;
-                        GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Tool_C_Z), PickHight - GlobalTool.SysIni.NozzleWaitPickHeight_C);
+                        // No unbound waiting descent: the actual pickup freezes each Z segment on the real part.
                         GlobalTool.UnLoadLeftGantryStatus = TransportStationStatus.等待上一站通知取料;
                         string EndTimeCT = timeGetTime().ToString();
                         FrmMain.Instance.ucCTAnalysis1.UpdateWorkTime(CTAnalysisStep.LeftGantryToPickPos, StartTimeCT, EndTimeCT);
@@ -4575,13 +4594,27 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
                             pickupClaim.Bind(sourcePart, sourcePart.Index, sourcePart.SN, sourcePart.SlotNo);
                             pickupClaim.Stage = CurrentUnloadStage.Phase;
                         }
-                        bool PickupIdentityMatches() => LeftATestInfor.Count != 0 && ReferenceEquals(LeftATestInfor.Peek(), sourcePart) &&
+                        bool PickupIdentityMatches() => GlobalTool.LeftRoationFront.IsInCurrentStation &&
+                            LeftATestInfor.Count != 0 && ReferenceEquals(LeftATestInfor.Peek(), sourcePart) &&
                             !pickupClaim.StopRequested && !pickupClaim.SelectionInvalidated && pickupClaim.Stage == CurrentUnloadStage.Phase &&
                             pickupClaim.Matches(sourcePart, sourcePart.Index, sourcePart.SN, sourcePart.SlotNo);
                         if (!PickupIdentityMatches())
                         {
                             PauseQueuedUnload("下料取料身份未确认", "Unload pickup claim does not match the original part");
                             return;
+                        }
+                        var bound = pickupClaim.BoundDestination as QueuedUnloadSlot;
+                        bool AuthorizePickup(Func<bool> interlock, Func<bool> command)
+                        {
+                            var snapshot = CaptureUnloadSelection(pickupClaim, bound, true);
+                            lock (UnloadOwner.Sync)
+                            {
+                                if (!UnloadMayContinue() || !PickupIdentityMatches() ||
+                                    !snapshot.Matches(pickupClaim, sourcePart, sourcePart.Index, sourcePart.SN, sourcePart.SlotNo,
+                                        bound, bound?.ReservationId ?? Guid.Empty) || !interlock() || !pickupClaim.TryAdmitMotion()) return false;
+                                try { return command(); }
+                                finally { pickupClaim.FinishMotion(); }
+                            }
                         }
                         //检查下料螺丝批气缸是否在上位：
                         var cylinderInUp = GlobalTool.CheckUnLoadScrewInUp();
@@ -4590,8 +4623,6 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
                             TriggerPause("下料螺丝批气缸信号异常", "UnLoad Screwdriver Signal Abnormal");
                             return;
                         }
-
-                        PulseUnloadNozzleAir(50);
 
                         DateTime StartTime = DateTime.Now;
 
@@ -4622,88 +4653,130 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
                         }
 
                         PickPos = PickPos + GlobalTool.SysIni.ToolCPickOffset + GlobalTool.ProductIni.ToolCPickOffset;
-                        double tmpPickPos = 0;
-                        GlobalTool.AxisContorl.GetCommandPos(GlobalTool.GetAxisIdByAxisName(AxisNameType.Carry_X3), ref tmpPickPos);
-                        if (Math.Abs(PickPos - tmpPickPos) < 1)
+                        if (!UnloadPickupAxisAt(AxisNameType.Carry_X3, PickPos))
                         {
-                            // 说明 X3 在取料位
-                        }
-                        else
-                        {
-                            GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Tool_C_Z), GlobalTool.SysIni.CarryZ3SafePostition);
-                            DateTime StartTime1 = DateTime.Now;
-                            while (true)
+                            if (!AuthorizePickup(() => TryReadReadyFixtureAxis(AxisNameType.Tool_C_Z, out double currentZ) && currentZ >= GlobalTool.SysIni.CarryZ3SafePostition,
+                                    () => GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Tool_C_Z), GlobalTool.SysIni.CarryZ3SafePostition, 1, false)) ||
+                                !WaitUnloadPickupAxis(pickupClaim, AxisNameType.Tool_C_Z, GlobalTool.SysIni.CarryZ3SafePostition) ||
+                                !AuthorizePickup(() => UnloadPickupAxisAt(AxisNameType.Tool_C_Z, GlobalTool.SysIni.CarryZ3SafePostition),
+                                    () => GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Carry_X3), PickPos, 1, false)) ||
+                                !WaitUnloadPickupAxis(pickupClaim, AxisNameType.Carry_X3, PickPos))
                             {
-                                if (DateTime.Now.Subtract(StartTime1).TotalMinutes > 2)
-                                {
-                                    if (TriggerPause != null)
-                                        TriggerPause("下料轴移动逾时！", "Motion Timeout[Carry_X3]");
-                                    return;
-                                }
-                                Application.DoEvents();
-                                if (!UnloadMayContinue())
-                                    return;
-
-                                double Pos = 0;
-                                GlobalTool.AxisContorl.GetCommandPos(GlobalTool.GetAxisIdByAxisName(AxisNameType.Carry_X3), ref Pos);
-                                bool MotionDown = false;
-                                GlobalTool.AxisContorl.MotionReady(GlobalTool.GetAxisIdByAxisName(AxisNameType.Carry_X3), ref MotionDown);
-                                if (Math.Abs(Pos - PickPos) < GlobalTool.SysIni.SevroAllowLosPulse && MotionDown)
-                                    break;
-                                else
-                                {
-                                    GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Carry_X3), PickPos);
-                                }
+                                PauseQueuedUnload("Unload pickup position not confirmed", "Unload pickup position not confirmed");
+                                return;
                             }
                         }
                         string StartTimeCT = timeGetTime().ToString();
                         double PickHight = 0;
                         PickHight = GlobalTool.SysIni.ToolCPickHight - GlobalTool.ProductIni.DieSizeThick;
-                        while (true)
+                        if (!WaitForUnloadMotion(AxisNameType.Chip_B_X1, AxisNameType.Chip_B_Y1, AxisNameType.Chip_B_θ1))
                         {
-                            Application.DoEvents();
-                            if (!UnloadMayContinue()) return;
-                            bool motionDown1 = false;
-                            bool motionDown2 = false;
-                            bool motionDown3 = false;
-                            GlobalTool.AxisContorl.MotionReady(GlobalTool.GetAxisIdByAxisName(AxisNameType.Chip_B_X1), ref motionDown1);
-                            GlobalTool.AxisContorl.MotionReady(GlobalTool.GetAxisIdByAxisName(AxisNameType.Chip_B_Y1), ref motionDown2);
-                            GlobalTool.AxisContorl.MotionReady(GlobalTool.GetAxisIdByAxisName(AxisNameType.Chip_B_θ1), ref motionDown3);
-                            if (motionDown1 && motionDown2 && motionDown3)
-                                break;
+                            PauseQueuedUnload("Left carrier motion feedback timed out", "Left carrier motion feedback timed out");
+                            return;
                         }
 
-                        if (!UnloadMayContinue() || !PickupIdentityMatches())
+                        if (!TryReadReadyFixtureAxis(AxisNameType.Chip_B_X1, out double carrierX) ||
+                            !TryReadReadyFixtureAxis(AxisNameType.Chip_B_Y1, out double carrierY) ||
+                            !TryReadReadyFixtureAxis(AxisNameType.Chip_B_θ1, out double carrierTheta))
                         {
-                            PauseQueuedUnload("下料取料身份已改变", "Unload pickup identity changed before descent");
+                            PauseQueuedUnload("Left carrier actual position cannot be confirmed", "Left carrier actual position cannot be confirmed");
                             return;
                         }
-                        unloadPickupUnconfirmed = true;
-                        bool atApproach = GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Tool_C_Z), PickHight - GlobalTool.SysIni.ToolCSoftLanding.Soft_Landing_Dis, 1, true);
-                        if (!atApproach || !UnloadMayContinue()) return;
-                        bool atPick = GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Tool_C_Z), PickHight, GlobalTool.SysIni.ToolCSoftLanding.Soft_LandingFullSpeed, true, GlobalTool.SysIni.ToolCSoftLanding.Soft_LandingStartSpeed);
-                        if (!atPick || !UnloadMayContinue()) return;
+                        var soft = GlobalTool.SysIni.ToolCSoftLanding;
+                        double approach = PickHight - soft.Soft_Landing_Dis;
+                        double pickupSafeZ = GlobalTool.SysIni.CarryZ3SafePostition;
+                        double liftZ = PickHight - GlobalTool.SysIni.NozzlePickHeight_C;
+                        int toolZ = GlobalTool.GetAxisIdByAxisName(AxisNameType.Tool_C_Z);
+                        if (toolZ < 0 || !(pickupSafeZ <= approach && approach <= PickHight && pickupSafeZ <= liftZ && liftZ <= PickHight))
+                        {
+                            PauseQueuedUnload("Unload pickup Z targets are inconsistent", "Unload pickup Z targets are inconsistent");
+                            return;
+                        }
+
+                        bool AtPickup(double z) => UnloadPickupAxisAt(AxisNameType.Tool_C_Z, z) &&
+                            UnloadPickupAxisAt(AxisNameType.Carry_X3, PickPos) && UnloadPickupAxisAt(AxisNameType.Chip_B_X1, carrierX) &&
+                            UnloadPickupAxisAt(AxisNameType.Chip_B_Y1, carrierY) && UnloadPickupAxisAt(AxisNameType.Chip_B_θ1, carrierTheta) &&
+                            ReadQueuedUnloadInput(InPutNameType.下料锁螺丝气缸上位) && !ReadQueuedUnloadInput(InPutNameType.下料锁螺丝气缸下位);
+                        bool PickupZ(double from, double to, bool isContact)
+                        {
+                            return AuthorizePickup(() => AtPickup(from), () =>
+                            {
+                                unloadPickupUnconfirmed = true;
+                                return isContact ? GlobalTool.AxisContorl.MoveAbs(toolZ, to, soft.Soft_LandingFullSpeed, false, soft.Soft_LandingStartSpeed)
+                                    : GlobalTool.AxisContorl.MoveAbs(toolZ, to, 1, false);
+                            }) && WaitUnloadPickupAxis(pickupClaim, AxisNameType.Tool_C_Z, to);
+                        }
+                        bool airAttempted = false;
+                        bool airOff = true;
+                        UnloadPickupFailure pickup;
+                        try
+                        {
+                            pickup = UnloadPickupHandoff.Run(PickupIdentityMatches,
+                                () => PickupZ(pickupSafeZ, approach, false),
+                                () => PickupZ(approach, PickHight, true),
+                                () => AuthorizePickup(() => AtPickup(PickHight) && !ReadQueuedUnloadNozzleSensor() &&
+                                    VerifyUnloadOutput(OutPutNameType.Materiel_B_Vaccuum_1, true),
+                                    () => WriteVerifiedUnloadOutput(OutPutNameType.Tool_C_Vaccuum, true)),
+                                () =>
+                                {
+                                    Thread.Sleep((int)GlobalTool.SysIni.VaccuumWaitTime);
+                                    return AuthorizePickup(() => AtPickup(PickHight), () =>
+                                        VerifyUnloadOutput(OutPutNameType.Tool_C_Vaccuum, true) && ReadQueuedUnloadNozzleSensor());
+                                },
+                                () => AuthorizePickup(() => AtPickup(PickHight) && ReadQueuedUnloadNozzleSensor() &&
+                                    VerifyUnloadOutput(OutPutNameType.Tool_C_Vaccuum, true),
+                                    () => WriteVerifiedUnloadOutput(OutPutNameType.Materiel_B_Vaccuum_1, false)),
+                                () =>
+                                {
+                                    Thread.Sleep(20);
+                                    return AuthorizePickup(() => AtPickup(PickHight) && ReadQueuedUnloadNozzleSensor() &&
+                                        VerifyUnloadOutput(OutPutNameType.Materiel_B_Vaccuum_1, false), () =>
+                                    {
+                                        airAttempted = true;
+                                        return WriteVerifiedUnloadOutput(OutPutNameType.Meteriel_B_Air_1, true);
+                                    });
+                                });
+                            if (pickup == UnloadPickupFailure.None)
+                            {
+                                Thread.Sleep((int)GlobalTool.SysIni.StationAirTime);
+                                Thread.Sleep((int)GlobalTool.SysIni.VaccuumWaitTime);
+                            }
+                        }
+                        catch (Exception ex)
+                        {
+                            PauseQueuedUnload(ex.Message, ex.Message);
+                            return;
+                        }
+                        finally
+                        {
+                            if (airAttempted)
+                            {
+                                try { airOff = WriteVerifiedUnloadOutput(OutPutNameType.Meteriel_B_Air_1, false); }
+                                catch { airOff = false; }
+                            }
+                        }
+                        if (pickup != UnloadPickupFailure.None || !airOff || !AuthorizePickup(() => ReadQueuedUnloadNozzleSensor() &&
+                            VerifyUnloadOutput(OutPutNameType.Materiel_B_Vaccuum_1, false) &&
+                            VerifyUnloadOutput(OutPutNameType.Meteriel_B_Air_1, false), () => true))
+                        {
+                            PauseQueuedUnload($"下料取料交接未确认：{pickup}", $"Unload pickup handoff unconfirmed: {pickup}");
+                            return;
+                        }
                         string EndTimeCT = timeGetTime().ToString();
                         FrmMain.Instance.ucCTAnalysis1.UpdateWorkTime(CTAnalysisStep.LeftGantryToPickHeight, StartTimeCT, EndTimeCT);
-                        StartTimeCT = timeGetTime().ToString();
-                        if (!PickupIdentityMatches())
-                        {
-                            PauseQueuedUnload("取料真空前身份已改变", "Pickup identity changed before applying vacuum");
-                            return;
-                        }
-                        GlobalTool.SetOutPut(OutPutNameType.Tool_C_Vaccuum, true);
-                        GlobalTool.SetOutPut(OutPutNameType.Materiel_B_Vaccuum_1, false);
-                        System.Threading.Thread.Sleep(20);
-                        GlobalTool.SetOutPut(OutPutNameType.Meteriel_B_Air_1, true);
-                        System.Threading.Thread.Sleep((int)GlobalTool.SysIni.StationAirTime);
-                        System.Threading.Thread.Sleep((int)GlobalTool.SysIni.VaccuumWaitTime);
-                        GlobalTool.LogView.LogInfor("左吸嘴回到安全点", "Return the left suction nozzle to a safe point", Color.Black);
+                        StartTimeCT = EndTimeCT;
                         EndTimeCT = timeGetTime().ToString();
                         FrmMain.Instance.ucCTAnalysis1.UpdateWorkTime(CTAnalysisStep.LeftGantryToPickPart, StartTimeCT, EndTimeCT);
                         StartTimeCT = timeGetTime().ToString();
-                        // 上抬指定高度 zxf 20241218
-                        GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Tool_C_Z), PickHight - GlobalTool.SysIni.NozzlePickHeight_C);
-                        GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Tool_C_Z), GlobalTool.SysIni.CarryZ3SafePostition, 1, false);
+                        bool VerifiedHandoff() => ReadQueuedUnloadNozzleSensor() && VerifyUnloadOutput(OutPutNameType.Tool_C_Vaccuum, true) &&
+                            VerifyUnloadOutput(OutPutNameType.Materiel_B_Vaccuum_1, false) && VerifyUnloadOutput(OutPutNameType.Meteriel_B_Air_1, false);
+                        bool Lift(double from, double to) => AuthorizePickup(() => AtPickup(from) && VerifiedHandoff(),
+                            () => GlobalTool.AxisContorl.MoveAbs(toolZ, to, 1, false)) && WaitUnloadPickupAxis(pickupClaim, AxisNameType.Tool_C_Z, to);
+                        if (!Lift(PickHight, liftZ) || !Lift(liftZ, pickupSafeZ))
+                        {
+                            PauseQueuedUnload("Post-pick lift was not confirmed", "Post-pick lift was not confirmed");
+                            return;
+                        }
                         EndTimeCT = timeGetTime().ToString();
                         FrmMain.Instance.ucCTAnalysis1.UpdateWorkTime(CTAnalysisStep.LeftGantryToSafeHeightInPick, StartTimeCT, EndTimeCT);
                         GlobalTool.AxisContorl.MoveAbs(GlobalTool.GetAxisIdByAxisName(AxisNameType.Carry_X3), GlobalTool.SysIni.ToolCInDownCameraCenterPostition.X3, 1, false);
@@ -4711,77 +4784,38 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
                         if (GlobalTool.ProductIni.LeftAngleOffsetBeforeTest != 0)
                             GlobalTool.AxisContorl.MoveRel(GlobalTool.GetAxisIdByAxisName(AxisNameType.Tool_C_θ), -1 * GlobalTool.ProductIni.LeftAngleOffsetBeforeTest, 1, true);
 
-                        GlobalTool.LeftRoationFront.IsBackVision = false;
-
-
-                        cPartInformation TestInf = new cPartInformation();
-                        if (LeftATestInfor.Count > 0)
+                        string transferError = null;
+                        try
                         {
-                            TestInf = LeftATestInfor.Peek();
-                        }
-
-                        bool pickupConfirmed = GlobalTool.IsDryRunMode || ReadQueuedUnloadNozzleSensor();
-                        if (!pickupConfirmed)
-                        {
-                            if (!GlobalTool.SysIni.IsToolCVauumByPass)
-                            {
-                                if (!TestInf.IsLost)
+                            if (!WaitUnloadPickupAxis(pickupClaim, AxisNameType.Tool_C_Z, pickupSafeZ) ||
+                                !AuthorizePickup(() => ReadQueuedUnloadNozzleSensor() && VerifyUnloadOutput(OutPutNameType.Tool_C_Vaccuum, true) &&
+                                    VerifyUnloadOutput(OutPutNameType.Materiel_B_Vaccuum_1, false) &&
+                                    VerifyUnloadOutput(OutPutNameType.Meteriel_B_Air_1, false), () =>
                                 {
-                                    TestInf.IsLost = true;
-                                    ToolCPickErrorCount++;
-                                    GlobalTool.LogView.LogInfor("左吸嘴未检测到物料，请检查！", "PickUp error[Left Nozzle]", Color.Red);
-                                    if (ToolCPickErrorCount >= GlobalTool.SysIni.AlarmCount)
-                                    {
-
-                                        GlobalTool.RunStatus = MachineRunStatu.Alarm;
-                                        if (TriggerPause != null)
-                                        {
-                                            TriggerPause("左吸嘴取料失败！", "PickUp error[Left Nozzle]");
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                        if (LeftATestInfor.Count > 0)
-                        {
-                            if (!PickupIdentityMatches())
+                                    verifiedUnloadPick = sourcePart;
+                                    verifiedUnloadPickLease = pickupClaim;
+                                    if (!TryEnqueueUnload(sourcePart, out _, out transferError)) return false;
+                                    if (!ReferenceEquals(LeftATestInfor.Dequeue(), sourcePart))
+                                        throw new InvalidOperationException("Unload pickup source changed during transfer");
+                                    GlobalTool.LeftUnLoadToolCStatus.IsInCurrentStation = true;
+                                    GlobalTool.LeftRoationFront.IsInCurrentStation = false;
+                                    GlobalTool.LeftRoationFront.IsBackVision = false;
+                                    GlobalTool.LeftRoationFront.IsTestOver = TestOverStaus.Ilde;
+                                    unloadPickupUnconfirmed = false;
+                                    return true;
+                                }))
                             {
-                                PauseQueuedUnload("保留下料原物料记录，禁止改写身份", "Keep original pickup record; material identity changed in transit");
+                                PauseQueuedUnload(transferError ?? "Unload transfer not published", transferError ?? "Unload transfer not published");
                                 return;
                             }
-                            try
-                            {
-                                cPartInformation item = LeftATestInfor.Peek();
-                                if (!pickupConfirmed)
-                                {
-                                    PauseQueuedUnload("下料取料结果未确认", "Unload pickup not confirmed; source record retained");
-                                    return;
-                                }
-                                verifiedUnloadPick = item;
-                                verifiedUnloadPickLease = pickupClaim;
-                                if (!TryEnqueueUnload(item, out _, out string reason))
-                                {
-                                    PauseQueuedUnload(reason, reason);
-                                    return;
-                                }
-                                if (!ReferenceEquals(LeftATestInfor.Dequeue(), item))
-                                    throw new InvalidOperationException("Unload pickup source changed during transfer");
-                                unloadPickupUnconfirmed = false;
-                                GlobalTool.LogView.InsertDataInfor(string.Format("数据{0}转移到下料工位", item.Index));
-                            }
-                            catch (Exception ex)
-                            {
-                                unloadPickupUnconfirmed = true;
-                                PauseQueuedUnload(ex.Message, ex.Message);
-                                return;
-                            }
-
                         }
-                        else if (unloadPickupUnconfirmed)
+                        catch (Exception ex)
                         {
-                            PauseQueuedUnload("下料取料无原始物料记录", "No source record for unload pickup");
+                            unloadPickupUnconfirmed = true;
+                            PauseQueuedUnload(ex.Message, ex.Message);
                             return;
                         }
+
                         if (CleanLWstACurCount > GlobalTool.SysIni.CleanCylinderCount)
                         {
                             GlobalTool.LogView.LogInfor(string.Format("{0}载台准备清洁，当前次数 {1}", new object[] { DATAStation.LeftStage, CleanLWstACurCount }),
@@ -4792,10 +4826,6 @@ $"Rotate Axis Record：{AxisNameType.BlueTape_θ} move to {LoadθPos}", Color.Bl
                         }
 
                         ToolCPickErrorCount = 0;
-                        GlobalTool.SetOutPut(OutPutNameType.Meteriel_B_Air_1, false);
-                        GlobalTool.LeftUnLoadToolCStatus.IsInCurrentStation = true;
-                        GlobalTool.LeftRoationFront.IsInCurrentStation = false;
-                        GlobalTool.LeftRoationFront.IsTestOver = TestOverStaus.Ilde;
                         GlobalTool.UnLoadLeftGantryStatus = TransportStationStatus.移动轴去放料;
                         if (GlobalTool.IsDryRunMode)
                         {

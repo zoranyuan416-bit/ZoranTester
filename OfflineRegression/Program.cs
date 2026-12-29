@@ -166,6 +166,7 @@ namespace LightSceneOfflineRegression
             UnloadScrewsRequireFreshEdgesForBothMotors();
             FixtureSafetyRequiresMatchingOwnerAndConfirmedPosition();
             SelectionRevocationWinsWithoutUiNotification();
+            PickupSegmentsAndVacuumHandoffRequireFreshEvidence();
             OfflineIsExplicit();
             Console.WriteLine("Light scene offline regression passed: " + _passed + " checks");
             return SharedLightFaultRegression.RunAll();
@@ -1055,6 +1056,38 @@ namespace LightSceneOfflineRegression
             var snapshot = new UnloadSelectionSnapshot(part, 1, "SN", 2, destination, fresh.ReservationId, freshSelection, true);
             Check(!Issue(fresh, stale, fresh.ReservationId) && Issue(fresh, snapshot, fresh.ReservationId) && commands == 1,
                 "only the new owner with a matching new revision can issue a command");
+        }
+
+        private static void PickupSegmentsAndVacuumHandoffRequireFreshEvidence()
+        {
+            var calls = new List<string>();
+            var item = new object();
+            var lease = new UnloadControlLease();
+            lease.Bind(item, 4, "SN-before", 2);
+            string currentSN = "SN-before";
+            bool Step(string name, bool result = true) { calls.Add(name); return result; }
+            UnloadPickupFailure Run(bool changeAfterApproach, bool cupWrite, bool sensed)
+            {
+                var result = UnloadPickupHandoff.Run(() => lease.Matches(item, 4, currentSN, 2),
+                    () => { if (changeAfterApproach) currentSN = "SN-changed"; return Step("approach"); },
+                    () => Step("contact"), () => Step("cup-on", cupWrite), () => Step("cup-held", sensed),
+                    () => Step("carrier-off"), () => Step("carrier-air"));
+                if (result == UnloadPickupFailure.None) Step("publish");
+                return result;
+            }
+            Check(Run(true, true, true) == UnloadPickupFailure.Contact && calls.SequenceEqual(new[] { "approach" }),
+                "changing the same part SN during the first Z segment prevents the second segment and every transfer output");
+            currentSN = "SN-before";
+            calls.Clear();
+            Check(Run(false, false, true) == UnloadPickupFailure.CupVacuum && calls.SequenceEqual(new[] { "approach", "contact", "cup-on" }),
+                "unconfirmed cup vacuum leaves the carrier holding and cannot pulse air or publish");
+            calls.Clear();
+            Check(Run(false, true, false) == UnloadPickupFailure.CupHold && calls.Last() == "cup-held" && !calls.Contains("carrier-off"),
+                "missing cup hold feedback does not turn the carrier off or publish");
+            calls.Clear();
+            Check(Run(false, true, true) == UnloadPickupFailure.None && calls.SequenceEqual(new[]
+                { "approach", "contact", "cup-on", "cup-held", "carrier-off", "carrier-air", "publish" }),
+                "confirmed cup hold precedes carrier release and air; the verified transfer publishes once");
         }
 
         private static void OfflineIsExplicit()

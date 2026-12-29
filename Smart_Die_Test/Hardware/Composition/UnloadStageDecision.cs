@@ -383,6 +383,23 @@ namespace Smart_Die_Test.Hardware.Composition
         internal static bool Begin(Func<bool> vacuumOffConfirmed, Func<bool> airOnConfirmed) => vacuumOffConfirmed() && airOnConfirmed();
     }
 
+    internal enum UnloadPickupFailure { None, Approach, Contact, CupVacuum, CupHold, SourceVacuum, SourceAir }
+
+    internal static class UnloadPickupHandoff
+    {
+        internal static UnloadPickupFailure Run(Func<bool> identity, Func<bool> approach, Func<bool> contact,
+            Func<bool> cupVacuumOn, Func<bool> cupHold, Func<bool> sourceVacuumOff, Func<bool> sourceAirOn)
+        {
+            if (!identity() || !approach()) return UnloadPickupFailure.Approach;
+            if (!identity() || !contact()) return UnloadPickupFailure.Contact;
+            if (!identity() || !cupVacuumOn()) return UnloadPickupFailure.CupVacuum;
+            if (!identity() || !cupHold()) return UnloadPickupFailure.CupHold;
+            if (!identity() || !sourceVacuumOff()) return UnloadPickupFailure.SourceVacuum;
+            if (!identity() || !sourceAirOn()) return UnloadPickupFailure.SourceAir;
+            return UnloadPickupFailure.None;
+        }
+    }
+
     internal sealed class UnloadScrewCycleReceipt
     {
         private readonly Guid operationId;
